@@ -15,6 +15,10 @@ O painel tinha 60 ferramentas e 104 rotas, navegação empilhada (menu lateral, 
 - A Central de Controle mantém três atalhos: Nova publicação, Cadastrar ou atualizar Irmão e Ver publicações.
 - Sem mudança de dados nem de permissões. Rascunho de acontecimento fica para outra etapa. Paramaçônicas permanece em Irmãos.
 
+## Abas enxutas (Etapa 1.1)
+
+Cada área tem no máximo 5 abas, só para as listas de uso diário. Nova publicação, Registrar acontecimento e Publicar no Acervo deixaram de ser abas porque o botão Nova publicação já as oferece (seguem na busca). Paramaçônicas, Negócios, Permissões, Coleções, Exposições e Contribuições passaram para "Mais nesta área". O teste `admin-tool-directory.test.ts` impede passar de 5 abas.
+
 ## Cobertura
 
 A planilha "Cobertura do painel VL6" lista as 104 rotas e o menu de cada uma. O teste `admin-tool-directory.test.ts` continua impedindo rota sem registro, e `publish-types.test.ts` garante que todo tipo de publicação aponta para uma tela registrada.
