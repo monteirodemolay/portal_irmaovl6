@@ -5,8 +5,7 @@ import type { PermissionKey } from '@vl6/shared';
  * própria (`AdminWorkspaceShell`) com abas de rotina e um painel "Mais nesta
  * área"; o que é de uso eventual vai para `/admin/avancado`.
  */
-export type AdminWorkspaceArea =
-  'acontecimentos' | 'pessoas' | 'acervo' | 'conhecimento' | 'cripta' | 'sistema';
+export type AdminWorkspaceArea = 'publicar' | 'pessoas' | 'acervo' | 'portal' | 'sistema';
 
 /**
  * - `rotina`: operação do dia a dia; aparece como aba (`tab`) ou em
@@ -49,33 +48,28 @@ export interface AdminAreaInfo {
 }
 
 export const ADMIN_AREAS: Record<AdminWorkspaceArea, AdminAreaInfo> = {
-  acontecimentos: {
-    key: 'acontecimentos',
-    title: 'Acontecimentos',
+  publicar: {
+    key: 'publicar',
+    title: 'Publicar',
     description:
-      'O acontecimento é cadastrado uma vez; aviso, notícia, comunicação, presença e Acervo ficam vinculados a ele.',
+      'Tudo o que os Irmãos leem nasce aqui: acontecimento, aviso, notícia, fotos e documentos. Comece por "Nova publicação".',
   },
   pessoas: {
     key: 'pessoas',
-    title: 'Pessoas e Loja',
+    title: 'Irmãos',
     description:
       'Cada Irmão é um cadastro único, reutilizado em acesso, Diretório, Negócios, Conhecimento, Cripta e eventos.',
   },
   acervo: {
     key: 'acervo',
-    title: 'Acervo e Biblioteca',
+    title: 'Acervo',
     description:
-      'Inserir, acompanhar e preservar a memória da Loja e operar a circulação da Biblioteca.',
+      'Memória da Loja, Biblioteca e Conhecimento: organizar, acompanhar e preservar o que já foi publicado.',
   },
-  conhecimento: {
-    key: 'conhecimento',
-    title: 'Conhecimento',
-    description: 'Conteúdos de instrução, revisões e relatórios autorizados.',
-  },
-  cripta: {
-    key: 'cripta',
-    title: 'Cripta',
-    description: 'Cápsulas do tempo: ciclo da cerimônia, projeção e entregas.',
+  portal: {
+    key: 'portal',
+    title: 'Portal',
+    description: 'Frases, links úteis, modelos de arte e a Cripta: o que dá forma ao Portal.',
   },
   sistema: {
     key: 'sistema',
@@ -101,14 +95,34 @@ const EDITORIAL_READ: PermissionKey[] = [
  * Apenas destinos de ferramentas: nunca indexa registros pessoais, cartas ou segredos.
  */
 export const ADMIN_TOOLS: AdminTool[] = [
-  // ── Acontecimentos ─────────────────────────────────────────────────────
+  // ── Publicar ───────────────────────────────────────────────────────────
+  {
+    href: '/admin/publicar',
+    label: 'Nova publicação',
+    group: 'Publicar',
+    description: 'Escolha o tipo, veja onde aparece no Portal e como publicar.',
+    permissions: [
+      'event:create',
+      'announcement:create',
+      'news:create',
+      'archiveItem:create',
+      'file:create',
+      'quote:create',
+      'link:create',
+    ],
+    area: 'publicar',
+    tier: 'rotina',
+    tab: true,
+    exact: true,
+  },
   {
     href: '/admin/publicacoes',
-    label: 'Acontecimentos',
-    description: 'Ficha Única de cada fato, com tudo o que deriva dele.',
+    label: 'Publicações',
+    description:
+      'Lista única: acontecimentos, avisos, notícias, artes e Acervo, com o estado de cada um.',
     group: 'Publicações e Agenda',
     permissions: EDITORIAL_READ,
-    area: 'acontecimentos',
+    area: 'publicar',
     tier: 'rotina',
     tab: true,
     exact: true,
@@ -119,7 +133,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Cadastre o fato uma única vez.',
     group: 'Publicações e Agenda',
     permissions: ['event:create'],
-    area: 'acontecimentos',
+    area: 'publicar',
     tier: 'rotina',
     tab: true,
     exact: true,
@@ -130,7 +144,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Visão cronológica e controle de presença.',
     group: 'Publicações e Agenda',
     permissions: ['event:read'],
-    area: 'acontecimentos',
+    area: 'publicar',
     tier: 'rotina',
     tab: true,
   },
@@ -140,7 +154,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Comunicados aos Irmãos.',
     group: 'Publicações e Agenda',
     permissions: ['announcement:read'],
-    area: 'acontecimentos',
+    area: 'publicar',
     tier: 'rotina',
     tab: true,
   },
@@ -150,7 +164,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Textos editoriais vinculados ao acontecimento.',
     group: 'Publicações e Agenda',
     permissions: ['news:read'],
-    area: 'acontecimentos',
+    area: 'publicar',
     tier: 'rotina',
     tab: true,
   },
@@ -160,7 +174,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Fila de artes e publicações.',
     group: 'Publicações e Agenda',
     permissions: ['communication:manage'],
-    area: 'acontecimentos',
+    area: 'publicar',
     tier: 'rotina',
     tab: true,
   },
@@ -170,7 +184,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Modelos visuais de comunicação.',
     group: 'Publicações e Agenda',
     permissions: ['communication:manage'],
-    area: 'acontecimentos',
+    area: 'portal',
     tier: 'rotina',
     tab: true,
   },
@@ -180,7 +194,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Frases exibidas no Portal.',
     group: 'Publicações e Agenda',
     permissions: ['quote:read'],
-    area: 'acontecimentos',
+    area: 'portal',
     tier: 'rotina',
   },
   {
@@ -189,7 +203,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Atalhos externos publicados aos Irmãos.',
     group: 'Publicações e Agenda',
     permissions: ['link:read'],
-    area: 'acontecimentos',
+    area: 'portal',
     tier: 'rotina',
   },
   {
@@ -198,7 +212,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Mensagem direta a um Irmão.',
     group: 'Publicações e Agenda',
     permissions: ['notification:manage'],
-    area: 'acontecimentos',
+    area: 'publicar',
     tier: 'rotina',
   },
   {
@@ -207,7 +221,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Comentários das notícias.',
     group: 'Publicações e Agenda',
     permissions: ['news:manage'],
-    area: 'acontecimentos',
+    area: 'publicar',
     tier: 'rotina',
   },
   {
@@ -216,7 +230,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Sessões com dados incompletos.',
     group: 'Publicações e Agenda',
     permissions: ['event:manage'],
-    area: 'acontecimentos',
+    area: 'publicar',
     tier: 'avancado',
     section: 'Conferências e saneamento',
   },
@@ -561,7 +575,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Páginas, trilhas e materiais.',
     group: 'Conhecimento',
     permissions: ['knowledge:manage', 'tenant:manage'],
-    area: 'conhecimento',
+    area: 'acervo',
     tier: 'rotina',
     tab: true,
     exact: true,
@@ -572,7 +586,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Conteúdos aguardando revisão.',
     group: 'Conhecimento',
     permissions: ['knowledge:manage', 'tenant:manage'],
-    area: 'conhecimento',
+    area: 'acervo',
     tier: 'rotina',
   },
   {
@@ -581,7 +595,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Indicadores de estudo.',
     group: 'Conhecimento',
     permissions: ['knowledge:manage', 'tenant:manage'],
-    area: 'conhecimento',
+    area: 'acervo',
     tier: 'rotina',
   },
 
@@ -592,7 +606,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Assistente do ciclo da cerimônia.',
     group: 'Cripta',
     permissions: ['tenant:manage'],
-    area: 'cripta',
+    area: 'portal',
     tier: 'rotina',
     tab: true,
     exact: true,
@@ -603,7 +617,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Exibição em sessão.',
     group: 'Cripta',
     permissions: ['tenant:manage'],
-    area: 'cripta',
+    area: 'portal',
     tier: 'rotina',
   },
   {
@@ -612,7 +626,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Entrega a um Irmão.',
     group: 'Cripta',
     permissions: ['tenant:manage'],
-    area: 'cripta',
+    area: 'portal',
     tier: 'rotina',
   },
   {
@@ -621,7 +635,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Renovação, restauração e limpeza.',
     group: 'Manutenção',
     permissions: ['tenant:manage'],
-    area: 'cripta',
+    area: 'portal',
     tier: 'avancado',
     section: 'Ensaios da Cripta',
   },
@@ -631,7 +645,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Ensaio sem dados reais.',
     group: 'Manutenção',
     permissions: ['tenant:manage'],
-    area: 'cripta',
+    area: 'portal',
     tier: 'avancado',
     section: 'Ensaios da Cripta',
   },
@@ -641,7 +655,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Conferência técnica.',
     group: 'Manutenção',
     permissions: ['tenant:manage'],
-    area: 'cripta',
+    area: 'portal',
     tier: 'avancado',
     section: 'Ensaios da Cripta',
   },
@@ -730,6 +744,7 @@ export const ADMIN_CHILD_ROUTES: { href: string; parent: string }[] = [
 
 /** Raízes de área e endereços antigos que só redirecionam. */
 export const ADMIN_REDIRECT_ROUTES: string[] = [
+  '/admin/enviar',
   '/admin/conteudo',
   '/admin/pessoas',
   '/admin/configuracoes',
@@ -739,7 +754,7 @@ export const ADMIN_REDIRECT_ROUTES: string[] = [
 ];
 
 /** Páginas de navegação da própria Central (menu lateral). */
-export const ADMIN_HUB_ROUTES: string[] = ['/admin', '/admin/enviar', '/admin/avancado'];
+export const ADMIN_HUB_ROUTES: string[] = ['/admin', '/admin/publicar', '/admin/avancado'];
 
 export const ADMIN_ADVANCED_SECTIONS: AdminAdvancedSection[] = [
   'Migrações e reconciliações',

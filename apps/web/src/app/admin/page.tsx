@@ -1,8 +1,6 @@
 import { AdminControlCenter } from '@/modules/admin/components/admin-control-center';
 import { loadDashboardOverview } from '@/modules/admin/lib/load-dashboard-overview';
 import { overviewPeriod } from '@/modules/admin/lib/dashboard-overview-model';
-import { visibleUploadDestinations } from '@/modules/admin/lib/admin-workspace';
-import { requireSession } from '@/lib/auth/require-session';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Central de Controle · Administração VL6' };
@@ -23,8 +21,7 @@ export default async function AdminDashboardPage({
     from = undefined;
     to = undefined;
   }
-  const [data, session] = await Promise.all([loadDashboardOverview(from, to), requireSession()]);
-  const canUpload = visibleUploadDestinations(session.authContext, session.role).length > 0;
+  const data = await loadDashboardOverview(from, to);
   return (
     <div className="space-y-6">
       {warning && (
@@ -32,11 +29,7 @@ export default async function AdminDashboardPage({
           {warning}
         </p>
       )}
-      <AdminControlCenter
-        key={`${data.from}:${data.to}:${data.updatedAt}`}
-        data={data}
-        canUpload={canUpload}
-      />
+      <AdminControlCenter key={`${data.from}:${data.to}:${data.updatedAt}`} data={data} />
     </div>
   );
 }

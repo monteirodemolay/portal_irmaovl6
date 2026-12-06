@@ -1,0 +1,114 @@
+import type { PermissionKey } from '@vl6/shared';
+
+/**
+ * Tipos de publicação oferecidos em "Nova publicação". Cada tipo aponta para a
+ * porta de criação que já grava na origem (nada é copiado) e explica, em
+ * linguagem simples, onde aparece no Portal e o que é preciso para valer para
+ * os Irmãos. A permissão é a mesma exigida pela própria tela de destino; aqui
+ * ela só decide o que mostrar.
+ */
+export interface PublishType {
+  key: string;
+  title: string;
+  /** Ação do botão. */
+  cta: string;
+  href: string;
+  /** O que é, em uma frase. */
+  what: string;
+  /** Onde os Irmãos veem. */
+  appearsIn: string;
+  /** O que faz valer para os Irmãos. */
+  howPublishes: string;
+  permission: PermissionKey;
+  /** Tipos principais aparecem em destaque; os demais em "Outros conteúdos". */
+  primary: boolean;
+}
+
+export const PUBLISH_TYPES: PublishType[] = [
+  {
+    key: 'acontecimento',
+    title: 'Sessão ou evento',
+    cta: 'Registrar acontecimento',
+    href: '/admin/publicacoes/novo',
+    what: 'O fato com data e local. É o ponto de partida: aviso, notícia, fotos e artes se ligam a ele.',
+    appearsIn: 'Agenda, Início (próxima sessão e próximo evento) e linha do tempo do Acervo.',
+    howPublishes:
+      'Vale para quem tem acesso assim que você salva. Escolha o nível de acesso ao cadastrar.',
+    permission: 'event:create',
+    primary: true,
+  },
+  {
+    key: 'aviso',
+    title: 'Aviso',
+    cta: 'Novo aviso',
+    href: '/admin/conteudo/avisos/novo',
+    what: 'Recado curto para os Irmãos, com prioridade e prazo.',
+    appearsIn: 'Notificações e Início.',
+    howPublishes:
+      'Salve como rascunho e use Publicar. Pode ter data de expiração e notificar os Irmãos.',
+    permission: 'announcement:create',
+    primary: true,
+  },
+  {
+    key: 'noticia',
+    title: 'Notícia',
+    cta: 'Nova notícia',
+    href: '/admin/conteudo/noticias/nova',
+    what: 'Matéria com texto, capa e categoria. Pode ser destaque do Portal.',
+    appearsIn: 'Notícias e Início (destaques).',
+    howPublishes: 'Salve como rascunho e use Publicar. A data de publicação aparece na matéria.',
+    permission: 'news:create',
+    primary: true,
+  },
+  {
+    key: 'fotos',
+    title: 'Fotos, vídeos e documentos de um acontecimento',
+    cta: 'Enviar para o Acervo',
+    href: '/admin/acervo/publicar',
+    what: 'Assistente em 4 passos: escolher o acontecimento, enviar, organizar e publicar.',
+    appearsIn: 'Acervo, Galeria e Ficha do acontecimento.',
+    howPublishes: 'Começa como rascunho. O último passo do assistente publica.',
+    permission: 'archiveItem:create',
+    primary: true,
+  },
+  {
+    key: 'documento',
+    title: 'Documento da Loja',
+    cta: 'Enviar documento',
+    href: '/admin/acervo/arquivos/novo',
+    what: 'Estatuto, regimento, formulários: o que não pertence a um acontecimento.',
+    appearsIn: 'Documentos e Downloads.',
+    howPublishes: 'Vale para quem tem acesso assim que você salva.',
+    permission: 'file:create',
+    primary: false,
+  },
+  {
+    key: 'frase',
+    title: 'Frase',
+    cta: 'Nova frase',
+    href: '/admin/conteudo/frases/nova',
+    what: 'Frase inspiradora do Início.',
+    appearsIn: 'Início (frase do dia).',
+    howPublishes: 'Fica no ar enquanto estiver marcada como ativa.',
+    permission: 'quote:create',
+    primary: false,
+  },
+  {
+    key: 'link',
+    title: 'Link útil',
+    cta: 'Novo link',
+    href: '/admin/conteudo/links/novo',
+    what: 'Endereço externo que os Irmãos costumam usar.',
+    appearsIn: 'Links úteis.',
+    howPublishes: 'Vale para quem tem acesso assim que você salva.',
+    permission: 'link:create',
+    primary: false,
+  },
+];
+
+/** Tipos que o perfil pode abrir, na ordem do catálogo. */
+export function visiblePublishTypes(
+  allowed: (permission: PermissionKey) => boolean,
+): PublishType[] {
+  return PUBLISH_TYPES.filter((type) => allowed(type.permission));
+}

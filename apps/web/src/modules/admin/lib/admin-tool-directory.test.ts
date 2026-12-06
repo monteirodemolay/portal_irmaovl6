@@ -94,7 +94,7 @@ describe('Central de Administração: nenhuma tela sem entrada', () => {
   });
 
   it('cada área com casca própria tem ao menos uma aba', () => {
-    for (const area of ['acontecimentos', 'pessoas', 'acervo', 'sistema'] as const) {
+    for (const area of ['publicar', 'pessoas', 'acervo', 'portal', 'sistema'] as const) {
       expect(ADMIN_TOOLS.some((tool) => tool.area === area && tool.tab)).toBe(true);
     }
   });
