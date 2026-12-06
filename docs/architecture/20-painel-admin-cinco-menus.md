@@ -37,6 +37,10 @@ As listas de Avisos, Notícias, Frases, Links e Publicações usam o mesmo vocab
 
 A Central mostra, na fila "O que precisa de atenção", as notícias e os avisos em rascunho aguardando publicação, com link para a lista. Nas listas de Avisos e Notícias há uma barra para marcar vários rascunhos e **publicar os marcados** de uma vez, usando para cada item a mesma ação do botão Publicar (mesma permissão, mesma regra de notificação e mesma reconciliação com o Acervo). Aviso sem a escolha de notificar os Irmãos não entra no lote e a mensagem explica; essa escolha continua sendo pessoal, item a item. Limite de 50 por vez.
 
+## Ficha do acontecimento como painel de publicação (Etapa 4)
+
+No alto da ficha (`/admin/publicacoes/[eventId]`) há o painel **Situação de publicação**: lista as notícias e os avisos do acontecimento com Rascunho, Publicado ou Encerrado e o botão Publicar ou Retirar do Portal em cada linha. Com mais de um rascunho publicável aparece **Publicar todos os rascunhos**. Os botões usam `setWorkspacePublicationAction`, a mesma ação do botão dentro de cada editor, então permissões, notificações e a reconciliação com o Acervo são as mesmas. Aviso sem a escolha de notificar os Irmãos mostra "Definir notificação" e fica fora do lote.
+
 ## Cobertura
 
 A planilha "Cobertura do painel VL6" lista as 104 rotas e o menu de cada uma. O teste `admin-tool-directory.test.ts` continua impedindo rota sem registro, e `publish-types.test.ts` garante que todo tipo de publicação aponta para uma tela registrada.
