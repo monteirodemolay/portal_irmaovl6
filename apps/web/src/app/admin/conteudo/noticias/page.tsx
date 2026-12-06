@@ -4,6 +4,8 @@ import type { News } from '@vl6/domain';
 import { Badge, Button, DataTable, EmptyState, Pagination, type DataTableColumn } from '@vl6/ui';
 import { PublicationStatusBadge } from '@/components/admin/publication-status-badge';
 import { activeStateOf, publicationStateOf } from '@/modules/admin/lib/publication-status';
+import { BulkPublishForm } from '@/components/admin/bulk-publish-form';
+import { bulkPublishNewsAction } from '@/modules/content/actions/bulk-publish-actions';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import {
   deleteNewsAction,
@@ -82,7 +84,23 @@ export default async function NewsPage({
 
   const page = await container.useCases.listAllNews.execute(session.authContext, { limit: 100 });
 
+  const draftCount = page.items.filter((n) => !n.publicado).length;
   const columns: DataTableColumn<News>[] = [
+    {
+      key: 'marcar',
+      header: '',
+      cell: (n) =>
+        n.publicado ? null : (
+          <input
+            type="checkbox"
+            name="ids"
+            value={n.id}
+            form="publicar-noticias"
+            className="h-4 w-4"
+            aria-label={`Marcar "${n.titulo}" para publicar`}
+          />
+        ),
+    },
     {
       key: 'titulo',
       header: 'Título',
@@ -166,6 +184,13 @@ export default async function NewsPage({
       </div>
 
       <ConcludedTabNav basePath={BASE_PATH} aba="principal" />
+
+      <BulkPublishForm
+        formId="publicar-noticias"
+        action={bulkPublishNewsAction}
+        draftCount={draftCount}
+        noun="notícias"
+      />
 
       <DataTable
         columns={columns}

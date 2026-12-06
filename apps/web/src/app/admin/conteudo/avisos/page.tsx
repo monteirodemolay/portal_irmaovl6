@@ -4,6 +4,11 @@ import type { Announcement } from '@vl6/domain';
 import { Badge, Button, DataTable, EmptyState, Pagination, type DataTableColumn } from '@vl6/ui';
 import { PublicationStatusBadge } from '@/components/admin/publication-status-badge';
 import { activeStateOf, publicationStateOf } from '@/modules/admin/lib/publication-status';
+import { BulkPublishForm } from '@/components/admin/bulk-publish-form';
+import {
+  bulkPublishAnnouncementsAction,
+  bulkPublishNewsAction,
+} from '@/modules/content/actions/bulk-publish-actions';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import {
   deleteAnnouncementAction,
@@ -84,7 +89,25 @@ export default async function AnnouncementsPage({
     session.authContext,
   );
 
+  const draftsReady = announcements.filter(
+    (a) => !a.publicado && typeof a.notificarIrmaos === 'boolean',
+  );
   const columns: DataTableColumn<Announcement>[] = [
+    {
+      key: 'marcar',
+      header: '',
+      cell: (a) =>
+        !a.publicado && typeof a.notificarIrmaos === 'boolean' ? (
+          <input
+            type="checkbox"
+            name="ids"
+            value={a.id}
+            form="publicar-avisos"
+            className="h-4 w-4"
+            aria-label={`Marcar "${a.titulo}" para publicar`}
+          />
+        ) : null,
+    },
     {
       key: 'titulo',
       header: 'Título',
@@ -153,6 +176,13 @@ export default async function AnnouncementsPage({
       </div>
 
       <ConcludedTabNav basePath={BASE_PATH} aba="principal" />
+
+      <BulkPublishForm
+        formId="publicar-avisos"
+        action={bulkPublishAnnouncementsAction}
+        draftCount={draftsReady.length}
+        noun="avisos"
+      />
 
       <DataTable
         columns={columns}
