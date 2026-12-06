@@ -111,3 +111,14 @@ describe('Central de Administração: nenhuma tela sem entrada', () => {
     expect(staticRoutes.some((route) => /importar/.test(route))).toBe(false);
   });
 });
+
+describe('abas enxutas', () => {
+  it('cada área tem no máximo 5 abas e nenhuma aba é só porta de entrada', () => {
+    const counts = new Map<string, number>();
+    for (const tool of ADMIN_TOOLS) {
+      if (tool.entry) expect(tool.tab, tool.href).toBeFalsy();
+      if (tool.tab) counts.set(tool.area, (counts.get(tool.area) ?? 0) + 1);
+    }
+    for (const [area, total] of counts) expect(total, area).toBeLessThanOrEqual(5);
+  });
+});

@@ -61,7 +61,7 @@ export function buildAreaNavigation(
     title: ADMIN_AREAS[area].title,
     description: ADMIN_AREAS[area].description,
     tabs: tools.filter((tool) => tool.tab).map(toLink),
-    more: tools.filter((tool) => !tool.tab && tool.tier === 'rotina').map(toLink),
+    more: tools.filter((tool) => !tool.tab && !tool.entry && tool.tier === 'rotina').map(toLink),
     advancedCount: tools.filter((tool) => tool.tier === 'avancado' && !tool.tab).length,
   };
 }

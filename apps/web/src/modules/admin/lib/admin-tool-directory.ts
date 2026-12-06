@@ -34,6 +34,8 @@ export interface AdminTool {
   tier: AdminToolTier;
   /** Aparece como aba na casca da área (na ordem deste arquivo). */
   tab?: boolean;
+  /** Só porta de entrada (a tela "Nova publicação" já a oferece): nem aba nem "Mais". Segue na busca. */
+  entry?: boolean;
   /** Aba só fica ativa na URL exata (para não "engolir" as subrotas). */
   exact?: boolean;
   description?: string;
@@ -112,8 +114,8 @@ export const ADMIN_TOOLS: AdminTool[] = [
     ],
     area: 'publicar',
     tier: 'rotina',
-    tab: true,
     exact: true,
+    entry: true,
   },
   {
     href: '/admin/publicacoes',
@@ -135,8 +137,8 @@ export const ADMIN_TOOLS: AdminTool[] = [
     permissions: ['event:create'],
     area: 'publicar',
     tier: 'rotina',
-    tab: true,
     exact: true,
+    entry: true,
   },
   {
     href: '/admin/conteudo/agenda',
@@ -264,7 +266,6 @@ export const ADMIN_TOOLS: AdminTool[] = [
     permissions: ['paramasonicEntity:read'],
     area: 'pessoas',
     tier: 'rotina',
-    tab: true,
   },
   {
     href: '/admin/pessoas/loja',
@@ -294,7 +295,6 @@ export const ADMIN_TOOLS: AdminTool[] = [
     permissions: ['memberCentral:manage'],
     area: 'pessoas',
     tier: 'rotina',
-    tab: true,
   },
   {
     href: '/admin/pessoas/usuarios',
@@ -314,7 +314,6 @@ export const ADMIN_TOOLS: AdminTool[] = [
     permissions: ['role:read'],
     area: 'pessoas',
     tier: 'rotina',
-    tab: true,
   },
   {
     href: '/admin/pessoas/irmaos/relatorio',
@@ -375,7 +374,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     permissions: ['archiveItem:create'],
     area: 'acervo',
     tier: 'rotina',
-    tab: true,
+    entry: true,
   },
   {
     href: '/admin/acervo/biblioteca',
@@ -405,7 +404,6 @@ export const ADMIN_TOOLS: AdminTool[] = [
     permissions: ['archiveCollection:read'],
     area: 'acervo',
     tier: 'rotina',
-    tab: true,
   },
   {
     href: '/admin/acervo/exposicoes',
@@ -415,7 +413,6 @@ export const ADMIN_TOOLS: AdminTool[] = [
     permissions: ['archiveExhibition:read'],
     area: 'acervo',
     tier: 'rotina',
-    tab: true,
   },
   {
     href: '/admin/acervo/contribuicoes',
@@ -425,7 +422,6 @@ export const ADMIN_TOOLS: AdminTool[] = [
     permissions: ['archiveContribution:manage'],
     area: 'acervo',
     tier: 'rotina',
-    tab: true,
   },
   {
     href: '/admin/acervo/relacoes',
