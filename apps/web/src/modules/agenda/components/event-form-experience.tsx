@@ -105,6 +105,11 @@ export function EventFormExperience({
       const box = form.querySelector<HTMLInputElement>('input[name="exigeConfirmacaoPresenca"]');
       if (box && !box.checked) box.click();
     }
+    // Os campos de traje, chegada e capacidade ficam em "Mais opções": abre o
+    // bloco para o Irmão ver o que foi preenchido.
+    if (d.traje || d.chegadaSugerida || d.capacidadeMaxima) {
+      form.querySelector('details[data-mais-opcoes]')?.setAttribute('open', '');
+    }
     setApplied(found.source.id);
   }
 

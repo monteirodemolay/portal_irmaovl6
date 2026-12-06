@@ -164,63 +164,68 @@ export function NewMemberForm({
         </div>
       </section>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="font-display text-lg font-semibold">Endereço</h2>
-        <div className="grid grid-cols-3 gap-4">
-          <FormField
-            label="CEP"
-            htmlFor="cep"
-            description={cepLoading ? 'Consultando…' : (cepError ?? undefined)}
-          >
-            <Input
-              id="cep"
-              name="cep"
-              value={cep}
-              onChange={(event) => setCep(event.target.value)}
-              onBlur={handleCepBlur}
-            />
-          </FormField>
-          <FormField label="Logradouro" htmlFor="logradouro">
-            <Input
-              id="logradouro"
-              name="logradouro"
-              value={logradouro}
-              onChange={(event) => setLogradouro(event.target.value)}
-            />
-          </FormField>
-          <FormField label="Número" htmlFor="enderecoNumero">
-            <Input id="enderecoNumero" name="enderecoNumero" />
-          </FormField>
-          <FormField label="Bairro" htmlFor="bairro">
-            <Input
-              id="bairro"
-              name="bairro"
-              value={bairro}
-              onChange={(event) => setBairro(event.target.value)}
-            />
-          </FormField>
-          <FormField label="Cidade" htmlFor="cidade">
-            <Input
-              id="cidade"
-              name="cidade"
-              value={cidade}
-              onChange={(event) => setCidade(event.target.value)}
-            />
-          </FormField>
-          <FormField label="Estado" htmlFor="estado">
-            <Input
-              id="estado"
-              name="estado"
-              maxLength={2}
-              value={estado}
-              onChange={(event) => setEstado(event.target.value)}
-            />
-          </FormField>
-          <FormField label="País" htmlFor="pais">
-            <Input id="pais" name="pais" defaultValue="Brasil" />
-          </FormField>
+      <details className="border-border rounded-xl border p-4">
+        <summary className="cursor-pointer text-lg font-semibold">
+          Endereço
+          <span className="text-muted ml-2 text-xs font-normal">opcional</span>
+        </summary>
+        <div className="mt-4 flex flex-col gap-4">
+          <div className="grid grid-cols-3 gap-4">
+            <FormField
+              label="CEP"
+              htmlFor="cep"
+              description={cepLoading ? 'Consultando…' : (cepError ?? undefined)}
+            >
+              <Input
+                id="cep"
+                name="cep"
+                value={cep}
+                onChange={(event) => setCep(event.target.value)}
+                onBlur={handleCepBlur}
+              />
+            </FormField>
+            <FormField label="Logradouro" htmlFor="logradouro">
+              <Input
+                id="logradouro"
+                name="logradouro"
+                value={logradouro}
+                onChange={(event) => setLogradouro(event.target.value)}
+              />
+            </FormField>
+            <FormField label="Número" htmlFor="enderecoNumero">
+              <Input id="enderecoNumero" name="enderecoNumero" />
+            </FormField>
+            <FormField label="Bairro" htmlFor="bairro">
+              <Input
+                id="bairro"
+                name="bairro"
+                value={bairro}
+                onChange={(event) => setBairro(event.target.value)}
+              />
+            </FormField>
+            <FormField label="Cidade" htmlFor="cidade">
+              <Input
+                id="cidade"
+                name="cidade"
+                value={cidade}
+                onChange={(event) => setCidade(event.target.value)}
+              />
+            </FormField>
+            <FormField label="Estado" htmlFor="estado">
+              <Input
+                id="estado"
+                name="estado"
+                maxLength={2}
+                value={estado}
+                onChange={(event) => setEstado(event.target.value)}
+              />
+            </FormField>
+            <FormField label="País" htmlFor="pais">
+              <Input id="pais" name="pais" defaultValue="Brasil" />
+            </FormField>
+          </div>
         </div>
-      </section>
+      </details>
 
       <section className="flex flex-col gap-4">
         <div>
@@ -263,80 +268,87 @@ export function NewMemberForm({
         </div>
       </section>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="font-display text-lg font-semibold">Perfil</h2>
-        <div className="grid grid-cols-2 gap-4">
-          <FormField label="Profissão" htmlFor="profissao">
-            <Select
-              id="profissao"
-              name="profissao"
-              value={profissaoSelect}
-              onChange={(event) => setProfissaoSelect(event.target.value)}
-            >
-              <option value="">Selecione</option>
-              {professionOptions.map((profissao) => (
-                <option key={profissao} value={profissao}>
-                  {profissao}
-                </option>
-              ))}
-              <option value={OTHER_PROFESSION_VALUE}>Outra</option>
-            </Select>
-          </FormField>
-          {profissaoSelect === OTHER_PROFESSION_VALUE && (
-            <FormField label="Qual profissão?" htmlFor="profissaoOutra">
-              <Input id="profissaoOutra" name="profissaoOutra" />
+      <details className="border-border rounded-xl border p-4">
+        <summary className="cursor-pointer text-lg font-semibold">
+          Perfil
+          <span className="text-muted ml-2 text-xs font-normal">
+            profissão, redes sociais, biografia e observações (opcional)
+          </span>
+        </summary>
+        <div className="mt-4 flex flex-col gap-4">
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label="Profissão" htmlFor="profissao">
+              <Select
+                id="profissao"
+                name="profissao"
+                value={profissaoSelect}
+                onChange={(event) => setProfissaoSelect(event.target.value)}
+              >
+                <option value="">Selecione</option>
+                {professionOptions.map((profissao) => (
+                  <option key={profissao} value={profissao}>
+                    {profissao}
+                  </option>
+                ))}
+                <option value={OTHER_PROFESSION_VALUE}>Outra</option>
+              </Select>
             </FormField>
-          )}
-          <FormField label="Empresa" htmlFor="empresa">
-            <Input id="empresa" name="empresa" list="empresas-cadastradas" />
-            <datalist id="empresas-cadastradas">
-              {customCompanies.map((company) => (
-                <option key={company} value={company} />
-              ))}
-            </datalist>
-          </FormField>
-          <FormField label="Estado civil" htmlFor="estadoCivil">
-            <Select
-              id="estadoCivil"
-              name="estadoCivil"
-              value={estadoCivil}
-              onChange={(event) => setEstadoCivil(event.target.value as MaritalStatus)}
-            >
-              <option value="">Selecione</option>
-              {MARITAL_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {MARITAL_STATUS_LABELS[status]}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-          {maritalStatusHasSpouse(estadoCivil || null) && (
-            <>
-              <FormField label="Nome da cônjuge" htmlFor="conjugeNome">
-                <Input id="conjugeNome" name="conjugeNome" />
+            {profissaoSelect === OTHER_PROFESSION_VALUE && (
+              <FormField label="Qual profissão?" htmlFor="profissaoOutra">
+                <Input id="profissaoOutra" name="profissaoOutra" />
               </FormField>
-              <FormField label="Data de nascimento da cônjuge" htmlFor="conjugeDataNascimento">
-                <Input id="conjugeDataNascimento" name="conjugeDataNascimento" type="date" />
-              </FormField>
-            </>
-          )}
-          <FormField label="Instagram" htmlFor="instagram">
-            <Input id="instagram" name="instagram" />
+            )}
+            <FormField label="Empresa" htmlFor="empresa">
+              <Input id="empresa" name="empresa" list="empresas-cadastradas" />
+              <datalist id="empresas-cadastradas">
+                {customCompanies.map((company) => (
+                  <option key={company} value={company} />
+                ))}
+              </datalist>
+            </FormField>
+            <FormField label="Estado civil" htmlFor="estadoCivil">
+              <Select
+                id="estadoCivil"
+                name="estadoCivil"
+                value={estadoCivil}
+                onChange={(event) => setEstadoCivil(event.target.value as MaritalStatus)}
+              >
+                <option value="">Selecione</option>
+                {MARITAL_STATUSES.map((status) => (
+                  <option key={status} value={status}>
+                    {MARITAL_STATUS_LABELS[status]}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+            {maritalStatusHasSpouse(estadoCivil || null) && (
+              <>
+                <FormField label="Nome da cônjuge" htmlFor="conjugeNome">
+                  <Input id="conjugeNome" name="conjugeNome" />
+                </FormField>
+                <FormField label="Data de nascimento da cônjuge" htmlFor="conjugeDataNascimento">
+                  <Input id="conjugeDataNascimento" name="conjugeDataNascimento" type="date" />
+                </FormField>
+              </>
+            )}
+            <FormField label="Instagram" htmlFor="instagram">
+              <Input id="instagram" name="instagram" />
+            </FormField>
+            <FormField label="Facebook" htmlFor="facebook">
+              <Input id="facebook" name="facebook" />
+            </FormField>
+            <FormField label="LinkedIn" htmlFor="linkedin">
+              <Input id="linkedin" name="linkedin" />
+            </FormField>
+          </div>
+          <FormField label="Biografia" htmlFor="biografia">
+            <Textarea id="biografia" name="biografia" />
           </FormField>
-          <FormField label="Facebook" htmlFor="facebook">
-            <Input id="facebook" name="facebook" />
-          </FormField>
-          <FormField label="LinkedIn" htmlFor="linkedin">
-            <Input id="linkedin" name="linkedin" />
+          <FormField label="Observações" htmlFor="observacoes">
+            <Textarea id="observacoes" name="observacoes" />
           </FormField>
         </div>
-        <FormField label="Biografia" htmlFor="biografia">
-          <Textarea id="biografia" name="biografia" />
-        </FormField>
-        <FormField label="Observações" htmlFor="observacoes">
-          <Textarea id="observacoes" name="observacoes" />
-        </FormField>
-      </section>
+      </details>
 
       {roles.length > 0 && (
         <section className="border-border flex flex-col gap-4 rounded-lg border p-4">
