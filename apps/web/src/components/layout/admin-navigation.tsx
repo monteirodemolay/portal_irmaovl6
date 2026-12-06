@@ -1,10 +1,11 @@
 import type { PermissionKey } from '@vl6/shared';
 import { hasPermission, type AuthContext, type Role } from '@vl6/domain';
 import { Compass, Globe, LayoutDashboard, Megaphone, Plus, Users, Wrench } from '@vl6/ui';
-import { buildAdvancedGroups } from '@/modules/admin/lib/admin-workspace';
+import { buildAdvancedGroups, buildAreaNavigation } from '@/modules/admin/lib/admin-workspace';
+import type { AdminWorkspaceArea } from '@/modules/admin/lib/admin-tool-directory';
 import { PUBLISH_TYPES } from '@/modules/admin/lib/publish-types';
 import { isAdminPathAllowed, isAdminTier } from '@/lib/auth/is-admin-tier';
-import type { AppShellNavSection } from './app-shell';
+import type { AppShellNavSection, AppShellSubItem } from './app-shell';
 
 /**
  * Menu do painel: cinco entradas fixas (Publicar, Irmãos, Acervo, Portal, Sistema)
@@ -19,6 +20,7 @@ export function buildAdminNavSections(ctx: AuthContext, role: Role | null): AppS
     { href: '/admin', label: 'Início', icon: LayoutDashboard, allowed: true },
     {
       href: '/admin/publicacoes',
+      area: 'publicar' as AdminWorkspaceArea,
       label: 'Publicar',
       icon: Megaphone,
       activePaths: [
@@ -37,6 +39,7 @@ export function buildAdminNavSections(ctx: AuthContext, role: Role | null): AppS
     },
     {
       href: '/admin/pessoas',
+      area: 'pessoas' as AdminWorkspaceArea,
       label: 'Irmãos',
       icon: Users,
       allowed: any([
@@ -51,6 +54,7 @@ export function buildAdminNavSections(ctx: AuthContext, role: Role | null): AppS
     },
     {
       href: '/admin/acervo',
+      area: 'acervo' as AdminWorkspaceArea,
       label: 'Acervo',
       icon: Compass,
       activePaths: ['/admin/conhecimento'],
@@ -66,12 +70,26 @@ export function buildAdminNavSections(ctx: AuthContext, role: Role | null): AppS
     },
     {
       href: '/admin/conteudo/frases',
+      area: 'portal' as AdminWorkspaceArea,
       label: 'Portal',
       icon: Globe,
       activePaths: ['/admin/conteudo/links', '/admin/comunicacao/modelos', '/admin/cripta'],
       allowed: any(['quote:read', 'link:read', 'communication:manage', 'tenant:manage']),
     },
   ];
+  /** Telas da área no menu: abas de rotina em destaque, o resto em "Mais". */
+  const subItems = (area: AdminWorkspaceArea): AppShellSubItem[] => {
+    const nav = buildAreaNavigation(area, ctx, role);
+    return [
+      ...nav.tabs.map((link) => ({ href: link.href, label: link.label, exact: link.exact })),
+      ...nav.more.map((link) => ({
+        href: link.href,
+        label: link.label,
+        exact: link.exact,
+        secondary: true,
+      })),
+    ];
+  };
   const hasAdvanced = buildAdvancedGroups(ctx, role).length > 0;
   const sections: AppShellNavSection[] = [];
   if (canPublishSomething)
@@ -91,23 +109,28 @@ export function buildAdminNavSections(ctx: AuthContext, role: Role | null): AppS
   sections.push({
     items: areas
       .filter((a) => a.allowed && isAdminPathAllowed(role, a.href))
-      .map((a) => ({
-        href: a.href,
-        activePaths: a.activePaths,
-        content: (
-          <>
-            <a.icon size={18} strokeWidth={1.75} />
-            <span className="flex-1">{a.label}</span>
-          </>
-        ),
-      })),
+      .map((a) => {
+        const children = a.area ? subItems(a.area) : undefined;
+        return {
+          href: a.href,
+          children,
+          activePaths: [...(a.activePaths ?? []), ...(children?.map((child) => child.href) ?? [])],
+          content: (
+            <>
+              <a.icon size={18} strokeWidth={1.75} />
+              <span className="flex-1">{a.label}</span>
+            </>
+          ),
+        };
+      }),
   });
   if (hasAdvanced)
     sections.push({
       items: [
         {
           href: '/admin/avancado',
-          activePaths: ['/admin/configuracoes'],
+          children: subItems('sistema'),
+          activePaths: ['/admin/configuracoes', ...subItems('sistema').map((child) => child.href)],
           content: (
             <>
               <Wrench size={18} strokeWidth={1.75} />
