@@ -56,3 +56,19 @@ A Administração está alinhada ao que o Portal apresenta? Dá para navegar, in
 ## Termos e Privacidade
 
 Esta alteração não coleta dado novo, não envia dado a terceiros e não muda quem acessa dado pessoal: a busca devolve nome e situação de Irmãos apenas a quem já tem `member:read` e acesso a `/admin/pessoas/irmaos`; a tela de Honrarias mostra a quem tem `honor:read` os mesmos dados que a Galeria de Honra já exibe a esse perfil; o preenchimento automático e o rascunho do aviso só reaproveitam dados de acontecimentos (não pessoais). `docs/legal/` não precisou de atualização e não exige novo aceite.
+
+## Quarta etapa: simplificação da Central e do cadastro de acontecimento (06/12/2026)
+
+Objetivo: tornar a Administração utilizável por quem não é técnico (Venerável, diretoria) sem remover nenhuma função.
+
+- **Central de Controle (`/admin`)**: topo reduzido a título, contador de pendências, **barra de busca** (abre a janela Ctrl+K pelo evento `vl6:open-admin-search`) e **quatro tarefas** em linguagem comum: Registrar sessão ou evento, Publicar aviso ou notícia, Cadastrar ou atualizar Irmão, Enviar fotos, vídeos ou documentos. Cada botão só aparece se o perfil pode usar a tela de destino (`data.tools`; envio por `visibleUploadDestinations`). Pendências e próximos acontecimentos continuam à vista.
+- **Blocos recolhidos** (HTML `<details>`, fechados por padrão): "Panorama e indicadores" (panorama, "O que o Portal mostra", áreas), "Atividade e relatórios" (auditoria, PDF/CSV) e "Todas as ferramentas" (diretório e avançadas). O conteúdo é o mesmo de antes, só fora do caminho.
+- **Cadastro de acontecimento**: título, descrição, local, início, fim e "Exigir confirmação de presença" ficam à vista. Capa, capacidade, traje, chegada, observações e arquivos relacionados foram para **Mais opções**, que já abre ao editar um acontecimento que tenha algum desses dados e abre sozinho quando o preenchimento automático usa traje, chegada ou capacidade. Nenhum campo foi removido ou renomeado; só campos opcionais foram movidos (os obrigatórios continuam visíveis, para o navegador poder avisar).
+- **Cadastro de notícia**: título, categoria e conteúdo (obrigatórios) ficam à vista; subtítulo, slug, URL da capa, destaques e data de publicação foram para **Mais opções**, que abre sozinho ao editar matéria que já usa algum deles.
+- **Cadastro de Irmão**: Identificação e Dados maçônicos (onde está o Grau, obrigatório) seguem à vista; **Endereço** e **Perfil** (todos opcionais) viraram blocos recolhíveis. Acesso ao Portal não mudou.
+- Não alterado, por já estar coerente: Início dos membros e menu (as listas de sessões e eventos já excluem o item em destaque; "Notificações" abre a "Central de Notificações").
+- Código sem uso identificado: `AdminStartCenter` e `DashboardOverview` (este ainda é coberto por teste). Mantidos; remover em PR próprio.
+
+### Termos e Privacidade
+
+Sem dado novo, sem terceiro novo e sem mudança de quem acessa dado pessoal: só reorganização visual e de ordem de campos. `docs/legal/` não precisou de atualização e não exige novo aceite.

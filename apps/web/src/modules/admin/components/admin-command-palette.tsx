@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, Search } from '@vl6/ui';
 import {
   MIN_RECORD_QUERY,
+  OPEN_ADMIN_SEARCH_EVENT,
   searchLocal,
   type AdminSearchHit,
   type LocalSearchSource,
@@ -65,8 +66,17 @@ export function AdminCommandPalette({ tools }: { tools: PaletteTool[] }) {
         setOpen((value) => !value);
       }
     }
+    // Permite abrir a busca a partir de qualquer tela (ex.: barra de busca da
+    // Central de Controle) sem acoplar componentes.
+    function onOpenRequest() {
+      setOpen(true);
+    }
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener(OPEN_ADMIN_SEARCH_EVENT, onOpenRequest);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener(OPEN_ADMIN_SEARCH_EVENT, onOpenRequest);
+    };
   }, []);
 
   useEffect(() => {

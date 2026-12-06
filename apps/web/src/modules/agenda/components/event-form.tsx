@@ -76,6 +76,16 @@ export function EventForm({
   const action =
     workspaceAction ?? (event ? updateEventAction.bind(null, event.id) : createEventAction);
   const formId = useId();
+  // "Mais opções" já abre quando o acontecimento tem algum desses dados, para
+  // nada ficar escondido de quem edita.
+  const hasOptionalValues = Boolean(
+    event?.capaUrl ||
+    event?.capacidadeMaxima ||
+    event?.traje ||
+    event?.chegadaSugerida ||
+    event?.observacoes ||
+    initialAttachments.length > 0,
+  );
   const [state, formAction] = useActionState<AgendaActionState, FormData>(action, EMPTY_STATE);
 
   const [tipo, setTipo] = useState(event?.tipo ?? initialType ?? '');
@@ -416,14 +426,6 @@ export function EventForm({
         />
       </FormField>
       <FormField
-        label="Imagem de capa (opcional)"
-        htmlFor={`${formId}-capaImagem`}
-        description='Formato quadrado (1:1), estilo Instagram — aparece revezando em "Eventos da Loja" no Início. Sem capa, o Evento continua exibido com as informações em texto sobre um fundo em degradê.'
-      >
-        <input type="hidden" name="capaUrlExterna" value={capaUrlExterna ?? ''} />
-        <EventCoverField capaUrl={event?.capaUrl} importedPreviewUrl={capaUrlExterna} />
-      </FormField>
-      <FormField
         label={isRecesso ? 'Referência/local (opcional)' : 'Local'}
         htmlFor={`${formId}-local`}
         description={
@@ -468,19 +470,6 @@ export function EventForm({
           defaultValue={event ? toDatetimeLocalValue(event.dataFim) : undefined}
         />
       </FormField>
-      <FormField
-        label="Capacidade máxima (opcional)"
-        htmlFor={`${formId}-capacidadeMaxima`}
-        description="Confirmações além do limite entram em lista de espera automaticamente."
-      >
-        <Input
-          id={`${formId}-capacidadeMaxima`}
-          name="capacidadeMaxima"
-          type="number"
-          min={1}
-          defaultValue={event?.capacidadeMaxima ?? undefined}
-        />
-      </FormField>
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
@@ -491,47 +480,82 @@ export function EventForm({
         Exigir confirmação de presença
       </label>
 
-      <FormField
-        label="Traje (opcional)"
-        htmlFor={`${formId}-traje`}
-        description='Ex.: "Social completo (terno escuro)".'
+      <details
+        data-mais-opcoes
+        open={hasOptionalValues}
+        className="border-border rounded-xl border p-4"
       >
-        <Input id={`${formId}-traje`} name="traje" defaultValue={event?.traje ?? ''} />
-      </FormField>
-      <FormField
-        label="Chegada sugerida (opcional)"
-        htmlFor={`${formId}-chegadaSugerida`}
-        description='Ex.: "19:30, para preparação".'
-      >
-        <Input
-          id={`${formId}-chegadaSugerida`}
-          name="chegadaSugerida"
-          defaultValue={event?.chegadaSugerida ?? ''}
-        />
-      </FormField>
-      <FormField label="Observações (opcional)" htmlFor={`${formId}-observacoes`}>
-        <Textarea
-          id={`${formId}-observacoes`}
-          name="observacoes"
-          rows={2}
-          defaultValue={event?.observacoes ?? ''}
-        />
-      </FormField>
+        <summary className="cursor-pointer text-sm font-semibold">
+          Mais opções
+          <span className="text-muted ml-2 text-xs font-normal">
+            capa, capacidade, traje, chegada, observações e arquivos
+          </span>
+        </summary>
+        <div className="mt-4 space-y-4">
+          <FormField
+            label="Imagem de capa (opcional)"
+            htmlFor={`${formId}-capaImagem`}
+            description='Formato quadrado (1:1), estilo Instagram — aparece revezando em "Eventos da Loja" no Início. Sem capa, o Evento continua exibido com as informações em texto sobre um fundo em degradê.'
+          >
+            <input type="hidden" name="capaUrlExterna" value={capaUrlExterna ?? ''} />
+            <EventCoverField capaUrl={event?.capaUrl} importedPreviewUrl={capaUrlExterna} />
+          </FormField>
+          <FormField
+            label="Capacidade máxima (opcional)"
+            htmlFor={`${formId}-capacidadeMaxima`}
+            description="Confirmações além do limite entram em lista de espera automaticamente."
+          >
+            <Input
+              id={`${formId}-capacidadeMaxima`}
+              name="capacidadeMaxima"
+              type="number"
+              min={1}
+              defaultValue={event?.capacidadeMaxima ?? undefined}
+            />
+          </FormField>
+          <FormField
+            label="Traje (opcional)"
+            htmlFor={`${formId}-traje`}
+            description='Ex.: "Social completo (terno escuro)".'
+          >
+            <Input id={`${formId}-traje`} name="traje" defaultValue={event?.traje ?? ''} />
+          </FormField>
+          <FormField
+            label="Chegada sugerida (opcional)"
+            htmlFor={`${formId}-chegadaSugerida`}
+            description='Ex.: "19:30, para preparação".'
+          >
+            <Input
+              id={`${formId}-chegadaSugerida`}
+              name="chegadaSugerida"
+              defaultValue={event?.chegadaSugerida ?? ''}
+            />
+          </FormField>
+          <FormField label="Observações (opcional)" htmlFor={`${formId}-observacoes`}>
+            <Textarea
+              id={`${formId}-observacoes`}
+              name="observacoes"
+              rows={2}
+              defaultValue={event?.observacoes ?? ''}
+            />
+          </FormField>
 
-      <FormField
-        label="Arquivos relacionados (opcional)"
-        htmlFor={`${formId}-arquivosRelacionados-input`}
-        description="Aponta para itens já existentes no Acervo VL6 — não faz upload aqui."
-      >
-        <AgendaAttachmentPicker
-          initial={initialAttachments.map((item) => ({
-            compositeId: item.compositeId,
-            titulo: item.titulo,
-            kindLabel: item.kindLabel,
-            viewHref: item.viewHref,
-          }))}
-        />
-      </FormField>
+          <FormField
+            label="Arquivos relacionados (opcional)"
+            htmlFor={`${formId}-arquivosRelacionados-input`}
+            description="Aponta para itens já existentes no Acervo VL6 — não faz upload aqui."
+          >
+            <AgendaAttachmentPicker
+              initial={initialAttachments.map((item) => ({
+                compositeId: item.compositeId,
+                titulo: item.titulo,
+                kindLabel: item.kindLabel,
+                viewHref: item.viewHref,
+              }))}
+            />
+          </FormField>
+        </div>
+      </details>
 
       {state.success && (
         <p role="status" className="text-sm text-emerald-700">

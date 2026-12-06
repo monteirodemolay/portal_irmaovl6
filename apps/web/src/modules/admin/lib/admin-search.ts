@@ -18,6 +18,9 @@ export interface LocalSearchSource {
   keywords?: string[];
 }
 
+/** Evento de janela que pede a abertura da busca global da Administração. */
+export const OPEN_ADMIN_SEARCH_EVENT = 'vl6:open-admin-search';
+
 export const MIN_RECORD_QUERY = 2;
 
 /**

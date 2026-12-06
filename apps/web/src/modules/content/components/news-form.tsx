@@ -192,6 +192,10 @@ export function NewsForm({
   }
 
   const uploading = uploadingCount > 0;
+  // "Mais opções" abre sozinho ao editar uma matéria que já usa algum desses campos.
+  const hasOptionalNewsValues = Boolean(
+    news?.subtitulo || news?.slug || news?.destaque || news?.destaquePrincipal || coverUrl,
+  );
 
   return (
     <form action={formAction} className="flex max-w-4xl flex-col gap-4">
@@ -205,18 +209,6 @@ export function NewsForm({
         />
       </FormField>
 
-      <FormField label="Subtítulo" htmlFor={`${formId}-subtitulo`}>
-        <Input id={`${formId}-subtitulo`} name="subtitulo" defaultValue={news?.subtitulo ?? ''} />
-      </FormField>
-
-      <FormField
-        label="Slug"
-        htmlFor={`${formId}-slug`}
-        description="Deixe em branco para gerar a partir do título."
-      >
-        <Input id={`${formId}-slug`} name="slug" defaultValue={news?.slug ?? ''} />
-      </FormField>
-
       <FormField label="Categoria" htmlFor={`${formId}-categoria`}>
         <Input
           id={`${formId}-categoria`}
@@ -226,60 +218,86 @@ export function NewsForm({
         />
       </FormField>
 
-      <FormField label="URL da imagem de capa" htmlFor={`${formId}-imagemCapaUrl`}>
-        <Input
-          id={`${formId}-imagemCapaUrl`}
-          name="imagemCapaUrl"
-          value={coverUrl}
-          onChange={(event) => setCoverUrl(event.target.value)}
-        />
-      </FormField>
-
-      <div className="border-border bg-surface grid gap-3 rounded-lg border p-4 sm:grid-cols-2">
-        <label className="flex cursor-pointer items-start gap-3 text-sm">
-          <input
-            type="checkbox"
-            name="destaque"
-            defaultChecked={Boolean(news?.destaque)}
-            className="mt-0.5 h-4 w-4"
-          />
-          <span>
-            <strong className="block">Destaque</strong>
-            <span className="text-muted text-xs">
-              Exibe a matéria entre os destaques editoriais do Portal.
-            </span>
+      <details open={hasOptionalNewsValues} className="border-border rounded-xl border p-4">
+        <summary className="cursor-pointer text-sm font-semibold">
+          Mais opções
+          <span className="text-muted ml-2 text-xs font-normal">
+            subtítulo, endereço (slug), capa, destaque e data de publicação
           </span>
-        </label>
+        </summary>
+        <div className="mt-4 flex flex-col gap-4">
+          <FormField label="Subtítulo" htmlFor={`${formId}-subtitulo`}>
+            <Input
+              id={`${formId}-subtitulo`}
+              name="subtitulo"
+              defaultValue={news?.subtitulo ?? ''}
+            />
+          </FormField>
 
-        <label className="flex cursor-pointer items-start gap-3 text-sm">
-          <input
-            type="checkbox"
-            name="destaquePrincipal"
-            defaultChecked={Boolean(news?.destaquePrincipal)}
-            className="mt-0.5 h-4 w-4"
-          />
-          <span>
-            <strong className="block">Destaque principal</strong>
-            <span className="text-muted text-xs">
-              Torna esta a manchete principal e substitui automaticamente a anterior.
-            </span>
-          </span>
-        </label>
-      </div>
+          <FormField
+            label="Slug"
+            htmlFor={`${formId}-slug`}
+            description="Deixe em branco para gerar a partir do título."
+          >
+            <Input id={`${formId}-slug`} name="slug" defaultValue={news?.slug ?? ''} />
+          </FormField>
 
-      <FormField
-        label="Data de publicação"
-        htmlFor={`${formId}-dataPublicacao`}
-        description="Data editorial da matéria. Ela é independente da data histórica do acontecimento relacionado."
-      >
-        <Input
-          id={`${formId}-dataPublicacao`}
-          name="dataPublicacao"
-          type="date"
-          value={publicationDate}
-          onChange={(event) => setPublicationDate(event.target.value)}
-        />
-      </FormField>
+          <FormField label="URL da imagem de capa" htmlFor={`${formId}-imagemCapaUrl`}>
+            <Input
+              id={`${formId}-imagemCapaUrl`}
+              name="imagemCapaUrl"
+              value={coverUrl}
+              onChange={(event) => setCoverUrl(event.target.value)}
+            />
+          </FormField>
+
+          <div className="border-border bg-surface grid gap-3 rounded-lg border p-4 sm:grid-cols-2">
+            <label className="flex cursor-pointer items-start gap-3 text-sm">
+              <input
+                type="checkbox"
+                name="destaque"
+                defaultChecked={Boolean(news?.destaque)}
+                className="mt-0.5 h-4 w-4"
+              />
+              <span>
+                <strong className="block">Destaque</strong>
+                <span className="text-muted text-xs">
+                  Exibe a matéria entre os destaques editoriais do Portal.
+                </span>
+              </span>
+            </label>
+
+            <label className="flex cursor-pointer items-start gap-3 text-sm">
+              <input
+                type="checkbox"
+                name="destaquePrincipal"
+                defaultChecked={Boolean(news?.destaquePrincipal)}
+                className="mt-0.5 h-4 w-4"
+              />
+              <span>
+                <strong className="block">Destaque principal</strong>
+                <span className="text-muted text-xs">
+                  Torna esta a manchete principal e substitui automaticamente a anterior.
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <FormField
+            label="Data de publicação"
+            htmlFor={`${formId}-dataPublicacao`}
+            description="Data editorial da matéria. Ela é independente da data histórica do acontecimento relacionado."
+          >
+            <Input
+              id={`${formId}-dataPublicacao`}
+              name="dataPublicacao"
+              type="date"
+              value={publicationDate}
+              onChange={(event) => setPublicationDate(event.target.value)}
+            />
+          </FormField>
+        </div>
+      </details>
 
       {workspaceEvent ? (
         <div className="border-border rounded-xl border p-4">

@@ -10,12 +10,15 @@ import {
   GraduationCap,
   LayoutDashboard,
   Library,
+  Search,
   Settings,
   ShieldCheck,
+  Upload,
   Users,
 } from '@vl6/ui';
 import { AUDIT_ACTION_LABELS } from '@/lib/audit/audit-action-label';
 import { AdminToolDirectory } from './admin-tool-directory';
+import { OPEN_ADMIN_SEARCH_EVENT } from '../lib/admin-search';
 import { PortalSurfacesPanel } from './portal-surfaces-panel';
 import {
   DASHBOARD_TIMEZONE,
@@ -127,7 +130,46 @@ function TaskRow({ task }: { task: OverviewTask }) {
   );
 }
 
-export function AdminControlCenter({ data }: { data: DashboardOverviewData }) {
+/**
+ * Bloco recolhível (HTML nativo, sem JavaScript): mantém tudo o que já existia
+ * na Central, mas fora do caminho de quem só quer executar uma tarefa.
+ */
+function Disclosure({
+  id,
+  title,
+  hint,
+  children,
+}: {
+  id: string;
+  title: string;
+  hint: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <details id={id} className={`${panel} group scroll-mt-6`}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 sm:px-6 [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="font-display block text-lg font-semibold">{title}</span>
+          <span className="text-muted mt-0.5 block text-xs">{hint}</span>
+        </span>
+        <span className="text-accent shrink-0 text-xs font-semibold group-open:hidden">Abrir</span>
+        <span className="text-accent hidden shrink-0 text-xs font-semibold group-open:inline">
+          Fechar
+        </span>
+      </summary>
+      <div className="border-border space-y-6 border-t p-5 sm:p-6">{children}</div>
+    </details>
+  );
+}
+
+export function AdminControlCenter({
+  data,
+  canUpload = true,
+}: {
+  data: DashboardOverviewData;
+  /** Perfil com ao menos um destino de envio de arquivos (`/admin/enviar`). */
+  canUpload?: boolean;
+}) {
   const router = useRouter();
   const [from, setFrom] = useState(data.from);
   const [to, setTo] = useState(data.to);
@@ -159,95 +201,86 @@ export function AdminControlCenter({ data }: { data: DashboardOverviewData }) {
     return `/api/admin/dashboard/report?${query.toString()}&format=${format}`;
   };
 
+  const allowedHrefs = new Set(data.tools.map((tool) => tool.href));
+  // As quatro tarefas mais frequentes, em linguagem do dia a dia. Cada botão só
+  // aparece se o perfil pode usar a tela de destino (a rota continua protegida
+  // no servidor).
   const quickActions = [
     {
       href: '/admin/publicacoes/novo',
-      title: 'Registrar acontecimento',
-      detail: 'Crie o fato central uma vez e siga para notícia, aviso, mídia e Acervo.',
+      title: 'Registrar sessão ou evento',
+      detail: 'Cadastre uma vez; aviso, notícia, fotos e presença se ligam a ele.',
       icon: CalendarDays,
       primary: true,
+      allowed: allowedHrefs.has('/admin/publicacoes/novo'),
     },
     {
       href: '/admin/publicacoes',
-      title: 'Central de Publicação',
-      detail: 'Acompanhe o ciclo completo dos acontecimentos já registrados.',
+      title: 'Publicar aviso ou notícia',
+      detail: 'Abra o acontecimento e use Aviso ou Notícia na própria ficha.',
       icon: ShieldCheck,
       primary: false,
+      allowed: allowedHrefs.has('/admin/publicacoes'),
     },
     {
-      href: '/admin/acervo',
-      title: 'Memória e Acervo',
-      detail: 'Revise documentos, álbuns, relações, coleções e catalogação.',
-      icon: Archive,
-      primary: false,
-    },
-    {
-      href: '/admin/pessoas',
-      title: 'Pessoas e Loja',
-      detail: 'Irmãos, acessos, gestões, paramaçônicas e dados institucionais.',
+      href: '/admin/pessoas/irmaos',
+      title: 'Cadastrar ou atualizar Irmão',
+      detail: 'Dados, cargos e honrarias em um só cadastro.',
       icon: Users,
       primary: false,
+      allowed: allowedHrefs.has('/admin/pessoas/irmaos'),
     },
-  ] as const;
+    {
+      href: '/admin/enviar',
+      title: 'Enviar fotos, vídeos ou documentos',
+      detail: 'Escolha o destino e envie; o Acervo cuida do resto.',
+      icon: Upload,
+      primary: false,
+      allowed: canUpload,
+    },
+  ].filter((action) => action.allowed);
 
   return (
     <div className="space-y-6">
       <header className="border-primary/15 bg-primary overflow-hidden rounded-2xl border text-white shadow-sm">
-        <div className="grid gap-6 px-6 py-7 lg:grid-cols-[1.45fr_1fr] lg:px-8 lg:py-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-5 lg:px-8">
           <div>
             <div className="text-accent flex items-center gap-2">
-              <LayoutDashboard size={18} />
+              <LayoutDashboard size={16} />
               <p className="text-xs font-semibold uppercase tracking-[0.18em]">
                 Central de Controle
               </p>
             </div>
-            <h1 className="font-display mt-3 text-3xl font-semibold sm:text-4xl">
+            <h1 className="font-display mt-2 text-2xl font-semibold sm:text-3xl">
               Administração VL6
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/80">
-              Um único lugar para registrar, acompanhar, corrigir e auditar o que acontece no
-              Portal. O trabalho começa no acontecimento e segue pelos conteúdos relacionados até a
-              memória da Loja.
+            <p className="mt-1 text-sm text-white/80">
+              Escolha uma tarefa abaixo ou busque qualquer coisa.
             </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Link
-                href="/admin/publicacoes/novo"
-                className="bg-accent text-primary rounded-xl px-4 py-2.5 text-sm font-semibold"
-              >
-                + Registrar acontecimento
-              </Link>
-              <a
-                href="#fila-operacional"
-                className="rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-medium text-white"
-              >
-                Ver pendências
-              </a>
-            </div>
           </div>
-          <div className="grid grid-cols-2 gap-3 self-end">
-            <div className="rounded-xl border border-white/15 bg-white/10 p-4">
-              <p className="text-xs text-white/65">Pendências prioritárias</p>
-              <p className="font-display mt-2 text-3xl font-semibold tabular-nums">
-                {number(pendingTotal)}
-              </p>
-            </div>
-            <div className="rounded-xl border border-white/15 bg-white/10 p-4">
-              <p className="text-xs text-white/65">Próximos acontecimentos</p>
-              <p className="font-display mt-2 text-3xl font-semibold tabular-nums">
-                {number(
-                  data.modules
-                    .find((m) => m.icon === 'publication')
-                    ?.metrics.find((m) => m.key === 'upcoming')?.value ?? 0,
-                )}
-              </p>
-            </div>
-            <div className="col-span-2 rounded-xl border border-white/15 bg-white/10 p-4">
-              <p className="text-xs text-white/65">Atualização da visão</p>
-              <p className="mt-1 text-sm font-medium">{date(data.updatedAt)}</p>
-            </div>
-          </div>
+          <a
+            href="#fila-operacional"
+            className="rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-center"
+          >
+            <span className="font-display block text-3xl font-semibold tabular-nums">
+              {number(pendingTotal)}
+            </span>
+            <span className="text-xs text-white/70">pendências</span>
+          </a>
         </div>
       </header>
+
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event(OPEN_ADMIN_SEARCH_EVENT))}
+        className="border-border bg-surface text-muted hover:border-accent flex min-h-12 w-full items-center gap-3 rounded-2xl border px-4 text-left text-sm"
+      >
+        <Search size={18} aria-hidden="true" />
+        <span className="flex-1">Buscar Irmão, acontecimento, notícia ou ferramenta…</span>
+        <kbd className="border-border hidden rounded border px-1.5 text-[11px] sm:inline">
+          Ctrl K
+        </kbd>
+      </button>
 
       {data.failures.length > 0 && (
         <div
@@ -266,9 +299,9 @@ export function AdminControlCenter({ data }: { data: DashboardOverviewData }) {
         <div className="mb-3 flex items-end justify-between gap-3">
           <div>
             <h2 id="acoes-principais" className="font-display text-xl font-semibold">
-              Ações principais
+              O que você quer fazer?
             </h2>
-            <p className="text-muted mt-1 text-xs">Fluxos frequentes, sem procurar várias telas.</p>
+            <p className="text-muted mt-1 text-xs">As tarefas mais comuns, a um clique.</p>
           </div>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -297,11 +330,6 @@ export function AdminControlCenter({ data }: { data: DashboardOverviewData }) {
           })}
         </div>
       </section>
-
-      <PortalSurfacesPanel
-        modules={data.modules}
-        allowedHrefs={data.tools.map((tool) => tool.href)}
-      />
 
       <div className="grid gap-4 xl:grid-cols-[1.2fr_1fr]">
         <section id="fila-operacional" className={`${panel} scroll-mt-6 p-5 sm:p-6`}>
@@ -357,216 +385,243 @@ export function AdminControlCenter({ data }: { data: DashboardOverviewData }) {
         </section>
       </div>
 
-      <section aria-labelledby="panorama-portal">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 id="panorama-portal" className="font-display text-xl font-semibold">
-              Panorama do Portal
-            </h2>
-            <p className="text-muted mt-1 text-xs">Indicadores atuais por área administrativa.</p>
+      <Disclosure
+        id="panorama"
+        title="Panorama e indicadores"
+        hint="Números por área, o que o Portal mostra e onde alimentar cada seção."
+      >
+        <section aria-labelledby="panorama-portal">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="panorama-portal" className="font-display text-xl font-semibold">
+                Panorama do Portal
+              </h2>
+              <p className="text-muted mt-1 text-xs">Indicadores atuais por área administrativa.</p>
+            </div>
+            <form
+              className="flex flex-wrap items-end gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!from || !to || from > to) {
+                  setPeriodError('Informe um intervalo válido.');
+                  return;
+                }
+                setPeriodError('');
+                router.push(`/admin?${new URLSearchParams({ from, to })}`);
+              }}
+            >
+              <label className="text-xs">
+                De
+                <input
+                  type="date"
+                  value={from}
+                  onChange={(e) => setFrom(e.target.value)}
+                  className="border-border bg-surface mt-1 block rounded-lg border p-2"
+                />
+              </label>
+              <label className="text-xs">
+                Até
+                <input
+                  type="date"
+                  value={to}
+                  onChange={(e) => setTo(e.target.value)}
+                  className="border-border bg-surface mt-1 block rounded-lg border p-2"
+                />
+              </label>
+              <button className="border-border bg-surface rounded-lg border px-3 py-2 text-sm">
+                Aplicar
+              </button>
+            </form>
           </div>
-          <form
-            className="flex flex-wrap items-end gap-2"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!from || !to || from > to) {
-                setPeriodError('Informe um intervalo válido.');
-                return;
-              }
-              setPeriodError('');
-              router.push(`/admin?${new URLSearchParams({ from, to })}`);
-            }}
-          >
-            <label className="text-xs">
-              De
-              <input
-                type="date"
-                value={from}
-                onChange={(e) => setFrom(e.target.value)}
-                className="border-border bg-surface mt-1 block rounded-lg border p-2"
-              />
-            </label>
-            <label className="text-xs">
-              Até
-              <input
-                type="date"
-                value={to}
-                onChange={(e) => setTo(e.target.value)}
-                className="border-border bg-surface mt-1 block rounded-lg border p-2"
-              />
-            </label>
-            <button className="border-border bg-surface rounded-lg border px-3 py-2 text-sm">
-              Aplicar
-            </button>
-          </form>
-        </div>
-        {periodError && (
-          <p role="alert" className="mb-3 text-sm text-red-700">
-            {periodError}
-          </p>
-        )}
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {data.priority.map((metric) => (
-            <MetricCard key={metric.key} metric={metric} />
-          ))}
-        </div>
-      </section>
-
-      <section aria-labelledby="modulos-operacionais">
-        <div className="mb-4 flex items-end justify-between gap-3">
-          <div>
-            <h2 id="modulos-operacionais" className="font-display text-xl font-semibold">
-              Áreas sob acompanhamento
-            </h2>
-            <p className="text-muted mt-1 text-xs">
-              Abra uma área para aprofundar cadastro, conteúdo e integridade.
+          {periodError && (
+            <p role="alert" className="mb-3 text-sm text-red-700">
+              {periodError}
             </p>
+          )}
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {data.priority.map((metric) => (
+              <MetricCard key={metric.key} metric={metric} />
+            ))}
           </div>
-        </div>
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {data.modules.map((module) => (
-            <ModuleCard key={module.title} module={module} />
-          ))}
-        </div>
-      </section>
+        </section>
 
-      <div className="grid gap-4 xl:grid-cols-[1.3fr_1fr]">
+        <PortalSurfacesPanel
+          modules={data.modules}
+          allowedHrefs={data.tools.map((tool) => tool.href)}
+        />
+
+        <section aria-labelledby="modulos-operacionais">
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <div>
+              <h2 id="modulos-operacionais" className="font-display text-xl font-semibold">
+                Áreas sob acompanhamento
+              </h2>
+              <p className="text-muted mt-1 text-xs">
+                Abra uma área para aprofundar cadastro, conteúdo e integridade.
+              </p>
+            </div>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {data.modules.map((module) => (
+              <ModuleCard key={module.title} module={module} />
+            ))}
+          </div>
+        </section>
+      </Disclosure>
+
+      <Disclosure
+        id="atividade"
+        title="Atividade e relatórios"
+        hint="Quem fez o quê, e exportação em PDF ou CSV."
+      >
+        <div className="grid gap-4 xl:grid-cols-[1.3fr_1fr]">
+          <section className={`${panel} p-5 sm:p-6`}>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="text-accent text-xs font-semibold uppercase tracking-widest">
+                  Rastreabilidade
+                </p>
+                <h2 className="font-display mt-1 text-xl font-semibold">
+                  Atividade administrativa
+                </h2>
+                <p className="text-muted mt-1 text-xs">
+                  Quem fez, o que mudou e quando, dentro da cobertura de auditoria disponível.
+                </p>
+              </div>
+              <select
+                value={auditFilter}
+                onChange={(event) => setAuditFilter(event.target.value)}
+                className="border-border bg-surface rounded-lg border p-2 text-sm"
+              >
+                <option value="all">Todas as ações</option>
+                {data.audit.counts.map((item) => (
+                  <option key={item.action} value={item.action}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {data.audit.state === 'ready' ? (
+              <>
+                {!data.audit.complete && (
+                  <p className="mt-4 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
+                    Amostra parcial: o limite da consulta foi atingido. Reduza o período para
+                    conferência completa.
+                  </p>
+                )}
+                <div className="mt-4 overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead>
+                      <tr className="border-border text-muted border-b">
+                        <th className="p-2">Data</th>
+                        <th className="p-2">Ação</th>
+                        <th className="p-2">Responsável</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {auditItems.slice(0, 10).map((item) => (
+                        <tr key={item.id} className="border-border border-b last:border-0">
+                          <td className="whitespace-nowrap p-2 text-xs">{date(item.at)}</td>
+                          <td className="p-2">
+                            <span className="font-medium">{actionLabel(item.action)}</span>
+                            <small className="text-muted block">
+                              {item.entity} · {item.entityId}
+                            </small>
+                          </td>
+                          <td className="p-2 text-xs">{item.actor}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {!auditItems.length && (
+                    <p className="text-muted py-4 text-sm">
+                      Nenhum evento retornado para este filtro.
+                    </p>
+                  )}
+                </div>
+              </>
+            ) : (
+              <p className="text-muted mt-4 text-sm">
+                {data.audit.state === 'forbidden'
+                  ? 'Auditoria restrita para este perfil.'
+                  : 'Consulta de auditoria indisponível.'}
+              </p>
+            )}
+          </section>
+
+          <section className={`${panel} p-5 sm:p-6`}>
+            <p className="text-accent text-xs font-semibold uppercase tracking-widest">
+              Prestação de contas
+            </p>
+            <h2 className="font-display mt-1 text-xl font-semibold">Relatórios administrativos</h2>
+            <p className="text-muted mt-2 text-sm leading-relaxed">
+              Exporte o panorama atual, as pendências e a movimentação autorizada do período
+              selecionado.
+            </p>
+            <div className="mt-5 grid gap-2">
+              <a
+                href={report('pdf')}
+                className="bg-primary rounded-xl px-4 py-3 text-center text-sm font-semibold text-white"
+              >
+                Emitir relatório PDF
+              </a>
+              <a
+                href={report('csv')}
+                className="border-border rounded-xl border px-4 py-3 text-center text-sm font-medium"
+              >
+                Exportar CSV
+              </a>
+            </div>
+            <div className="border-border mt-5 border-t pt-4">
+              <p className="text-muted text-xs leading-relaxed">
+                Período: {data.from} a {data.to}. A auditoria registra apenas operações cobertas
+                pelas fontes e permissões existentes; ela não reconstrói estados anteriores do
+                cadastro.
+              </p>
+            </div>
+          </section>
+        </div>
+      </Disclosure>
+
+      <Disclosure
+        id="ferramentas"
+        title="Todas as ferramentas"
+        hint="Lista completa e administração avançada, para uso eventual."
+      >
         <section className={`${panel} p-5 sm:p-6`}>
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-accent text-xs font-semibold uppercase tracking-widest">
-                Rastreabilidade
+                Administração avançada
               </p>
-              <h2 className="font-display mt-1 text-xl font-semibold">Atividade administrativa</h2>
+              <h2 className="font-display mt-1 text-xl font-semibold">Ferramentas específicas</h2>
               <p className="text-muted mt-1 text-xs">
-                Quem fez, o que mudou e quando, dentro da cobertura de auditoria disponível.
+                Use apenas quando precisar de manutenção, revisão detalhada ou operação
+                especializada.
               </p>
             </div>
-            <select
-              value={auditFilter}
-              onChange={(event) => setAuditFilter(event.target.value)}
-              className="border-border bg-surface rounded-lg border p-2 text-sm"
-            >
-              <option value="all">Todas as ações</option>
-              {data.audit.counts.map((item) => (
-                <option key={item.action} value={item.action}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
+            <div className="flex gap-2">
+              <Link
+                href="/admin/conhecimento"
+                className="border-border rounded-lg border px-3 py-2 text-xs"
+              >
+                <GraduationCap size={14} className="mr-1 inline" />
+                Conhecimento
+              </Link>
+              <Link
+                href="/admin/configuracoes"
+                className="border-border rounded-lg border px-3 py-2 text-xs"
+              >
+                <Settings size={14} className="mr-1 inline" />
+                Configurações
+              </Link>
+            </div>
           </div>
-          {data.audit.state === 'ready' ? (
-            <>
-              {!data.audit.complete && (
-                <p className="mt-4 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
-                  Amostra parcial: o limite da consulta foi atingido. Reduza o período para
-                  conferência completa.
-                </p>
-              )}
-              <div className="mt-4 overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-border text-muted border-b">
-                      <th className="p-2">Data</th>
-                      <th className="p-2">Ação</th>
-                      <th className="p-2">Responsável</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {auditItems.slice(0, 10).map((item) => (
-                      <tr key={item.id} className="border-border border-b last:border-0">
-                        <td className="whitespace-nowrap p-2 text-xs">{date(item.at)}</td>
-                        <td className="p-2">
-                          <span className="font-medium">{actionLabel(item.action)}</span>
-                          <small className="text-muted block">
-                            {item.entity} · {item.entityId}
-                          </small>
-                        </td>
-                        <td className="p-2 text-xs">{item.actor}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                {!auditItems.length && (
-                  <p className="text-muted py-4 text-sm">
-                    Nenhum evento retornado para este filtro.
-                  </p>
-                )}
-              </div>
-            </>
-          ) : (
-            <p className="text-muted mt-4 text-sm">
-              {data.audit.state === 'forbidden'
-                ? 'Auditoria restrita para este perfil.'
-                : 'Consulta de auditoria indisponível.'}
-            </p>
-          )}
-        </section>
-
-        <section className={`${panel} p-5 sm:p-6`}>
-          <p className="text-accent text-xs font-semibold uppercase tracking-widest">
-            Prestação de contas
-          </p>
-          <h2 className="font-display mt-1 text-xl font-semibold">Relatórios administrativos</h2>
-          <p className="text-muted mt-2 text-sm leading-relaxed">
-            Exporte o panorama atual, as pendências e a movimentação autorizada do período
-            selecionado.
-          </p>
-          <div className="mt-5 grid gap-2">
-            <a
-              href={report('pdf')}
-              className="bg-primary rounded-xl px-4 py-3 text-center text-sm font-semibold text-white"
-            >
-              Emitir relatório PDF
-            </a>
-            <a
-              href={report('csv')}
-              className="border-border rounded-xl border px-4 py-3 text-center text-sm font-medium"
-            >
-              Exportar CSV
-            </a>
-          </div>
-          <div className="border-border mt-5 border-t pt-4">
-            <p className="text-muted text-xs leading-relaxed">
-              Período: {data.from} a {data.to}. A auditoria registra apenas operações cobertas pelas
-              fontes e permissões existentes; ela não reconstrói estados anteriores do cadastro.
-            </p>
+          <div className="mt-5">
+            <AdminToolDirectory tools={data.tools} />
           </div>
         </section>
-      </div>
-
-      <section className={`${panel} p-5 sm:p-6`}>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-accent text-xs font-semibold uppercase tracking-widest">
-              Administração avançada
-            </p>
-            <h2 className="font-display mt-1 text-xl font-semibold">Ferramentas específicas</h2>
-            <p className="text-muted mt-1 text-xs">
-              Use apenas quando precisar de manutenção, revisão detalhada ou operação especializada.
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Link
-              href="/admin/conhecimento"
-              className="border-border rounded-lg border px-3 py-2 text-xs"
-            >
-              <GraduationCap size={14} className="mr-1 inline" />
-              Conhecimento
-            </Link>
-            <Link
-              href="/admin/configuracoes"
-              className="border-border rounded-lg border px-3 py-2 text-xs"
-            >
-              <Settings size={14} className="mr-1 inline" />
-              Configurações
-            </Link>
-          </div>
-        </div>
-        <div className="mt-5">
-          <AdminToolDirectory tools={data.tools} />
-        </div>
-      </section>
+      </Disclosure>
     </div>
   );
 }
