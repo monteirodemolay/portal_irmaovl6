@@ -602,6 +602,24 @@ export async function hardDeleteNewsAction(newsId: string): Promise<void> {
   revalidatePath('/admin/conteudo/noticias');
 }
 
+/**
+ * "Salvar e publicar": publica logo após criar, para não obrigar a voltar à lista.
+ * Só vale na tela avulsa (fora da ficha de um acontecimento). Se a publicação
+ * falhar, o rascunho já está salvo e a tela abre o aviso para o Irmão corrigir.
+ */
+function wantsPublishOnSave(formData: FormData, workspaceEventId: string | null): boolean {
+  return !workspaceEventId && formData.get('intent') === 'publicar';
+}
+
+async function publishRightAfterSave(publish: () => Promise<void>): Promise<boolean> {
+  try {
+    await publish();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function saveNewAnnouncement(
   workspaceEventId: string | null,
   _prevState: ContentActionState,
@@ -645,13 +663,20 @@ async function saveNewAnnouncement(
   const result = await container.useCases.createAnnouncement.execute(session.authContext, input);
   if (!result.ok) return { error: result.error.message };
 
+  const published = wantsPublishOnSave(formData, workspaceEventId)
+    ? await publishRightAfterSave(() => toggleAnnouncementPublishedAction(result.value.id, true))
+    : null;
+
   revalidatePath('/admin/conteudo/avisos');
   if (workspaceEventId) {
     revalidatePath(`/admin/publicacoes/${workspaceEventId}`);
     revalidatePath('/admin/publicacoes');
     return { error: null, savedId: result.value.id, success: 'Aviso salvo em rascunho.' };
   }
-  redirect('/admin/conteudo/avisos');
+  // Publicação pedida mas recusada: abre o rascunho salvo em vez da lista.
+  redirect(
+    published === false ? `/admin/conteudo/avisos/${result.value.id}` : '/admin/conteudo/avisos',
+  );
 }
 
 async function saveAnnouncement(

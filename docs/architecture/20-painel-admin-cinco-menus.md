@@ -21,6 +21,12 @@ As abas das áreas foram removidas. Ao entrar numa área, o menu lateral abre em
 
 Testes de facilidade: `admin-navigation.test.ts` garante poucas entradas de primeiro nível, nenhuma tela repetida no menu, toda tela de rotina a dois toques e no máximo 5 telas em destaque por área. `app-shell.test.ts` confirma que só a área atual abre e que a página não tem barra de abas. `breadcrumbs.test.ts` cobre o caminho.
 
+## Publicar em menos passos (Etapa 1.3)
+
+O formulário de novo aviso (`/admin/conteudo/avisos/novo`) passou a ter **Salvar e publicar** e **Salvar como rascunho**. Antes, todo aviso era salvo como rascunho e o Irmão precisava voltar à lista e clicar em Publicar (cinco passos); agora são três. A publicação usa a mesma ação de sempre (`toggleAnnouncementPublishedAction`), com a mesma permissão e a mesma regra de notificar os Irmãos, escolhida no próprio formulário. Se a publicação for recusada, o rascunho fica salvo e a tela abre o aviso para correção. Dentro da ficha de um acontecimento nada mudou: ali o botão Publicar continua separado.
+
+O cartão Notícia em Nova publicação passou a levar à lista de acontecimentos, porque a notícia nasce sempre ligada a um acontecimento (a criação avulsa já redirecionava para o registro de acontecimento, o que confundia).
+
 ## Cobertura
 
 A planilha "Cobertura do painel VL6" lista as 104 rotas e o menu de cada uma. O teste `admin-tool-directory.test.ts` continua impedindo rota sem registro, e `publish-types.test.ts` garante que todo tipo de publicação aponta para uma tela registrada.

@@ -20,6 +20,8 @@ export interface AnnouncementFormProps {
   /** Rascunho sugerido para um aviso novo; ignorado ao editar. */
   initialDescription?: string;
   initialExpiration?: string;
+  /** Tela avulsa de criação: oferece "Salvar e publicar" além de salvar rascunho. */
+  publishOnSave?: boolean;
 }
 
 export function AnnouncementForm({
@@ -28,6 +30,7 @@ export function AnnouncementForm({
   initialTitle,
   initialDescription,
   initialExpiration,
+  publishOnSave = false,
 }: AnnouncementFormProps) {
   const formId = useId();
   const [notificationChoice, setNotificationChoice] = useState('');
@@ -135,16 +138,27 @@ export function AnnouncementForm({
         </p>
       )}
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-      <SubmitButton />
+      <SubmitButtons publishOnSave={publishOnSave && !announcement} />
     </form>
   );
 }
 
-function SubmitButton() {
+function SubmitButtons({ publishOnSave }: { publishOnSave: boolean }) {
   const { pending } = useFormStatus();
+  if (!publishOnSave)
+    return (
+      <Button type="submit" disabled={pending} className="w-fit">
+        {pending ? 'Salvando…' : 'Salvar'}
+      </Button>
+    );
   return (
-    <Button type="submit" disabled={pending} className="w-fit">
-      {pending ? 'Salvando…' : 'Salvar'}
-    </Button>
+    <div className="flex flex-wrap items-center gap-3">
+      <Button type="submit" name="intent" value="publicar" disabled={pending}>
+        {pending ? 'Salvando…' : 'Salvar e publicar'}
+      </Button>
+      <Button type="submit" name="intent" value="rascunho" variant="outline" disabled={pending}>
+        Salvar como rascunho
+      </Button>
+    </div>
   );
 }
