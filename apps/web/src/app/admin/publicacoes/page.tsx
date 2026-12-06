@@ -1,3 +1,8 @@
+import {
+  PUBLICATION_STATE_LABEL,
+  pipelineStateOf,
+  publicationStateOf,
+} from '@/modules/admin/lib/publication-status';
 import { notFound } from 'next/navigation';
 import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
@@ -56,7 +61,7 @@ export default async function PublicationsPage() {
                 title: e.titulo,
                 createdAt: iso(e.createdAt),
                 type: 'Acontecimento',
-                status: 'Cadastrado',
+                status: PUBLICATION_STATE_LABEL.publicado,
                 href: `/admin/publicacoes/${e.id}`,
                 eventId: e.id,
                 happenedAt: iso(e.dataInicio),
@@ -78,7 +83,7 @@ export default async function PublicationsPage() {
               title: a.titulo,
               createdAt: iso(a.createdAt),
               type: 'Aviso',
-              status: a.publicado ? 'Publicado no Portal' : 'Rascunho',
+              status: PUBLICATION_STATE_LABEL[publicationStateOf(a)],
               href:
                 can('event:read') && a.eventId
                   ? `/admin/publicacoes/${a.eventId}#aviso`
@@ -106,7 +111,7 @@ export default async function PublicationsPage() {
                 title: n.titulo,
                 createdAt: iso(n.createdAt),
                 type: 'Notícia',
-                status: n.publicado ? 'Publicado no Portal' : 'Rascunho',
+                status: PUBLICATION_STATE_LABEL[publicationStateOf(n)],
                 href:
                   can('event:read') && n.eventId
                     ? `/admin/publicacoes/${n.eventId}#noticia`
@@ -162,7 +167,7 @@ export default async function PublicationsPage() {
                 title: a.titulo,
                 createdAt: iso(a.createdAt),
                 type: 'Acervo',
-                status: a.publicacaoStatus,
+                status: PUBLICATION_STATE_LABEL[pipelineStateOf(a.publicacaoStatus)],
                 href:
                   can('event:read') && a.eventId
                     ? `/admin/publicacoes/${a.eventId}#memoria`

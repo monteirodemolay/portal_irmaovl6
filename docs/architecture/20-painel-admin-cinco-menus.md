@@ -27,6 +27,12 @@ O formulário de novo aviso (`/admin/conteudo/avisos/novo`) passou a ter **Salva
 
 O cartão Notícia em Nova publicação passou a levar à lista de acontecimentos, porque a notícia nasce sempre ligada a um acontecimento (a criação avulsa já redirecionava para o registro de acontecimento, o que confundia).
 
+## Padrão profissional de publicação (Etapa 2)
+
+Dentro da ficha do acontecimento, notícia e aviso ainda não publicados têm **Salvar e publicar** (salva com a ação de sempre e só então publica com a mesma ação do botão Publicar; se falhar, o rascunho fica salvo e a mensagem diz isso) e **Salvar como rascunho**. Frases e links já nascem no ar, então não têm rascunho.
+
+As listas de Avisos, Notícias, Frases, Links e Publicações usam o mesmo vocabulário de situação, **Rascunho, Publicado e Encerrado**, definido em `publication-status.ts` e exibido por `PublicationStatusBadge`. É só apresentação, os campos de dados não mudaram. Aviso publicado com prazo vencido aparece como Encerrado; frase e link desativados também.
+
 ## Cobertura
 
 A planilha "Cobertura do painel VL6" lista as 104 rotas e o menu de cada uma. O teste `admin-tool-directory.test.ts` continua impedindo rota sem registro, e `publish-types.test.ts` garante que todo tipo de publicação aponta para uma tela registrada.

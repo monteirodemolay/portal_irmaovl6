@@ -43,8 +43,8 @@ describe('formulário de aviso', () => {
     expect(submits()).toEqual([['Salvar', null]]);
   });
 
-  it('ao editar um aviso existente mantém um só botão Salvar', () => {
-    render({ publishOnSave: true, announcement: { titulo: 'x' } as Announcement });
+  it('o chamador decide: aviso já publicado usa um só botão Salvar', () => {
+    render({ announcement: { titulo: 'x' } as Announcement });
     expect(submits()).toEqual([['Salvar', null]]);
   });
 });
