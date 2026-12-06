@@ -8,7 +8,7 @@ export default async function NewAnnouncementPage() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="font-display text-2xl font-semibold">Novo Aviso</h1>
-      <AnnouncementForm action={createAnnouncementAction} />
+      <AnnouncementForm action={createAnnouncementAction} publishOnSave />
     </div>
   );
 }
