@@ -3,6 +3,7 @@ import {
   selectHomeEvents,
   sortHomeAnnouncements,
 } from '@/modules/dashboard/lib/home-editorial-selection';
+import { EventPublishStatus } from '@/modules/admin/components/event-publish-status';
 import Link from 'next/link';
 import {
   resolveEventDistribution,
@@ -599,6 +600,32 @@ export default async function PublicationWorkspacePage({
           nenhuma informação foi apagada.
         </p>
       )}
+
+      <EventPublishStatus
+        eventId={eventId}
+        items={[
+          ...(newsReady
+            ? relatedNews.map((n) => ({
+                kind: 'news' as const,
+                id: n.id,
+                title: n.titulo,
+                published: n.publicado,
+                canPublish: can('news:publish'),
+                href: '#noticia',
+              }))
+            : []),
+          ...relatedAnnouncements.map((a) => ({
+            kind: 'announcement' as const,
+            id: a.id,
+            title: a.titulo,
+            published: a.publicado,
+            expiresAt: a.dataExpiracao ? new Date(a.dataExpiracao).toISOString() : null,
+            canPublish: can('announcement:publish'),
+            needsNotificationChoice: typeof a.notificarIrmaos !== 'boolean',
+            href: '#aviso',
+          })),
+        ]}
+      />
 
       <section id="construir" className="border-border bg-surface rounded-2xl border p-6">
         <h2 className="text-2xl font-semibold">Vamos por partes</h2>
