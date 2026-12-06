@@ -60,14 +60,10 @@ const base: DashboardOverviewData = {
   agenda: [],
   audit: { items: [], complete: true, state: 'forbidden', counts: [] },
   failures: [],
-  tools: [
-    tool('/admin/publicacoes'),
-    tool('/admin/publicacoes/novo'),
-    tool('/admin/pessoas/irmaos'),
-  ],
+  tools: [tool('/admin/publicar'), tool('/admin/publicacoes'), tool('/admin/pessoas/irmaos')],
 };
 
-async function render(props: { data?: DashboardOverviewData; canUpload?: boolean } = {}) {
+async function render(props: { data?: DashboardOverviewData } = {}) {
   host = document.createElement('div');
   document.body.append(host);
   root = createRoot(host);
@@ -82,18 +78,13 @@ const hrefs = () =>
   );
 
 describe('Central de Controle simplificada', () => {
-  it('mostra as quatro tarefas frequentes quando o perfil pode usar todas', async () => {
-    await render({ canUpload: true });
-    expect(hrefs()).toEqual([
-      '/admin/publicacoes/novo',
-      '/admin/publicacoes',
-      '/admin/pessoas/irmaos',
-      '/admin/enviar',
-    ]);
+  it('mostra as tarefas frequentes quando o perfil pode usar todas', async () => {
+    await render();
+    expect(hrefs()).toEqual(['/admin/publicar', '/admin/pessoas/irmaos', '/admin/publicacoes']);
   });
 
   it('omite a tarefa que o perfil não pode usar', async () => {
-    await render({ data: { ...base, tools: [tool('/admin/publicacoes')] }, canUpload: false });
+    await render({ data: { ...base, tools: [tool('/admin/publicacoes')] } });
     expect(hrefs()).toEqual(['/admin/publicacoes']);
   });
 

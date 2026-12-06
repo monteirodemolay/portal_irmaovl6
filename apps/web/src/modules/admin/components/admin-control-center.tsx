@@ -13,7 +13,6 @@ import {
   Search,
   Settings,
   ShieldCheck,
-  Upload,
   Users,
 } from '@vl6/ui';
 import { AUDIT_ACTION_LABELS } from '@/lib/audit/audit-action-label';
@@ -162,14 +161,7 @@ function Disclosure({
   );
 }
 
-export function AdminControlCenter({
-  data,
-  canUpload = true,
-}: {
-  data: DashboardOverviewData;
-  /** Perfil com ao menos um destino de envio de arquivos (`/admin/enviar`). */
-  canUpload?: boolean;
-}) {
+export function AdminControlCenter({ data }: { data: DashboardOverviewData }) {
   const router = useRouter();
   const [from, setFrom] = useState(data.from);
   const [to, setTo] = useState(data.to);
@@ -202,25 +194,17 @@ export function AdminControlCenter({
   };
 
   const allowedHrefs = new Set(data.tools.map((tool) => tool.href));
-  // As quatro tarefas mais frequentes, em linguagem do dia a dia. Cada botão só
+  // As tarefas mais frequentes, em linguagem do dia a dia. Cada botão só
   // aparece se o perfil pode usar a tela de destino (a rota continua protegida
-  // no servidor).
+  // no servidor). "Nova publicação" é a porta única de criação.
   const quickActions = [
     {
-      href: '/admin/publicacoes/novo',
-      title: 'Registrar sessão ou evento',
-      detail: 'Cadastre uma vez; aviso, notícia, fotos e presença se ligam a ele.',
+      href: '/admin/publicar',
+      title: 'Nova publicação',
+      detail: 'Sessão, aviso, notícia, fotos ou documento: veja onde aparece e como publicar.',
       icon: CalendarDays,
       primary: true,
-      allowed: allowedHrefs.has('/admin/publicacoes/novo'),
-    },
-    {
-      href: '/admin/publicacoes',
-      title: 'Publicar aviso ou notícia',
-      detail: 'Abra o acontecimento e use Aviso ou Notícia na própria ficha.',
-      icon: ShieldCheck,
-      primary: false,
-      allowed: allowedHrefs.has('/admin/publicacoes'),
+      allowed: allowedHrefs.has('/admin/publicar'),
     },
     {
       href: '/admin/pessoas/irmaos',
@@ -231,12 +215,12 @@ export function AdminControlCenter({
       allowed: allowedHrefs.has('/admin/pessoas/irmaos'),
     },
     {
-      href: '/admin/enviar',
-      title: 'Enviar fotos, vídeos ou documentos',
-      detail: 'Escolha o destino e envie; o Acervo cuida do resto.',
-      icon: Upload,
+      href: '/admin/publicacoes',
+      title: 'Ver publicações',
+      detail: 'Tudo o que já foi publicado, em uma lista só: edite, publique ou encerre.',
+      icon: ShieldCheck,
       primary: false,
-      allowed: canUpload,
+      allowed: allowedHrefs.has('/admin/publicacoes'),
     },
   ].filter((action) => action.allowed);
 
