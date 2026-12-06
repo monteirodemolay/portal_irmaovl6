@@ -16,10 +16,22 @@ export interface AppShellModuleNavigation {
   overview?: { href: string; label: string };
 }
 
+/** Tela dentro de uma entrada do menu; aparece abaixo dela quando a entrada está ativa. */
+export interface AppShellSubItem {
+  href: string;
+  label: string;
+  /** Só fica ativa na URL exata (não "engole" as subrotas). */
+  exact?: boolean;
+  /** Uso menos frequente: vai para o grupo "Mais", recolhido. */
+  secondary?: boolean;
+}
+
 export interface AppShellNavItem {
   href: string;
   activePaths?: string[];
   content: React.ReactNode;
+  /** Telas da entrada. Só aparecem abertas na entrada ativa. */
+  children?: AppShellSubItem[];
   /** Internal sections live above the content, never inside the sidebar. */
   navigation?: AppShellModuleNavigation;
 }
@@ -27,6 +39,21 @@ export interface AppShellNavItem {
 export interface AppShellNavSection {
   title?: string;
   items: AppShellNavItem[];
+}
+
+/** A tela mais específica vence; `exact` impede que um item engula as subrotas. */
+export function resolveActiveSubItem(
+  items: readonly AppShellSubItem[],
+  pathname: string,
+): AppShellSubItem | undefined {
+  let selected: AppShellSubItem | undefined;
+  for (const item of items) {
+    const matches = item.exact
+      ? pathname === item.href
+      : pathname === item.href || pathname.startsWith(`${item.href}/`);
+    if (matches && (!selected || item.href.length > selected.href.length)) selected = item;
+  }
+  return selected;
 }
 
 export interface AppShellProps {
@@ -60,7 +87,10 @@ function AppShellContent({
 }: AppShellProps & { origin: NavigationOrigin | null }) {
   const pathname = usePathname();
   const activePath = origin?.module ?? pathname;
-  const activeItem = resolveActiveNavigation(sections.flatMap((section) => section.items), activePath);
+  const activeItem = resolveActiveNavigation(
+    sections.flatMap((section) => section.items),
+    activePath,
+  );
 
   useEffect(() => {
     try {
@@ -88,7 +118,8 @@ function AppShellContent({
   useEffect(() => {
     if (!mobileOpen) return;
 
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousFocus =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     mobileCloseButtonRef.current?.focus();
@@ -134,7 +165,10 @@ function AppShellContent({
 
   function renderNav() {
     return (
-      <nav aria-label="Navegação principal" className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden px-4 py-2 [scrollbar-gutter:stable]">
+      <nav
+        aria-label="Navegação principal"
+        className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden px-4 py-2 [scrollbar-gutter:stable]"
+      >
         {sections.map((section, index) => (
           <div key={section.title ?? index} className="mb-1">
             {section.title && (
@@ -142,17 +176,55 @@ function AppShellContent({
                 {section.title}
               </p>
             )}
-            {section.items.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={activeItem?.href === item.href ? 'page' : undefined}
-                className={itemLinkClass(activeItem?.href === item.href)}
-                onClick={() => setMobileOpen(false)}
-              >
-                {item.content}
-              </Link>
-            ))}
+            {section.items.map((item) => {
+              const active = activeItem?.href === item.href;
+              const sub = active && item.children?.length ? item.children : null;
+              const currentSub = sub ? resolveActiveSubItem(sub, activePath) : undefined;
+              const subLink = (child: AppShellSubItem) => (
+                <Link
+                  key={child.href}
+                  href={child.href}
+                  aria-current={currentSub?.href === child.href ? 'page' : undefined}
+                  className={cn(
+                    'focus-visible:ring-accent flex min-h-10 items-center rounded-lg py-2 pl-11 pr-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2',
+                    currentSub?.href === child.href
+                      ? 'bg-white/15 font-semibold text-white'
+                      : 'text-white/75 hover:bg-white/10 hover:text-white',
+                  )}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {child.label}
+                </Link>
+              );
+              const primary = sub?.filter((child) => !child.secondary) ?? [];
+              const secondary = sub?.filter((child) => child.secondary) ?? [];
+              return (
+                <div key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={active && !currentSub ? 'page' : undefined}
+                    aria-expanded={sub ? true : undefined}
+                    className={itemLinkClass(active)}
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    {item.content}
+                  </Link>
+                  {sub && (
+                    <div className="mb-1 flex flex-col gap-0.5">
+                      {primary.map(subLink)}
+                      {secondary.length > 0 && (
+                        <details open={currentSub?.secondary ? true : undefined}>
+                          <summary className="flex min-h-10 cursor-pointer list-none items-center rounded-lg py-2 pl-11 pr-3 text-sm text-white/60 hover:bg-white/10 hover:text-white [&::-webkit-details-marker]:hidden">
+                            Mais ({secondary.length})
+                          </summary>
+                          <div className="flex flex-col gap-0.5">{secondary.map(subLink)}</div>
+                        </details>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         ))}
       </nav>
@@ -161,7 +233,12 @@ function AppShellContent({
 
   return (
     <div className="min-h-screen print:block">
-      <a href="#portal-content" className="bg-surface text-foreground sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:px-4 focus:py-3">Ir para o conteúdo</a>
+      <a
+        href="#portal-content"
+        className="bg-surface text-foreground sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:px-4 focus:py-3"
+      >
+        Ir para o conteúdo
+      </a>
       <aside className="from-primary to-primary-dark fixed inset-y-0 left-0 z-10 hidden w-[288px] flex-col overflow-hidden border-r border-white/10 bg-gradient-to-b lg:flex print:hidden">
         <div className="border-b border-white/10 px-5 py-5">{brand}</div>
         {renderNav()}
@@ -190,13 +267,22 @@ function AppShellContent({
             pathname={origin?.href ?? pathname}
           />
         )}
-        <main id="portal-content" tabIndex={-1} className="mx-auto max-w-[1440px] px-5 py-6 lg:px-9 lg:py-8 print:max-w-none print:p-0">
+        <main
+          id="portal-content"
+          tabIndex={-1}
+          className="mx-auto max-w-[1440px] px-5 py-6 lg:px-9 lg:py-8 print:max-w-none print:p-0"
+        >
           {children}
         </main>
       </div>
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-30 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu de navegação">
+        <div
+          className="fixed inset-0 z-30 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu de navegação"
+        >
           <div
             className="absolute inset-0 bg-black/40"
             onClick={() => setMobileOpen(false)}

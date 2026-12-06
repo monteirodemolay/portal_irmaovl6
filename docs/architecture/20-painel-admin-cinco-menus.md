@@ -15,9 +15,11 @@ O painel tinha 60 ferramentas e 104 rotas, navegação empilhada (menu lateral, 
 - A Central de Controle mantém três atalhos: Nova publicação, Cadastrar ou atualizar Irmão e Ver publicações.
 - Sem mudança de dados nem de permissões. Rascunho de acontecimento fica para outra etapa. Paramaçônicas permanece em Irmãos.
 
-## Abas enxutas (Etapa 1.1)
+## Sem abas: menu que se expande e migalhas de pão (Etapa 1.2)
 
-Cada área tem no máximo 5 abas, só para as listas de uso diário. Nova publicação, Registrar acontecimento e Publicar no Acervo deixaram de ser abas porque o botão Nova publicação já as oferece (seguem na busca). Paramaçônicas, Negócios, Permissões, Coleções, Exposições e Contribuições passaram para "Mais nesta área". O teste `admin-tool-directory.test.ts` impede passar de 5 abas.
+As abas das áreas foram removidas. Ao entrar numa área, o menu lateral abre embaixo dela as suas telas: até 5 em destaque e as demais em "Mais", recolhido (abre sozinho quando a tela atual está nele). No topo da página fica só o caminho, por exemplo Publicar › Avisos › Novo, com cada parte clicável e no máximo três níveis. O mesmo menu serve de gaveta no celular. A lista de telas vem do registro único `ADMIN_TOOLS`, então rotas, permissões e dados não mudaram. Nova publicação, Registrar acontecimento e Publicar no Acervo ficam só como porta de entrada (campo `entry`): estão na tela Nova publicação e na busca, sem repetir no menu.
+
+Testes de facilidade: `admin-navigation.test.ts` garante poucas entradas de primeiro nível, nenhuma tela repetida no menu, toda tela de rotina a dois toques e no máximo 5 telas em destaque por área. `app-shell.test.ts` confirma que só a área atual abre e que a página não tem barra de abas. `breadcrumbs.test.ts` cobre o caminho.
 
 ## Cobertura
 
