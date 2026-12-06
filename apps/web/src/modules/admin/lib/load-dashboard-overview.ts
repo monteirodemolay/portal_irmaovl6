@@ -83,6 +83,7 @@ export async function loadDashboardOverview(
     collections,
     exhibitions,
     businessPending,
+    announcementDrafts,
     auditRaw,
   ] = await Promise.all([
     safe('Identificação da Loja', getCurrentTenant),
@@ -223,6 +224,12 @@ export async function loadDashboardOverview(
           const result = await c.useCases.listBusinessSubmissions.execute(ctx);
           if (!result.ok) throw new Error('Consulta indisponível');
           return result.value.length;
+        })
+      : null,
+    can('announcement:read')
+      ? safe('Avisos em rascunho', async () => {
+          const all = await c.useCases.listAllActiveAnnouncements.execute(ctx);
+          return all.filter((a) => !a.publicado).length;
         })
       : null,
     can('auditLog:read')
@@ -673,10 +680,16 @@ export async function loadDashboardOverview(
   addTask(
     can('news:read'),
     news?.filter((n) => !n.publicado).length ?? null,
-    'Retomar notícias em rascunho',
-    'Confira vínculos com o acontecimento e arquivos antes de publicar.',
-    '/admin/publicacoes',
-    'Dica',
+    'Notícias em rascunho aguardando publicação',
+    'Revise e publique pela lista; rascunho não aparece no Portal.',
+    '/admin/conteudo/noticias',
+  );
+  addTask(
+    can('announcement:read'),
+    announcementDrafts,
+    'Avisos em rascunho aguardando publicação',
+    'Revise e publique pela lista; rascunho não aparece no Portal.',
+    '/admin/conteudo/avisos',
   );
   const operationTools = ADMIN_TOOLS.filter(
     (tool) => allowed(tool.href) && (tool.permissions.length === 0 || tool.permissions.some(can)),

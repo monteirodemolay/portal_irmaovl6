@@ -33,6 +33,10 @@ Dentro da ficha do acontecimento, notícia e aviso ainda não publicados têm **
 
 As listas de Avisos, Notícias, Frases, Links e Publicações usam o mesmo vocabulário de situação, **Rascunho, Publicado e Encerrado**, definido em `publication-status.ts` e exibido por `PublicationStatusBadge`. É só apresentação, os campos de dados não mudaram. Aviso publicado com prazo vencido aparece como Encerrado; frase e link desativados também.
 
+## Pendências e publicação em lote (Etapa 3)
+
+A Central mostra, na fila "O que precisa de atenção", as notícias e os avisos em rascunho aguardando publicação, com link para a lista. Nas listas de Avisos e Notícias há uma barra para marcar vários rascunhos e **publicar os marcados** de uma vez, usando para cada item a mesma ação do botão Publicar (mesma permissão, mesma regra de notificação e mesma reconciliação com o Acervo). Aviso sem a escolha de notificar os Irmãos não entra no lote e a mensagem explica; essa escolha continua sendo pessoal, item a item. Limite de 50 por vez.
+
 ## Cobertura
 
 A planilha "Cobertura do painel VL6" lista as 104 rotas e o menu de cada uma. O teste `admin-tool-directory.test.ts` continua impedindo rota sem registro, e `publish-types.test.ts` garante que todo tipo de publicação aponta para uma tela registrada.
