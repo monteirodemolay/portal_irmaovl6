@@ -13,6 +13,8 @@ import {
   Pagination,
   type DataTableColumn,
 } from '@vl6/ui';
+import { PublicationStatusBadge } from '@/components/admin/publication-status-badge';
+import { activeStateOf, publicationStateOf } from '@/modules/admin/lib/publication-status';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import {
@@ -102,9 +104,7 @@ export default async function InspirationalQuotesPage({
     {
       key: 'status',
       header: 'Status',
-      cell: (q) => (
-        <Badge variant={q.ativa ? 'success' : 'outline'}>{q.ativa ? 'ativa' : 'inativa'}</Badge>
-      ),
+      cell: (q) => <PublicationStatusBadge state={activeStateOf(q.ativa)} />,
     },
     {
       key: 'acoes',

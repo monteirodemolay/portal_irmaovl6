@@ -13,6 +13,8 @@ import {
   EmptyState,
   type DataTableColumn,
 } from '@vl6/ui';
+import { PublicationStatusBadge } from '@/components/admin/publication-status-badge';
+import { activeStateOf, publicationStateOf } from '@/modules/admin/lib/publication-status';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import { setLinkActiveAction } from '@/modules/notification/actions/link-admin-actions';
 import { MoveLinkButtons } from '@/modules/notification/components/move-link-buttons';
@@ -54,9 +56,7 @@ export default async function LinksPage() {
     {
       key: 'status',
       header: 'Status',
-      cell: (l) => (
-        <Badge variant={l.ativo ? 'success' : 'outline'}>{l.ativo ? 'ativo' : 'inativo'}</Badge>
-      ),
+      cell: (l) => <PublicationStatusBadge state={activeStateOf(l.ativo)} />,
     },
     {
       key: 'acoes',

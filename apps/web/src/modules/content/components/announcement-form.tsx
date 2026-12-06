@@ -20,7 +20,7 @@ export interface AnnouncementFormProps {
   /** Rascunho sugerido para um aviso novo; ignorado ao editar. */
   initialDescription?: string;
   initialExpiration?: string;
-  /** Tela avulsa de criação: oferece "Salvar e publicar" além de salvar rascunho. */
+  /** Oferece "Salvar e publicar" além de salvar rascunho (conteúdo ainda não publicado). */
   publishOnSave?: boolean;
 }
 
@@ -138,7 +138,7 @@ export function AnnouncementForm({
         </p>
       )}
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-      <SubmitButtons publishOnSave={publishOnSave && !announcement} />
+      <SubmitButtons publishOnSave={publishOnSave} />
     </form>
   );
 }

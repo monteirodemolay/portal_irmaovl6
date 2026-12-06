@@ -184,6 +184,32 @@ function PublicationButton({
   );
 }
 
+/**
+ * "Salvar e publicar" na ficha: salva com a ação de sempre e, só se salvou sem
+ * erro, publica com a mesma ação do botão Publicar. Se a publicação falhar, o
+ * rascunho continua salvo e a mensagem diz isso.
+ */
+function withPublishOnSave(
+  save: (state: ContentActionState, data: FormData) => Promise<ContentActionState>,
+  eventId: string,
+  kind: 'news' | 'announcement',
+  currentId?: string,
+) {
+  return async (state: ContentActionState, data: FormData): Promise<ContentActionState> => {
+    const saved = await save(state, data);
+    if (saved.error || data.get('intent') !== 'publicar') return saved;
+    const id = saved.savedId ?? currentId;
+    if (!id) return saved;
+    const published = await setWorkspacePublicationAction(eventId, kind, id, true);
+    if (published.error)
+      return {
+        error: `Rascunho salvo, mas não foi publicado: ${published.error}`,
+        savedId: id,
+      };
+    return { error: null, savedId: id, success: 'Salvo e publicado no Portal.' };
+  };
+}
+
 export function WorkspaceNewsEditor({
   event,
   news,
@@ -196,9 +222,14 @@ export function WorkspaceNewsEditor({
   photos: { id: string; url: string; label: string }[];
 }) {
   const editor = useSavedEditor(
-    news
-      ? updateWorkspaceNewsAction.bind(null, event.id, news.id)
-      : createWorkspaceNewsAction.bind(null, event.id),
+    withPublishOnSave(
+      news
+        ? updateWorkspaceNewsAction.bind(null, event.id, news.id)
+        : createWorkspaceNewsAction.bind(null, event.id),
+      event.id,
+      'news',
+      news?.id,
+    ),
   );
   return (
     <div
@@ -210,10 +241,16 @@ export function WorkspaceNewsEditor({
     >
       <p className="mb-4 rounded-xl bg-slate-50 p-4 text-base text-slate-900">
         {news
-          ? 'Revise o texto e salve as alterações antes de publicar. Salvar não publica a notícia.'
-          : 'Primeiro escreva e salve o rascunho. Depois você poderá revisar e publicar. Salvar não coloca a notícia no Portal.'}
+          ? 'Revise o texto e salve as alterações. Rascunho não aparece no Portal.'
+          : 'Escreva a notícia e use Salvar e publicar, ou salve como rascunho para revisar depois. Rascunho não aparece no Portal.'}
       </p>
-      <NewsForm action={editor.action} news={news} workspaceEvent={event} photos={photos} />
+      <NewsForm
+        action={editor.action}
+        news={news}
+        workspaceEvent={event}
+        photos={photos}
+        publishOnSave={canPublish && !news?.publicado}
+      />
       {news && canPublish && (
         <PublicationButton
           eventId={event.id}
@@ -242,9 +279,14 @@ export function WorkspaceAnnouncementEditor({
   draft?: { descricao: string; dataExpiracao: string };
 }) {
   const editor = useSavedEditor(
-    announcement
-      ? updateWorkspaceAnnouncementAction.bind(null, eventId, announcement.id)
-      : createWorkspaceAnnouncementAction.bind(null, eventId),
+    withPublishOnSave(
+      announcement
+        ? updateWorkspaceAnnouncementAction.bind(null, eventId, announcement.id)
+        : createWorkspaceAnnouncementAction.bind(null, eventId),
+      eventId,
+      'announcement',
+      announcement?.id,
+    ),
   );
   return (
     <div onChange={() => editor.setDirty(true)}>
@@ -254,6 +296,7 @@ export function WorkspaceAnnouncementEditor({
         initialTitle={title}
         initialDescription={draft?.descricao}
         initialExpiration={draft?.dataExpiracao}
+        publishOnSave={canPublish && !announcement?.publicado}
       />
       {announcement && canPublish && (
         <PublicationButton

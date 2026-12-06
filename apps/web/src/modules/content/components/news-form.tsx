@@ -120,6 +120,8 @@ function formatEventOptionDate(value: string): string {
 export interface NewsFormProps {
   action: (state: ContentActionState, formData: FormData) => Promise<ContentActionState>;
   news?: News;
+  /** Oferece "Salvar e publicar" além de salvar rascunho (quem pode publicar e conteúdo ainda não publicado). */
+  publishOnSave?: boolean;
   events?: NewsEventOption[];
   workspaceEvent?: NewsEventOption;
   photos?: { id: string; url: string; label: string }[];
@@ -131,6 +133,7 @@ export function NewsForm({
   events = [],
   workspaceEvent,
   photos = [],
+  publishOnSave = false,
 }: NewsFormProps) {
   const formId = useId();
   const [state, formAction] = useActionState<ContentActionState, FormData>(action, { error: null });
@@ -524,16 +527,35 @@ export function NewsForm({
         </p>
       )}
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-      <SubmitButton disabled={uploading} />
+      <SubmitButtons disabled={uploading} publishOnSave={publishOnSave} />
     </form>
   );
 }
 
-function SubmitButton({ disabled = false }: { disabled?: boolean }) {
+function SubmitButtons({
+  disabled = false,
+  publishOnSave,
+}: {
+  disabled?: boolean;
+  publishOnSave: boolean;
+}) {
   const { pending } = useFormStatus();
+  const busy = pending || disabled;
+  const waiting = disabled ? 'Aguarde o envio das fotos…' : null;
+  if (!publishOnSave)
+    return (
+      <Button type="submit" disabled={busy} className="w-fit">
+        {pending ? 'Salvando…' : (waiting ?? 'Salvar')}
+      </Button>
+    );
   return (
-    <Button type="submit" disabled={pending || disabled} className="w-fit">
-      {pending ? 'Salvando…' : disabled ? 'Aguarde o envio das fotos…' : 'Salvar'}
-    </Button>
+    <div className="flex flex-wrap items-center gap-3">
+      <Button type="submit" name="intent" value="publicar" disabled={busy}>
+        {pending ? 'Salvando…' : (waiting ?? 'Salvar e publicar')}
+      </Button>
+      <Button type="submit" name="intent" value="rascunho" variant="outline" disabled={busy}>
+        Salvar como rascunho
+      </Button>
+    </div>
   );
 }

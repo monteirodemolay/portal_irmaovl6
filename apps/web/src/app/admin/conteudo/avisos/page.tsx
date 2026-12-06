@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { createServerContainer } from '@vl6/infra';
 import type { Announcement } from '@vl6/domain';
 import { Badge, Button, DataTable, EmptyState, Pagination, type DataTableColumn } from '@vl6/ui';
+import { PublicationStatusBadge } from '@/components/admin/publication-status-badge';
+import { activeStateOf, publicationStateOf } from '@/modules/admin/lib/publication-status';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import {
   deleteAnnouncementAction,
@@ -107,11 +109,7 @@ export default async function AnnouncementsPage({
     {
       key: 'status',
       header: 'Status',
-      cell: (a) => (
-        <Badge variant={a.publicado ? 'success' : 'outline'}>
-          {a.publicado ? 'publicado' : 'rascunho'}
-        </Badge>
-      ),
+      cell: (a) => <PublicationStatusBadge state={publicationStateOf(a)} />,
     },
     {
       key: 'acoes',
