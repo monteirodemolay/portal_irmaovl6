@@ -192,6 +192,11 @@ export default async function ParamasonicEntityDetailPage({
                       <tr key={member.id} className="border-border border-t">
                         <td className="px-4 py-2">
                           {member.nomeCompleto}
+                          {member.fraternalRecordId && (
+                            <span className="text-muted block text-xs">
+                              Afiliação vinculada à trajetória do Irmão
+                            </span>
+                          )}
                           {member.parentesco && (
                             <span className="text-muted block text-xs">
                               {PARAMASONIC_KINSHIP_LABELS[member.parentesco]}

@@ -26,6 +26,8 @@ export interface ParamasonicEntityMemberDTO {
   irmaoVinculadoNome: string | null;
   parentesco: ParamasonicEntityMember['parentesco'];
   nucleo: string | null;
+  /** Afiliação do Irmão em Família e Legado ligada a este integrante (aparece nos dois lugares). */
+  fraternalRecordId: string | null;
 }
 
 /**
@@ -80,6 +82,7 @@ export class ListParamasonicEntityMembersUseCase {
         : null,
       parentesco: m.parentesco ?? null,
       nucleo: m.nucleo ?? null,
+      fraternalRecordId: m.fraternalRecordId ?? null,
     }));
 
     return dtos.sort((a, b) => a.nomeCompleto.localeCompare(b.nomeCompleto, 'pt-BR'));

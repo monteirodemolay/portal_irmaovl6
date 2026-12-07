@@ -68,6 +68,7 @@ export default async function IrmaoProfilePage({
   // mostrar no próprio Perfil do Irmão, com link pro perfil da entidade
   // (`/paramaconicas/[entityId]`), quando existir uma `ParamasonicEntity`
   // cadastrada com o mesmo nome da organização do vínculo.
+  const canManageEntities = hasPermission(session.authContext, 'paramasonicEntity:manage');
   let paramasonicAffiliations: ParamasonicAffiliationDisplay[] = [];
   if (profile && hasPermission(session.authContext, 'familyLegacy:read')) {
     const [records, entities] = await Promise.all([
@@ -90,9 +91,12 @@ export default async function IrmaoProfilePage({
           PUBLIC_VISIBILITY_LEVELS.includes(record.visibility),
       )
       .map((record) => {
-        const entityId = record.organizacaoNome
-          ? entityIdByNormalizedName.get(normalizeNameForSearch(record.organizacaoNome))
-          : undefined;
+        const entityId =
+          record.paramasonicEntityId ??
+          (record.organizacaoNome
+            ? entityIdByNormalizedName.get(normalizeNameForSearch(record.organizacaoNome))
+            : undefined);
+        const linkedToEntity = Boolean(record.paramasonicEntityMemberId);
         return {
           id: record.id,
           affiliationKind: record.affiliationKind,
@@ -100,6 +104,11 @@ export default async function IrmaoProfilePage({
           unidadeNome: record.unidadeNome,
           cargos: record.cargos,
           entityHref: entityId ? `/paramaconicas/${entityId}` : null,
+          linkedToEntity,
+          linkAction:
+            entityId && !linkedToEntity && canManageEntities
+              ? { memberId, recordId: record.id, entityId }
+              : null,
         };
       });
   }

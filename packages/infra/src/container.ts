@@ -130,6 +130,7 @@ import {
   ListAllParamasonicEntityMembersUseCase,
   RemoveParamasonicEntityMemberUseCase,
   UpdateParamasonicEntityMemberUseCase,
+  LinkMemberAffiliationToEntityUseCase,
   CreateParamasonicEntityPositionUseCase,
   ListParamasonicEntityPositionsUseCase,
   RemoveParamasonicEntityPositionUseCase,
@@ -1192,6 +1193,14 @@ export function createServerContainer() {
     removeParamasonicEntityMember: new RemoveParamasonicEntityMemberUseCase({
       paramasonicEntityMemberRepository: repositories.paramasonicEntityMember,
       clock,
+    }),
+    linkMemberAffiliationToEntity: new LinkMemberAffiliationToEntityUseCase({
+      personFraternalRecordRepository: repositories.personFraternalRecord,
+      paramasonicEntityMemberRepository: repositories.paramasonicEntityMember,
+      paramasonicEntityRepository: repositories.paramasonicEntity,
+      memberRepository: repositories.member,
+      clock,
+      idGenerator,
     }),
     updateParamasonicEntityMember: new UpdateParamasonicEntityMemberUseCase({
       paramasonicEntityMemberRepository: repositories.paramasonicEntityMember,

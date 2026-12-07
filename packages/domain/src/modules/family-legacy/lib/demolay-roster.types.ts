@@ -6,13 +6,7 @@
  * diferentes dentro da própria Ordem DeMolay.
  */
 export type DemolayRosterStatus =
-  | 'Regular'
-  | 'Irregular'
-  | 'Sênior'
-  | 'Sênior/Consultor'
-  | 'Consultor'
-  | 'Inativo'
-  | 'Falecido';
+  'Regular' | 'Irregular' | 'Sênior' | 'Sênior/Consultor' | 'Consultor' | 'Inativo' | 'Falecido';
 
 export interface DemolayRosterRow {
   nomeCompleto: string;

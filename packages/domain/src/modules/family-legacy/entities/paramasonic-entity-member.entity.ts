@@ -57,4 +57,6 @@ export interface ParamasonicEntityMember extends BaseEntity {
   anoNascimento?: number | null;
   /** Chave do núcleo etário (`PARAMASONIC_NUCLEI_BY_KIND`), decidida pelo gestor. */
   nucleo?: string | null;
+  /** Afiliação do Irmão (`PersonFraternalRecord`) ligada a este integrante, nos dois sentidos. */
+  fraternalRecordId?: string | null;
 }

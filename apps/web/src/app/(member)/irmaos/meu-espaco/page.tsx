@@ -148,7 +148,9 @@ export default async function MeuEspacoPage() {
         <CardContent className="p-0">
           <div className="border-border-soft border-b px-5 py-4 sm:px-6">
             <p className="text-primary text-xs font-bold uppercase tracking-[0.14em]">Meu Perfil</p>
-            <h1 className="font-display mt-1 text-2xl font-semibold">Editar informações do perfil</h1>
+            <h1 className="font-display mt-1 text-2xl font-semibold">
+              Editar informações do perfil
+            </h1>
             <p className="text-muted mt-1 max-w-3xl text-sm leading-6">
               Edite somente os dados que desejar. As informações institucionais da Loja continuam
               protegidas e são mantidas pela Secretaria. Privacidade e visibilidade agora ficam em

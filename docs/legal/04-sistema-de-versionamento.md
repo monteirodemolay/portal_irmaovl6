@@ -285,3 +285,11 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - Nova finalidade: sim, organização e divulgação institucional das entidades paramaçônicas.
 - Novo aceite recomendado: **sim**, para Irmãos e gestores, pela nova finalidade e pelo tratamento de dados de menores. Para pais e responsáveis, a autorização de imagem e de cadastro deve ser coletada pelo gestor antes do registro.
 - Estado: documentação preparada junto ao código; não publicada no painel jurídico nem aplicada aos usuários. Conferir a versão vigente antes de publicar.
+
+## Complemento preparado em 07/12/2026, vínculo entre afiliação do Irmão e entidade
+
+- Complementa a revisão 2.5.0 preparada em 06/12/2026; entra na mesma publicação.
+- Motivo: a afiliação paramaçônica de um Irmão (Família e Legado) e o cadastro dele como integrante da entidade passam a se ligar nos dois sentidos, para representar o mesmo vínculo com os mesmos dados nos dois lugares.
+- Itens alterados: Inventário LGPD §3.5; doc 12. Política e Termos: sem texto novo, pois a Política §8.11 já cobre o cadastro de integrantes e a trajetória do Irmão já era descrita.
+- Novo dado, finalidade, terceiro ou prazo de retenção: não.
+- Novo aceite por este complemento: **não**; permanece a recomendação de aceite da revisão 2.5.0.

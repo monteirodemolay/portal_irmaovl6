@@ -10,7 +10,7 @@ import type { ParamasonicEntityMember } from '../entities/paramasonic-entity-mem
 import type { IParamasonicEntityMemberRepository } from '../repositories/paramasonic-entity-member.repository';
 import type { IParamasonicEntityRepository } from '../repositories/paramasonic-entity.repository';
 import type { IPersonFraternalRecordRepository } from '../repositories/person-fraternal-record.repository';
-import { upsertDemolayFraternalRecord } from '../lib/upsert-demolay-fraternal-record';
+import { syncMemberAffiliation } from '../lib/sync-member-affiliation';
 import type { IMemberRepository } from '../../membership/repositories/member.repository';
 import type { IMemberTitleRepository } from '../../honors/repositories/member-title.repository';
 import { grantPastPresidenteConselhoConsultivoTitleIfNeeded } from '../../honors/lib/grant-past-presidente-conselho-consultivo-title';
@@ -38,6 +38,8 @@ export interface UpdateParamasonicEntityMemberInput {
    * nome). Exige `familyLegacy:manage` além de `paramasonicEntity:manage`.
    */
   marcarComoExDemolay?: boolean;
+  /** Liga este integrante à afiliação do Irmão em Família e Legado, de qualquer entidade, nos dois sentidos. */
+  vincularAfiliacao?: boolean;
   /**
    * Só considerado quando o integrante tem `memberId` — concede o título
    * Past-Presidente do Conselho Consultivo (mesma convenção do Mestre
@@ -75,7 +77,9 @@ export class UpdateParamasonicEntityMemberUseCase {
   ): Promise<Result<ParamasonicEntityMember>> {
     requirePermission(ctx, 'paramasonicEntity:manage');
     const wantsFamilyLegacyAction =
-      Boolean(input.marcarComoExDemolay) || Boolean(input.marcarComoPastPresidenteConselho);
+      Boolean(input.marcarComoExDemolay) ||
+      Boolean(input.vincularAfiliacao) ||
+      Boolean(input.marcarComoPastPresidenteConselho);
     if (wantsFamilyLegacyAction) {
       requirePermission(ctx, 'familyLegacy:manage');
     }
@@ -111,26 +115,27 @@ export class UpdateParamasonicEntityMemberUseCase {
     };
     await this.deps.paramasonicEntityMemberRepository.update(updated);
 
-    if (existing.memberId && wantsFamilyLegacyAction) {
+    if (existing.memberId && (wantsFamilyLegacyAction || existing.fraternalRecordId)) {
       const [entity, member] = await Promise.all([
         this.deps.paramasonicEntityRepository.findById(existing.entityId),
         this.deps.memberRepository.findById(existing.memberId),
       ]);
       if (entity && member) {
-        if (input.marcarComoExDemolay) {
-          await upsertDemolayFraternalRecord(
+        if (input.marcarComoExDemolay || input.vincularAfiliacao || updated.fraternalRecordId) {
+          await syncMemberAffiliation(
             {
               personFraternalRecordRepository: this.deps.personFraternalRecordRepository,
+              paramasonicEntityMemberRepository: this.deps.paramasonicEntityMemberRepository,
               idGenerator: this.deps.idGenerator,
             },
             {
               ctx,
               member,
-              entityName: entity.name,
-              cargo: updated.cargo,
+              entity,
               now,
+              entry: updated,
               sourceDescription:
-                'Marcado manualmente pela Administração ao revisar os integrantes da entidade.',
+                'Vinculado pela Administração ao revisar os integrantes da entidade.',
             },
           );
         }

@@ -18,11 +18,11 @@ Cada ciclo registra:
 
 ## Histórico
 
-| Marco | Data | Referência | Resultado |
-| --- | --- | --- | --- |
-| Marco Inicial | 23/09/2026 | v1.0.0 dos dois documentos | Primeira base jurídica publicada. Deve ser exibida no Portal como **Marco Inicial**, não como “Mudança institucional”. |
-| Revisão documental intermediária | 29/09/2026 | `24d09676532a91f82ef1a81801b58d9ce57be116` | Última auditoria jurídica/documental antes do ciclo atual; comentários em Notícias formalizados. |
-| Marco de revisão v2 | 30/09/2026 | base `24d0967` → Production `1c699dd7` | 25 commits analisados. Cripta Digital exige Política e Termos v2.0.0 com novo aceite. |
+| Marco                            | Data       | Referência                                 | Resultado                                                                                                              |
+| -------------------------------- | ---------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Marco Inicial                    | 23/09/2026 | v1.0.0 dos dois documentos                 | Primeira base jurídica publicada. Deve ser exibida no Portal como **Marco Inicial**, não como “Mudança institucional”. |
+| Revisão documental intermediária | 29/09/2026 | `24d09676532a91f82ef1a81801b58d9ce57be116` | Última auditoria jurídica/documental antes do ciclo atual; comentários em Notícias formalizados.                       |
+| Marco de revisão v2              | 30/09/2026 | base `24d0967` → Production `1c699dd7`     | 25 commits analisados. Cripta Digital exige Política e Termos v2.0.0 com novo aceite.                                  |
 
 ## Marco atual preparado
 

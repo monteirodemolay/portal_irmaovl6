@@ -152,12 +152,37 @@ export async function updateParamasonicEntityMemberAction(
       dataIngresso:
         typeof dataIngresso === 'string' && dataIngresso ? new Date(dataIngresso) : null,
       marcarComoExDemolay: formData.get('marcarComoExDemolay') === 'on',
+      vincularAfiliacao: formData.get('vincularAfiliacao') === 'on',
       marcarComoPastPresidenteConselho: formData.get('marcarComoPastPresidenteConselho') === 'on',
       desvincularDoIrmao: formData.get('desvincularDoIrmao') === 'on',
     },
   );
   if (!result.ok) return { error: result.error.message };
 
+  revalidatePath(`/admin/pessoas/paramaconicas/${entityId}`);
+  return { error: null };
+}
+
+/**
+ * Liga a afiliação paramaçônica de um Irmão ao cadastro dele na entidade, nos
+ * dois sentidos: passa a aparecer na trajetória do Irmão e nos integrantes da
+ * entidade, com os mesmos dados.
+ */
+export async function linkMemberAffiliationToEntityAction(
+  memberId: string,
+  recordId: string,
+  entityId: string,
+): Promise<ParamasonicEntityActionState> {
+  const session = await requireSession();
+
+  const container = createServerContainer();
+  const result = await container.useCases.linkMemberAffiliationToEntity.execute(
+    session.authContext,
+    { recordId, entityId },
+  );
+  if (!result.ok) return { error: result.error.message };
+
+  revalidatePath(`/irmaos/${memberId}`);
   revalidatePath(`/admin/pessoas/paramaconicas/${entityId}`);
   return { error: null };
 }
