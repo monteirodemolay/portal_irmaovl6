@@ -9,6 +9,12 @@ import {
   PARAMASONIC_ENTITY_MEMBER_CATEGORY_LABELS,
   PARAMASONIC_ENTITY_MEMBER_SITUATION_LABELS,
   PARAMASONIC_ENTITY_MEMBER_SITUATIONS,
+  PARAMASONIC_KINSHIPS_BY_KIND,
+  PARAMASONIC_KINSHIP_LABELS,
+  PARAMASONIC_NUCLEI_BY_KIND,
+  ageFromBirthYear,
+  suggestNucleus,
+  type FraternalAffiliationKind,
 } from '@vl6/shared';
 import {
   Button,
@@ -39,11 +45,13 @@ export interface PositionOption {
 
 export function AddParamasonicEntityMemberDialog({
   entityId,
+  entityKind,
   allowLinkingMember,
   memberOptions,
   positionOptions,
 }: {
   entityId: string;
+  entityKind: FraternalAffiliationKind;
   /** `false` pra Fraternidade Feminina — só tem corpo próprio, nunca Irmão vinculado. */
   allowLinkingMember: boolean;
   memberOptions: MemberOption[];
@@ -55,11 +63,19 @@ export function AddParamasonicEntityMemberDialog({
   });
   const formRef = useRef<HTMLFormElement>(null);
   const [linkMember, setLinkMember] = useState(false);
+  const [anoNascimento, setAnoNascimento] = useState('');
+  const kinships = PARAMASONIC_KINSHIPS_BY_KIND[entityKind] ?? [];
+  const nuclei = PARAMASONIC_NUCLEI_BY_KIND[entityKind] ?? [];
+  const suggested =
+    anoNascimento.length === 4
+      ? suggestNucleus(entityKind, ageFromBirthYear(Number(anoNascimento), new Date()))
+      : null;
 
   useEffect(() => {
     if (state.error === null) {
       formRef.current?.reset();
       setLinkMember(false);
+      setAnoNascimento('');
     }
   }, [state]);
 
@@ -113,6 +129,73 @@ export function AddParamasonicEntityMemberDialog({
                 <Input id="contato" name="contato" />
               </FormField>
             </>
+          )}
+
+          {!linkMember && kinships.length > 0 && (
+            <fieldset className="border-border flex flex-col gap-3 rounded-lg border p-3">
+              <legend className="px-1 text-xs font-semibold uppercase tracking-wide">
+                Vínculo com o Irmão maçom
+              </legend>
+              <FormField label="Parentesco" htmlFor="parentesco">
+                <Select id="parentesco" name="parentesco" defaultValue="">
+                  <option value="">Não informado</option>
+                  {kinships.map((k) => (
+                    <option key={k} value={k}>
+                      {PARAMASONIC_KINSHIP_LABELS[k]}
+                    </option>
+                  ))}
+                </Select>
+              </FormField>
+              <FormField
+                label="Irmão vinculado"
+                htmlFor="irmaoVinculadoId"
+                description="Obrigatório quando há parentesco. Nada do cadastro do Irmão é copiado."
+              >
+                <Select id="irmaoVinculadoId" name="irmaoVinculadoId" defaultValue="">
+                  <option value="">Nenhum</option>
+                  {memberOptions.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.nomeCompleto}
+                    </option>
+                  ))}
+                </Select>
+              </FormField>
+              <FormField
+                label="Ano de nascimento"
+                htmlFor="anoNascimento"
+                description="Opcional. Guardamos só o ano, para sugerir o núcleo."
+              >
+                <Input
+                  id="anoNascimento"
+                  name="anoNascimento"
+                  inputMode="numeric"
+                  maxLength={4}
+                  value={anoNascimento}
+                  onChange={(e) => setAnoNascimento(e.target.value.replace(/\D/g, ''))}
+                />
+              </FormField>
+              {nuclei.length > 0 && (
+                <FormField
+                  label="Núcleo"
+                  htmlFor="nucleo"
+                  description={suggested ? `Sugestão pela idade: ${suggested.label}.` : 'Opcional.'}
+                >
+                  <Select
+                    key={suggested?.key ?? 'none'}
+                    id="nucleo"
+                    name="nucleo"
+                    defaultValue={suggested?.key ?? ''}
+                  >
+                    <option value="">Sem núcleo definido</option>
+                    {nuclei.map((n) => (
+                      <option key={n.key} value={n.key}>
+                        {n.label}
+                      </option>
+                    ))}
+                  </Select>
+                </FormField>
+              )}
+            </fieldset>
           )}
 
           <FormField

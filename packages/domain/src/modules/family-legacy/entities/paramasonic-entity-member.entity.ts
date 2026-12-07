@@ -1,6 +1,7 @@
 import type {
   ParamasonicEntityMemberCategory,
   ParamasonicEntityMemberSituation,
+  ParamasonicKinship,
 } from '@vl6/shared';
 import type { BaseEntity } from '../../../shared/base-entity';
 
@@ -44,4 +45,16 @@ export interface ParamasonicEntityMember extends BaseEntity {
    * remover o registro.
    */
   conjugeDeMemberId: string | null;
+  /**
+   * Irmão maçom que vincula esta pessoa à entidade (filho, esposa, mãe etc.).
+   * Referência ao `Member`, nunca cópia de dado dele. Preenchido só em
+   * integrante do corpo próprio (`memberId` nulo).
+   */
+  irmaoVinculadoId?: string | null;
+  /** Parentesco com o Irmão vinculado, ver `PARAMASONIC_KINSHIPS_BY_KIND`. */
+  parentesco?: ParamasonicKinship | null;
+  /** Só o ano, para sugerir o núcleo etário sem guardar a data completa (minimização, LGPD). */
+  anoNascimento?: number | null;
+  /** Chave do núcleo etário (`PARAMASONIC_NUCLEI_BY_KIND`), decidida pelo gestor. */
+  nucleo?: string | null;
 }

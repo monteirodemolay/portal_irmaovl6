@@ -59,3 +59,10 @@ Agenda, avisos, formulários, documentos e áreas específicas por entidade
 devem continuar usando os mesmos registros canônicos e ganhar permissões
 próprias quando necessário. Nenhuma evolução pode ampliar o acesso apenas por
 ocultação visual: a autorização deve existir no caso de uso e no servidor.
+
+## 12.7 Entidades com núcleos, vínculo com o Irmão e conteúdo aberto (06/12/2026)
+
+- Cada entidade (DeMolay, Filhas de Jó, Fraternidade Feminina) segue o mesmo padrão de página. O que muda é o núcleo etário, definido em `PARAMASONIC_NUCLEI_BY_KIND` (`@vl6/shared`): Escudeiros e Abelhinhas são núcleos de DeMolay e Filhas de Jó, não entidades separadas. Faixas marcadas `confirmar` aguardam conferência com o órgão superior.
+- O integrante do corpo próprio pode ter `irmaoVinculadoId` e `parentesco` (`PARAMASONIC_KINSHIPS_BY_KIND`: Fraternidade Feminina aceita apenas esposa e mãe). É referência ao `Member`, nunca cópia de dado. Guarda-se só o `anoNascimento`, para sugerir o núcleo.
+- Gestores por entidade usam `managerUserIds`. A Administração da Loja sempre pode tudo.
+- O site da Loja consome `GET /api/v1/public/entidades`: apenas entidades com `modules.publicPage` e eventos com `nivelAcesso = 'publico'`. Nunca devolve dados de integrantes. Fotos entram na etapa seguinte, com autorização de imagem.

@@ -194,4 +194,67 @@ describe('AddParamasonicEntityMemberUseCase', () => {
       ForbiddenError,
     );
   });
+
+  it('vincula a pessoa a um Irmão com parentesco aceito pela entidade', async () => {
+    const { useCase, entityId } = await buildScenario();
+
+    const result = await useCase.execute(ctx, {
+      ...baseInput,
+      entityId,
+      irmaoVinculadoId: 'member-1',
+      parentesco: 'filho',
+      anoNascimento: 2014,
+      nucleo: 'demolay',
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.irmaoVinculadoId).toBe('member-1');
+    expect(result.value.parentesco).toBe('filho');
+    expect(result.value.anoNascimento).toBe(2014);
+  });
+
+  it('rejeita parentesco que a entidade não aceita', async () => {
+    const { useCase, entityId } = await buildScenario();
+
+    const result = await useCase.execute(ctx, {
+      ...baseInput,
+      entityId,
+      irmaoVinculadoId: 'member-1',
+      parentesco: 'esposa',
+    });
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error).toBeInstanceOf(ValidationError);
+  });
+
+  it('exige o Irmão quando há parentesco, exceto indicado sem parentesco', async () => {
+    const { useCase, entityId } = await buildScenario();
+
+    const semIrmao = await useCase.execute(ctx, { ...baseInput, entityId, parentesco: 'filho' });
+    expect(semIrmao.ok).toBe(false);
+
+    const indicado = await useCase.execute(ctx, {
+      ...baseInput,
+      entityId,
+      parentesco: 'indicado_sem_parentesco',
+    });
+    expect(indicado.ok).toBe(true);
+  });
+
+  it('rejeita Irmão vinculado inexistente', async () => {
+    const { useCase, entityId } = await buildScenario();
+
+    const result = await useCase.execute(ctx, {
+      ...baseInput,
+      entityId,
+      irmaoVinculadoId: 'inexistente',
+      parentesco: 'filho',
+    });
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error).toBeInstanceOf(NotFoundError);
+  });
 });

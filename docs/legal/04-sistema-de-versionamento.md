@@ -274,3 +274,14 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - Novo dado, finalidade, terceiro ou prazo de retenção: **não**.
 - Novo aceite: **não**; ajuste meramente informativo.
 - Estado: documentação preparada no PR; conferir a versão vigente dos Termos antes de publicar no painel jurídico.
+
+## Revisão preparada em 06/12/2026, Entidades paramaçônicas: vínculo com Irmão, núcleos e conteúdo aberto
+
+- Política e Termos preparados: **2.5.0**, classificação `mudanca_lgpd` (Política) e `nova_funcionalidade` (Termos).
+- Impacto: médio a alto, por tratar dados de menores e relação familiar com Irmão.
+- Motivo: módulo de entidades paramaçônicas com página própria, vínculo explícito de integrante com Irmão maçom (parentesco), núcleo etário (ano de nascimento apenas), gestores por entidade e endpoint público de leitura para o site da Loja.
+- Itens alterados: Inventário LGPD §3.5, Política §8.11, Termos §10, arquitetura `12-comunidade-paramaconica.md`.
+- Novo terceiro ou fornecedor: não. O site da Loja apenas lê um endpoint público do próprio Portal.
+- Nova finalidade: sim, organização e divulgação institucional das entidades paramaçônicas.
+- Novo aceite recomendado: **sim**, para Irmãos e gestores, pela nova finalidade e pelo tratamento de dados de menores. Para pais e responsáveis, a autorização de imagem e de cadastro deve ser coletada pelo gestor antes do registro.
+- Estado: documentação preparada junto ao código; não publicada no painel jurídico nem aplicada aos usuários. Conferir a versão vigente antes de publicar.

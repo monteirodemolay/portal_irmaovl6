@@ -122,6 +122,8 @@ A divulgação de negócios e serviços profissionais no módulo Negócios é se
 
 O acesso a áreas específicas de Comunidades Paramaçônicas (DeMolay, Filhas de Jó, Fraternidade Feminina e demais) é restrito a integrantes formalmente vinculados, com perfil de acesso reduzido e minimizado. A participação em Sessões maçônicas segue as regras de grau e regularidade estabelecidas pelo Regimento Interno da Loja, aplicando-se os controles de visibilidade previstos no Portal para cada tipo de sessão.
 
+Cada entidade paramaçônica tem página própria no Portal, mantida por gestores designados pela Loja, com informações, agenda e fotos. O gestor responde pelo conteúdo que publica e só pode publicar imagem de pessoa com a devida autorização, e de menor de idade com autorização do responsável legal. O vínculo de um integrante com um Irmão maçom é informado pelo gestor e conferido pela Loja. Parte do conteúdo (informações institucionais e agenda pública) pode ser exibida no site da Loja, sem identificar menores de idade.
+
 ## 10-A. Cripta Digital VL6
 
 A Cripta Digital é uma funcionalidade opcional e privada para que o Irmão escreva cartas pessoais e acrescente anexos destinados às pessoas que indicar. O autor é responsável pelo conteúdo enviado, pela legitimidade de inserir dados de terceiros e pela correta indicação dos destinatários.

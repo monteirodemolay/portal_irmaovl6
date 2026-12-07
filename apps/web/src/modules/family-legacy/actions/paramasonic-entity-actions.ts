@@ -6,10 +6,12 @@ import {
   PARAMASONIC_ENTITY_MEMBER_CATEGORIES,
   PARAMASONIC_ENTITY_MEMBER_SITUATIONS,
   PARAMASONIC_ENTITY_STATUSES,
+  PARAMASONIC_KINSHIP_KINDS,
   type FraternalAffiliationKind,
   type ParamasonicEntityMemberCategory,
   type ParamasonicEntityMemberSituation,
   type ParamasonicEntityStatus,
+  type ParamasonicKinship,
 } from '@vl6/shared';
 import { createServerContainer } from '@vl6/infra';
 import type { SyncSpousesToParamasonicEntityResult } from '@vl6/domain';
@@ -80,8 +82,22 @@ export async function addParamasonicEntityMemberAction(
   const dataIngresso = formData.get('dataIngresso');
   const categoria = (formData.get('categoria') as string) || null;
 
+  const parentescoRaw = (formData.get('parentesco') as string) || null;
+  if (parentescoRaw && !PARAMASONIC_KINSHIP_KINDS.includes(parentescoRaw as ParamasonicKinship)) {
+    return { error: 'Parentesco inválido.' };
+  }
+  const anoRaw = (formData.get('anoNascimento') as string) || '';
+  const anoNascimento = anoRaw ? Number(anoRaw) : null;
+  if (anoNascimento !== null && !Number.isInteger(anoNascimento)) {
+    return { error: 'Ano de nascimento inválido.' };
+  }
+
   const container = createServerContainer();
   const result = await container.useCases.addParamasonicEntityMember.execute(session.authContext, {
+    irmaoVinculadoId: memberId ? null : (formData.get('irmaoVinculadoId') as string) || null,
+    parentesco: memberId ? null : (parentescoRaw as ParamasonicKinship | null),
+    anoNascimento: memberId ? null : anoNascimento,
+    nucleo: memberId ? null : (formData.get('nucleo') as string) || null,
     entityId,
     memberId,
     nomeCompleto: memberId ? null : (formData.get('nomeCompleto') as string) || null,
