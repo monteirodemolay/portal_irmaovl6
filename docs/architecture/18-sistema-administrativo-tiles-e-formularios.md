@@ -1,5 +1,7 @@
 # Sistema administrativo VL6 — tiles, formulários e criação contextual
 
+> **Nota de 06/12/2026:** este documento define o padrão visual de blocos (tiles) e de formulários. A navegação do painel (cinco menus, submenu lateral, migalhas, sem abas) e o vocabulário de situação (Rascunho, Publicado, Encerrado) seguem o documento [20](./20-painel-admin-cinco-menus.md).
+
 ## Objetivo
 
 A Administração deve parecer um único sistema, não um conjunto de telas independentes. A regra operacional é:

@@ -117,7 +117,7 @@ Implementação técnica (reaproveitável 1:1 por qualquer relatório novo):
 
 - **Uma rota só**, sem sub-rotas por etapa — mesmo padrão de wizard já
   usado pela importação em massa de Irmãos
-  (`ImportMembersForm`/`import-members-form.tsx`): a fase é derivada de
+  (o assistente de importação de Irmãos, já removido; o padrão permanece válido): a fase é derivada de
   qual `useActionState` já tem resultado, e "voltar" é um reset de estado
   local via `key={attempt}` no componente pai, não navegação.
 - A tela de configuração é só um `<form action={serverAction}>`

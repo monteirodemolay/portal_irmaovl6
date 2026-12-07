@@ -4,15 +4,16 @@ Base: branch `claude/portal-irmao-vl6-co6uvq`, commit `d80e5fdfce23474600d0c3f7d
 
 ## Estrutura
 
-`/admin` é a entrada de trabalho da Loja, com sete áreas e retorno explícito ao Portal. A sidebar administrativa não repete a navegação do Irmão. A Plataforma continua separada. O painel existente conserva suas consultas e indicadores; o diretório de ferramentas adiciona busca apenas sobre nomes de ferramentas autorizadas, sem indexar registros privados.
+> **Atualização de 06/12/2026:** a navegação descrita abaixo foi reorganizada. O `/admin` tem hoje cinco menus (Publicar, Irmãos, Acervo, Portal e Sistema), mais Início e Nova publicação, sem abas. Valem as normas do documento [20](./20-painel-admin-cinco-menus.md). As rotas e os módulos continuam os mesmos.
 
-- Visão geral: `/admin`.
-- Publicações e Agenda: `/admin/publicacoes`; listas e formulários existentes em `/admin/conteudo`, `/admin/comunicacao` e `/admin/acervo/publicar`.
-- Pessoas e Loja: `/admin/pessoas`.
-- Acervo e Biblioteca: `/admin/acervo`.
-- Conhecimento: `/admin/conhecimento`.
-- Cripta: `/admin/cripta`; Projetor em `/admin/cripta/projetor`.
-- Configurações e Auditoria: `/admin/configuracoes`; ferramentas de manutenção em `/admin/configuracoes/manutencao`.
+`/admin` é a entrada de trabalho da Loja, com retorno explícito ao Portal. A sidebar administrativa não repete a navegação do Irmão. A Plataforma continua separada. O painel existente conserva suas consultas e indicadores; o diretório de ferramentas adiciona busca apenas sobre nomes de ferramentas autorizadas, sem indexar registros privados.
+
+- Início: `/admin`.
+- Publicar: `/admin/publicacoes`; listas e formulários existentes em `/admin/conteudo` (avisos e notícias), `/admin/comunicacao` e a criação em `/admin/publicar`.
+- Irmãos: `/admin/pessoas`.
+- Acervo: `/admin/acervo`, incluindo Biblioteca e Conhecimento (`/admin/conhecimento`).
+- Portal: frases e links úteis em `/admin/conteudo`, modelos de arte e a Cripta (`/admin/cripta`; Projetor em `/admin/cripta/projetor`).
+- Sistema: `/admin/avancado`, `/admin/configuracoes` e as ferramentas de manutenção em `/admin/configuracoes/manutencao`.
 
 A experiência pública do Acervo, Biblioteca, Constelação e Conhecimento permanece nas mesmas rotas. O catálogo bibliográfico não é duplicado. Nenhuma coleção foi migrada e nenhuma regra de acesso por grau ou servidor foi substituída.
 
@@ -36,7 +37,7 @@ Os componentes originais foram movidos, preservando ações, APIs, confirmação
 
 ## Autorização
 
-Os gates de páginas, ações e APIs continuam ativos. O Bibliotecário mantém somente os prefixos administrativos existentes: Acervo e Configurações, além da raiz exata `/admin`. Não ganha acesso à central editorial, Pessoas, Conhecimento ou Cripta. Papéis personalizados continuam dependentes das permissões específicas. O diretório e as abas filtram destinos; esse filtro não substitui autorização no servidor.
+Os gates de páginas, ações e APIs continuam ativos. O Bibliotecário mantém somente os prefixos administrativos existentes: Acervo e Configurações, além da raiz exata `/admin`. Não ganha acesso à central editorial, Pessoas, Conhecimento ou Cripta. A tela Nova publicação mostra a cada perfil apenas os tipos que ele pode criar, e cada destino mantém o próprio gate. Papéis personalizados continuam dependentes das permissões específicas. O diretório e as abas filtram destinos; esse filtro não substitui autorização no servidor.
 
 ## Reversão e validação
 
