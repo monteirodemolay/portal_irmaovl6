@@ -11,6 +11,10 @@ import {
 import { PUBLICATION_STATE_LABEL } from '@/modules/admin/lib/publication-status';
 import { isAccessLevelVisible } from '@/modules/archive/lib/access-level-visibility';
 import { EntityPhotoStateButtons } from '@/modules/family-legacy/components/entity-photo-state-buttons';
+import {
+  EntityEventForm,
+  EntityEventRemoveButton,
+} from '@/modules/family-legacy/components/entity-event-form';
 import { EntityPhotoUploadForm } from '@/modules/family-legacy/components/entity-photo-upload-form';
 import { ArrowLeft, Badge } from '@vl6/ui';
 import { requirePagePermission } from '@/lib/auth/require-permission';
@@ -145,16 +149,16 @@ export default async function PublicParamasonicEntityPage({
                     })}
                     {ev.local ? `, ${ev.local}` : ''}
                   </p>
+                  {canManage && (
+                    <div className="mt-2">
+                      <EntityEventRemoveButton entityId={entity.id} eventId={ev.id} />
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
           )}
-          {canManage && (
-            <p className="text-muted text-xs">
-              Para incluir um evento desta entidade, publique-o na Agenda escolhendo o contexto
-              paramaçônico e esta entidade.
-            </p>
-          )}
+          {canManage && <EntityEventForm entityId={entity.id} />}
         </section>
       )}
 

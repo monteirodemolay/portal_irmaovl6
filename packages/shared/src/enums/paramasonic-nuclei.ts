@@ -33,8 +33,8 @@ export const PARAMASONIC_NUCLEI_BY_KIND: Partial<
       minAge: 7,
       maxAge: 11,
       adult: false,
-      confirmar: true,
-      note: 'Faixa etária dos Escudeiros no Brasil a confirmar com o Grande Conselho.',
+      confirmar: false,
+      note: 'De 7 anos completos até 12 anos incompletos, conforme informado pela Loja.',
     },
     {
       key: 'demolay',

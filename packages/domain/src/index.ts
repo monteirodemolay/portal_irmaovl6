@@ -505,6 +505,7 @@ export * from './modules/family-legacy/use-cases/link-member-affiliation-to-enti
 export * from './modules/family-legacy/use-cases/add-own-paramasonic-affiliation.use-case';
 export * from './modules/family-legacy/use-cases/unlink-member-affiliation.use-case';
 export * from './modules/family-legacy/use-cases/paramasonic-entity-photos.use-cases';
+export * from './modules/family-legacy/use-cases/paramasonic-entity-events.use-cases';
 export * from './modules/family-legacy/lib/can-manage-paramasonic-entity';
 export * from './modules/family-legacy/use-cases/link-available-affiliations.use-case';
 export * from './modules/family-legacy/use-cases/create-paramasonic-entity-position.use-case';
