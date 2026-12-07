@@ -33,6 +33,8 @@ Server Components + Server Actions + Route Handlers (/api/*)
 
 ## 13.2 Componentes em funcionamento de código
 
+> A navegação do `/admin` foi reorganizada em 06/12/2026 (cinco menus, sem abas, Nova publicação). Consulte o documento [20](./20-painel-admin-cinco-menus.md) para o estado atual; as rotas desta tabela continuam existindo.
+
 | Área                                | Entradas e implementação verificáveis                                                                                                                              | Limites/observações                                                                                                                                                                                        |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Identidade e Diretório              | `/reivindicar`, `/irmaos`, `/irmaos/meu-espaco`, administração de membros/papéis; Firebase Auth, RBAC e dados de membro                                            | A autorização precisa ser reavaliada para cada acesso a dados.                                                                                                                                             |
