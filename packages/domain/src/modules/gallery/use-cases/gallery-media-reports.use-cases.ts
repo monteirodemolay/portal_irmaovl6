@@ -9,6 +9,12 @@ import {
   ok,
   type Result,
 } from '../../../shared/result';
+import type { IRoleRepository } from '../../identity-access/repositories/role.repository';
+import type { IUserRepository } from '../../identity-access/repositories/user.repository';
+import type { INotificationPreferenceRepository } from '../../notification/repositories/notification-preference.repository';
+import type { INotificationRepository } from '../../notification/repositories/notification.repository';
+import type { INotificationGateway } from '../../notification/services/notification-gateway';
+import { NotifyUsersWithPermissionUseCase } from '../../notification/use-cases/notify-users-with-permission.use-case';
 import type { GalleryMedia } from '../entities/gallery-media.entity';
 import type { IGalleryAlbumRepository } from '../repositories/gallery-album.repository';
 import type { IGalleryMediaRepository } from '../repositories/gallery-media.repository';
@@ -19,6 +25,11 @@ const MAX_REASON = 500;
 export interface GalleryMediaReportDeps {
   galleryAlbumRepository: IGalleryAlbumRepository;
   galleryMediaRepository: IGalleryMediaRepository;
+  roleRepository: IRoleRepository;
+  userRepository: IUserRepository;
+  notificationRepository: INotificationRepository;
+  notificationPreferenceRepository: INotificationPreferenceRepository;
+  notificationGateway: INotificationGateway;
   clock: IClock;
   idGenerator: IIdGenerator;
 }
@@ -35,7 +46,11 @@ export function isMediaVisibleToViewer(media: GalleryMedia, canManageGallery: bo
  * circulação na hora e fica assim até a Administração decidir.
  */
 export class ReportGalleryMediaUseCase {
-  constructor(private readonly deps: GalleryMediaReportDeps) {}
+  private readonly notifyAdmins: NotifyUsersWithPermissionUseCase;
+
+  constructor(private readonly deps: GalleryMediaReportDeps) {
+    this.notifyAdmins = new NotifyUsersWithPermissionUseCase(deps);
+  }
 
   async execute(
     ctx: AuthContext,
@@ -77,6 +92,24 @@ export class ReportGalleryMediaUseCase {
       updatedBy: ctx.uid,
     };
     await this.deps.galleryMediaRepository.update(updated);
+
+    // Avisa a Administração da Galeria, que é quem decide. O aviso não trava a denúncia.
+    const reportId = updated.denuncias?.[updated.denuncias.length - 1]?.id ?? input.mediaId;
+    try {
+      await this.notifyAdmins.execute({
+        tenantId: ctx.tenantId,
+        permission: 'gallery:manage',
+        tipo: 'acervo',
+        titulo: 'Foto denunciada aguardando decisão',
+        mensagem: `Uma foto foi denunciada e saiu de circulação. Motivo: "${motivo.slice(0, 140)}${motivo.length > 140 ? '…' : ''}"`,
+        link: '/admin/acervo/galeria/denuncias',
+        priority: 'attention',
+        actionLabel: 'Analisar denúncia',
+        dedupeKey: (userId) => `gallery-report:${reportId}:notify:${userId}`,
+      });
+    } catch {
+      // A denúncia já está gravada e a foto suspensa; falha de aviso não a desfaz.
+    }
     return ok(updated);
   }
 }

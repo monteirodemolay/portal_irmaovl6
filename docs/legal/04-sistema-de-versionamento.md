@@ -309,7 +309,7 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - Complementa a revisão 2.5.0 preparada em 06/12/2026; entra na mesma publicação.
 - Motivo: decisão da Loja de que as fotos do Portal ficam apenas na comunidade com senha, sem declaração prévia de autorização, e de que qualquer foto do Portal pode ser denunciada. A declaração de autorização de imagem continua obrigatória para a foto que vai ao site público.
 - Itens alterados: Inventário LGPD §3.5; Política §8.11; Termos §10; doc 12.
-- Novo dado: denúncia de foto (quem denunciou, quando, motivo, situação e decisão), guardada na própria mídia. Acesso à fila: Administração da Galeria (`gallery:manage`).
+- Novo dado: denúncia de foto (quem denunciou, quando, motivo, situação e decisão), guardada na própria mídia. Acesso à fila: Administração da Galeria (`gallery:manage`), que também recebe Notificação interna do Portal a cada denúncia.
 - Novo terceiro ou fornecedor: não. Nova finalidade: moderação de imagens a pedido de quem se sentir constrangido. Prazo de retenção: a denúncia acompanha a mídia, sem rotina de exclusão própria.
 - Novo aceite: **sim, como parte da revisão 2.5.0**. Para o site público, o gestor deve colher a autorização do responsável legal fora do Portal antes de liberar a foto de menor.
 - Estado: documentação preparada junto ao código; não publicada no painel jurídico.

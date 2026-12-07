@@ -5,8 +5,13 @@ import {
   FixedClock,
   InMemoryGalleryAlbumRepository,
   InMemoryGalleryMediaRepository,
+  InMemoryNotificationPreferenceRepository,
+  InMemoryNotificationRepository,
+  InMemoryRoleRepository,
+  InMemoryUserRepository,
   SequentialIdGenerator,
 } from '../../../test/fakes';
+import type { INotificationGateway } from '../../notification/services/notification-gateway';
 import {
   isMediaVisibleToViewer,
   ListReportedGalleryMediaUseCase,
@@ -17,11 +22,51 @@ import {
 const member: AuthContext = { uid: 'm1', tenantId: 't1', roleId: 'r', permissions: [] };
 const admin: AuthContext = { ...member, uid: 'adm', permissions: ['gallery:manage'] };
 
+class NoopGateway implements INotificationGateway {
+  async send(): Promise<void> {}
+}
+
+const stamp = {
+  tenantId: 't1',
+  createdAt: new Date('2025-01-01'),
+  updatedAt: new Date('2025-01-01'),
+  createdBy: 'x',
+  updatedBy: 'x',
+  deletedAt: null,
+  status: 'active' as const,
+  ativo: true,
+};
+
 async function setup() {
   const media = new InMemoryGalleryMediaRepository();
+  const roles = new InMemoryRoleRepository();
+  const users = new InMemoryUserRepository();
+  await roles.create({
+    ...stamp,
+    id: 'role-galeria',
+    nome: 'Galeria',
+    chave: 'galeria',
+    permissoes: ['gallery:manage'],
+    sistemico: false,
+  });
+  await users.create({
+    ...stamp,
+    id: 'adm',
+    email: 'adm@vl6.org.br',
+    memberId: null,
+    roleId: 'role-galeria',
+    mfaHabilitado: false,
+    ultimoLogin: null,
+    statusConta: 'active',
+  });
   const deps = {
     galleryAlbumRepository: new InMemoryGalleryAlbumRepository(),
     galleryMediaRepository: media,
+    roleRepository: roles,
+    userRepository: users,
+    notificationRepository: new InMemoryNotificationRepository(),
+    notificationPreferenceRepository: new InMemoryNotificationPreferenceRepository(),
+    notificationGateway: new NoopGateway(),
     clock: new FixedClock(new Date('2026-12-07T00:00:00Z')),
     idGenerator: new SequentialIdGenerator(),
   };
@@ -57,6 +102,18 @@ describe('denúncia de foto', () => {
     expect(r.value.denunciaAberta).toBe(true);
     expect(isMediaVisibleToViewer(r.value, false)).toBe(false);
     expect(isMediaVisibleToViewer(r.value, true)).toBe(true);
+  });
+
+  it('avisa quem administra a Galeria, com link para a fila', async () => {
+    const deps = await setup();
+    await new ReportGalleryMediaUseCase(deps).execute(member, {
+      mediaId: 'f1',
+      motivo: 'Me sinto constrangido',
+    });
+    const page = await deps.notificationRepository.listByRecipient('t1', 'adm', { limit: 10 });
+    expect(page.items).toHaveLength(1);
+    expect(page.items[0]?.link).toBe('/admin/acervo/galeria/denuncias');
+    expect(page.items[0]?.priority).toBe('attention');
   });
 
   it('recusa motivo curto e denúncia repetida', async () => {

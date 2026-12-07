@@ -79,3 +79,4 @@ ocultação visual: a autorização deve existir no caso de uso e no servidor.
 
 - Foto de entidade fica só no Portal por padrão. A declaração de autorização de imagem é exigida apenas quando a foto vai ao site público (`publicarNoSite`).
 - Qualquer membro logado denuncia qualquer foto do Portal (`ReportGalleryMediaUseCase`). A foto fica suspensa (`suspensaPorDenuncia`) e some para todos, exceto para a Administração da Galeria, que decide em `/admin/acervo/galeria/denuncias`: manter devolve a foto, remover faz soft delete. Foto suspensa não é servida pelo proxy `/api/gallery-media/[mediaId]` nem pela API pública.
+- Cada denúncia gera Notificação (`acervo`, prioridade atenção) a todo usuário ativo com `gallery:manage`, com link para a fila. Falha no aviso não desfaz a denúncia.
