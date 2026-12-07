@@ -6,10 +6,12 @@ import {
   PARAMASONIC_ENTITY_MEMBER_CATEGORIES,
   PARAMASONIC_ENTITY_MEMBER_SITUATIONS,
   PARAMASONIC_ENTITY_STATUSES,
+  PARAMASONIC_KINSHIP_KINDS,
   type FraternalAffiliationKind,
   type ParamasonicEntityMemberCategory,
   type ParamasonicEntityMemberSituation,
   type ParamasonicEntityStatus,
+  type ParamasonicKinship,
 } from '@vl6/shared';
 import { createServerContainer } from '@vl6/infra';
 import type { SyncSpousesToParamasonicEntityResult } from '@vl6/domain';
@@ -80,8 +82,22 @@ export async function addParamasonicEntityMemberAction(
   const dataIngresso = formData.get('dataIngresso');
   const categoria = (formData.get('categoria') as string) || null;
 
+  const parentescoRaw = (formData.get('parentesco') as string) || null;
+  if (parentescoRaw && !PARAMASONIC_KINSHIP_KINDS.includes(parentescoRaw as ParamasonicKinship)) {
+    return { error: 'Parentesco inválido.' };
+  }
+  const anoRaw = (formData.get('anoNascimento') as string) || '';
+  const anoNascimento = anoRaw ? Number(anoRaw) : null;
+  if (anoNascimento !== null && !Number.isInteger(anoNascimento)) {
+    return { error: 'Ano de nascimento inválido.' };
+  }
+
   const container = createServerContainer();
   const result = await container.useCases.addParamasonicEntityMember.execute(session.authContext, {
+    irmaoVinculadoId: memberId ? null : (formData.get('irmaoVinculadoId') as string) || null,
+    parentesco: memberId ? null : (parentescoRaw as ParamasonicKinship | null),
+    anoNascimento: memberId ? null : anoNascimento,
+    nucleo: memberId ? null : (formData.get('nucleo') as string) || null,
     entityId,
     memberId,
     nomeCompleto: memberId ? null : (formData.get('nomeCompleto') as string) || null,
@@ -136,6 +152,7 @@ export async function updateParamasonicEntityMemberAction(
       dataIngresso:
         typeof dataIngresso === 'string' && dataIngresso ? new Date(dataIngresso) : null,
       marcarComoExDemolay: formData.get('marcarComoExDemolay') === 'on',
+      vincularAfiliacao: formData.get('vincularAfiliacao') === 'on',
       marcarComoPastPresidenteConselho: formData.get('marcarComoPastPresidenteConselho') === 'on',
       desvincularDoIrmao: formData.get('desvincularDoIrmao') === 'on',
     },
@@ -144,6 +161,97 @@ export async function updateParamasonicEntityMemberAction(
 
   revalidatePath(`/admin/pessoas/paramaconicas/${entityId}`);
   return { error: null };
+}
+
+/**
+ * Liga a afiliação paramaçônica de um Irmão ao cadastro dele na entidade, nos
+ * dois sentidos: passa a aparecer na trajetória do Irmão e nos integrantes da
+ * entidade, com os mesmos dados.
+ */
+export async function linkMemberAffiliationToEntityAction(
+  memberId: string,
+  recordId: string,
+  entityId: string,
+): Promise<ParamasonicEntityActionState> {
+  const session = await requireSession();
+
+  const container = createServerContainer();
+  const result = await container.useCases.linkMemberAffiliationToEntity.execute(
+    session.authContext,
+    { recordId, entityId },
+  );
+  if (!result.ok) return { error: result.error.message };
+
+  revalidatePath(`/irmaos/${memberId}`);
+  revalidatePath(`/admin/pessoas/paramaconicas/${entityId}`);
+  return { error: null };
+}
+
+/** O próprio Maçom ativo inclui a sua afiliação a uma entidade da Loja, sem permissão especial. */
+export async function addOwnParamasonicAffiliationAction(
+  _prevState: ParamasonicEntityActionState,
+  formData: FormData,
+): Promise<ParamasonicEntityActionState> {
+  const session = await requireSession();
+  const container = createServerContainer();
+
+  const member = await container.repositories.member.findByUserId(
+    session.authContext.tenantId,
+    session.user.id,
+  );
+  if (!member) return { error: 'Cadastro de Irmão não encontrado.' };
+
+  const entityId = (formData.get('entityId') as string) || '';
+  if (!entityId) return { error: 'Escolha a entidade.' };
+  const ingresso = formData.get('dataIngresso');
+
+  const result = await container.useCases.addOwnParamasonicAffiliation.execute(
+    session.authContext,
+    member.id,
+    {
+      entityId,
+      cargo: (formData.get('cargo') as string) || null,
+      dataIngresso: typeof ingresso === 'string' && ingresso ? new Date(ingresso) : null,
+    },
+  );
+  if (!result.ok) return { error: result.error.message };
+
+  revalidatePath(`/irmaos/${member.id}`);
+  revalidatePath(`/paramaconicas/${entityId}`);
+  revalidatePath(`/admin/pessoas/paramaconicas/${entityId}`);
+  return { error: null };
+}
+
+export async function unlinkMemberAffiliationAction(
+  memberId: string,
+  recordId: string,
+): Promise<ParamasonicEntityActionState> {
+  const session = await requireSession();
+  const container = createServerContainer();
+  const result = await container.useCases.unlinkMemberAffiliation.execute(
+    session.authContext,
+    recordId,
+  );
+  if (!result.ok) return { error: result.error.message };
+  revalidatePath(`/irmaos/${memberId}`);
+  return { error: null };
+}
+
+export interface LinkAvailableAffiliationsState {
+  error: string | null;
+  result: { vinculadas: number; jaVinculadas: number; semEntidade: number } | null;
+}
+
+/** Liga em lote as afiliações paramaçônicas dos Irmãos que já existem às entidades cadastradas. */
+export async function linkAvailableAffiliationsAction(
+  entityId: string,
+): Promise<LinkAvailableAffiliationsState> {
+  const session = await requireSession();
+  const container = createServerContainer();
+  const result = await container.useCases.linkAvailableAffiliations.execute(session.authContext);
+  if (!result.ok) return { error: result.error.message, result: null };
+  revalidatePath(`/admin/pessoas/paramaconicas/${entityId}`);
+  return { error: null, result: result.value };
 }
 
 export async function removeParamasonicEntityMemberAction(

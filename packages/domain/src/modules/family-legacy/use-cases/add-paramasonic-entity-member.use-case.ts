@@ -1,6 +1,8 @@
-import type {
-  ParamasonicEntityMemberCategory,
-  ParamasonicEntityMemberSituation,
+import {
+  PARAMASONIC_KINSHIPS_BY_KIND,
+  type ParamasonicEntityMemberCategory,
+  type ParamasonicEntityMemberSituation,
+  type ParamasonicKinship,
 } from '@vl6/shared';
 import type { AuthContext } from '../../../shared/auth-context';
 import { requirePermission } from '../../../shared/auth-context';
@@ -21,6 +23,11 @@ export interface AddParamasonicEntityMemberInput {
   categoria?: ParamasonicEntityMemberCategory | null;
   situacao: ParamasonicEntityMemberSituation;
   dataIngresso: Date | null;
+  /** Irmão que vincula a pessoa à entidade (só no corpo próprio). */
+  irmaoVinculadoId?: string | null;
+  parentesco?: ParamasonicKinship | null;
+  anoNascimento?: number | null;
+  nucleo?: string | null;
 }
 
 export interface AddParamasonicEntityMemberDeps {
@@ -67,6 +74,33 @@ export class AddParamasonicEntityMemberUseCase {
       }
     }
 
+    const irmaoVinculadoId = input.irmaoVinculadoId ?? null;
+    const parentesco = input.parentesco ?? null;
+    if (input.memberId && (irmaoVinculadoId || parentesco)) {
+      return err(
+        new ValidationError('O vínculo de parentesco vale só para integrante do corpo próprio.'),
+      );
+    }
+    if (irmaoVinculadoId) {
+      const irmao = await this.deps.memberRepository.findById(irmaoVinculadoId);
+      if (!irmao || irmao.tenantId !== ctx.tenantId || irmao.deletedAt) {
+        return err(new NotFoundError('Member', irmaoVinculadoId));
+      }
+    }
+    if (parentesco) {
+      const allowed = PARAMASONIC_KINSHIPS_BY_KIND[entity.kind];
+      if (!allowed?.includes(parentesco)) {
+        return err(new ValidationError('Este parentesco não é aceito por esta entidade.'));
+      }
+      if (parentesco !== 'indicado_sem_parentesco' && !irmaoVinculadoId) {
+        return err(new ValidationError('Escolha o Irmão ao qual a pessoa está vinculada.'));
+      }
+    }
+    const anoNascimento = input.anoNascimento ?? null;
+    if (anoNascimento !== null && (!Number.isInteger(anoNascimento) || anoNascimento < 1900)) {
+      return err(new ValidationError('Ano de nascimento inválido.'));
+    }
+
     const now = this.deps.clock.now();
     const member: ParamasonicEntityMember = {
       id: this.deps.idGenerator.next(),
@@ -80,6 +114,10 @@ export class AddParamasonicEntityMemberUseCase {
       situacao: input.situacao,
       dataIngresso: input.dataIngresso,
       conjugeDeMemberId: null,
+      irmaoVinculadoId,
+      parentesco,
+      anoNascimento,
+      nucleo: input.nucleo?.trim() || null,
       createdAt: now,
       updatedAt: now,
       createdBy: ctx.uid,

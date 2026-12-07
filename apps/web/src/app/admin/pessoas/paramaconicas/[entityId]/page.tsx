@@ -9,6 +9,7 @@ import {
   PARAMASONIC_ENTITY_MEMBER_CATEGORY_LABELS,
   PARAMASONIC_ENTITY_MEMBER_SITUATION_LABELS,
   PARAMASONIC_ENTITY_STATUS_LABELS,
+  PARAMASONIC_KINSHIP_LABELS,
   type ParamasonicEntityMemberCategoryGroup,
 } from '@vl6/shared';
 import { ArrowLeft, Badge, EmptyState, Users } from '@vl6/ui';
@@ -18,6 +19,7 @@ import { AddParamasonicEntityPositionDialog } from '@/modules/family-legacy/comp
 import { EditParamasonicEntityMemberDialog } from '@/modules/family-legacy/components/edit-paramasonic-entity-member-dialog';
 import { RemoveParamasonicEntityMemberButton } from '@/modules/family-legacy/components/remove-paramasonic-entity-member-button';
 import { RemoveParamasonicEntityPositionButton } from '@/modules/family-legacy/components/remove-paramasonic-entity-position-button';
+import { LinkAvailableAffiliationsRunner } from '@/modules/family-legacy/components/link-available-affiliations-runner';
 import { SyncSpousesToParamasonicEntityRunner } from '@/modules/family-legacy/components/sync-spouses-to-paramasonic-entity-runner';
 
 const CATEGORY_GROUP_ORDER: ParamasonicEntityMemberCategoryGroup[] = [
@@ -76,12 +78,13 @@ export default async function ParamasonicEntityDetailPage({
 
   const canLinkMembers =
     entity.kind !== 'female_fraternity' && hasPermission(session.authContext, 'member:read');
+  const canListBrothers = hasPermission(session.authContext, 'member:read');
   const canEditFamilyLegacy = hasPermission(session.authContext, 'familyLegacy:manage');
 
   const [members, positions, memberOptionsPage] = await Promise.all([
     container.useCases.listParamasonicEntityMembers.execute(session.authContext, entityId),
     container.useCases.listParamasonicEntityPositions.execute(session.authContext, entityId),
-    canLinkMembers
+    canListBrothers
       ? container.useCases.searchMembers.execute(session.authContext, {}, { limit: 100 })
       : Promise.resolve(null),
   ]);
@@ -148,11 +151,13 @@ export default async function ParamasonicEntityDetailPage({
         <div className="flex items-center justify-between gap-4">
           <h2 className="font-display text-lg font-semibold">Integrantes</h2>
           <div className="flex items-center gap-2">
+            <LinkAvailableAffiliationsRunner entityId={entity.id} />
             {entity.kind === 'female_fraternity' && (
               <SyncSpousesToParamasonicEntityRunner entityId={entity.id} />
             )}
             <AddParamasonicEntityMemberDialog
               entityId={entity.id}
+              entityKind={entity.kind}
               allowLinkingMember={canLinkMembers}
               memberOptions={memberOptions}
               positionOptions={positions.map((p) => ({ id: p.id, nome: p.nome }))}
@@ -189,6 +194,17 @@ export default async function ParamasonicEntityDetailPage({
                       <tr key={member.id} className="border-border border-t">
                         <td className="px-4 py-2">
                           {member.nomeCompleto}
+                          {member.fraternalRecordId && (
+                            <span className="text-muted block text-xs">
+                              Afiliação vinculada à trajetória do Irmão
+                            </span>
+                          )}
+                          {member.parentesco && (
+                            <span className="text-muted block text-xs">
+                              {PARAMASONIC_KINSHIP_LABELS[member.parentesco]}
+                              {member.irmaoVinculadoNome ? `: ${member.irmaoVinculadoNome}` : ''}
+                            </span>
+                          )}
                           {member.conjugeDeNome && (
                             <span className="text-muted block text-xs">
                               Cônjuge de {member.conjugeDeNome}

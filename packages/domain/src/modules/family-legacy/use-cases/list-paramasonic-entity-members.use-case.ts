@@ -21,6 +21,13 @@ export interface ParamasonicEntityMemberDTO {
   conjugeDeMemberId: string | null;
   /** Nome do Irmão resolvido a partir de `conjugeDeMemberId` — `null` se ele já foi desvinculado ou excluído. */
   conjugeDeNome: string | null;
+  /** Irmão que vincula a pessoa à entidade, com o parentesco (ex.: "Filho de maçom"). */
+  irmaoVinculadoId: string | null;
+  irmaoVinculadoNome: string | null;
+  parentesco: ParamasonicEntityMember['parentesco'];
+  nucleo: string | null;
+  /** Afiliação do Irmão em Família e Legado ligada a este integrante (aparece nos dois lugares). */
+  fraternalRecordId: string | null;
 }
 
 /**
@@ -43,7 +50,7 @@ export class ListParamasonicEntityMembersUseCase {
     const memberIds = [
       ...new Set(
         members.flatMap((m) =>
-          [m.memberId, m.conjugeDeMemberId].filter((id): id is string => !!id),
+          [m.memberId, m.conjugeDeMemberId, m.irmaoVinculadoId].filter((id): id is string => !!id),
         ),
       ),
     ];
@@ -69,6 +76,13 @@ export class ListParamasonicEntityMembersUseCase {
       conjugeDeNome: m.conjugeDeMemberId
         ? (memberById.get(m.conjugeDeMemberId)?.nomeCompleto ?? null)
         : null,
+      irmaoVinculadoId: m.irmaoVinculadoId ?? null,
+      irmaoVinculadoNome: m.irmaoVinculadoId
+        ? (memberById.get(m.irmaoVinculadoId)?.nomeCompleto ?? null)
+        : null,
+      parentesco: m.parentesco ?? null,
+      nucleo: m.nucleo ?? null,
+      fraternalRecordId: m.fraternalRecordId ?? null,
     }));
 
     return dtos.sort((a, b) => a.nomeCompleto.localeCompare(b.nomeCompleto, 'pt-BR'));

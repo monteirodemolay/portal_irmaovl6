@@ -274,3 +274,42 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - Novo dado, finalidade, terceiro ou prazo de retenção: **não**.
 - Novo aceite: **não**; ajuste meramente informativo.
 - Estado: documentação preparada no PR; conferir a versão vigente dos Termos antes de publicar no painel jurídico.
+
+## Revisão preparada em 06/12/2026, Entidades paramaçônicas: vínculo com Irmão, núcleos e conteúdo aberto
+
+- Política e Termos preparados: **2.5.0**, classificação `mudanca_lgpd` (Política) e `nova_funcionalidade` (Termos).
+- Impacto: médio a alto, por tratar dados de menores e relação familiar com Irmão.
+- Motivo: módulo de entidades paramaçônicas com página própria, vínculo explícito de integrante com Irmão maçom (parentesco), núcleo etário (ano de nascimento apenas), gestores por entidade e endpoint público de leitura para o site da Loja.
+- Itens alterados: Inventário LGPD §3.5, Política §8.11, Termos §10, arquitetura `12-comunidade-paramaconica.md`.
+- Novo terceiro ou fornecedor: não. O site da Loja apenas lê um endpoint público do próprio Portal.
+- Nova finalidade: sim, organização e divulgação institucional das entidades paramaçônicas.
+- Novo aceite recomendado: **sim**, para Irmãos e gestores, pela nova finalidade e pelo tratamento de dados de menores. Para pais e responsáveis, a autorização de imagem e de cadastro deve ser coletada pelo gestor antes do registro.
+- Estado: documentação preparada junto ao código; não publicada no painel jurídico nem aplicada aos usuários. Conferir a versão vigente antes de publicar.
+
+## Complemento preparado em 07/12/2026, vínculo entre afiliação do Irmão e entidade
+
+- Complementa a revisão 2.5.0 preparada em 06/12/2026; entra na mesma publicação.
+- Motivo: a afiliação paramaçônica de um Irmão (Família e Legado) e o cadastro dele como integrante da entidade passam a se ligar nos dois sentidos, para representar o mesmo vínculo com os mesmos dados nos dois lugares.
+- Itens alterados: Inventário LGPD §3.5; doc 12. Política e Termos: sem texto novo, pois a Política §8.11 já cobre o cadastro de integrantes e a trajetória do Irmão já era descrita.
+- Novo dado, finalidade, terceiro ou prazo de retenção: não.
+- Novo aceite por este complemento: **não**; permanece a recomendação de aceite da revisão 2.5.0.
+
+## Complemento preparado em 07/12/2026, fotos com autorização de imagem e inclusão da própria afiliação
+
+- Complementa a revisão 2.5.0 preparada em 06/12/2026; entra na mesma publicação.
+- Motivo: fotos das entidades enviadas por gestores, com declaração obrigatória de autorização de imagem e liberação expressa para o site da Loja; inclusão da própria afiliação paramaçônica pelo Maçom ativo; sincronização dos dois lados da afiliação.
+- Itens alterados: Inventário LGPD §3.5; Política §8.11; Termos §10; doc 12.
+- Novo terceiro ou fornecedor: não. As fotos usam o armazenamento já existente da Galeria.
+- Nova finalidade: divulgação institucional das entidades, com autorização de imagem registrada.
+- Novo aceite: **sim, como parte da revisão 2.5.0**. Antes de publicar fotos de menores, o gestor deve colher e guardar a autorização do responsável legal fora do Portal; o Portal registra apenas a declaração do gestor.
+- Estado: documentação preparada junto ao código; não publicada no painel jurídico.
+
+## Complemento preparado em 07/12/2026, denúncia de fotos e autorização só para o site público
+
+- Complementa a revisão 2.5.0 preparada em 06/12/2026; entra na mesma publicação.
+- Motivo: decisão da Loja de que as fotos do Portal ficam apenas na comunidade com senha, sem declaração prévia de autorização, e de que qualquer foto do Portal pode ser denunciada. A declaração de autorização de imagem continua obrigatória para a foto que vai ao site público.
+- Itens alterados: Inventário LGPD §3.5; Política §8.11; Termos §10; doc 12.
+- Novo dado: denúncia de foto (quem denunciou, quando, motivo, situação e decisão), guardada na própria mídia. Acesso à fila: Administração da Galeria (`gallery:manage`), que também recebe Notificação interna do Portal a cada denúncia.
+- Novo terceiro ou fornecedor: não. Nova finalidade: moderação de imagens a pedido de quem se sentir constrangido. Prazo de retenção: a denúncia acompanha a mídia, sem rotina de exclusão própria.
+- Novo aceite: **sim, como parte da revisão 2.5.0**. Para o site público, o gestor deve colher a autorização do responsável legal fora do Portal antes de liberar a foto de menor.
+- Estado: documentação preparada junto ao código; não publicada no painel jurídico.

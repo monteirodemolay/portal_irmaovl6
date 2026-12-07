@@ -169,8 +169,10 @@ export async function loadOwnerFamilyNetworkDTO(
     const displayName =
       kinship.person.kind === 'member'
         ? (memberById.get(kinship.person.id)?.nomeCompleto ?? 'Irmão não encontrado')
-        : (familyPersonById.get(kinship.person.id)?.nomeCompleto ?? 'Familiar sem dados cadastrados');
-    const familyPerson = kinship.person.kind === 'familyPerson' ? familyPersonById.get(kinship.person.id) : null;
+        : (familyPersonById.get(kinship.person.id)?.nomeCompleto ??
+          'Familiar sem dados cadastrados');
+    const familyPerson =
+      kinship.person.kind === 'familyPerson' ? familyPersonById.get(kinship.person.id) : null;
     const member = kinship.person.kind === 'member' ? memberById.get(kinship.person.id) : null;
 
     // A aresta direta correspondente (quando `direct`) traz visibilidade,
@@ -196,7 +198,8 @@ export async function loadOwnerFamilyNetworkDTO(
       direct: kinship.direct,
       relationshipId: directRelation?.id ?? null,
       labelEditable: false,
-      canEdit: kinship.person.kind === 'familyPerson' && familyPerson?.managedByMemberId === ownerMemberId,
+      canEdit:
+        kinship.person.kind === 'familyPerson' && familyPerson?.managedByMemberId === ownerMemberId,
       biografia: familyPerson?.biografia ?? null,
       cidade: familyPerson?.cidade ?? null,
       estado: familyPerson?.estado ?? null,
@@ -221,7 +224,8 @@ export async function loadOwnerFamilyNetworkDTO(
     const key = `${other.kind}:${other.id}`;
     const familyPerson = other.kind === 'familyPerson' ? familyPersonById.get(other.id) : null;
     const member = other.kind === 'member' ? memberById.get(other.id) : null;
-    const displayName = member?.nomeCompleto ?? familyPerson?.nomeCompleto ?? 'Familiar sem dados cadastrados';
+    const displayName =
+      member?.nomeCompleto ?? familyPerson?.nomeCompleto ?? 'Familiar sem dados cadastrados';
     const label =
       relation.relationKind === 'declared_kinship'
         ? (relation.declaredLabel ?? 'Parentesco declarado')
@@ -259,7 +263,10 @@ export async function loadOwnerFamilyNetworkDTO(
     });
   }
 
-  const vinculosRegistrados = FAMILY_DISPLAY_GROUPS.reduce((acc, group) => acc + groups[group].length, 0);
+  const vinculosRegistrados = FAMILY_DISPLAY_GROUPS.reduce(
+    (acc, group) => acc + groups[group].length,
+    0,
+  );
   const generationValues = new Set(network.derivedKinships.map((k) => k.generation));
   generationValues.add(0); // o próprio titular
   const geracoesConhecidas = generationValues.size;
@@ -277,7 +284,9 @@ export async function loadOwnerFamilyNetworkDTO(
         familyPersonById.get(k.person.id)?.fraternalLinkStatus === 'has_affiliation',
     ).length;
 
-  const confirmacoesPendentes = directRelations.filter((r) => r.confirmationStatus === 'pending').length;
+  const confirmacoesPendentes = directRelations.filter(
+    (r) => r.confirmationStatus === 'pending',
+  ).length;
 
   const pendingConfirmations: PendingConfirmationDTO[] = directRelations
     .filter((r) => r.confirmationStatus === 'pending')
@@ -295,7 +304,11 @@ export async function loadOwnerFamilyNetworkDTO(
     { kind: 'member' as const, id: ownerMemberId, label: 'Eu' },
     ...FAMILY_DISPLAY_GROUPS.flatMap((group) => groups[group])
       .filter((item) => item.kind === 'familyPerson')
-      .map((item) => ({ kind: 'familyPerson' as const, id: item.id, label: `${item.nomeCompleto} (${item.parentesco})` })),
+      .map((item) => ({
+        kind: 'familyPerson' as const,
+        id: item.id,
+        label: `${item.nomeCompleto} (${item.parentesco})`,
+      })),
   ];
 
   return {

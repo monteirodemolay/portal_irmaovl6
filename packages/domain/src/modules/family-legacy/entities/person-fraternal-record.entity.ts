@@ -39,4 +39,12 @@ export interface PersonFraternalRecord extends BaseEntity {
   reviewStatus: FamilyReviewStatus;
   sourceKind: FamilySourceKind;
   sourceDescription: string | null;
+  /**
+   * Entidade paramaçônica (`ParamasonicEntity`) à qual esta afiliação está
+   * vinculada, e o integrante correspondente no cadastro dela. Os dois lados
+   * se apontam: a afiliação aparece na entidade e o integrante aparece na
+   * trajetória do Irmão. `null` ou ausente = afiliação sem vínculo.
+   */
+  paramasonicEntityId?: string | null;
+  paramasonicEntityMemberId?: string | null;
 }

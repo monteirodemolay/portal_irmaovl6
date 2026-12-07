@@ -6,6 +6,7 @@ import { ArrowLeft, Card, CardContent, EmptyState, Lock } from '@vl6/ui';
 import { requireSession } from '@/lib/auth/require-session';
 import { PublicMemberProfileView } from '@/modules/central/components/public-member-profile-view';
 import type { ParamasonicAffiliationDisplay } from '@/modules/central/components/profile-trajectory-tab';
+import { AddOwnAffiliationForm } from '@/modules/family-legacy/components/add-own-affiliation-form';
 import { RelationsSection } from '@/modules/archive/components/relations-section';
 import { isAccessLevelVisible } from '@/modules/archive/lib/access-level-visibility';
 import type { PersonPhoto } from '@/modules/archive/components/person-photo-grid';
@@ -68,6 +69,7 @@ export default async function IrmaoProfilePage({
   // mostrar no próprio Perfil do Irmão, com link pro perfil da entidade
   // (`/paramaconicas/[entityId]`), quando existir uma `ParamasonicEntity`
   // cadastrada com o mesmo nome da organização do vínculo.
+  const canManageEntities = hasPermission(session.authContext, 'paramasonicEntity:manage');
   let paramasonicAffiliations: ParamasonicAffiliationDisplay[] = [];
   if (profile && hasPermission(session.authContext, 'familyLegacy:read')) {
     const [records, entities] = await Promise.all([
@@ -90,9 +92,12 @@ export default async function IrmaoProfilePage({
           PUBLIC_VISIBILITY_LEVELS.includes(record.visibility),
       )
       .map((record) => {
-        const entityId = record.organizacaoNome
-          ? entityIdByNormalizedName.get(normalizeNameForSearch(record.organizacaoNome))
-          : undefined;
+        const entityId =
+          record.paramasonicEntityId ??
+          (record.organizacaoNome
+            ? entityIdByNormalizedName.get(normalizeNameForSearch(record.organizacaoNome))
+            : undefined);
+        const linkedToEntity = Boolean(record.paramasonicEntityMemberId);
         return {
           id: record.id,
           affiliationKind: record.affiliationKind,
@@ -100,8 +105,43 @@ export default async function IrmaoProfilePage({
           unidadeNome: record.unidadeNome,
           cargos: record.cargos,
           entityHref: entityId ? `/paramaconicas/${entityId}` : null,
+          linkedToEntity,
+          unlinkAction:
+            linkedToEntity && canManageEntities ? { memberId, recordId: record.id } : null,
+          linkAction:
+            entityId && !linkedToEntity && canManageEntities
+              ? { memberId, recordId: record.id, entityId }
+              : null,
         };
       });
+  }
+
+  // Entidades em que o próprio Irmão ainda não tem afiliação, para a inclusão
+  // livre (sem permissão especial, basta ser Maçom ativo).
+  let ownAffiliationOptions: Array<{ id: string; name: string }> = [];
+  if (isOwnProfile && ownMember?.situacao === 'ativo') {
+    const [allEntities, ownRecords] = await Promise.all([
+      container.useCases.listParamasonicEntities.execute(session.authContext),
+      container.repositories.personFraternalRecord.listByPerson(
+        session.authContext.tenantId,
+        'member',
+        memberId,
+      ),
+    ]);
+    ownAffiliationOptions = allEntities
+      .filter(
+        (entity) =>
+          entity.situacao !== 'inativa' &&
+          !ownRecords.some(
+            (record) =>
+              record.affiliationKind === entity.kind &&
+              (record.paramasonicEntityId === entity.id ||
+                (record.organizacaoNome !== null &&
+                  normalizeNameForSearch(record.organizacaoNome) ===
+                    normalizeNameForSearch(entity.name))),
+          ),
+      )
+      .map((entity) => ({ id: entity.id, name: entity.name }));
   }
 
   // Seção "Acervo" — herda `/acervo/pessoas/[memberId]`: fotos institucionais
@@ -149,6 +189,10 @@ export default async function IrmaoProfilePage({
         <ArrowLeft size={16} />
         Voltar à Comunidade VL6
       </Link>
+
+      {isOwnProfile && ownMember?.situacao === 'ativo' && (
+        <AddOwnAffiliationForm entities={ownAffiliationOptions} />
+      )}
 
       {profile ? (
         <PublicMemberProfileView

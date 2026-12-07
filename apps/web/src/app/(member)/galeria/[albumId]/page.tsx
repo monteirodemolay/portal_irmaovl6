@@ -3,6 +3,7 @@ import { createServerContainer } from '@vl6/infra';
 import { EmptyState, Image as GalleryIcon } from '@vl6/ui';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import { AcervoPageHeader } from '@/components/member/acervo-page-header';
+import { ReportMediaForm } from '@/modules/gallery/components/report-media-form';
 import { GalleryAlbumGrid } from '@/modules/gallery/components/gallery-album-grid';
 
 function formatDate(date: Date): string {
@@ -42,7 +43,16 @@ export default async function MemberGalleryAlbumPage({
           description="Fotografias e vídeos aparecerão aqui assim que forem enviados."
         />
       ) : (
-        <GalleryAlbumGrid media={media} albumTitulo={album.titulo} />
+        <>
+          <GalleryAlbumGrid media={media} albumTitulo={album.titulo} />
+          <ReportMediaForm
+            revalidate={`/galeria/${albumId}`}
+            options={media.map((m, i) => ({
+              id: m.id,
+              label: `${m.tipo === 'foto' ? 'Fotografia' : 'Vídeo'} ${i + 1}`,
+            }))}
+          />
+        </>
       )}
     </div>
   );

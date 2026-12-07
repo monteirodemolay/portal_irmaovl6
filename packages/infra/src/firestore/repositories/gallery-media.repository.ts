@@ -27,6 +27,15 @@ export class FirestoreGalleryMediaRepository implements IGalleryMediaRepository 
     return snap.docs.map((doc) => doc.data());
   }
 
+  async listWithOpenReports(tenantId: string): Promise<GalleryMedia[]> {
+    const snap = await this.collection
+      .where('tenantId', '==', tenantId)
+      .where('denunciaAberta', '==', true)
+      .where('deletedAt', '==', null)
+      .get();
+    return snap.docs.map((doc) => doc.data());
+  }
+
   async create(media: GalleryMedia): Promise<void> {
     await this.collection.doc(media.id).set(media);
   }

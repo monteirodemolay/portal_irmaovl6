@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { Button, Card, CardContent, CardHeader, CardTitle, EmptyState } from '@vl6/ui';
 import { requirePagePermission } from '@/lib/auth/require-permission';
@@ -14,14 +15,27 @@ export default async function GalleryPage() {
 
   const container = createServerContainer();
   const albums = await container.useCases.listGalleryAlbums.execute(session.authContext);
+  const canModerate = hasPermission(session.authContext, 'gallery:manage');
+  const openReports = canModerate
+    ? (await container.useCases.listReportedGalleryMedia.execute(session.authContext)).length
+    : 0;
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-2xl font-semibold">Galeria</h1>
-        <Button asChild>
-          <Link href="/admin/acervo/galeria/novo">Novo Álbum</Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          {canModerate && (
+            <Button asChild variant="outline">
+              <Link href="/admin/acervo/galeria/denuncias">
+                Denúncias{openReports > 0 ? ` (${openReports})` : ''}
+              </Link>
+            </Button>
+          )}
+          <Button asChild>
+            <Link href="/admin/acervo/galeria/novo">Novo Álbum</Link>
+          </Button>
+        </div>
       </div>
 
       {albums.length === 0 ? (

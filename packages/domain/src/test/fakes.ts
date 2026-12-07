@@ -1117,6 +1117,11 @@ export class InMemoryGalleryMediaRepository implements IGalleryMediaRepository {
   async listByAlbum(albumId: string) {
     return [...this.byId.values()].filter((m) => m.albumId === albumId && m.deletedAt === null);
   }
+  async listWithOpenReports(tenantId: string) {
+    return [...this.byId.values()].filter(
+      (m) => m.tenantId === tenantId && m.denunciaAberta === true && m.deletedAt === null,
+    );
+  }
   async create(media: GalleryMedia) {
     this.byId.set(media.id, media);
   }

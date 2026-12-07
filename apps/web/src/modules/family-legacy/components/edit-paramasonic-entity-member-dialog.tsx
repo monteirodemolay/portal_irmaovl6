@@ -201,6 +201,11 @@ export function EditParamasonicEntityMemberDialog({
                 Legado
               </label>
               <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="vincularAfiliacao" />É integrante desta entidade (de
+                qualquer tipo): vincula à trajetória do Irmão, nos dois sentidos, com cargo e data
+                de ingresso iguais
+              </label>
+              <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="marcarComoPastPresidenteConselho" />
                 Foi Presidente do Conselho Consultivo (concede o título Past-Presidente do Conselho
                 Consultivo)
