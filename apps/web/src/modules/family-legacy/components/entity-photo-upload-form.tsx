@@ -24,8 +24,9 @@ export function EntityPhotoUploadForm({ entityId }: { entityId: string }) {
         <div>
           <h3 className="font-display text-base font-semibold">Enviar foto</h3>
           <p className="text-muted text-xs">
-            Só envie foto com autorização de imagem. Para menores de idade, a autorização é do
-            responsável legal. Não escreva o nome de menores na legenda.
+            As fotos ficam só no Portal, para quem tem senha. Qualquer membro pode denunciar uma
+            foto, e ela sai de circulação até a Administração decidir. Não escreva o nome de menores
+            na legenda.
           </p>
         </div>
         <form action={formAction} className="grid gap-3 sm:grid-cols-2">
@@ -41,11 +42,12 @@ export function EntityPhotoUploadForm({ entityId }: { entityId: string }) {
           <FormField label="Legenda (sem nome de menores)" htmlFor="photo-legenda">
             <Input id="photo-legenda" name="legenda" maxLength={200} />
           </FormField>
-          <FormField label="Autorização de imagem" htmlFor="photo-auth">
-            <Select id="photo-auth" name="authorizationKind" defaultValue="" required>
-              <option value="" disabled>
-                Declare a autorização
-              </option>
+          <FormField
+            label="Autorização de imagem (obrigatória só para o site público)"
+            htmlFor="photo-auth"
+          >
+            <Select id="photo-auth" name="authorizationKind" defaultValue="">
+              <option value="">Sem declaração (só no Portal)</option>
               {IMAGE_AUTHORIZATION_KINDS.map((kind) => (
                 <option key={kind} value={kind}>
                   {IMAGE_AUTHORIZATION_LABELS[kind]}
@@ -58,7 +60,8 @@ export function EntityPhotoUploadForm({ entityId }: { entityId: string }) {
           </FormField>
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
             <input type="checkbox" name="publicarNoSite" />
-            Exibir também no site da Loja (conteúdo aberto)
+            Exibir também no site público da Loja (exige a autorização ao lado; para menores, do
+            responsável legal)
           </label>
           <div className="flex gap-2 sm:col-span-2">
             <Button type="submit" name="situacao" value="publicado" disabled={pending}>

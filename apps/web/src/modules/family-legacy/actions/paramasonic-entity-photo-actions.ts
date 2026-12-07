@@ -44,8 +44,12 @@ export async function addParamasonicEntityPhotoAction(
   const authorizationKind = IMAGE_AUTHORIZATION_KINDS.includes(rawKind as ImageAuthorizationKind)
     ? (rawKind as ImageAuthorizationKind)
     : null;
-  // Validação antes do upload: sem autorização declarada, nada vai ao storage.
-  if (!authorizationKind) return { error: 'Declare a autorização de imagem para enviar a foto.' };
+  // Só a foto que vai ao site público exige a declaração. Antes do upload, para nada órfão ir ao storage.
+  const paraSite =
+    formData.get('publicarNoSite') === 'on' && formData.get('situacao') === 'publicado';
+  if (paraSite && !authorizationKind) {
+    return { error: 'Para exibir a foto no site público, declare a autorização de imagem.' };
+  }
 
   const storage = new VercelBlobStorageAdapter();
   const path = `tenants/${session.authContext.tenantId}/paramaconicas/${entityId}/${randomUUID()}-${sanitizeFileName(file.name)}`;

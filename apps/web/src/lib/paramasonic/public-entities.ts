@@ -91,6 +91,7 @@ export function buildPublicEntities(
                 m.tipo === 'foto' &&
                 m.publicationState === 'publicado' &&
                 m.publicarNoSite === true &&
+                m.suspensaPorDenuncia !== true &&
                 Boolean(m.imageAuthorization),
             )
             .map((m) => ({ id: m.id, url: m.url, legenda: m.legenda ?? null }))

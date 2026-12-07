@@ -69,8 +69,13 @@ export class AddParamasonicEntityPhotoUseCase {
     if (!canManageParamasonicEntity(ctx, entity)) {
       return err(new ForbiddenError('paramasonicEntity:not-a-manager'));
     }
-    if (!input.authorizationKind || !IMAGE_AUTHORIZATION_KINDS.includes(input.authorizationKind)) {
-      return err(new ValidationError('Declare a autorização de imagem para enviar a foto.'));
+    const goesToSite = input.publicar && input.publicarNoSite;
+    const hasAuthorization =
+      !!input.authorizationKind && IMAGE_AUTHORIZATION_KINDS.includes(input.authorizationKind);
+    if (goesToSite && !hasAuthorization) {
+      return err(
+        new ValidationError('Para exibir a foto no site público, declare a autorização de imagem.'),
+      );
     }
     const legenda = input.legenda?.trim() || null;
     if (legenda && legenda.length > MAX_CAPTION) {
@@ -109,12 +114,15 @@ export class AddParamasonicEntityPhotoUseCase {
       urlMiniatura: null,
       ordem: existing.length,
       legenda,
-      imageAuthorization: {
-        kind: input.authorizationKind,
-        declaredBy: ctx.uid,
-        declaredAt: now.toISOString(),
-        observacao: input.authorizationNote?.trim() || null,
-      },
+      imageAuthorization:
+        hasAuthorization && input.authorizationKind
+          ? {
+              kind: input.authorizationKind,
+              declaredBy: ctx.uid,
+              declaredAt: now.toISOString(),
+              observacao: input.authorizationNote?.trim() || null,
+            }
+          : null,
       publicationState: input.publicar ? 'publicado' : 'rascunho',
       publicarNoSite: input.publicar && input.publicarNoSite,
       createdAt: now,
@@ -157,9 +165,13 @@ export class SetParamasonicEntityPhotoStateUseCase {
     if (!media || !album || album.paramasonicEntityId !== entity.id || media.deletedAt) {
       return err(new NotFoundError('GalleryMedia', input.mediaId));
     }
-    if (input.state === 'publicado' && !media.imageAuthorization) {
+    const goesToSite =
+      input.state === 'publicado' && (input.publicarNoSite ?? media.publicarNoSite);
+    if (goesToSite && !media.imageAuthorization) {
       return err(
-        new ValidationError('Sem autorização de imagem registrada, a foto não pode ser publicada.'),
+        new ValidationError(
+          'Sem autorização de imagem registrada, a foto não pode ir ao site público.',
+        ),
       );
     }
     const updated: GalleryMedia = {
@@ -179,7 +191,7 @@ export class SetParamasonicEntityPhotoStateUseCase {
 
 /**
  * Fotos da entidade para a página dela: gestores veem todas (com a situação);
- * os demais Irmãos veem só as publicadas e com autorização registrada.
+ * os demais veem só as publicadas e não suspensas por denúncia.
  */
 export class ListParamasonicEntityPhotosUseCase {
   constructor(private readonly deps: ParamasonicEntityPhotosDeps) {}
@@ -194,6 +206,6 @@ export class ListParamasonicEntityPhotosUseCase {
       (m) => !m.deletedAt,
     );
     if (canManageParamasonicEntity(ctx, entity)) return media;
-    return media.filter((m) => m.publicationState === 'publicado' && m.imageAuthorization);
+    return media.filter((m) => m.publicationState === 'publicado' && !m.suspensaPorDenuncia);
   }
 }

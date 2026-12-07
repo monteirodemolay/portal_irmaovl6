@@ -735,6 +735,7 @@ export const ADMIN_CHILD_ROUTES: { href: string; parent: string }[] = [
   { href: '/admin/acervo/colecoes/novo', parent: '/admin/acervo/colecoes' },
   { href: '/admin/acervo/exposicoes/novo', parent: '/admin/acervo/exposicoes' },
   { href: '/admin/acervo/galeria/novo', parent: '/admin/acervo/galeria' },
+  { href: '/admin/acervo/galeria/denuncias', parent: '/admin/acervo/galeria' },
   { href: '/admin/acervo/relacoes/nova', parent: '/admin/acervo/relacoes' },
 ];
 

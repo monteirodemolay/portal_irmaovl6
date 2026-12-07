@@ -85,7 +85,7 @@ describe('fotos da entidade paramaçônica', () => {
     expect(result.value.publicarNoSite).toBe(true);
   });
 
-  it('recusa foto sem declaração de autorização de imagem', async () => {
+  it('recusa foto para o site público sem declaração de autorização de imagem', async () => {
     const deps = await setup();
     const result = await new AddParamasonicEntityPhotoUseCase(deps).execute(manager, {
       ...input,
@@ -94,6 +94,34 @@ describe('fotos da entidade paramaçônica', () => {
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.error).toBeInstanceOf(ValidationError);
+  });
+
+  it('foto só para a comunidade logada dispensa a declaração', async () => {
+    const deps = await setup();
+    const result = await new AddParamasonicEntityPhotoUseCase(deps).execute(manager, {
+      ...input,
+      authorizationKind: null,
+      publicarNoSite: false,
+    });
+    expect(result.ok && result.value.imageAuthorization).toBeNull();
+    expect(result.ok && result.value.publicationState).toBe('publicado');
+  });
+
+  it('foto sem autorização não vai ao site depois', async () => {
+    const deps = await setup();
+    const added = await new AddParamasonicEntityPhotoUseCase(deps).execute(manager, {
+      ...input,
+      authorizationKind: null,
+      publicarNoSite: false,
+    });
+    if (!added.ok) throw new Error('setup');
+    const result = await new SetParamasonicEntityPhotoStateUseCase(deps).execute(manager, {
+      entityId: 'e1',
+      mediaId: added.value.id,
+      state: 'publicado',
+      publicarNoSite: true,
+    });
+    expect(!result.ok && result.error).toBeInstanceOf(ValidationError);
   });
 
   it('quem não é gestor da entidade não envia foto', async () => {

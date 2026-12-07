@@ -15,6 +15,7 @@ import {
   EntityEventForm,
   EntityEventRemoveButton,
 } from '@/modules/family-legacy/components/entity-event-form';
+import { ReportMediaForm } from '@/modules/gallery/components/report-media-form';
 import { EntityPhotoUploadForm } from '@/modules/family-legacy/components/entity-photo-upload-form';
 import { ArrowLeft, Badge } from '@vl6/ui';
 import { requirePagePermission } from '@/lib/auth/require-permission';
@@ -182,6 +183,13 @@ export default async function PublicParamasonicEntityPage({
                   />
                   <div className="flex flex-col gap-1 p-2 text-xs">
                     {photo.legenda && <p>{photo.legenda}</p>}
+                    {photo.suspensaPorDenuncia && (
+                      <p className="text-muted">Em análise por denúncia.</p>
+                    )}
+                    <ReportMediaForm
+                      revalidate={`/paramaconicas/${entity.id}`}
+                      mediaId={photo.id}
+                    />
                     {canManage && (
                       <>
                         <p className="text-muted">

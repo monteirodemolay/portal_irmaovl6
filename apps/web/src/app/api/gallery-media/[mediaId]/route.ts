@@ -35,7 +35,8 @@ export async function GET(
       !media ||
       media.tenantId !== session.authContext.tenantId ||
       media.deletedAt ||
-      !media.ativo
+      !media.ativo ||
+      (media.suspensaPorDenuncia && !hasPermission(session.authContext, 'gallery:manage'))
     ) {
       return NextResponse.json({ error: 'not_found' }, { status: 404 });
     }

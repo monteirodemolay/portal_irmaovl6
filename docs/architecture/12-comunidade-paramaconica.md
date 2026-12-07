@@ -74,3 +74,8 @@ ocultação visual: a autorização deve existir no caso de uso e no servidor.
 
 - O gestor da entidade cria e remove eventos da própria agenda na página da entidade, sem precisar de `event:create`. O caso de uso grava o contexto paramaçônico e a entidade, aceita só os tipos evento, curso, palestra e confraternização e os níveis de acesso Público, Irmãos e Membros da Loja. Evento público também aparece na API `/api/v1/public/entidades`.
 - Escudeiros: de 7 anos completos até 12 anos incompletos (7 a 11 anos), informado pela Loja. DeMolay começa aos 12.
+
+### 12.9 Fotos, denúncia e site público
+
+- Foto de entidade fica só no Portal por padrão. A declaração de autorização de imagem é exigida apenas quando a foto vai ao site público (`publicarNoSite`).
+- Qualquer membro logado denuncia qualquer foto do Portal (`ReportGalleryMediaUseCase`). A foto fica suspensa (`suspensaPorDenuncia`) e some para todos, exceto para a Administração da Galeria, que decide em `/admin/acervo/galeria/denuncias`: manter devolve a foto, remover faz soft delete. Foto suspensa não é servida pelo proxy `/api/gallery-media/[mediaId]` nem pela API pública.
