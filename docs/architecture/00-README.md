@@ -30,6 +30,7 @@ operacionais e pontos pendentes. Consulte-o antes de tratar uma proposta antiga 
 | 14  | [14-conhecimento-vl6.md](./14-conhecimento-vl6.md)                       | Formação continuada, progresso, avaliações e Biblioteca                    |
 | 15  | [15-ficha-unica-administrativa.md](./15-ficha-unica-administrativa.md)   | Ficha Única, ciclo administrativo, rotas e transição segura                |
 | 16  | [16-mapa-unificacao-backoffice.md](./16-mapa-unificacao-backoffice.md)   | Fontes da verdade, redundâncias, classificação de rotas e plano de unificação |
+| 20  | [20-painel-admin-cinco-menus.md](./20-painel-admin-cinco-menus.md)       | Painel administrativo em cinco menus, Nova publicação, publicação padronizada e normas do `/admin` |
 | —   | [cripta-especificacao-funcional.md](./cripta-especificacao-funcional.md) | Especificação e limites da Cripta piloto                                   |
 | —   | [cripta-operacao-real.md](./cripta-operacao-real.md)                     | Segurança, guarda e condições para operação institucional                  |
 | —   | [cripta-manual-operacional.md](./cripta-manual-operacional.md)           | Procedimentos e ensaios da Cripta                                          |
@@ -49,6 +50,7 @@ As áreas mais sensíveis continuam sendo:
 4. **Acervo VL6** — deve evoluir de forma integrada, sem duplicar entidades existentes.
 5. **Administração** — a Ficha Única coordena módulos sem substituir suas regras de domínio.
 6. **Unificação do back-office** — toda nova tela deve declarar sua fonte da verdade, relações e política de exclusão antes de criar outro cadastro.
+7. **Navegação e publicação do painel** — segue as normas do documento 20: cinco menus, sem abas, toda criação por Nova publicação e situação em Rascunho, Publicado e Encerrado.
 
 ## Documentos legais relacionados
 

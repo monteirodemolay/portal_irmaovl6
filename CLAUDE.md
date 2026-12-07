@@ -10,3 +10,17 @@ Sempre que uma alteração de código (nova funcionalidade, novo campo de dado p
 2. Se impactar, **edite os três arquivos relevantes na mesma tarefa/commit**: adicione o achado ao inventário, ajuste o texto da Política/Termos e registre a mudança em `04-sistema-de-versionamento.md` como uma nova entrada de versão (número, data, classificação, motivo, itens alterados — mesmo que a implementação real do sistema de aceite em `apps/web` ainda não exista; registre no próprio markdown por enquanto).
 3. Se a mudança propagar para o sistema de aceite quando ele existir (`legalDocumentVersions`/`legalDocumentAcceptances`), sinalize explicitamente ao usuário se ela deveria exigir novo aceite dos usuários (mudança jurídica/LGPD relevante) ou é só ajuste informativo.
 4. Nunca reporte uma tarefa de código como concluída sem mencionar, na mesma resposta, se `docs/legal/` foi ou precisava ser atualizado — e se não precisava, diga por quê, não deixe implícito.
+
+## Normas do painel administrativo (`/admin`)
+
+Ao criar ou alterar telas, menus, formulários ou listas do `/admin`, siga as normas permanentes do `docs/architecture/20-painel-admin-cinco-menus.md`. Em resumo:
+
+1. Menu lateral com cinco áreas (Publicar, Irmãos, Acervo, Portal, Sistema) mais Início e Nova publicação. Não crie abas nem segunda barra de navegação na página; use o submenu lateral e as migalhas.
+2. Toda tela nova entra em `ADMIN_TOOLS` (ou `ADMIN_CHILD_ROUTES` e `ADMIN_REDIRECT_ROUTES`), com no máximo 5 telas em destaque por área. Não deixe rota órfã.
+3. Todo tipo de conteúdo que se cria tem cartão em `publish-types.ts` (o que é, onde aparece, como publica). Criação nova passa por `/admin/publicar`.
+4. Cadastrar uma vez, relacionar sempre: o acontecimento é a origem; não crie cópia de dado nem segundo cadastro.
+5. Situação sempre como Rascunho, Publicado ou Encerrado (`publication-status.ts`). Não invente rótulos.
+6. Onde há rascunho, ofereça Salvar e publicar e Salvar como rascunho. Publicação em lote reutiliza a ação existente e nunca decide notificação por padrão.
+7. Navegação não concede permissão: cada página e ação mantém a verificação no servidor.
+8. Antes de concluir, rode `npx tsc --noEmit -p .`, `npx eslint` e `TZ=UTC npx vitest run` em `apps/web`, atualize o documento 20 se uma norma mudar e diga na resposta se `docs/legal/` precisou ser atualizado.
+9. Em documentos e textos criados, não use travessão (em ou en dash) como pontuação; separe orações com vírgula.
