@@ -5,4 +5,6 @@ export interface GalleryAlbum extends BaseEntity {
   categoria: string;
   capaUrl: string | null;
   dataEvento: Date;
+  /** Álbum de uma entidade paramaçônica; fora da Galeria geral, aparece só na página da entidade. */
+  paramasonicEntityId?: string | null;
 }

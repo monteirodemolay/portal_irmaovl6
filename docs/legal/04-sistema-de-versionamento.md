@@ -293,3 +293,13 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - Itens alterados: Inventário LGPD §3.5; doc 12. Política e Termos: sem texto novo, pois a Política §8.11 já cobre o cadastro de integrantes e a trajetória do Irmão já era descrita.
 - Novo dado, finalidade, terceiro ou prazo de retenção: não.
 - Novo aceite por este complemento: **não**; permanece a recomendação de aceite da revisão 2.5.0.
+
+## Complemento preparado em 07/12/2026, fotos com autorização de imagem e inclusão da própria afiliação
+
+- Complementa a revisão 2.5.0 preparada em 06/12/2026; entra na mesma publicação.
+- Motivo: fotos das entidades enviadas por gestores, com declaração obrigatória de autorização de imagem e liberação expressa para o site da Loja; inclusão da própria afiliação paramaçônica pelo Maçom ativo; sincronização dos dois lados da afiliação.
+- Itens alterados: Inventário LGPD §3.5; Política §8.11; Termos §10; doc 12.
+- Novo terceiro ou fornecedor: não. As fotos usam o armazenamento já existente da Galeria.
+- Nova finalidade: divulgação institucional das entidades, com autorização de imagem registrada.
+- Novo aceite: **sim, como parte da revisão 2.5.0**. Antes de publicar fotos de menores, o gestor deve colher e guardar a autorização do responsável legal fora do Portal; o Portal registra apenas a declaração do gestor.
+- Estado: documentação preparada junto ao código; não publicada no painel jurídico.

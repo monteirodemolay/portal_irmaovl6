@@ -12,6 +12,8 @@ export class ListGalleryAlbumsUseCase {
 
   async execute(ctx: AuthContext, categoria?: string): Promise<GalleryAlbum[]> {
     requirePermission(ctx, 'gallery:read');
-    return this.deps.galleryAlbumRepository.listByTenant(ctx.tenantId, categoria);
+    const albums = await this.deps.galleryAlbumRepository.listByTenant(ctx.tenantId, categoria);
+    // Álbuns de entidades paramaçônicas só aparecem na página da própria entidade.
+    return albums.filter((album) => !album.paramasonicEntityId);
   }
 }

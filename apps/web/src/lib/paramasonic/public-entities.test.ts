@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Event, ParamasonicEntity } from '@vl6/domain';
+import type { Event, GalleryMedia, ParamasonicEntity } from '@vl6/domain';
 import { buildPublicEntities } from './public-entities';
 
 const base = {
@@ -55,7 +55,10 @@ describe('buildPublicEntities', () => {
     const out = buildPublicEntities(
       [
         entity(),
-        entity({ id: 'e2', modules: { people: true, agenda: true, content: true, publicPage: false } }),
+        entity({
+          id: 'e2',
+          modules: { people: true, agenda: true, content: true, publicPage: false },
+        }),
         entity({ id: 'e3', situacao: 'inativa' }),
       ],
       [],
@@ -87,5 +90,41 @@ describe('buildPublicEntities', () => {
   it('lista os núcleos da entidade', () => {
     const out = buildPublicEntities([entity()], [], now);
     expect(out[0]?.nucleos.map((n) => n.chave)).toEqual(['escudeiros', 'demolay', 'senior']);
+  });
+
+  it('só inclui foto publicada, autorizada e liberada para o site', () => {
+    const photo = (over: Record<string, unknown>) =>
+      ({
+        ...base,
+        id: 'p1',
+        albumId: 'a',
+        tipo: 'foto',
+        url: 'https://blob/1.jpg',
+        urlMiniatura: null,
+        ordem: 0,
+        legenda: 'Reunião',
+        imageAuthorization: {
+          kind: 'responsavel_legal',
+          declaredBy: 'u',
+          declaredAt: '2026-12-01',
+          observacao: null,
+        },
+        publicationState: 'publicado',
+        publicarNoSite: true,
+        ...over,
+      }) as unknown as GalleryMedia;
+    const photos = new Map([
+      [
+        'e1',
+        [
+          photo({}),
+          photo({ id: 'p2', publicationState: 'rascunho' }),
+          photo({ id: 'p3', publicarNoSite: false }),
+          photo({ id: 'p4', imageAuthorization: null }),
+        ],
+      ],
+    ]);
+    const out = buildPublicEntities([entity()], [], now, photos);
+    expect(out[0]?.fotos.map((f) => f.id)).toEqual(['p1']);
   });
 });

@@ -118,7 +118,7 @@ Em conformidade com o dever de transparência, informamos que:
 
 Para organizar as entidades paramaçônicas vinculadas à Loja (DeMolay com Escudeiros, Filhas de Jó com Abelhinhas e Fraternidade Feminina), o Portal pode registrar, por integrante: nome, contato, cargo, núcleo etário, o Irmão ao qual a pessoa está vinculada, o parentesco com ele e o ano de nascimento (apenas o ano). Esses dados são usados somente para organizar a entidade, sugerir o núcleo adequado e mostrar quem a Loja acompanha. Muitos integrantes são menores de idade; o cadastro é feito por gestor autorizado e deve contar com ciência e autorização do responsável legal. O acesso é restrito a gestores e à Administração da Loja.
 
-O site da Loja pode exibir conteúdo aberto das entidades: nome, núcleos, agenda de eventos marcados como públicos e, em etapa futura, fotos com autorização de imagem. Esse conteúdo aberto não inclui nome, contato, parentesco ou foto identificável de integrantes menores de idade.
+O site da Loja pode exibir conteúdo aberto das entidades: nome, núcleos, agenda de eventos marcados como públicos e fotos publicadas com autorização de imagem. Cada foto só é publicada depois que o gestor da entidade declara a autorização de imagem (para menores de idade, a do responsável legal), e só aparece no site se for expressamente liberada para isso. Esse conteúdo aberto não inclui nome, contato, parentesco ou foto identificável de integrantes menores de idade sem a autorização do responsável. O Irmão ativo pode incluir a própria afiliação a uma entidade, que passa a constar na sua trajetória e na lista de integrantes da entidade.
 
 ## 9. Dados que não coletamos
 

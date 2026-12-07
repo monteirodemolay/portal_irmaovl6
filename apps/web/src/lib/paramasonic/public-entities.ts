@@ -1,4 +1,4 @@
-import type { Event, ParamasonicEntity } from '@vl6/domain';
+import type { Event, GalleryMedia, ParamasonicEntity } from '@vl6/domain';
 import { FRATERNAL_AFFILIATION_LABELS, PARAMASONIC_NUCLEI_BY_KIND } from '@vl6/shared';
 
 /**
@@ -16,6 +16,12 @@ export interface PublicEntityEvent {
   fim: string | null;
 }
 
+export interface PublicEntityPhoto {
+  id: string;
+  url: string;
+  legenda: string | null;
+}
+
 export interface PublicEntity {
   id: string;
   tipo: string;
@@ -24,14 +30,21 @@ export interface PublicEntity {
   entidadeResponsavel: string;
   brasaoUrl: string | null;
   logoUrl: string | null;
-  nucleos: Array<{ chave: string; nome: string; idadeMinima: number | null; idadeMaxima: number | null }>;
+  nucleos: Array<{
+    chave: string;
+    nome: string;
+    idadeMinima: number | null;
+    idadeMaxima: number | null;
+  }>;
   agenda: PublicEntityEvent[];
+  fotos: PublicEntityPhoto[];
 }
 
 export function buildPublicEntities(
   entities: ParamasonicEntity[],
   events: Event[],
   now: Date,
+  photosByEntity: ReadonlyMap<string, GalleryMedia[]> = new Map(),
 ): PublicEntity[] {
   return entities
     .filter((e) => e.deletedAt === null && e.situacao !== 'inativa' && e.modules.publicPage)
@@ -68,6 +81,19 @@ export function buildPublicEntities(
               inicio: ev.dataInicio.toISOString(),
               fim: ev.dataFim ? ev.dataFim.toISOString() : null,
             }))
+        : [],
+      // Só foto publicada, com autorização de imagem registrada e liberada para o site.
+      fotos: entity.modules.content
+        ? (photosByEntity.get(entity.id) ?? [])
+            .filter(
+              (m) =>
+                m.deletedAt === null &&
+                m.tipo === 'foto' &&
+                m.publicationState === 'publicado' &&
+                m.publicarNoSite === true &&
+                Boolean(m.imageAuthorization),
+            )
+            .map((m) => ({ id: m.id, url: m.url, legenda: m.legenda ?? null }))
         : [],
     }));
 }
