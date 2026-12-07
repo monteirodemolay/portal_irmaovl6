@@ -134,6 +134,7 @@ export class UpdateParamasonicEntityMemberUseCase {
               entity,
               now,
               entry: updated,
+              previous: { cargo: existing.cargo, dataIngresso: existing.dataIngresso },
               sourceDescription:
                 'Vinculado pela Administração ao revisar os integrantes da entidade.',
             },

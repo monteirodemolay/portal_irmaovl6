@@ -19,6 +19,7 @@ import { AddParamasonicEntityPositionDialog } from '@/modules/family-legacy/comp
 import { EditParamasonicEntityMemberDialog } from '@/modules/family-legacy/components/edit-paramasonic-entity-member-dialog';
 import { RemoveParamasonicEntityMemberButton } from '@/modules/family-legacy/components/remove-paramasonic-entity-member-button';
 import { RemoveParamasonicEntityPositionButton } from '@/modules/family-legacy/components/remove-paramasonic-entity-position-button';
+import { LinkAvailableAffiliationsRunner } from '@/modules/family-legacy/components/link-available-affiliations-runner';
 import { SyncSpousesToParamasonicEntityRunner } from '@/modules/family-legacy/components/sync-spouses-to-paramasonic-entity-runner';
 
 const CATEGORY_GROUP_ORDER: ParamasonicEntityMemberCategoryGroup[] = [
@@ -150,6 +151,7 @@ export default async function ParamasonicEntityDetailPage({
         <div className="flex items-center justify-between gap-4">
           <h2 className="font-display text-lg font-semibold">Integrantes</h2>
           <div className="flex items-center gap-2">
+            <LinkAvailableAffiliationsRunner entityId={entity.id} />
             {entity.kind === 'female_fraternity' && (
               <SyncSpousesToParamasonicEntityRunner entityId={entity.id} />
             )}

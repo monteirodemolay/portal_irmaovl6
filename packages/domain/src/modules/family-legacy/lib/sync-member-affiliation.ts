@@ -34,6 +34,14 @@ export interface SyncMemberAffiliationParams {
   /** Integrante de origem, quando o vínculo parte do cadastro da entidade. */
   entry?: ParamasonicEntityMember | null;
   sourceDescription: string;
+  /** Cargo e ingresso informados ao criar a afiliação do zero (inclusão pelo próprio Irmão). */
+  seed?: { cargo: string | null; dataIngresso: Date | null };
+  /**
+   * Valores do integrante antes da edição. Quando informado, a mudança de cargo
+   * e de ingresso se propaga ao registro do Irmão (troca o cargo antigo pelo
+   * novo, em vez de só acrescentar), mantendo os dois lados iguais.
+   */
+  previous?: { cargo: string | null; dataIngresso: Date | null };
 }
 
 export interface SyncMemberAffiliationResult {
@@ -95,11 +103,11 @@ export async function syncMemberAffiliation(
       pais: null,
       potencia: null,
       rito: null,
-      dataIniciacao: entry?.dataIngresso ?? null,
+      dataIniciacao: entry?.dataIngresso ?? params.seed?.dataIngresso ?? null,
       dataElevacao: null,
       dataExaltacao: null,
       grau: null,
-      cargos: entry?.cargo ? [entry.cargo] : [],
+      cargos: entry?.cargo ? [entry.cargo] : params.seed?.cargo ? [params.seed.cargo] : [],
       titulos: [],
       passouAoOrienteEternoEm: null,
       resumoLegado: null,
@@ -145,14 +153,22 @@ export async function syncMemberAffiliation(
     await deps.paramasonicEntityMemberRepository.create(entry);
   }
 
-  const cargos =
-    entry.cargo && !record.cargos.includes(entry.cargo)
-      ? [...record.cargos, entry.cargo]
-      : record.cargos;
+  const previousCargo = params.previous?.cargo ?? null;
+  let cargos = record.cargos;
+  if (params.previous && previousCargo !== entry.cargo) {
+    cargos = cargos.filter((c) => c !== previousCargo);
+  }
+  if (entry.cargo && !cargos.includes(entry.cargo)) cargos = [...cargos, entry.cargo];
+  const previousIngresso = params.previous?.dataIngresso ?? null;
+  const ingressoChanged =
+    Boolean(params.previous) &&
+    (previousIngresso?.getTime() ?? null) !== (entry.dataIngresso?.getTime() ?? null);
   const nextRecord: PersonFraternalRecord = {
     ...record,
     cargos,
-    dataIniciacao: record.dataIniciacao ?? entry.dataIngresso,
+    dataIniciacao: ingressoChanged
+      ? entry.dataIngresso
+      : (record.dataIniciacao ?? entry.dataIngresso),
     paramasonicEntityId: entity.id,
     paramasonicEntityMemberId: entry.id,
     ...actor,
@@ -168,8 +184,8 @@ export async function syncMemberAffiliation(
   if (
     record.paramasonicEntityId !== nextRecord.paramasonicEntityId ||
     record.paramasonicEntityMemberId !== nextRecord.paramasonicEntityMemberId ||
-    record.cargos !== cargos ||
-    record.dataIniciacao !== nextRecord.dataIniciacao
+    record.cargos.join('|') !== cargos.join('|') ||
+    record.dataIniciacao?.getTime() !== nextRecord.dataIniciacao?.getTime()
   ) {
     await deps.personFraternalRecordRepository.update(nextRecord);
   }
@@ -181,4 +197,47 @@ export async function syncMemberAffiliation(
     await deps.paramasonicEntityMemberRepository.update(nextEntry);
   }
   return { record: nextRecord, entry: nextEntry };
+}
+
+export interface UnlinkMemberAffiliationDeps {
+  personFraternalRecordRepository: IPersonFraternalRecordRepository;
+  paramasonicEntityMemberRepository: IParamasonicEntityMemberRepository;
+}
+
+/** Desfaz só a ligação entre os dois lados; nenhum dos dois registros é apagado. */
+export async function unlinkMemberAffiliation(
+  deps: UnlinkMemberAffiliationDeps,
+  params: {
+    ctx: AuthContext;
+    now: Date;
+    record?: PersonFraternalRecord | null;
+    entry?: ParamasonicEntityMember | null;
+  },
+): Promise<void> {
+  const actor = { updatedAt: params.now, updatedBy: params.ctx.uid };
+  const record =
+    params.record ??
+    (params.entry?.fraternalRecordId
+      ? await deps.personFraternalRecordRepository.findById(params.entry.fraternalRecordId)
+      : null);
+  const entry =
+    params.entry ??
+    (record?.paramasonicEntityMemberId
+      ? await deps.paramasonicEntityMemberRepository.findById(record.paramasonicEntityMemberId)
+      : null);
+  if (record) {
+    await deps.personFraternalRecordRepository.update({
+      ...record,
+      paramasonicEntityId: null,
+      paramasonicEntityMemberId: null,
+      ...actor,
+    });
+  }
+  if (entry) {
+    await deps.paramasonicEntityMemberRepository.update({
+      ...entry,
+      fraternalRecordId: null,
+      ...actor,
+    });
+  }
 }

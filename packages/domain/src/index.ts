@@ -502,6 +502,9 @@ export * from './modules/family-legacy/use-cases/list-all-paramasonic-entity-mem
 export * from './modules/family-legacy/use-cases/remove-paramasonic-entity-member.use-case';
 export * from './modules/family-legacy/use-cases/update-paramasonic-entity-member.use-case';
 export * from './modules/family-legacy/use-cases/link-member-affiliation-to-entity.use-case';
+export * from './modules/family-legacy/use-cases/add-own-paramasonic-affiliation.use-case';
+export * from './modules/family-legacy/use-cases/unlink-member-affiliation.use-case';
+export * from './modules/family-legacy/use-cases/link-available-affiliations.use-case';
 export * from './modules/family-legacy/use-cases/create-paramasonic-entity-position.use-case';
 export * from './modules/family-legacy/use-cases/list-paramasonic-entity-positions.use-case';
 export * from './modules/family-legacy/use-cases/remove-paramasonic-entity-position.use-case';

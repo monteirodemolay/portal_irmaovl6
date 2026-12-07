@@ -1,4 +1,7 @@
-import { LinkAffiliationButton } from '@/modules/family-legacy/components/link-affiliation-button';
+import {
+  LinkAffiliationButton,
+  UnlinkAffiliationButton,
+} from '@/modules/family-legacy/components/link-affiliation-button';
 import Link from 'next/link';
 import type { Honor, MemberTitle, PhilosophicalJourney, PublicMemberProfileDTO } from '@vl6/domain';
 import {
@@ -27,6 +30,8 @@ export interface ParamasonicAffiliationDisplay {
   linkedToEntity?: boolean;
   /** Presente só para quem pode vincular: afiliação ainda sem ligação com uma entidade cadastrada. */
   linkAction?: { memberId: string; recordId: string; entityId: string } | null;
+  /** Presente só para quem pode desvincular uma afiliação já ligada à entidade. */
+  unlinkAction?: { memberId: string; recordId: string } | null;
 }
 
 /**
@@ -222,6 +227,11 @@ export function ProfileTrajectoryTab({
               )}
               {affiliation.linkedToEntity && (
                 <p className="text-muted mt-1 text-xs">Vinculado ao cadastro da entidade</p>
+              )}
+              {affiliation.unlinkAction && (
+                <div className="mt-2">
+                  <UnlinkAffiliationButton {...affiliation.unlinkAction} />
+                </div>
               )}
               {affiliation.linkAction && (
                 <div className="mt-2">

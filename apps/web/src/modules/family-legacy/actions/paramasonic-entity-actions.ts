@@ -187,6 +187,73 @@ export async function linkMemberAffiliationToEntityAction(
   return { error: null };
 }
 
+/** O próprio Maçom ativo inclui a sua afiliação a uma entidade da Loja, sem permissão especial. */
+export async function addOwnParamasonicAffiliationAction(
+  _prevState: ParamasonicEntityActionState,
+  formData: FormData,
+): Promise<ParamasonicEntityActionState> {
+  const session = await requireSession();
+  const container = createServerContainer();
+
+  const member = await container.repositories.member.findByUserId(
+    session.authContext.tenantId,
+    session.user.id,
+  );
+  if (!member) return { error: 'Cadastro de Irmão não encontrado.' };
+
+  const entityId = (formData.get('entityId') as string) || '';
+  if (!entityId) return { error: 'Escolha a entidade.' };
+  const ingresso = formData.get('dataIngresso');
+
+  const result = await container.useCases.addOwnParamasonicAffiliation.execute(
+    session.authContext,
+    member.id,
+    {
+      entityId,
+      cargo: (formData.get('cargo') as string) || null,
+      dataIngresso: typeof ingresso === 'string' && ingresso ? new Date(ingresso) : null,
+    },
+  );
+  if (!result.ok) return { error: result.error.message };
+
+  revalidatePath(`/irmaos/${member.id}`);
+  revalidatePath(`/paramaconicas/${entityId}`);
+  revalidatePath(`/admin/pessoas/paramaconicas/${entityId}`);
+  return { error: null };
+}
+
+export async function unlinkMemberAffiliationAction(
+  memberId: string,
+  recordId: string,
+): Promise<ParamasonicEntityActionState> {
+  const session = await requireSession();
+  const container = createServerContainer();
+  const result = await container.useCases.unlinkMemberAffiliation.execute(
+    session.authContext,
+    recordId,
+  );
+  if (!result.ok) return { error: result.error.message };
+  revalidatePath(`/irmaos/${memberId}`);
+  return { error: null };
+}
+
+export interface LinkAvailableAffiliationsState {
+  error: string | null;
+  result: { vinculadas: number; jaVinculadas: number; semEntidade: number } | null;
+}
+
+/** Liga em lote as afiliações paramaçônicas dos Irmãos que já existem às entidades cadastradas. */
+export async function linkAvailableAffiliationsAction(
+  entityId: string,
+): Promise<LinkAvailableAffiliationsState> {
+  const session = await requireSession();
+  const container = createServerContainer();
+  const result = await container.useCases.linkAvailableAffiliations.execute(session.authContext);
+  if (!result.ok) return { error: result.error.message, result: null };
+  revalidatePath(`/admin/pessoas/paramaconicas/${entityId}`);
+  return { error: null, result: result.value };
+}
+
 export async function removeParamasonicEntityMemberAction(
   entityId: string,
   memberEntryId: string,
