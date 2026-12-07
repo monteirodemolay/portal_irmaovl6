@@ -1,6 +1,20 @@
 # 20. Painel administrativo em cinco menus
 
-Data: 06/12/2026. Etapa 1 da refação do painel `/admin`, pedida para concentrar a publicação e acabar com telas repetidas.
+Data: 06/12/2026. Refação do painel `/admin`, pedida para concentrar a publicação e acabar com telas repetidas. **Em vigor.** Substitui, no que toca ao menu lateral, às abas das áreas e ao botão "Enviar arquivos", o que o documento 16 (seção 16.15) descrevia em 11/10/2026.
+
+## Normas permanentes do painel
+
+Toda mudança no `/admin` deve respeitar estas normas. Elas valem também para quem continuar o trabalho depois, e os testes citados barram o descumprimento.
+
+1. **Cinco menus e nada de abas.** O menu lateral tem Início, Publicar, Irmãos, Acervo, Portal e Sistema, mais o botão Nova publicação. As telas de cada área aparecem no menu, abertas só na área atual. Não se criam abas nem uma segunda barra de navegação dentro da página. O caminho (migalhas) no topo mostra Área, Tela e Ação, no máximo três níveis. Teste: `admin-navigation.test.ts`, `app-shell.test.ts`, `breadcrumbs.test.ts`.
+2. **Toda tela entra pelo registro único.** Nova tela se declara em `ADMIN_TOOLS` (`admin-tool-directory.ts`) com área, classe, permissões e, se for só porta de entrada de criação, `entry: true`. Tela de criação aberta pela tela-mãe vai em `ADMIN_CHILD_ROUTES`, redirecionamento em `ADMIN_REDIRECT_ROUTES`. No máximo 5 telas em destaque por área; o restante fica em "Mais". Teste: `admin-tool-directory.test.ts`.
+3. **Criar é sempre por Nova publicação.** Todo tipo de conteúdo que se cria (acontecimento, aviso, notícia, fotos e vídeos, documento, frase, link) tem um cartão em `publish-types.ts` dizendo o que é, onde aparece no Portal e como publica, e aponta para a tela que grava na origem. Tipo novo exige cartão novo. Teste: `publish-types.test.ts`.
+4. **Cadastrar uma vez, relacionar sempre.** Continua valendo a regra do documento 16: o acontecimento é a origem, notícia e aviso se ligam a ele, e nenhum atalho cria cópia do mesmo dado.
+5. **Mesmo vocabulário de situação.** As listas mostram Rascunho (não aparece no Portal), Publicado e Encerrado (prazo vencido ou desativado), por `publication-status.ts` e `PublicationStatusBadge`. Não se inventam rótulos novos como "ativa", "publicada" ou "cadastrado".
+6. **Publicar em um passo onde há rascunho.** Formulários de conteúdo que têm rascunho oferecem Salvar e publicar e Salvar como rascunho. Publicar em lote, na lista ou na ficha, sempre reutiliza a ação de publicar existente, com a mesma permissão e a mesma regra de notificação. A escolha de notificar os Irmãos é feita item a item e nunca é decidida em lote.
+7. **Rascunho pendente é visível.** A Central lista as notícias e os avisos em rascunho aguardando publicação.
+8. **Segurança não muda com a navegação.** O menu só esconde o que o perfil não pode usar. Cada página e ação mantém a própria verificação de permissão no servidor.
+9. **Termos e Privacidade.** Mudança só de navegação e apresentação não altera `docs/legal/`, mas a resposta de cada tarefa deve dizer isso. Se a mudança tocar dado pessoal, finalidade, terceiro, retenção ou quem acessa, a regra do `CLAUDE.md` exige atualizar os três documentos legais na mesma tarefa.
 
 ## Problema
 

@@ -72,3 +72,7 @@ Objetivo: tornar a Administração utilizável por quem não é técnico (Vener�
 ### Termos e Privacidade
 
 Sem dado novo, sem terceiro novo e sem mudança de quem acessa dado pessoal: só reorganização visual e de ordem de campos. `docs/legal/` não precisou de atualização e não exige novo aceite.
+
+## Evolução posterior (06/12/2026)
+
+A navegação e a publicação do painel foram refeitas depois desta auditoria. O estado atual e as normas permanentes estão no documento [20-painel-admin-cinco-menus.md](./20-painel-admin-cinco-menus.md).

@@ -2,7 +2,7 @@
 
 Portal autenticado da **Loja Maçônica Verdadeira Luz nº 06**, construído em monorepo multi-tenant (preparado para outras Lojas), com gestão institucional, serviços ao Irmão e preservação da memória da Loja. O site institucional público `www.vl6.com.br` permanece externo (Wix); o Portal opera em `portal.vl6.com.br`.
 
-**Referência técnica atualizada:** [Estado implementado e operação](./docs/architecture/13-estado-atual-e-operacao.md) · [Ficha Única Administrativa](./docs/architecture/15-ficha-unica-administrativa.md) · [Mapa de unificação do Back-office](./docs/architecture/16-mapa-unificacao-backoffice.md) · [Índice de arquitetura](./docs/architecture/00-README.md) · [Acervo VL6](./docs/architecture/11-acervo-vl6.md).
+**Referência técnica atualizada:** [Estado implementado e operação](./docs/architecture/13-estado-atual-e-operacao.md) · [Ficha Única Administrativa](./docs/architecture/15-ficha-unica-administrativa.md) · [Mapa de unificação do Back-office](./docs/architecture/16-mapa-unificacao-backoffice.md) · [Painel administrativo e normas do /admin](./docs/architecture/20-painel-admin-cinco-menus.md) · [Índice de arquitetura](./docs/architecture/00-README.md) · [Acervo VL6](./docs/architecture/11-acervo-vl6.md).
 
 ## Regra operacional da Administração
 
@@ -10,7 +10,8 @@ A Administração adota o **Acontecimento (`Event`) como registro central** para
 
 `Acontecimento → Comunicação → Mídias → Acervo → Memória`
 
-- `/admin` é a **Central de Controle**;
+- `/admin` é a **Central de Controle**, com cinco menus (Publicar, Irmãos, Acervo, Portal, Sistema) e sem abas;
+- `/admin/publicar` é **Nova publicação**, a porta única de criação: cada tipo mostra onde aparece e como publica;
 - `/admin/publicacoes` acompanha acontecimentos e registros editoriais;
 - `/admin/publicacoes/novo` é a entrada normal para novos fatos;
 - `/admin/publicacoes/[eventId]` é a **Ficha Única do Acontecimento**, concentrando dados, notícia, aviso, divulgação, fotos, vídeos, documentos, Acervo, relacionamentos, integridade, auditoria e análise de impacto;

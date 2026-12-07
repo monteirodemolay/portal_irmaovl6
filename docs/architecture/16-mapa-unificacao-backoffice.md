@@ -284,6 +284,8 @@ Todo o restante deve ser relacionamento, complemento, visualização, relatório
 
 ## 16.15 Implantação da Fase A — 11/10/2026
 
+> **Atualização de 06/12/2026:** o menu lateral, as abas de área e o botão "Enviar arquivos" descritos abaixo foram substituídos pelo painel em cinco menus, sem abas e com a tela Nova publicação. Vale o documento [20-painel-admin-cinco-menus.md](./20-painel-admin-cinco-menus.md). O registro único `ADMIN_TOOLS`, o teste de rotas sem entrada e as demais decisões desta seção continuam em vigor.
+
 - **Registro único de telas:** `apps/web/src/modules/admin/lib/admin-tool-directory.ts` (`ADMIN_TOOLS`) passa a definir, para cada tela, área, classe (`rotina` ou `avancado`), se é aba e a seção avançada. Menu lateral, abas de cada área, "Mais nesta área", `/admin/avancado`, Manutenção e o diretório da Central de Controle leem dessa mesma lista.
 - **Nenhuma tela sem entrada:** `admin-tool-directory.test.ts` percorre todas as `page.tsx` estáticas de `/admin` e falha se alguma não estiver no registro, não for tela de criação aberta pela tela-mãe (`ADMIN_CHILD_ROUTES`) ou não for redirect (`ADMIN_REDIRECT_ROUTES`).
 - **Menu lateral:** botão "Enviar arquivos" (`/admin/enviar`), áreas de Rotina e a seção "Uso eventual" com "Administração avançada" (`/admin/avancado`). Sistema e Auditoria passou a ser alcançado por ali.
@@ -292,3 +294,7 @@ Todo o restante deve ser relacionamento, complemento, visualização, relatório
 - **Importações encerradas:** removidas as telas de importação de Irmãos, nominata histórica e nominata DeMolay, com seus formulários e ações. Os casos de uso de domínio permanecem no pacote `@vl6/domain`, sem ponto de entrada.
 - **Permissões:** nenhuma permissão nova. O Bibliotecário passa a poder abrir `/admin/enviar` e `/admin/avancado`, que só listam destinos que ele já alcançava.
 - **Migrações concluídas (11/10/2026):** removidas as telas de execução única de classificação de sessões, situação maçônica (com os ajustes de data de falecimento e Fraternidade Feminina), iniciações, elevações e exaltações, com seus executores e ações. A migração de Galeria e Documentos legados para o Acervo permanece no painel do Acervo, que ainda mostra pendências.
+
+## 16.16 Navegação e publicação do painel — 06/12/2026
+
+O painel passou a ter cinco menus (Publicar, Irmãos, Acervo, Portal e Sistema), submenu lateral no lugar das abas, migalhas de pão, a tela Nova publicação como porta única de criação e um vocabulário único de situação (Rascunho, Publicado, Encerrado). A regra "cadastrar uma vez, relacionar sempre" não mudou. As normas permanentes estão no documento [20](./20-painel-admin-cinco-menus.md).
