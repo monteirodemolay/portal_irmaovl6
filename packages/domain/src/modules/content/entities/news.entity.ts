@@ -1,5 +1,13 @@
 import type { BaseEntity } from '../../../shared/base-entity';
 
+/**
+ * Categoria própria da Palavra do Venerável. Ela usa a mesma coleção de
+ * conteúdo das notícias, mas é uma editoria separada: nenhuma tela mistura
+ * as duas, e só o Venerável Mestre da Gestão vigente (ou a Administração)
+ * publica nela, pelo acesso próprio da Palavra.
+ */
+export const PALAVRA_DO_VENERAVEL_CATEGORIA = 'Palavra do Venerável';
+
 export interface News extends BaseEntity {
   titulo: string;
   subtitulo: string | null;

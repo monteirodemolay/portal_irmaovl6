@@ -62,6 +62,18 @@ export const PUBLISH_TYPES: PublishType[] = [
     primary: true,
   },
   {
+    key: 'palavra-do-veneravel',
+    title: 'Palavra do Venerável',
+    cta: 'Abrir o acesso do Venerável',
+    href: '/palavra-do-veneravel/publicar',
+    what: 'A palavra semanal do Venerável Mestre, em editoria própria, separada das Notícias.',
+    appearsIn: 'Início (destaque do Venerável) e página da Palavra do Venerável.',
+    howPublishes:
+      'Tema, texto e foto opcional no formulário simples do Venerável. A formatação é automática, sempre igual, e publicar coloca no ar na hora.',
+    permission: 'news:create',
+    primary: true,
+  },
+  {
     key: 'fotos',
     title: 'Fotos, vídeos e documentos de um acontecimento',
     cta: 'Enviar para o Acervo',
