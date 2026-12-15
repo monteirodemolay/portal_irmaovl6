@@ -6,7 +6,7 @@
  * metadados, EXIF, comentários) atravessa o serializador: o objeto público
  * nasce novo, só com os campos nomeados aqui. Avisos internos, Irmãos,
  * cartas, conhecimento e administração nem têm caminho para cá, porque o
- * sincronizador só aceita `News` marcada e em categoria pública.
+ * sincronizador só aceita `News` publicada em categoria pública.
  */
 
 export const WIX_PUBLIC_CATEGORIES = ['Notícias', 'Palavra do Venerável'] as const;
@@ -51,15 +51,14 @@ export type PublicGateResult =
   | { ok: false; reason: string };
 
 /**
- * Portão editorial: padrão desligado. Só sai notícia publicada no Portal,
- * explicitamente marcada para o Portal público e em categoria pública
- * (Notícias ou Palavra do Venerável). Qualquer outra combinação não sai.
+ * Portão editorial: Notícias e Palavra do Venerável são sempre públicas,
+ * nos dois lugares (Portal do Irmão e vl6.com.br), sem marcação nem
+ * aprovação extra. Rascunho não sai; publicou, sincroniza. Qualquer outra
+ * categoria não sai. O campo legado `publicarPortalPublico` não bloqueia
+ * esses tipos.
  */
 export function evaluatePublicGate(news: PublicPublishableNews): PublicGateResult {
   if (news.deletedAt) return { ok: false, reason: 'Notícia excluída no Portal.' };
-  if (!news.publicarPortalPublico) {
-    return { ok: false, reason: 'Destino Portal público não marcado.' };
-  }
   const categoria = publicCategoryOf(news.categoria);
   if (!categoria) {
     return {
@@ -191,13 +190,14 @@ function inlineNodes(html: string): RicosNode[] {
       if (!closing) nodes.push(textNode(' ', [...stack]));
       continue;
     }
+    const attrs = match[3] ?? '';
     const decorationFor = (): Decoration | null => {
       if (tag === 'strong' || tag === 'b') return { type: 'BOLD', fontWeightValue: 700 };
       if (tag === 'em' || tag === 'i') return { type: 'ITALIC', italicData: true };
       if (tag === 'u') return { type: 'UNDERLINE' };
       if (tag === 's') return { type: 'STRIKETHROUGH', strikethroughData: true };
       if (tag === 'a') {
-        const href = attr(match[3] ?? '', 'href');
+        const href = attr(attrs, 'href');
         const url = href ? httpsUrlOrNull(href) : null;
         return url
           ? { type: 'LINK', linkData: { link: { url, target: 'BLANK' } } }

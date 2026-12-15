@@ -42,26 +42,32 @@ export interface WixPublicConfig {
   mediaFolderId: string | null;
 }
 
+/**
+ * Identificadores públicos já conferidos do site vl6.com.br (não são
+ * segredo). Variável de ambiente, quando definida, tem prioridade. O único
+ * segredo é a chave de API, que só existe em env da Vercel.
+ */
+const WIX_DEFAULT_SITE_ID = '5ffa01ac-42b4-48e6-aacc-31adb6fe3dac';
+const WIX_DEFAULT_AUTHOR_MEMBER_ID = '8ddb0c88-3638-44d6-accf-0e611e3e1cf2';
+const WIX_DEFAULT_CATEGORY_IDS: Record<WixPublicCategory, string> = {
+  Notícias: '7a4c0ff9-ec4a-488f-a1e8-65c97642beb2',
+  'Palavra do Venerável': '0b60cdeb-6603-4910-9275-a88c70a2b209',
+};
+
 export function readWixPublicConfig(
   env: Record<string, string | undefined> = process.env,
 ): { config: WixPublicConfig } | { missing: string[] } {
-  const missing: string[] = [];
-  if (!env.WIX_API_KEY?.trim()) missing.push('WIX_API_KEY');
-  if (!env.WIX_SITE_ID?.trim()) missing.push('WIX_SITE_ID');
-  if (!env.WIX_BLOG_AUTHOR_MEMBER_ID?.trim()) missing.push('WIX_BLOG_AUTHOR_MEMBER_ID');
-  if (missing.length > 0) return { missing };
+  if (!env.WIX_API_KEY?.trim()) return { missing: ['WIX_API_KEY'] };
   return {
     config: {
-      apiKey: env.WIX_API_KEY!.trim(),
-      siteId: env.WIX_SITE_ID!.trim(),
-      authorMemberId: env.WIX_BLOG_AUTHOR_MEMBER_ID!.trim(),
+      apiKey: env.WIX_API_KEY.trim(),
+      siteId: env.WIX_SITE_ID?.trim() || WIX_DEFAULT_SITE_ID,
+      authorMemberId: env.WIX_BLOG_AUTHOR_MEMBER_ID?.trim() || WIX_DEFAULT_AUTHOR_MEMBER_ID,
       categoryIds: {
-        ...(env.WIX_CATEGORY_NOTICIAS_ID?.trim()
-          ? { Notícias: env.WIX_CATEGORY_NOTICIAS_ID.trim() }
-          : {}),
-        ...(env.WIX_CATEGORY_PALAVRA_VENERAVEL_ID?.trim()
-          ? { 'Palavra do Venerável': env.WIX_CATEGORY_PALAVRA_VENERAVEL_ID.trim() }
-          : {}),
+        Notícias: env.WIX_CATEGORY_NOTICIAS_ID?.trim() || WIX_DEFAULT_CATEGORY_IDS.Notícias,
+        'Palavra do Venerável':
+          env.WIX_CATEGORY_PALAVRA_VENERAVEL_ID?.trim() ||
+          WIX_DEFAULT_CATEGORY_IDS['Palavra do Venerável'],
       },
       mediaFolderId: env.WIX_MEDIA_FOLDER_ID?.trim() || null,
     },
@@ -242,9 +248,9 @@ function humanError(error: unknown): string {
 }
 
 /**
- * Tira do ar no Wix o post ligado a esta notícia (desmarcar, despublicar ou
+ * Tira do ar no Wix o post ligado a esta notícia (despublicar ou
  * excluir no Portal). Mantém `wixPostId`/`wixPostUrl` como mapa anti-laço e
- * para republicar no mesmo post se o destino for marcado de novo.
+ * para republicar no mesmo post se a notícia voltar a ser publicada.
  */
 export async function revertNewsFromPublicPortal(
   container: ServerContainer,
@@ -324,8 +330,8 @@ export async function syncNewsToPublicPortal(
       if (news.wixPostId && news.wixSyncStatus !== 'despublicado') {
         return await revertNewsFromPublicPortal(container, news, options);
       }
-      // Marcada, mas barrada pelo portão (categoria/texto): avisa na ficha.
-      if (news.publicarPortalPublico && news.publicado && !news.deletedAt) {
+      // Publicada, mas barrada pelo portão (categoria/texto): avisa na ficha.
+      if (news.publicado && !news.deletedAt) {
         await recordState(container, news.id, { wixSyncStatus: 'erro', wixSyncError: gate.reason });
         return {
           status: 'erro',

@@ -22,9 +22,13 @@ const base: PublicPublishableNews = {
 };
 
 describe('portão editorial do Portal público', () => {
-  it('padrão desligado: sem marcação, nada sai', () => {
-    expect(evaluatePublicGate({ ...base, publicarPortalPublico: false }).ok).toBe(false);
-    expect(serializePublicNews({ ...base, publicarPortalPublico: undefined })).toBeNull();
+  it('Notícias e Palavra do Venerável vão sempre para os dois lugares, sem marcação', () => {
+    expect(evaluatePublicGate({ ...base, publicarPortalPublico: false }).ok).toBe(true);
+    expect(serializePublicNews({ ...base, publicarPortalPublico: undefined })).not.toBeNull();
+    expect(
+      evaluatePublicGate({ ...base, categoria: 'Palavra do Venerável', publicarPortalPublico: false })
+        .ok,
+    ).toBe(true);
   });
 
   it('só categorias públicas saem', () => {
