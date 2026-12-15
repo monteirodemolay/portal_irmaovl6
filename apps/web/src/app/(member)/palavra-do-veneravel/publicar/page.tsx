@@ -65,6 +65,15 @@ export default async function PublicarPalavraDoVeneravelPage({
   const rascunhos = page.items.filter(
     (item) => isPalavraDoVeneravel(item) && !item.publicado && !item.deletedAt,
   );
+  const formatarAgendamento = (data: Date) =>
+    new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'America/Sao_Paulo',
+    }).format(new Date(data));
   const rascunho = params.rascunho
     ? (rascunhos.find((item) => item.id === params.rascunho) ?? null)
     : null;
@@ -82,7 +91,9 @@ export default async function PublicarPalavraDoVeneravelPage({
 
       {rascunhos.length > 0 && (
         <Card className="p-5 shadow-sm sm:p-6">
-          <h2 className="font-display text-xl font-semibold">Rascunhos salvos</h2>
+          <h2 className="font-display text-xl font-semibold">
+            Rascunhos e palavras agendadas
+          </h2>
           <ul className="mt-3 flex flex-col">
             {rascunhos.map((item) => (
               <li key={item.id} className="border-border border-b last:border-0">
@@ -90,7 +101,14 @@ export default async function PublicarPalavraDoVeneravelPage({
                   href={`/palavra-do-veneravel/publicar?rascunho=${item.id}`}
                   className="group flex items-center justify-between gap-4 py-3"
                 >
-                  <span className="font-semibold group-hover:underline">{item.titulo}</span>
+                  <span className="font-semibold group-hover:underline">
+                    {item.titulo}
+                    {item.publicarEm && (
+                      <span className="text-muted block text-sm font-normal">
+                        Agendada para {formatarAgendamento(item.publicarEm)}
+                      </span>
+                    )}
+                  </span>
                   <span className="text-primary shrink-0 text-sm font-semibold">
                     Continuar
                   </span>
@@ -117,8 +135,12 @@ export default async function PublicarPalavraDoVeneravelPage({
           subtitulo: rascunho?.subtitulo ?? '',
           texto: parsed.texto,
           imagemCapaUrl: rascunho?.imagemCapaUrl ?? '',
+          assinanteMemberId: rascunho?.palavraAssinanteMemberId ?? '',
+          agendadoParaIso: rascunho?.publicarEm
+            ? new Date(rascunho.publicarEm).toISOString()
+            : null,
         }}
-        veneravelNome={access.veneravelNome}
+        assinantes={access.assinantes}
         gestaoNome={access.gestaoNome}
       />
     </div>

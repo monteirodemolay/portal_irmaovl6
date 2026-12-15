@@ -8,6 +8,7 @@ import {
   isPalavraDoVeneravel,
 } from '@/modules/content/lib/palavra-do-veneravel';
 import { resolvePalavraDoVeneravelAccess } from '@/modules/content/lib/palavra-do-veneravel-access';
+import { publishDuePalavras } from '@/modules/content/lib/publish-due-palavras';
 
 export const metadata: Metadata = { title: 'Palavra do Venerável · Portal do Irmão VL6' };
 
@@ -31,6 +32,7 @@ export default async function PalavraDoVeneravelPage() {
   if (!current) return null;
 
   const container = createServerContainer();
+  await publishDuePalavras(container, current.tenant.id);
   const [page, access] = await Promise.all([
     container.useCases.listPublishedNews.execute(current.tenant.id, { limit: 500 }),
     resolvePalavraDoVeneravelAccess(session.authContext),
