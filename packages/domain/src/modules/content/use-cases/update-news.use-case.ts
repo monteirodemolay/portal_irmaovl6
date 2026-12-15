@@ -35,6 +35,21 @@ export class UpdateNewsUseCase {
       destaque: input.destaque ?? Boolean(current.destaque),
       destaquePrincipal: input.destaquePrincipal ?? Boolean(current.destaquePrincipal),
       eventId: input.eventId === undefined ? (current.eventId ?? null) : input.eventId,
+      publicarPortalPublico:
+        input.publicarPortalPublico === undefined
+          ? Boolean(current.publicarPortalPublico)
+          : input.publicarPortalPublico,
+      conteudoPublicoHtml:
+        input.conteudoPublicoHtml === undefined
+          ? (current.conteudoPublicoHtml ?? null)
+          : input.conteudoPublicoHtml,
+      // Mapa/estado do Wix só mudam pelo sincronizador, nunca pelo formulário.
+      wixPostId: current.wixPostId ?? null,
+      wixPostUrl: current.wixPostUrl ?? null,
+      wixSyncStatus: current.wixSyncStatus ?? null,
+      wixSyncError: current.wixSyncError ?? null,
+      wixContentHash: current.wixContentHash ?? null,
+      wixSyncedAt: current.wixSyncedAt ?? null,
       updatedAt: this.deps.clock.now(),
       updatedBy: ctx.uid,
     };

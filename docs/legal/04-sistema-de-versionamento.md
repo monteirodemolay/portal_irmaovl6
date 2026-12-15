@@ -274,3 +274,12 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - Novo dado, finalidade, terceiro ou prazo de retenção: **não**.
 - Novo aceite: **não**; ajuste meramente informativo.
 - Estado: documentação preparada no PR; conferir a versão vigente dos Termos antes de publicar no painel jurídico.
+
+## Registro de alteração — 15/12/2026
+
+### Publicação automática controlada Portal → Portal público (Wix)
+
+- **Classificação:** `mudanca_lgpd` com nova finalidade de compartilhamento controlado.
+- **Motivo:** notícia marcada expressamente para o Portal público, em categoria Notícias ou Palavra do Venerável, passa a sair automaticamente no vl6.com.br pelas APIs oficiais do Wix, com lista branca de campos e padrão desligado.
+- **Itens alterados:** inventário de dados (nova seção de publicação controlada), Política de Privacidade (seção do site público) e Termos de Uso (responsabilidade de quem marca o destino).
+- **Novo aceite:** recomendado quando o sistema de aceite estiver ativo, por ser nova finalidade de compartilhamento com terceiro, ainda que limitado a conteúdo editorial marcado para o público e sem dados de cadastro, cartas ou conhecimento.
