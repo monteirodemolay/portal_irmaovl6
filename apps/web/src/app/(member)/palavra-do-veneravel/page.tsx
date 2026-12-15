@@ -41,7 +41,7 @@ export default async function PalavraDoVeneravelPage() {
   const [latest, ...anteriores] = palavras;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex w-full min-w-0 max-w-full flex-col gap-6 [&>*]:min-w-0">
       <PageHero
         kicker="Verdadeira Luz nº 6"
         title="Palavra do Venerável"
@@ -51,7 +51,7 @@ export default async function PalavraDoVeneravelPage() {
             : 'A palavra semanal do Venerável Mestre, em página própria.'
         }
         actions={
-          <div className="flex flex-wrap gap-2">
+          <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap [&>*]:w-full sm:[&>*]:w-auto">
             {access.podePublicar && (
               <Link
                 href="/palavra-do-veneravel/publicar"
@@ -62,7 +62,7 @@ export default async function PalavraDoVeneravelPage() {
             )}
             <Link
               href="#anteriores"
-              className="border-border bg-surface inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold"
+              className="border-border bg-surface text-foreground inline-flex min-h-11 max-w-full items-center justify-center whitespace-normal break-words rounded-full border px-5 text-center text-sm font-bold"
             >
               Palavras anteriores
             </Link>
@@ -70,7 +70,7 @@ export default async function PalavraDoVeneravelPage() {
               href="https://www.vl6.com.br/blog/categories/palavra-do-veneravel"
               target="_blank"
               rel="noreferrer"
-              className="border-border bg-surface inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold"
+              className="border-border bg-surface text-foreground inline-flex min-h-11 max-w-full items-center justify-center whitespace-normal break-words rounded-full border px-5 text-center text-sm font-bold"
             >
               No site público
             </a>
@@ -135,9 +135,9 @@ export default async function PalavraDoVeneravelPage() {
                   <li key={palavra.id} className="border-border border-b last:border-0">
                     <Link
                       href={`/palavra-do-veneravel/${palavra.slug}`}
-                      className="group flex items-center justify-between gap-4 py-3"
+                      className="group flex min-w-0 items-center justify-between gap-3 py-3"
                     >
-                      <span className="font-semibold group-hover:underline">
+                      <span className="min-w-0 break-words font-semibold [overflow-wrap:anywhere] group-hover:underline">
                         {palavra.titulo}
                       </span>
                       <span className="text-muted shrink-0 text-sm">
@@ -153,7 +153,7 @@ export default async function PalavraDoVeneravelPage() {
                   href="https://www.vl6.com.br/blog/categories/palavra-do-veneravel"
                   target="_blank"
                   rel="noreferrer"
-                  className="border-border bg-surface inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold"
+                  className="border-border bg-surface text-foreground inline-flex min-h-11 max-w-full items-center justify-center whitespace-normal break-words rounded-full border px-5 text-center text-sm font-bold"
                 >
                   Mais palavras no site público
                 </a>

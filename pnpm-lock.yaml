@@ -3,6 +3,8 @@ lockfileVersion: '9.0'
 settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
+  ignoredOptionalDependencies:
+    - re2
 
 overrides:
   zod: ^3.24.1

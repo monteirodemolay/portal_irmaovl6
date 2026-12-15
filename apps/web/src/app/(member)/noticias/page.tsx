@@ -332,7 +332,7 @@ export default async function PublicNewsPage({
                     href="https://www.vl6.com.br/blog/categories/notícias"
                     target="_blank"
                     rel="noreferrer"
-                    className="border-border bg-surface inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold"
+                    className="border-border bg-surface text-foreground inline-flex min-h-11 max-w-full items-center justify-center whitespace-normal break-words rounded-full border px-5 text-center text-sm font-bold"
                   >
                     No site público
                   </a>
