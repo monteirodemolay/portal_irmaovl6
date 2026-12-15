@@ -512,23 +512,14 @@ export function NewsForm({
       </section>
 
       <section className="border-border bg-surface rounded-xl border p-4">
-        <label className="flex cursor-pointer items-start gap-3 text-sm">
-          <input
-            type="checkbox"
-            name="publicarPortalPublico"
-            defaultChecked={Boolean(news?.publicarPortalPublico)}
-            className="mt-0.5 h-4 w-4"
-          />
-          <span>
-            <strong className="block">Portal público (vl6.com.br)</strong>
-            <span className="text-muted text-xs leading-relaxed">
-              Ao publicar no Portal, esta matéria também sai automaticamente no site público,
-              na mesma categoria e com autor Redação. Só vale para as categorias Notícias e
-              Palavra do Venerável. Sem marcar, nada sai do Portal fechado. Desmarcar ou
-              despublicar retira a matéria do site público.
-            </span>
+        <div className="text-sm">
+          <strong className="block">Portal público (vl6.com.br)</strong>
+          <span className="text-muted text-xs leading-relaxed">
+            Notícias e Palavra do Venerável vão sempre para os dois lugares: Portal do Irmão e
+            site público, com autor Redação. Rascunho não sai; ao publicar no Portal, sai
+            automaticamente no vl6.com.br. Despublicar ou excluir retira do site público.
           </span>
-        </label>
+        </div>
         <div className="mt-4">
           <FormField
             label="Texto para o Portal público (opcional)"

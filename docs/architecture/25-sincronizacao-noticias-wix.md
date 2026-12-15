@@ -4,11 +4,7 @@ O Portal fechado (portal.vl6.com.br) é a fonte; o site público (vl6.com.br, Wi
 
 ## Portal → Wix (publicação automática controlada)
 
-Na ficha/formulário da notícia há o destino **Portal público (vl6.com.br)**, desligado por padrão. Só sai notícia que cumprir tudo ao mesmo tempo:
-
-1. marcada no destino público (ato editorial de quem publica);
-2. publicada no Portal;
-3. categoria **Notícias** ou **Palavra do Venerável** (qualquer outra categoria não sai, mesmo marcada).
+**Notícias e Palavra do Venerável vão sempre para os dois lugares**, Portal do Irmão e página pública do Wix, sem marcação nem aprovação extra: nunca são conteúdo privado. Rascunho não sai; publicou no Portal, sincroniza no vl6.com.br. Qualquer outra categoria não sai.
 
 Nada de Irmãos, cartas, conhecimento, administração ou avisos internos: o sincronizador só conhece `News` e o serializador é de lista branca (título, subtítulo, texto, categoria, capa e data). Autor interno, vínculo com evento, metadados e EXIF nunca atravessam. No Wix, o autor é o membro **Redação** e a categoria é a mesma da notícia.
 
@@ -16,10 +12,10 @@ Texto: o campo opcional "Texto para o Portal público" é o que sai quando preen
 
 Como funciona no servidor (`apps/web/src/lib/content/wix-public-sync.ts`, puro em `wix-public-publish.ts`):
 
-- Ao publicar, editar notícia publicada, despublicar, desmarcar ou excluir, a ação editorial grava primeiro no Portal e depois chama o sincronizador. Publicar no Portal nunca falha porque o Wix caiu.
+- Ao publicar, editar notícia publicada, despublicar ou excluir, a ação editorial grava primeiro no Portal e depois chama o sincronizador. Publicar no Portal nunca falha porque o Wix caiu.
 - APIs oficiais do Wix: Blog Draft Posts (criar com `publish: true`, atualizar com `UPDATE_PUBLISH`, retirar com `UPDATE_REVERT_TO_DRAFT`), Categories (resolve o ID pelo nome, ou usa o ID configurado) e Media import (capa e imagens do conteúdo/galeria são importadas para a mídia do Wix; imagem que falhar fica de fora sem derrubar a matéria).
 - HTML vira Ricos com parágrafos espaçados, intertítulos h2/h3, negrito/itálico/link, citação, listas, imagem e galeria.
-- Idempotência: a notícia guarda `wixPostId`, `wixPostUrl`, estado, erro, hash do conteúdo e data da sincronização. Editar atualiza o mesmo post; hash igual não reenvia; desmarcar/despublicar/excluir volta o post a rascunho no Wix.
+- Idempotência: a notícia guarda `wixPostId`, `wixPostUrl`, estado, erro, hash do conteúdo e data da sincronização. Editar atualiza o mesmo post; hash igual não reenvia; despublicar/excluir volta o post a rascunho no Wix.
 - Sem configuração, nada é enviado: a notícia fica `aguardando_configuracao` com aviso em linguagem humana na ficha. Erro do Wix vira estado `erro` com o motivo, sem desfazer a publicação interna. Salvar/publicar de novo tenta outra vez.
 - A ficha mostra o estado real do destino público e o link quando está no ar. Nunca presumir publicação.
 
@@ -27,12 +23,8 @@ Como funciona no servidor (`apps/web/src/lib/content/wix-public-sync.ts`, puro e
 
 1. No Wix, logado como dono da conta, abrir `manage.wix.com/account/api-keys` e gerar uma chave de API chamada, por exemplo, "Portal do Irmão VL6".
 2. Restringir a chave ao site vl6.com.br e marcar só as permissões mínimas: **Manage Blog**, **Read Blog** e **Manage Media Manager**.
-3. Na Vercel, no projeto do Portal, colar direto nas variáveis de ambiente de produção (sem passar por chat nem pelo repositório):
-   - `WIX_API_KEY`: a chave gerada;
-   - `WIX_SITE_ID`: código que aparece depois de `/dashboard/` no endereço do painel do site no Wix;
-   - `WIX_BLOG_AUTHOR_MEMBER_ID`: ID do membro autor "Redação" do site (o Blog exige um membro do site como autor; se não existir, criar o membro Redação no Wix antes);
-   - opcionais: `WIX_CATEGORY_NOTICIAS_ID`, `WIX_CATEGORY_PALAVRA_VENERAVEL_ID` (sem eles, resolve pelo nome da categoria) e `WIX_MEDIA_FOLDER_ID` (pasta da mídia importada; sem ele, vai para a raiz da mídia).
-4. Fazer redeploy na Vercel para as variáveis valerem. Depois disso, publicar no Portal com o destino marcado sai sozinho no vl6.com.br.
+3. Na Vercel, no projeto do Portal, colar a chave direto na variável de ambiente de produção `WIX_API_KEY` (sem passar por chat nem pelo repositório). Site, categorias Notícias/Palavra do Venerável e autor Redação já estão conferidos e são o padrão do código; `WIX_SITE_ID`, `WIX_BLOG_AUTHOR_MEMBER_ID`, `WIX_CATEGORY_NOTICIAS_ID`, `WIX_CATEGORY_PALAVRA_VENERAVEL_ID` e `WIX_MEDIA_FOLDER_ID` só servem para sobrescrever, se um dia mudarem.
+4. Fazer redeploy na Vercel para a variável valer. Depois disso, publicar Notícias ou Palavra do Venerável no Portal sai sozinho no vl6.com.br.
 
 A integração GitHub do Wix não é usada: ela cria repositório novo só para código Velo, deixa o editor somente leitura para código e não sincroniza conteúdo nem liga o repositório do Portal.
 
@@ -67,10 +59,9 @@ Se a automação falhar ou ficar desligada, a conferência diária traz as maté
 
 ## Como Luís publica uma vez só
 
-1. Criar ou abrir a notícia no Portal (Publicar agora ou ficha do acontecimento), categoria Notícias ou Palavra do Venerável.
-2. Marcar **Portal público (vl6.com.br)** e, se preciso, preencher o texto só para o público.
-3. Salvar e publicar no Portal. Com a configuração da Vercel feita, a matéria sai sozinha no vl6.com.br e a ficha mostra o link. Editar depois atualiza o mesmo post; despublicar ou desmarcar retira do ar.
+1. Criar ou abrir a notícia no Portal (Publicar agora ou ficha do acontecimento), categoria Notícias ou Palavra do Venerável. Se preciso, preencher o texto só para o público.
+2. Salvar e publicar no Portal. Com a chave configurada na Vercel, a matéria sai sozinha no vl6.com.br e a ficha mostra o link. Editar depois atualiza o mesmo post; despublicar ou excluir retira do ar.
 
 ## Revisão de docs/legal
 
-Atualizado nesta mudança (inventário, Política, Termos e registro de versão): passa a existir envio controlado de conteúdo editorial marcado como público ao Wix, com lista branca de campos e padrão desligado. É novo compartilhamento com terceiro já conhecido da Loja, limitado ao conteúdo que a Administração marcar para o público; recomenda-se novo aceite quando o sistema de aceite estiver ativo, por ser nova finalidade de compartilhamento.
+Atualizado nesta mudança (inventário, Política, Termos e registro de versão): passa a existir envio de Notícias e Palavra do Venerável ao Wix, com lista branca de campos, sempre nos dois lugares. É novo compartilhamento com terceiro já conhecido da Loja, limitado a Notícias e Palavra do Venerável publicadas, que são sempre públicas nos dois lugares; recomenda-se novo aceite quando o sistema de aceite estiver ativo, por ser nova finalidade de compartilhamento.
