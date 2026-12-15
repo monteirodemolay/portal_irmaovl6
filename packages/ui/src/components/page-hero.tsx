@@ -1,3 +1,5 @@
+'use client';
+
 import * as React from 'react';
 import { cn } from '../lib/cn';
 
@@ -41,21 +43,26 @@ export function PageHero({
   side,
   className,
 }: PageHeroProps) {
+  // Foto quebrada/expirada não pode deixar imagem fantasma nem área vazia:
+  // ao falhar o carregamento, cai no gradiente institucional.
+  const [photoFailed, setPhotoFailed] = React.useState(false);
+  const showPhoto = Boolean(photoUrl) && !photoFailed;
   return (
     <section
       className={cn(
-        'from-primary to-primary-dark relative isolate overflow-hidden rounded-2xl bg-gradient-to-br text-white shadow-md',
+        'from-primary to-primary-dark ring-accent/25 relative isolate overflow-hidden rounded-2xl bg-gradient-to-br text-white shadow-md ring-1',
         className,
       )}
     >
       <div className="bg-accent/10 pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full blur-3xl" />
-      {photoUrl && (
+      {showPhoto && (
         <>
           <img
             src={photoUrl}
             alt=""
             className="absolute inset-0 -z-20 h-full w-full object-cover"
             style={{ objectPosition: `center ${photoPosicao ?? 50}%` }}
+            onError={() => setPhotoFailed(true)}
           />
           <div className="from-primary-dark/95 via-primary-dark/80 to-primary-dark/40 absolute inset-0 -z-10 bg-gradient-to-r" />
         </>
