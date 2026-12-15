@@ -30,6 +30,7 @@ export default async function PublishNowPage({
   if (types.length === 0) notFound();
   const { tipo } = await searchParams;
   const selected = types.find((type) => type.key === tipo) ?? types[0];
+  if (!selected) notFound();
 
   return (
     <div className="flex min-w-0 flex-col gap-8">
