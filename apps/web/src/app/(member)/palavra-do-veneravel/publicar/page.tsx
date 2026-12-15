@@ -5,6 +5,8 @@ import Link from '@/components/layout/context-link';
 import { requireSession } from '@/lib/auth/require-session';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import { PalavraDoVeneravelForm } from '@/modules/content/components/palavra-do-veneravel-form';
+import { DeleteButton } from '@/components/admin/delete-button';
+import { deletePalavraDoVeneravelAction } from '@/modules/content/actions/palavra-do-veneravel-actions';
 import {
   isPalavraDoVeneravel,
   parsePalavraDoVeneravelHtml,
@@ -113,6 +115,15 @@ export default async function PublicarPalavraDoVeneravelPage({
                     Continuar
                   </span>
                 </Link>
+                <div className="pb-3">
+                  <DeleteButton
+                    action={deletePalavraDoVeneravelAction.bind(null, item.id)}
+                    confirmMessage={`Excluir "${item.titulo}" do Portal do Irmão e do site público (vl6.com.br)?`}
+                    label="Excluir dos dois lugares"
+                    variant="destructive"
+                    className="min-h-11 w-full whitespace-normal break-words px-4 sm:w-auto"
+                  />
+                </div>
               </li>
             ))}
           </ul>

@@ -4,9 +4,11 @@ import { useActionState, useRef, useState } from 'react';
 import { upload } from '@vercel/blob/client';
 import { Button, Card, Input, Label, Textarea } from '@vl6/ui';
 import {
+  deletePalavraDoVeneravelAction,
   publishPalavraDoVeneravelAction,
   type PalavraDoVeneravelActionState,
 } from '../actions/palavra-do-veneravel-actions';
+import { DeleteButton } from '@/components/admin/delete-button';
 
 export interface PalavraDoVeneravelFormInitial {
   id: string | null;
@@ -294,6 +296,24 @@ export function PalavraDoVeneravelForm({
             Salvar rascunho
           </Button>
         </div>
+
+        {initial.id && (
+          <div className="min-w-0 rounded-2xl border border-red-200 p-4">
+            <p className="font-semibold">Palavra errada?</p>
+            <p className="text-muted mt-1 break-words text-sm leading-6">
+              Excluir apaga do Portal do Irmão e do site público (vl6.com.br),
+              nos dois lugares, com confirmação antes.
+            </p>
+            <DeleteButton
+              action={deletePalavraDoVeneravelAction.bind(null, initial.id)}
+              confirmMessage="Excluir esta Palavra do Portal do Irmão e do site público (vl6.com.br)?"
+              label="Excluir esta Palavra dos dois lugares"
+              variant="destructive"
+              redirectTo="/palavra-do-veneravel/publicar"
+              className="mt-3 min-h-12 w-full whitespace-normal break-words px-4 text-base sm:w-auto"
+            />
+          </div>
+        )}
       </form>
 
       <Card className="h-fit w-full min-w-0 max-w-full break-words p-4 shadow-sm [overflow-wrap:anywhere] sm:p-6" aria-label="Prévia da palavra">
