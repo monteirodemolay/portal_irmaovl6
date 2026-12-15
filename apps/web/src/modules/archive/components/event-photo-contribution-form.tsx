@@ -31,7 +31,6 @@ function FormAttempt({ eventId, onRestart }: { eventId: string; onRestart: () =>
 
   useEffect(() => {
     return () => previews.forEach((url) => URL.revokeObjectURL(url));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (state.ok) {
