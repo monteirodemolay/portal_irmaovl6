@@ -1,0 +1,94 @@
+# 26 — Página pública pelo Portal do Irmão (Wix como reserva e arquivos)
+
+Decisão de Luís (15/12/2026): página inicial nova baseada no que já existe,
+entrando pelo Portal do Irmão, sem ficar no sistema do Wix. O vl6.com.br
+atual **não** sai do ar nesta etapa: fica como reserva e banco de arquivos
+até Luís aprovar o corte de domínio. Nada foi apagado no Wix.
+
+## O que entrou
+
+- `/` com sessão continua indo ao painel; sem sessão vai para `/inicio`.
+- `/inicio` — página pública servida pelo Portal: hero institucional com
+  brasão oficial intacto, Gestão vigente e Venerável Mestre, Palavra mais
+  recente, Notícias, agenda pública e galeria aprovada. Fácil no celular,
+  sem corte lateral.
+- `/inicio/noticias` e `/inicio/noticias/[slug]` — Mais notícias e leitura
+  pública, separadas da Palavra.
+- `/inicio/palavra-do-veneravel` e `/inicio/palavra-do-veneravel/[slug]` —
+  Palavras anteriores e leitura pública.
+- `/inicio/gestoes` — Gestões e ex-Veneráveis do banco do Portal. No
+  privado, a mesma história continua em `/acervo/gestoes`.
+- `/inicio/a-maconaria` — correspondente de `/amaconaria` do site atual.
+- `/api/public-media/[id]` — binário anônimo só de foto do Acervo marcada
+  `publico` e `publicado`; qualquer outro caso responde 404.
+
+## Fontes privadas que alimentam o público (lista branca)
+
+| Bloco público | Fonte no banco do Portal | Campos que saem |
+|---|---|---|
+| Hero/Gestão | Tenant + branding + BoardTerm vigente + cargos | nome da Loja, brasão, nome da Gestão, Venerável e diretoria só com nome e cargo |
+| Palavra | News publicada, categoria Palavra do Venerável | título, subtítulo, slug, capa https, data, texto público |
+| Notícias | News publicada, Notícias ou Notícias VL6 (importadas) | idem, editoria separada |
+| Agenda pública | Event futuro `nivelAcesso=publico`, nunca Sessão | título, data, local, descrição curta, capa https |
+| Galeria | ArchiveMedia foto `accessLevel=publico` + `publicado` | legenda, texto alternativo, binário pelo proxy público |
+| Gestões | BoardTerm + cargos de todas as Gestões | nome, período, ex-Venerável e diretoria só com nome e cargo |
+
+Nunca saem: dados de Irmãos além de nome/cargo público, cartas,
+conhecimento restrito, administração, avisos internos, comentários,
+metadados/EXIF, acervo não aprovado e arquivos sem marcação pública.
+`FileAsset` e `GalleryAlbum` não têm nível de acesso público próprio,
+por isso **não** alimentam a página pública automaticamente — ligar
+arquivos/galeria de álbuns exige antes uma marcação pública explícita
+nesses cadastros. O lema da Gestão também não está no banco; a página usa
+o mesmo texto institucional já usado no Início privado.
+
+## Mapa de vínculos com o Wix atual (conferido em 15/12/2026)
+
+Inventário lido pela API do Wix, sem alterar nada: **45 posts publicados**
+— categoria Notícias com 26, Palavra do Venerável com 18 e a Palavra de
+09/11/2026 fora de categoria (reconhecida pelo título/slug, como na
+importação). Coleções CMS existentes: `eventos`, `albuns`,
+`AcervoDigital`, `arquivos`, `downloads`, `categorias`, além das vazias
+`AgendaPublica`/`GaleriaPublica` e `AniversariantesPublicos` desligada.
+
+| Endereço atual (Wix) | Correspondente no Portal |
+|---|---|
+| `/` | `/inicio` |
+| `/blog/categories/notícias` | `/inicio/noticias` |
+| `/blog/categories/palavra-do-veneravel` | `/inicio/palavra-do-veneravel` |
+| `/post/<slug>` (45 posts) | `/inicio/noticias/<slug>` ou `/inicio/palavra-do-veneravel/<slug>` |
+| `/amaconaria` | `/inicio/a-maconaria` |
+| Agenda/galeria/arquivos (coleções CMS) | blocos de agenda pública e galeria aprovada em `/inicio`, alimentados pelo banco do Portal |
+| Área do Irmão | `/login` → painel do Portal |
+
+Redirecionamentos equivalentes já estão no `next.config.ts` deste app
+(`/post/:slug`, `/blog`, categorias e `/amaconaria`). Eles só passam a
+valer para o público quando o domínio apontar para o Portal.
+
+## Wix apenas como banco de arquivos/mídia: avaliação
+
+Tecnicamente dá para importar mídia para o Wix pela Media API (é o que a
+sincronização atual já faz para capas e galerias do blog), mas **não
+recomendo** transformar o Wix no banco de arquivos do Portal:
+
+- o Portal já guarda binários no Vercel Blob, com proxy autenticado para
+  o que é interno; mover para o Wix criaria um segundo arquivo para
+  manter, com cota e plano do Wix no caminho;
+- mídia do Wix é pensada para exibição pública no site, sem o controle
+  de acesso por nível que o Acervo exige;
+- o que já está no Wix (fotos dos posts antigos, pasta da
+  Confraternização 2026 e demais arquivos do site) continua lá como
+  reserva e fonte das URLs legadas, sem apagar nada.
+
+Caminho recomendado: Portal como sistema principal e arquivo principal;
+Wix como espelho público e reserva até o corte. Depois do corte aprovado,
+o Wix pode ser mantido só como arquivo/reserva ou encerrado por decisão
+de Luís.
+
+## Corte de domínio (decisão pendente de Luís)
+
+1. Conferir `/inicio` em produção (portal.vl6.com.br) no celular.
+2. Decidir apontar `www.vl6.com.br` para o Portal na Vercel e ajustar o
+   tenant/domínio cadastrado; manter o Wix no ar em endereço reserva.
+3. Conferir redirecionamentos dos 45 posts e das categorias com o domínio
+   já no Portal, e só então decidir o destino final do Wix.

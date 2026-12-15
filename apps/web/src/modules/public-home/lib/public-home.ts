@@ -1,0 +1,258 @@
+/**
+ * Página pública servida pelo Portal do Irmão (docs/architecture/26).
+ *
+ * Fontes privadas que alimentam o público, sempre por lista branca:
+ * - News publicada em Notícias / Notícias VL6 / Palavra do Venerável
+ *   (as duas editorias são sempre públicas, nos dois lugares);
+ * - Event futuro com `nivelAcesso === 'publico'` e que não é Sessão;
+ * - ArchiveMedia foto com `accessLevel === 'publico'` e
+ *   `publicacaoStatus === 'publicado'`;
+ * - Gestão vigente e anteriores (BoardTerm + cargos + nome público).
+ *
+ * Nada de Irmãos, cartas, conhecimento restrito, administração, avisos
+ * internos ou acervo não aprovado atravessa este módulo: cada seletor
+ * monta um objeto novo só com os campos nomeados aqui.
+ */
+
+export interface PublicEditorialItem {
+  titulo: string;
+  subtitulo: string | null;
+  slug: string;
+  categoria: 'Notícias' | 'Palavra do Venerável';
+  imagemCapaUrl: string | null;
+  dataPublicacao: string | null;
+  excerpt: string;
+  href: string;
+  legacyWixUrl: string;
+}
+
+interface EditorialSource {
+  titulo: string;
+  subtitulo: string | null;
+  slug: string;
+  imagemCapaUrl: string | null;
+  conteudoHtml: string;
+  conteudoPublicoHtml?: string | null;
+  categoria: string;
+  publicado: boolean;
+  dataPublicacao: Date | null;
+  deletedAt?: Date | null;
+  wixPostUrl?: string | null;
+}
+
+function normalizeLabel(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+export function publicEditorialCategory(
+  item: Pick<EditorialSource, 'categoria' | 'titulo' | 'slug'>,
+): 'Notícias' | 'Palavra do Venerável' | null {
+  const categoria = normalizeLabel(item.categoria);
+  if (
+    categoria === 'palavra do veneravel' ||
+    normalizeLabel(item.titulo).startsWith('palavra do veneravel') ||
+    normalizeLabel(item.slug).startsWith('palavra-do-veneravel')
+  ) {
+    return 'Palavra do Venerável';
+  }
+  // "Notícias VL6" é a categoria das matérias importadas do blog público.
+  if (categoria === 'noticias' || categoria === 'noticias vl6') return 'Notícias';
+  return null;
+}
+
+export function stripHtml(value: string): string {
+  return value
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function httpsUrlOrNull(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === 'https:' ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function toPublicEditorialItem(item: EditorialSource): PublicEditorialItem | null {
+  if (!item.publicado || item.deletedAt || !item.titulo.trim() || !item.slug.trim()) return null;
+  const categoria = publicEditorialCategory(item);
+  if (!categoria) return null;
+  const texto = stripHtml(item.conteudoPublicoHtml?.trim() || item.conteudoHtml);
+  const excerpt = item.subtitulo?.trim() || (texto.length > 180 ? `${texto.slice(0, 180).trim()}…` : texto);
+  const slug = item.slug.trim();
+  return {
+    titulo: item.titulo.trim().slice(0, 200),
+    subtitulo: item.subtitulo?.trim() ? item.subtitulo.trim().slice(0, 500) : null,
+    slug,
+    categoria,
+    imagemCapaUrl: httpsUrlOrNull(item.imagemCapaUrl),
+    dataPublicacao: item.dataPublicacao ? item.dataPublicacao.toISOString() : null,
+    excerpt: excerpt.slice(0, 500),
+    href:
+      categoria === 'Palavra do Venerável'
+        ? `/inicio/palavra-do-veneravel/${slug}`
+        : `/inicio/noticias/${slug}`,
+    legacyWixUrl:
+      httpsUrlOrNull(item.wixPostUrl) ?? `https://www.vl6.com.br/post/${encodeURIComponent(slug)}`,
+  };
+}
+
+export function selectPublicEditorial(items: EditorialSource[]): {
+  noticias: PublicEditorialItem[];
+  palavras: PublicEditorialItem[];
+} {
+  const publicItems = items
+    .map(toPublicEditorialItem)
+    .filter((item): item is PublicEditorialItem => item !== null)
+    .sort((a, b) => (b.dataPublicacao ?? '').localeCompare(a.dataPublicacao ?? ''));
+  return {
+    noticias: publicItems.filter((item) => item.categoria === 'Notícias'),
+    palavras: publicItems.filter((item) => item.categoria === 'Palavra do Venerável'),
+  };
+}
+
+/** HTML público: remove executável e atributos de evento, mantém o jornal. */
+export function sanitizePublicHtml(html: string): string {
+  return html
+    .replace(/<(script|style|iframe|object|embed|form|button|input|link|meta)\b[\s\S]*?(?:<\/\1>|\/?>)/gi, '')
+    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/\s(href|src)\s*=\s*(["'])\s*javascript:[\s\S]*?\2/gi, '')
+    .replace(/<img\b[^>]*\bsrc\s*=\s*(["'])(?!https:\/\/)[\s\S]*?\1[^>]*>/gi, '')
+    .trim();
+}
+
+export interface PublicAgendaItem {
+  titulo: string;
+  dataInicio: string;
+  local: string;
+  descricaoCurta: string | null;
+  capaUrl: string | null;
+}
+
+interface AgendaSource {
+  titulo: string;
+  descricao: string | null;
+  local: string;
+  dataInicio: Date;
+  capaUrl?: string | null;
+  nivelAcesso: string;
+  tipo: string;
+  deletedAt?: Date | null;
+}
+
+/** Agenda pública: só evento marcado público; Sessão fechada nunca sai. */
+export function selectPublicAgenda(events: AgendaSource[], now = new Date()): PublicAgendaItem[] {
+  return events
+    .filter(
+      (event) =>
+        !event.deletedAt &&
+        event.nivelAcesso === 'publico' &&
+        event.tipo !== 'sessao' &&
+        event.dataInicio.getTime() >= now.getTime(),
+    )
+    .sort((a, b) => a.dataInicio.getTime() - b.dataInicio.getTime())
+    .slice(0, 6)
+    .map((event) => ({
+      titulo: event.titulo.trim().slice(0, 200),
+      dataInicio: event.dataInicio.toISOString(),
+      local: event.local.trim().slice(0, 200),
+      descricaoCurta: event.descricao
+        ? stripHtml(event.descricao).slice(0, 180) || null
+        : null,
+      capaUrl: httpsUrlOrNull(event.capaUrl),
+    }));
+}
+
+export interface PublicGalleryItem {
+  id: string;
+  caption: string | null;
+  altText: string;
+  src: string;
+}
+
+interface GallerySource {
+  id: string;
+  mediaType: string;
+  caption: string | null;
+  altText: string | null;
+  accessLevel: string;
+  publicacaoStatus: string;
+  deletedAt?: Date | null;
+}
+
+/** Galeria pública: só foto do Acervo marcada pública e publicada. */
+export function selectPublicGallery(media: GallerySource[]): PublicGalleryItem[] {
+  return media
+    .filter(
+      (item) =>
+        !item.deletedAt &&
+        item.mediaType === 'foto' &&
+        item.accessLevel === 'publico' &&
+        item.publicacaoStatus === 'publicado',
+    )
+    .slice(0, 12)
+    .map((item) => ({
+      id: item.id,
+      caption: item.caption?.trim() ? item.caption.trim().slice(0, 200) : null,
+      altText: item.altText?.trim() || item.caption?.trim() || 'Fotografia da Verdadeira Luz nº 6',
+      src: `/api/public-media/${encodeURIComponent(item.id)}`,
+    }));
+}
+
+export interface PublicBoardSeat {
+  cargo: string;
+  cargoLabel: string;
+  nome: string;
+}
+
+/**
+ * Mapa de vínculos com o Wix atual (vl6.com.br). O Wix continua no ar como
+ * reserva e banco de arquivos até Luís aprovar o corte de domínio; estes
+ * são os destinos correspondentes no Portal para não quebrar endereços
+ * quando o corte acontecer. Posts antigos: `/post/<slug>` cai na leitura
+ * pública do Portal (Notícia ou Palavra, conforme a editoria do slug).
+ */
+export const LEGACY_WIX_LINKS = [
+  { label: 'Página inicial', wix: 'https://www.vl6.com.br/', portal: '/inicio' },
+  {
+    label: 'Notícias',
+    wix: 'https://www.vl6.com.br/blog/categories/notícias',
+    portal: '/inicio/noticias',
+  },
+  {
+    label: 'Palavra do Venerável',
+    wix: 'https://www.vl6.com.br/blog/categories/palavra-do-veneravel',
+    portal: '/inicio/palavra-do-veneravel',
+  },
+  { label: 'A Maçonaria', wix: 'https://www.vl6.com.br/amaconaria', portal: '/inicio/a-maconaria' },
+  { label: 'Gestões e ex-Veneráveis', wix: null, portal: '/inicio/gestoes' },
+  { label: 'Área do Irmão', wix: null, portal: '/login' },
+] as const;
+
+export function mapLegacyWixPath(pathname: string): string | null {
+  const path = decodeURIComponent(pathname).replace(/\/+$/, '') || '/';
+  if (path === '/') return '/inicio';
+  if (path === '/amaconaria') return '/inicio/a-maconaria';
+  if (path === '/blog' || path === '/blog/categories/notícias' || path === '/noticias') {
+    return '/inicio/noticias';
+  }
+  if (path === '/blog/categories/palavra-do-veneravel') return '/inicio/palavra-do-veneravel';
+  const post = path.match(/^\/post\/(.+)$/);
+  if (post) {
+    const slug = post[1]!;
+    return normalizeLabel(slug).startsWith('palavra-do-veneravel')
+      ? `/inicio/palavra-do-veneravel/${slug}`
+      : `/inicio/noticias/${slug}`;
+  }
+  return null;
+}

@@ -3,15 +3,15 @@ import { getCurrentSession } from '@/lib/auth/get-current-session';
 import { resolvePostLoginDestination } from '@/lib/auth/resolve-post-login-destination';
 
 /**
- * Sem landing page institucional — esse papel é do site público
- * (www.vl6.com.br), não do Portal (docs/architecture/07 §7.0). `/` só
- * decide pra onde mandar: sem sessão, `/login`; com sessão, o mesmo
- * destino do pós-login (`resolvePostLoginDestination`).
+ * Entrada pelo Portal (docs/architecture/26): com sessão, o mesmo destino
+ * do pós-login; sem sessão, a página pública nova em `/inicio`, alimentada
+ * pelos dados públicos do banco do Portal. O vl6.com.br no Wix continua
+ * no ar como reserva até Luís aprovar o corte de domínio.
  */
 export default async function RootPage() {
   const session = await getCurrentSession();
   if (!session) {
-    redirect('/login');
+    redirect('/inicio');
   }
   redirect(resolvePostLoginDestination(session.authContext.tenantId));
 }
