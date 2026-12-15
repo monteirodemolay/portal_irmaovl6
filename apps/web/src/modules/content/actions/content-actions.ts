@@ -21,6 +21,26 @@ import { scrapeNewsMetadata } from '@/lib/content/scrape-news-metadata';
 import { syncNewsMediaToArchive } from '@/lib/content/sync-news-media-to-archive';
 import { importNewsFromUrl, type ImportNewsResult } from '@/lib/content/import-news-from-url';
 import { syncWixNews } from '@/lib/content/sync-wix-news';
+import {
+  revertNewsFromPublicPortal,
+  syncNewsToPublicPortal,
+} from '@/lib/content/wix-public-sync';
+
+/**
+ * Destino Portal público (vl6.com.br): roda depois que a notícia já está
+ * gravada/publicada no Portal e nunca derruba a ação editorial. Falha do
+ * Wix vira estado gravado na notícia, visível na ficha.
+ */
+async function syncPublicPortalQuietly(
+  container: ReturnType<typeof createServerContainer>,
+  newsId: string,
+): Promise<void> {
+  try {
+    await syncNewsToPublicPortal(container, newsId);
+  } catch {
+    // syncNewsToPublicPortal já registra o erro na notícia; aqui é só rede.
+  }
+}
 
 const ANNOUNCEMENT_PRIORITY_TO_NOTIFICATION_PRIORITY: Record<
   AnnouncementPriority,
@@ -337,6 +357,8 @@ async function saveNewNews(
       destaque: formData.get('destaque') === 'on' || formData.get('destaquePrincipal') === 'on',
       destaquePrincipal: formData.get('destaquePrincipal') === 'on',
       eventId: workspaceEventId ?? (formData.get('eventId') || null),
+      publicarPortalPublico: formData.get('publicarPortalPublico') === 'on',
+      conteudoPublicoHtml: String(formData.get('conteudoPublicoHtml') || '').trim() || null,
       dataPublicacao: formData.get('dataPublicacao') || null,
     });
   } catch {
@@ -373,6 +395,8 @@ async function saveNewNews(
       sourceUrl: sourceMatch?.[1]?.replace(/&amp;/g, '&') ?? null,
     });
   }
+
+  await syncPublicPortalQuietly(container, result.value.id);
 
   revalidatePath('/admin/conteudo/noticias');
   revalidatePath('/noticias');
@@ -412,6 +436,8 @@ async function saveNews(
       destaque: formData.get('destaque') === 'on' || formData.get('destaquePrincipal') === 'on',
       destaquePrincipal: formData.get('destaquePrincipal') === 'on',
       eventId: workspaceEventId ?? (formData.get('eventId') || null),
+      publicarPortalPublico: formData.get('publicarPortalPublico') === 'on',
+      conteudoPublicoHtml: String(formData.get('conteudoPublicoHtml') || '').trim() || null,
       dataPublicacao: formData.get('dataPublicacao') || null,
     });
   } catch {
@@ -457,6 +483,10 @@ async function saveNews(
     sourceUrl: sourceMatch?.[1]?.replace(/&amp;/g, '&') ?? null,
   });
 
+  // Editar notícia já publicada atualiza o mesmo post no Wix; desmarcar o
+  // destino público retira o post do ar. Rascunho marcado só aguarda.
+  await syncPublicPortalQuietly(container, newsId);
+
   revalidatePath('/admin/conteudo/noticias');
   revalidatePath(`/admin/conteudo/noticias/${newsId}`);
   revalidatePath('/noticias');
@@ -484,6 +514,8 @@ function newsToFormInput(news: News): NewsFormValues {
     destaque: Boolean(news.destaque),
     destaquePrincipal: Boolean(news.destaquePrincipal),
     eventId: news.eventId ?? null,
+    publicarPortalPublico: Boolean(news.publicarPortalPublico),
+    conteudoPublicoHtml: news.conteudoPublicoHtml ?? null,
     dataPublicacao: news.dataPublicacao,
   };
 }
@@ -554,6 +586,10 @@ export async function toggleNewsPublishedAction(newsId: string, publicar: boolea
   );
   if (!result.ok) throw new Error(result.error.message);
 
+  // Publicar sai no vl6.com.br (se marcado e em categoria pública);
+  // despublicar retira do ar. Falha do Wix não desfaz a publicação interna.
+  await syncPublicPortalQuietly(container, newsId);
+
   revalidatePath('/admin/conteudo/noticias');
   revalidatePath('/noticias');
   revalidatePath('/dashboard');
@@ -564,6 +600,10 @@ export async function toggleNewsPublishedAction(newsId: string, publicar: boolea
 export async function deleteNewsAction(newsId: string): Promise<void> {
   const session = await requireSession();
   const container = createServerContainer();
+  const current = await container.repositories.news.findById(newsId);
+  if (current && current.tenantId === session.authContext.tenantId && current.wixPostId) {
+    await revertNewsFromPublicPortal(container, current).catch(() => undefined);
+  }
   const result = await container.useCases.deleteNews.execute(session.authContext, newsId);
   if (!result.ok) throw new Error(result.error.message);
 
@@ -573,6 +613,10 @@ export async function deleteNewsAction(newsId: string): Promise<void> {
 export async function hardDeleteNewsAction(newsId: string): Promise<void> {
   const session = await requireSession();
   const container = createServerContainer();
+  const current = await container.repositories.news.findById(newsId);
+  if (current && current.tenantId === session.authContext.tenantId && current.wixPostId) {
+    await revertNewsFromPublicPortal(container, current).catch(() => undefined);
+  }
   const result = await container.useCases.hardDeleteNews.execute(session.authContext, newsId);
   if (!result.ok) throw new Error(result.error.message);
 
