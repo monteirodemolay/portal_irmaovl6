@@ -38,7 +38,7 @@ export function PalavraDoVeneravelCard({
               Ler a palavra
             </Link>
             <Link
-              href="/palavra-do-veneravel"
+              href="/palavra-do-veneravel#anteriores"
               className="border-border bg-surface inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold"
             >
               Palavras anteriores
