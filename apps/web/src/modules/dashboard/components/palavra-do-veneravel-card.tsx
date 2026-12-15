@@ -39,7 +39,7 @@ export function PalavraDoVeneravelCard({
             </Link>
             <Link
               href="/palavra-do-veneravel#anteriores"
-              className="border-border bg-surface inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold"
+              className="border-border bg-surface text-foreground inline-flex min-h-11 max-w-full items-center justify-center whitespace-normal break-words rounded-full border px-5 text-center text-sm font-bold"
             >
               Palavras anteriores
             </Link>
@@ -54,7 +54,7 @@ export function PalavraDoVeneravelCard({
           <div className="mt-4">
             <Link
               href="/palavra-do-veneravel"
-              className="border-border bg-surface inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold"
+              className="border-border bg-surface text-foreground inline-flex min-h-11 max-w-full items-center justify-center whitespace-normal break-words rounded-full border px-5 text-center text-sm font-bold"
             >
               Ver a Palavra do Venerável
             </Link>

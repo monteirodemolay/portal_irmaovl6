@@ -10,7 +10,12 @@ import {
   palavraDoVeneravelTitulo,
 } from '../lib/palavra-do-veneravel';
 import { resolvePalavraDoVeneravelAccess } from '../lib/palavra-do-veneravel-access';
-import { syncNewsToPublicPortal } from '@/lib/content/wix-public-sync';
+import {
+  listWixCategoryPosts,
+  revertNewsFromPublicPortal,
+  syncNewsToPublicPortal,
+} from '@/lib/content/wix-public-sync';
+import { isPalavraDoVeneravel } from '../lib/palavra-do-veneravel';
 
 export interface PalavraDoVeneravelActionState {
   error: string | null;
@@ -163,4 +168,68 @@ export async function publishPalavraDoVeneravelAction(
     };
   }
   return { error: null, success: 'Rascunho salvo. Você pode continuar quando quiser.' };
+}
+
+
+/**
+ * Exclui uma Palavra errada dos dois lugares: retira do site público
+ * (vl6.com.br, voltando o post a rascunho no Wix) e exclui no Portal
+ * interno. Só o Venerável da Gestão vigente ou a Administração, conferido
+ * no servidor. Palavra importada do Wix não guarda o vínculo: o post é
+ * localizado pelo endereço de origem gravado no texto. A tela pede
+ * confirmação antes de chamar esta ação.
+ */
+export async function deletePalavraDoVeneravelAction(newsId: string): Promise<void> {
+  const session = await requireSession();
+  const access = await resolvePalavraDoVeneravelAccess(session.authContext);
+  if (!access.podePublicar) {
+    throw new Error('Este acesso é só do Venerável Mestre da Gestão vigente.');
+  }
+  const container = createServerContainer();
+  const current = await container.repositories.news.findById(newsId);
+  if (
+    !current ||
+    current.tenantId !== session.authContext.tenantId ||
+    !isPalavraDoVeneravel(current)
+  ) {
+    throw new Error('Palavra não encontrada.');
+  }
+
+  let wixPostId = current.wixPostId ?? null;
+  if (!wixPostId) {
+    const sourceSlug = current.conteudoHtml
+      ?.match(/vl6\.com\.br\/post\/([^"'<\s]+)/)?.[1]
+      ?.replace(/\/$/, '');
+    if (sourceSlug) {
+      const posts = await listWixCategoryPosts('Palavra do Venerável').catch(() => null);
+      const normalized = (value: string) => {
+        try {
+          return decodeURIComponent(value).normalize('NFC').toLowerCase();
+        } catch {
+          return value.normalize('NFC').toLowerCase();
+        }
+      };
+      wixPostId =
+        posts?.find((post) => normalized(post.slug) === normalized(sourceSlug))?.id ?? null;
+    }
+  }
+  if (wixPostId) {
+    await revertNewsFromPublicPortal(container, { ...current, wixPostId }).catch(
+      () => undefined,
+    );
+  }
+
+  const result = await container.useCases.deleteNews.execute(
+    {
+      ...session.authContext,
+      permissions: [...session.authContext.permissions, 'news:delete'],
+    },
+    newsId,
+  );
+  if (!result.ok) throw new Error(result.error.message);
+
+  revalidatePath('/dashboard');
+  revalidatePath('/palavra-do-veneravel');
+  revalidatePath('/palavra-do-veneravel/publicar');
+  revalidatePath('/noticias');
 }

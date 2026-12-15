@@ -21,12 +21,14 @@ export function DeleteButton({
   label = 'Excluir',
   redirectTo,
   variant = 'outline',
+  className,
 }: {
   action: () => Promise<void>;
   confirmMessage: string;
   label?: string;
   redirectTo?: string;
   variant?: 'outline' | 'destructive';
+  className?: string;
 }) {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
@@ -36,6 +38,7 @@ export function DeleteButton({
       type="button"
       variant={variant}
       size="sm"
+      className={className}
       disabled={isPending}
       onClick={() => {
         if (!window.confirm(confirmMessage)) return;

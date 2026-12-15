@@ -3,6 +3,7 @@ import 'server-only';
 import { PALAVRA_DO_VENERAVEL_CATEGORIA, type AuthContext, type News } from '@vl6/domain';
 import type { createServerContainer } from '@vl6/infra';
 import { importNewsFromUrl } from './import-news-from-url';
+import { listWixCategoryPosts, type WixCategoryPost } from './wix-public-sync';
 import {
   isWixNewsItem,
   isWixPalavraItem,
@@ -22,13 +23,17 @@ const SOURCE_URL_REGEX = /(?:Importado de|Fonte original:)\s*<a href="([^"]+)"/;
 export interface WixNewsSyncReport {
   feedItems: number;
   newsItems: number;
+  /** Total de Palavras encontradas (API do Wix completa + RSS), sem duplicar. */
   palavraItems: number;
+  palavraAlreadyInPortal: number;
+  palavraImported: number;
   alreadyInPortal: number;
   imported: Array<{ newsId: string; titulo: string; url: string; publicado: boolean }>;
   errors: Array<{ url: string; titulo: string; message: string }>;
 }
 
 export type FetchFeed = () => Promise<string>;
+export type FetchPalavras = () => Promise<WixCategoryPost[] | null>;
 
 export async function fetchWixBlogFeed(): Promise<string> {
   const response = await fetch(WIX_BLOG_FEED_URL, {
@@ -93,6 +98,8 @@ async function loadKnownSourceUrls(
 export interface SyncWixNewsOptions {
   /** Leitura do feed; substituível em testes. */
   fetchFeed?: FetchFeed;
+  /** Lista completa das Palavras pela API do Wix; substituível em testes. */
+  fetchPalavras?: FetchPalavras;
   /**
    * Link de uma matéria avisada pelo próprio Wix (automação "post
    * publicado"). É tratado antes do feed, porque o feed pode demorar alguns
@@ -134,6 +141,8 @@ export async function syncWixNews(
     feedItems: 0,
     newsItems: 0,
     palavraItems: 0,
+    palavraAlreadyInPortal: 0,
+    palavraImported: 0,
     alreadyInPortal: 0,
     imported: [],
     errors: [],
@@ -143,14 +152,17 @@ export async function syncWixNews(
     link: string,
     fallbackTitle: string,
     categoria: string,
+    wixPostId?: string,
   ): Promise<void> {
+    const ehPalavra = categoria === PALAVRA_DO_VENERAVEL_CATEGORIA;
     const normalized = normalizeWixPostUrl(link);
     if (!normalized || !isVl6PostUrl(normalized)) {
       report.errors.push({ url: link, titulo: fallbackTitle, message: 'Link inválido.' });
       return;
     }
-    if (known.has(normalized)) {
+    if (known.has(normalized) || (wixPostId && known.has(`wix-post-id:${wixPostId}`))) {
       report.alreadyInPortal += 1;
+      if (ehPalavra) report.palavraAlreadyInPortal += 1;
       return;
     }
 
@@ -172,6 +184,8 @@ export async function syncWixNews(
     }
 
     known.add(normalized);
+    if (wixPostId) known.add(`wix-post-id:${wixPostId}`);
+    if (ehPalavra) report.palavraImported += 1;
     const titulo = result.titulo ?? fallbackTitle;
     const published = await container.useCases.publishNews.execute(
       authContext,
@@ -198,25 +212,71 @@ export async function syncWixNews(
 
   const feed = parseWixBlogFeed(await fetchFeed());
   const newsItems = feed.filter(isWixNewsItem);
-  const palavraItems = feed.filter(isWixPalavraItem);
+  // O RSS só traz os posts mais recentes do blog todo: as Palavras antigas
+  // ficavam de fora. A lista completa vem da API do Wix, paginada por
+  // categoria, e é mesclada com o RSS sem duplicar (mesma URL normalizada).
+  // Sem chave ou com a API fora do ar, vale o RSS e o erro fica registrado.
+  const palavraByUrl = new Map<string, { item: WixFeedItem; wixPostId?: string }>();
+  for (const item of feed.filter(isWixPalavraItem)) {
+    const normalized = normalizeWixPostUrl(item.link);
+    if (normalized) palavraByUrl.set(normalized, { item });
+  }
+  try {
+    const fetchPalavras =
+      options.fetchPalavras ?? (() => listWixCategoryPosts('Palavra do Venerável'));
+    const todasPalavras = await fetchPalavras();
+    for (const post of todasPalavras ?? []) {
+      const link = `https://www.vl6.com.br/post/${post.slug}`;
+      const normalized = normalizeWixPostUrl(link);
+      if (!normalized || palavraByUrl.has(normalized)) continue;
+      const publishedAt = post.firstPublishedDate ? new Date(post.firstPublishedDate) : null;
+      palavraByUrl.set(normalized, {
+        wixPostId: post.id,
+        item: {
+          title: post.title,
+          link,
+          categories: ['Palavra do Venerável'],
+          publishedAt:
+            publishedAt && !Number.isNaN(publishedAt.getTime()) ? publishedAt : null,
+        },
+      });
+    }
+  } catch (error) {
+    report.errors.push({
+      url: 'https://www.vl6.com.br/blog/categories/palavra-do-veneravel',
+      titulo: 'Palavra do Venerável',
+      message: `Não foi possível listar todas as Palavras no Wix: ${
+        error instanceof Error ? error.message : String(error)
+      }`,
+    });
+  }
+  const palavraEntries = [...palavraByUrl.values()];
   report.feedItems = feed.length;
   report.newsItems = newsItems.length;
-  report.palavraItems = palavraItems.length;
+  report.palavraItems = palavraEntries.length;
 
   // Mais antigas primeiro, para a ordem de criação acompanhar a do site.
   // Cada editoria entra na sua categoria: notícia em Notícias, Palavra na
   // categoria própria, sem mistura em nenhuma tela do Portal.
   const ordered = [
-    ...newsItems.map((item) => ({ item, categoria: 'Notícias VL6' })),
-    ...palavraItems.map((item) => ({ item, categoria: PALAVRA_DO_VENERAVEL_CATEGORIA })),
+    ...newsItems.map((item) => ({
+      item,
+      categoria: 'Notícias VL6',
+      wixPostId: undefined as string | undefined,
+    })),
+    ...palavraEntries.map(({ item, wixPostId }) => ({
+      item,
+      categoria: PALAVRA_DO_VENERAVEL_CATEGORIA,
+      wixPostId,
+    })),
   ].sort(
     (a, b) => (a.item.publishedAt?.getTime() ?? 0) - (b.item.publishedAt?.getTime() ?? 0),
   );
-  for (const { item, categoria } of ordered) {
+  for (const { item, categoria, wixPostId } of ordered) {
     const normalized = normalizeWixPostUrl(item.link);
     // A matéria avisada pelo Wix já foi contada acima.
     if (options.postUrl && normalized === normalizeWixPostUrl(options.postUrl)) continue;
-    await importAndPublish(item.link, item.title, categoria);
+    await importAndPublish(item.link, item.title, categoria, wixPostId);
   }
 
   return report;

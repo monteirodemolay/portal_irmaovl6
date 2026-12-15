@@ -40,14 +40,14 @@ export default async function PublishNowPage({
         description="Escolha o que aconteceu ou o que você quer comunicar. Você preenche uma vez, na tela certa, e confere onde os Irmãos vão ver antes de valer."
       />
 
-      <ol className="border-border bg-surface grid gap-3 rounded-2xl border p-4 text-sm shadow-sm sm:grid-cols-4 sm:p-5">
+      <ol className="border-border bg-surface grid grid-cols-1 gap-3 rounded-2xl border p-4 text-sm shadow-sm sm:grid-cols-4 sm:p-5">
         {[
           ['Passo 1', 'Escolha o tipo', 'Sessão, aviso, notícia, fotos ou documento.'],
           ['Passo 2', 'Preencha uma vez', 'O acontecimento é o centro; nada é cadastrado duas vezes.'],
           ['Passo 3', 'Revise onde aparece', 'Confira abaixo onde os Irmãos vão ver e o que faz valer.'],
           ['Passo 4', 'Publique e confira', 'Acompanhe, edite ou encerre em Publicações e na Ficha Única.'],
         ].map(([step, title, detail]) => (
-          <li key={step}>
+          <li key={step} className="min-w-0 break-words">
             <span className="vl6-eyebrow">{step}</span>
             <p className="mt-1 font-semibold">{title}</p>
             <p className="text-muted mt-0.5">{detail}</p>
@@ -92,7 +92,7 @@ export default async function PublishNowPage({
           </h2>
           <p className="mt-2 text-sm leading-6">{selected.what}</p>
         </div>
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 [&>*]:min-w-0">
           <div className="border-border rounded-xl border p-4">
             <dt className="vl6-eyebrow">Onde os Irmãos vão ver</dt>
             <dd className="mt-1 leading-6">{selected.appearsIn}</dd>
@@ -106,7 +106,7 @@ export default async function PublishNowPage({
           Ao continuar, você abre a tela que já grava na origem — sem cadastro duplicado. Se for
           notícia ou fotos de um fato, tudo fica ligado ao mesmo acontecimento, na Ficha Única.
         </p>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap [&>*]:min-w-0 [&>*]:max-w-full [&>*]:whitespace-normal [&>*]:break-words">
           <Link
             href={selected.href}
             className="bg-accent text-primary-dark focus-visible:ring-accent inline-flex min-h-12 items-center rounded-xl px-5 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2"
@@ -135,7 +135,7 @@ export default async function PublishNowPage({
           acontecimento e completa notícia, aviso, fotos, documentos e Acervo sem começar do
           zero. Pendências aparecem em linguagem simples na Central de Controle.
         </p>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap [&>*]:min-w-0 [&>*]:max-w-full [&>*]:whitespace-normal [&>*]:break-words">
           <Link
             href="/admin/publicacoes"
             className="border-border hover:border-primary/40 focus-visible:ring-accent inline-flex min-h-11 items-center rounded-xl border px-4 py-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2"

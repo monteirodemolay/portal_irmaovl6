@@ -5,6 +5,8 @@ import Link from '@/components/layout/context-link';
 import { requireSession } from '@/lib/auth/require-session';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import { PalavraDoVeneravelForm } from '@/modules/content/components/palavra-do-veneravel-form';
+import { DeleteButton } from '@/components/admin/delete-button';
+import { deletePalavraDoVeneravelAction } from '@/modules/content/actions/palavra-do-veneravel-actions';
 import {
   isPalavraDoVeneravel,
   parsePalavraDoVeneravelHtml,
@@ -34,7 +36,7 @@ export default async function PublicarPalavraDoVeneravelPage({
   const access = await resolvePalavraDoVeneravelAccess(session.authContext);
   if (!access.podePublicar || !access.veneravelNome) {
     return (
-      <div className="flex flex-col gap-6">
+      <div className="flex w-full min-w-0 max-w-full flex-col gap-6 [&>*]:min-w-0">
         <PageHero
           kicker="Verdadeira Luz nº 6"
           title="Palavra do Venerável"
@@ -82,7 +84,7 @@ export default async function PublicarPalavraDoVeneravelPage({
     : { tema: '', texto: '' };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex w-full min-w-0 max-w-full flex-col gap-6 [&>*]:min-w-0">
       <PageHero
         kicker="Acesso do Venerável"
         title="Publicar a Palavra do Venerável"
@@ -90,7 +92,7 @@ export default async function PublicarPalavraDoVeneravelPage({
       />
 
       {rascunhos.length > 0 && (
-        <Card className="p-5 shadow-sm sm:p-6">
+        <Card className="w-full min-w-0 max-w-full p-4 shadow-sm sm:p-6">
           <h2 className="font-display text-xl font-semibold">
             Rascunhos e palavras agendadas
           </h2>
@@ -99,9 +101,9 @@ export default async function PublicarPalavraDoVeneravelPage({
               <li key={item.id} className="border-border border-b last:border-0">
                 <Link
                   href={`/palavra-do-veneravel/publicar?rascunho=${item.id}`}
-                  className="group flex items-center justify-between gap-4 py-3"
+                  className="group flex min-w-0 items-center justify-between gap-3 py-3"
                 >
-                  <span className="font-semibold group-hover:underline">
+                  <span className="min-w-0 break-words font-semibold [overflow-wrap:anywhere] group-hover:underline">
                     {item.titulo}
                     {item.publicarEm && (
                       <span className="text-muted block text-sm font-normal">
@@ -113,6 +115,15 @@ export default async function PublicarPalavraDoVeneravelPage({
                     Continuar
                   </span>
                 </Link>
+                <div className="pb-3">
+                  <DeleteButton
+                    action={deletePalavraDoVeneravelAction.bind(null, item.id)}
+                    confirmMessage={`Excluir "${item.titulo}" do Portal do Irmão e do site público (vl6.com.br)?`}
+                    label="Excluir dos dois lugares"
+                    variant="destructive"
+                    className="min-h-11 w-full whitespace-normal break-words px-4 sm:w-auto"
+                  />
+                </div>
               </li>
             ))}
           </ul>

@@ -259,7 +259,7 @@ export function NewsForm({
             />
           </FormField>
 
-          <div className="border-border bg-surface grid gap-3 rounded-lg border p-4 sm:grid-cols-2">
+          <div className="border-border bg-surface grid grid-cols-1 gap-3 rounded-lg border p-4 sm:grid-cols-2 [&>*]:min-w-0">
             <label className="flex cursor-pointer items-start gap-3 text-sm">
               <input
                 type="checkbox"
@@ -333,7 +333,7 @@ export function NewsForm({
           {suggestedEvents.length > 0 && (
             <div className="mt-4">
               <p className="text-xs font-semibold">Sugestões automáticas para conferência</p>
-              <div className="mt-2 grid gap-2">
+              <div className="mt-2 grid grid-cols-1 gap-2 [&>*]:min-w-0">
                 {suggestedEvents.map((event) => (
                   <button
                     key={event.id}
@@ -413,7 +413,7 @@ export function NewsForm({
           <div className="border-border mt-4 rounded-lg border p-3">
             <p className="text-sm font-semibold">Fotos publicadas deste acontecimento</p>
             {photos.length ? (
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 [&>*]:min-w-0">
                 {photos.map((photo) => (
                   <button
                     key={photo.id}
