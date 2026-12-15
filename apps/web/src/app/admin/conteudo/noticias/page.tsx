@@ -20,6 +20,7 @@ import { ConcludedTabNav } from '@/components/admin/concluded-tab-nav';
 import { ImportNewsPanel } from '@/modules/content/components/import-news-panel';
 import { BackfillNewsDatesPanel } from '@/modules/content/components/backfill-news-dates-panel';
 import { ReimportNewsPanel } from '@/modules/content/components/reimport-news-panel';
+import { SyncWixNewsPanel } from '@/modules/content/components/sync-wix-news-panel';
 
 const BASE_PATH = '/admin/conteudo/noticias';
 const PAGE_SIZE = 20;
@@ -170,6 +171,7 @@ export default async function NewsPage({
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ImportNewsPanel />
+        <SyncWixNewsPanel />
         <ReimportNewsPanel />
         <BackfillNewsDatesPanel />
       </div>

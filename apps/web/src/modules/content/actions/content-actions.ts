@@ -19,6 +19,8 @@ import { requireSession } from '@/lib/auth/require-session';
 import { notifyAllActiveUsers } from '@/modules/notification/lib/notify-all-active-users';
 import { scrapeNewsMetadata } from '@/lib/content/scrape-news-metadata';
 import { syncNewsMediaToArchive } from '@/lib/content/sync-news-media-to-archive';
+import { importNewsFromUrl, type ImportNewsResult } from '@/lib/content/import-news-from-url';
+import { syncWixNews } from '@/lib/content/sync-wix-news';
 
 const ANNOUNCEMENT_PRIORITY_TO_NOTIFICATION_PRIORITY: Record<
   AnnouncementPriority,
@@ -53,90 +55,65 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-export interface ImportNewsResult {
+export type { ImportNewsResult };
+
+/**
+ * Importa uma not\u00edcia do site institucional (vl6.com.br) como rascunho,
+ * a partir do link de uma not\u00edcia j\u00e1 publicada l\u00e1. A regra fica em
+ * `importNewsFromUrl`, compartilhada com a sincroniza\u00e7\u00e3o autom\u00e1tica do
+ * blog do Wix.
+ */
+export async function importNewsFromUrlAction(url: string): Promise<ImportNewsResult> {
+  const session = await requireSession();
+  const container = createServerContainer();
+  const result = await importNewsFromUrl(container, session.authContext, url);
+  if (result.ok) revalidatePath('/admin/conteudo/noticias');
+  return result;
+}
+
+export interface SyncWixNewsActionResult {
   ok: boolean;
-  url: string;
-  titulo: string | null;
-  newsId: string | null;
+  newsItems: number;
+  alreadyInPortal: number;
+  imported: Array<{ newsId: string; titulo: string; url: string; publicado: boolean }>;
+  errors: Array<{ url: string; titulo: string; message: string }>;
   error: string | null;
 }
 
 /**
- * Importa uma not\u00edcia do site institucional (vl6.com.br) como rascunho,
- * a partir do link de uma not\u00edcia j\u00e1 publicada l\u00e1 \u2014 busca a p\u00e1gina no
- * servidor e extrai os metadados editoriais, o corpo completo e as imagens
- * da publicação. A rotina prioriza JSON-LD e usa o HTML renderizado como
- * fallback. Sempre entra como rascunho (`CreateNewsUseCase`) para revisão
- * antes da publicação no Portal.
+ * Executa agora, sob demanda, a mesma sincronização com o blog do site VL6
+ * que roda pelo aviso da automação do Wix e pelo cron diário
+ * `reconcile-news-archive`: importa e publica as
+ * matérias da categoria "Notícias" que ainda não estão no Portal.
  */
-export async function importNewsFromUrlAction(url: string): Promise<ImportNewsResult> {
+export async function syncWixNewsNowAction(): Promise<SyncWixNewsActionResult> {
   const session = await requireSession();
-
-  const scraped = await scrapeNewsMetadata(url);
-  if (!scraped.ok) {
-    return { ok: false, url, titulo: null, newsId: null, error: scraped.error };
-  }
-
+  requirePermission(session.authContext, 'news:read');
+  requirePermission(session.authContext, 'news:create');
+  requirePermission(session.authContext, 'news:publish');
   const container = createServerContainer();
-  const baseSlug = slugify(scraped.title) || 'noticia';
-  const sourceNote = `<p><em>Fonte original: <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(url)}</a>.</em></p>`;
-  const conteudoHtml = `${scraped.contentHtml}\n${sourceNote}`;
 
-  let imagemCapaUrl: string | null = null;
-  if (scraped.image) {
-    try {
-      imagemCapaUrl = new URL(scraped.image).toString();
-    } catch {
-      imagemCapaUrl = null;
-    }
-  }
-
-  // At\u00e9 2 tentativas: slug puro e, se j\u00e1 existir (outra not\u00edcia com t\u00edtulo
-  // igual/parecido), com um sufixo curto \u2014 mesmo esp\u00edrito do sufixo
-  // num\u00e9rico que outros cadastros do Portal usam pra evitar colis\u00e3o sem
-  // precisar perguntar nada ao Administrador nesse fluxo em lote.
-  for (const slug of [baseSlug, `${baseSlug}-${Date.now().toString(36).slice(-4)}`]) {
-    let input: NewsFormValues;
-    try {
-      input = newsSchema.parse({
-        titulo: scraped.title,
-        subtitulo: null,
-        slug,
-        imagemCapaUrl,
-        conteudoHtml,
-        categoria: 'Not\u00edcias VL6',
-        destaque: false,
-        destaquePrincipal: false,
-        eventId: null,
-        dataPublicacao: scraped.publishedAt,
-      });
-    } catch {
-      return {
-        ok: false,
-        url,
-        titulo: scraped.title,
-        newsId: null,
-        error: 'N\u00e3o foi poss\u00edvel montar a not\u00edcia a partir dessa p\u00e1gina.',
-      };
-    }
-
-    const result = await container.useCases.createNews.execute(session.authContext, input);
-    if (result.ok) {
+  try {
+    const report = await syncWixNews(container, session.authContext);
+    if (report.imported.length > 0) {
       revalidatePath('/admin/conteudo/noticias');
-      return { ok: true, url, titulo: result.value.titulo, newsId: result.value.id, error: null };
+      revalidatePath('/noticias');
+      revalidatePath('/dashboard');
     }
-    if (result.error.code !== 'conflict') {
-      return { ok: false, url, titulo: scraped.title, newsId: null, error: result.error.message };
-    }
+    return { ok: true, ...report, error: null };
+  } catch (error) {
+    return {
+      ok: false,
+      newsItems: 0,
+      alreadyInPortal: 0,
+      imported: [],
+      errors: [],
+      error:
+        error instanceof Error
+          ? `Não foi possível ler o site VL6: ${error.message}`
+          : 'Não foi possível ler o site VL6.',
+    };
   }
-
-  return {
-    ok: false,
-    url,
-    titulo: scraped.title,
-    newsId: null,
-    error: 'J\u00e1 existe uma not\u00edcia com esse t\u00edtulo importada.',
-  };
 }
 
 const IMPORTED_FROM_URL_REGEX = /(?:Importado de|Fonte original:)\s*<a href="([^"]+)"/;

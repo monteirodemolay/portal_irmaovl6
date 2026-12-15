@@ -1,0 +1,195 @@
+import 'server-only';
+
+import type { AuthContext, News } from '@vl6/domain';
+import type { createServerContainer } from '@vl6/infra';
+import { importNewsFromUrl } from './import-news-from-url';
+import {
+  isWixNewsItem,
+  normalizeWixPostUrl,
+  parseWixBlogFeed,
+  WIX_BLOG_FEED_URL,
+  type WixFeedItem,
+} from './wix-blog-feed';
+
+type ServerContainer = ReturnType<typeof createServerContainer>;
+
+const FETCH_TIMEOUT_MS = 15_000;
+const PAGE_SIZE = 500;
+const MAX_NEWS = 3000;
+const SOURCE_URL_REGEX = /(?:Importado de|Fonte original:)\s*<a href="([^"]+)"/;
+
+export interface WixNewsSyncReport {
+  feedItems: number;
+  newsItems: number;
+  alreadyInPortal: number;
+  imported: Array<{ newsId: string; titulo: string; url: string; publicado: boolean }>;
+  errors: Array<{ url: string; titulo: string; message: string }>;
+}
+
+export type FetchFeed = () => Promise<string>;
+
+export async function fetchWixBlogFeed(): Promise<string> {
+  const response = await fetch(WIX_BLOG_FEED_URL, {
+    headers: { accept: 'application/rss+xml, application/xml;q=0.9, */*;q=0.1' },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    cache: 'no-store',
+  });
+  if (!response.ok) {
+    throw new Error(`Feed do site VL6 respondeu ${response.status}`);
+  }
+  return response.text();
+}
+
+async function loadNews(
+  load: (page: {
+    cursor?: string;
+    limit: number;
+  }) => Promise<{ items: News[]; nextCursor?: string | null }>,
+): Promise<News[]> {
+  const items: News[] = [];
+  let cursor: string | undefined;
+  while (items.length < MAX_NEWS) {
+    const page = await load({ cursor, limit: PAGE_SIZE });
+    items.push(...page.items);
+    if (!page.nextCursor) break;
+    cursor = page.nextCursor;
+  }
+  return items;
+}
+
+/**
+ * Links de origem de todas as notícias do Portal, inclusive as excluídas:
+ * uma matéria que o Administrador apagou de propósito não volta sozinha.
+ */
+async function loadKnownSourceUrls(
+  container: ServerContainer,
+  tenantId: string,
+): Promise<Set<string>> {
+  const repository = container.repositories.news;
+  const [active, concluded] = await Promise.all([
+    loadNews((page) => repository.listAll(tenantId, page)),
+    loadNews((page) => repository.listConcluded(tenantId, page)),
+  ]);
+  const known = new Set<string>();
+  for (const news of [...active, ...concluded]) {
+    const match = news.conteudoHtml?.match(SOURCE_URL_REGEX);
+    if (!match?.[1]) continue;
+    const normalized = normalizeWixPostUrl(match[1].replace(/&amp;/g, '&'));
+    if (normalized) known.add(normalized);
+  }
+  return known;
+}
+
+export interface SyncWixNewsOptions {
+  /** Leitura do feed; substituível em testes. */
+  fetchFeed?: FetchFeed;
+  /**
+   * Link de uma matéria avisada pelo próprio Wix (automação "post
+   * publicado"). É tratado antes do feed, porque o feed pode demorar alguns
+   * minutos para incluir a matéria recém-publicada. A categoria é filtrada
+   * na condição da automação do Wix.
+   */
+  postUrl?: string | null;
+}
+
+function isVl6PostUrl(normalized: string): boolean {
+  return normalized.startsWith('vl6.com.br/post/');
+}
+
+/**
+ * Sincroniza as notícias do blog do site institucional (Wix) com o Portal,
+ * sem cron próprio: é chamada pelo aviso da automação do Wix
+ * (`/api/integrations/wix/blog-post-published`), pelo cron diário já
+ * existente `reconcile-news-archive` (rede de segurança) e pelo botão
+ * "Buscar agora". Lê o feed RSS público, separa a categoria "Notícias" e
+ * importa, pela mesma rotina da importação manual, toda matéria cujo link
+ * ainda não aparece como "Fonte original" de alguma notícia do Portal
+ * (inclusive as excluídas, que não voltam). Em seguida publica pela mesma
+ * regra do botão Publicar (`PublishNewsUseCase`), decisão do Administrador
+ * em 15/12/2026: o que sai no site sai também no Portal, sem revisão. Se a
+ * publicação falhar, a matéria fica como rascunho e o erro entra no
+ * relatório.
+ */
+export async function syncWixNews(
+  container: ServerContainer,
+  authContext: AuthContext,
+  options: SyncWixNewsOptions = {},
+): Promise<WixNewsSyncReport> {
+  const fetchFeed = options.fetchFeed ?? fetchWixBlogFeed;
+  const known = await loadKnownSourceUrls(container, authContext.tenantId);
+  const report: WixNewsSyncReport = {
+    feedItems: 0,
+    newsItems: 0,
+    alreadyInPortal: 0,
+    imported: [],
+    errors: [],
+  };
+
+  async function importAndPublish(link: string, fallbackTitle: string): Promise<void> {
+    const normalized = normalizeWixPostUrl(link);
+    if (!normalized || !isVl6PostUrl(normalized)) {
+      report.errors.push({ url: link, titulo: fallbackTitle, message: 'Link inválido.' });
+      return;
+    }
+    if (known.has(normalized)) {
+      report.alreadyInPortal += 1;
+      return;
+    }
+
+    let url = link;
+    try {
+      url = decodeURI(link);
+    } catch {
+      url = link;
+    }
+
+    const result = await importNewsFromUrl(container, authContext, url);
+    if (!result.ok || !result.newsId) {
+      report.errors.push({
+        url,
+        titulo: result.titulo ?? fallbackTitle,
+        message: result.error ?? 'Falha ao importar.',
+      });
+      return;
+    }
+
+    known.add(normalized);
+    const titulo = result.titulo ?? fallbackTitle;
+    const published = await container.useCases.publishNews.execute(
+      authContext,
+      result.newsId,
+      true,
+    );
+    report.imported.push({ newsId: result.newsId, titulo, url, publicado: published.ok });
+    if (!published.ok) {
+      report.errors.push({
+        url,
+        titulo,
+        message: `Importada como rascunho, mas não foi publicada: ${published.error.message}`,
+      });
+    }
+  }
+
+  if (options.postUrl) {
+    await importAndPublish(options.postUrl, options.postUrl);
+  }
+
+  const feed = parseWixBlogFeed(await fetchFeed());
+  const newsItems = feed.filter(isWixNewsItem);
+  report.feedItems = feed.length;
+  report.newsItems = newsItems.length;
+
+  // Mais antigas primeiro, para a ordem de criação acompanhar a do site.
+  const ordered = [...newsItems].sort(
+    (a: WixFeedItem, b: WixFeedItem) =>
+      (a.publishedAt?.getTime() ?? 0) - (b.publishedAt?.getTime() ?? 0),
+  );
+  for (const item of ordered) {
+    const normalized = normalizeWixPostUrl(item.link);
+    // A matéria avisada pelo Wix já foi contada acima.
+    if (options.postUrl && normalized === normalizeWixPostUrl(options.postUrl)) continue;
+    await importAndPublish(item.link, item.title);
+  }
+
+  return report;
+}
