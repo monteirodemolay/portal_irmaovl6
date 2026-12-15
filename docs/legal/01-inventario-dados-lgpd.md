@@ -301,7 +301,7 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 
 ### Publicação controlada no Portal público (vl6.com.br/Wix), adicionado em 15/12/2026
 
-- Notícia do Portal só é enviada ao Wix quando a Administração marca expressamente o destino "Portal público", a notícia está publicada e a categoria é Notícias ou Palavra do Venerável. Padrão desligado.
+- Notícias e Palavra do Venerável publicadas são sempre enviadas ao Wix, sem marcação extra, porque são sempre públicas nos dois lugares. Rascunho não sai e qualquer outra categoria não sai.
 - Lista branca de campos enviados: título, subtítulo, texto público (campo separado quando preenchido, senão o texto da notícia), categoria, capa e imagens do conteúdo/galeria importadas para a mídia do Wix, e data. Não são enviados autor interno, vínculo com evento, comentários, cadastro de Irmãos, cartas, conhecimento, avisos internos nem metadados/EXIF.
-- A notícia guarda o mapa de sincronização (identificador e endereço do post no Wix, estado, erro, hash e data), sem dado pessoal novo. Desmarcar, despublicar ou excluir no Portal retira o post do ar no Wix, voltando a rascunho.
+- A notícia guarda o mapa de sincronização (identificador e endereço do post no Wix, estado, erro, hash e data), sem dado pessoal novo. Despublicar ou excluir no Portal retira o post do ar no Wix, voltando a rascunho.
 - A chave de API do Wix fica só em variável de ambiente do servidor na Vercel, restrita ao site e com permissões mínimas de blog e mídia. Agenda pública, galeria pública e aniversariantes não fazem parte desta etapa.
