@@ -10,7 +10,7 @@ export class FirestoreArchiveContributionRepository implements IArchiveContribut
   constructor(private readonly db: Firestore) {
     this.collection = db
       .collection(COLLECTION)
-      .withConverter(createEntityConverter<ArchiveContribution>([]));
+      .withConverter(createEntityConverter<ArchiveContribution>(['moderadoEm', 'capturadaEm']));
   }
 
   async findById(id: string): Promise<ArchiveContribution | null> {

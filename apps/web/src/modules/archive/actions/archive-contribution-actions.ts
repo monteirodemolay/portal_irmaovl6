@@ -1,6 +1,6 @@
 'use server';
 
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import * as Sentry from '@sentry/nextjs';
 import {
@@ -11,6 +11,7 @@ import {
 } from '@vl6/shared';
 import { createServerContainer, VercelBlobStorageAdapter } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
+import { readPhotoMetadata } from '../lib/photo-metadata';
 
 export interface ArchiveContributionActionState {
   error: string | null;
@@ -31,7 +32,7 @@ const ALLOWED_CONTRIBUTION_MIME_TYPES: Record<'documento' | 'fotografia', string
     'image/jpeg',
     'image/png',
   ],
-  fotografia: ['image/jpeg', 'image/png', 'video/mp4', 'video/webm'],
+  fotografia: ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'],
 };
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
@@ -59,99 +60,153 @@ function validateContributionUpload(file: File, tipo: ArchiveContributionTypeKey
   return null;
 }
 
+const MAX_PHOTOS_PER_SUBMISSION = 20;
+
+/**
+ * Envio de contribuição do Irmão. Aceita o formulário clássico do Acervo
+ * (um arquivo) e o envio de fotos de um evento (várias fotos do celular,
+ * campo `arquivos`, com `eventId`): cada foto vira uma contribuição
+ * pendente própria, para a Administração aprovar ou rejeitar foto a foto.
+ * Metadados da foto (data de captura, dimensões, aparelho, localização)
+ * são lidos aqui no servidor e ficam só para a curadoria.
+ */
 export async function submitArchiveContributionAction(
   _prevState: ArchiveContributionActionState,
   formData: FormData,
 ): Promise<ArchiveContributionActionState> {
   const session = await requireSession();
 
+  const eventIdRaw = formData.get('eventId');
+  const eventId = typeof eventIdRaw === 'string' && eventIdRaw ? eventIdRaw : null;
+
   let fields;
   try {
     fields = archiveContributionSchema.parse({
-      titulo: formData.get('titulo'),
-      descricao: formData.get('descricao'),
-      tipo: formData.get('tipo'),
+      titulo: formData.get('titulo') || (eventId ? 'Foto do evento' : null),
+      descricao: formData.get('descricao') || (eventId ? 'Foto enviada por um Irmão.' : null),
+      tipo: formData.get('tipo') || (eventId ? 'fotografia' : null),
     });
   } catch {
     return { ...EMPTY_STATE, error: 'Dados inválidos. Verifique os campos obrigatórios.' };
   }
 
-  const rawFile = formData.get('arquivo');
-  const file = rawFile instanceof File && rawFile.size > 0 ? rawFile : null;
+  const files = [...formData.getAll('arquivos'), formData.get('arquivo')].filter(
+    (entry): entry is File => entry instanceof File && entry.size > 0,
+  );
 
-  if (fields.tipo !== 'memoria' && !file) {
-    return { ...EMPTY_STATE, error: 'Selecione um arquivo para enviar.' };
+  if (fields.tipo !== 'memoria' && files.length === 0) {
+    return { ...EMPTY_STATE, error: 'Selecione ao menos uma foto para enviar.' };
   }
-
-  if (file) {
+  if (files.length > MAX_PHOTOS_PER_SUBMISSION) {
+    return {
+      ...EMPTY_STATE,
+      error: `Envie no máximo ${MAX_PHOTOS_PER_SUBMISSION} fotos de cada vez.`,
+    };
+  }
+  for (const file of files) {
     const validationError = validateContributionUpload(file, fields.tipo);
     if (validationError) {
       return { ...EMPTY_STATE, error: validationError };
     }
   }
 
-  let arquivoUrl: string | null = null;
-  let tamanhoBytes: number | null = null;
-  let uploadPath: string | null = null;
-  const storage = new VercelBlobStorageAdapter();
-
-  if (file) {
-    const buffer = Buffer.from(await file.arrayBuffer());
-    uploadPath = `tenants/${session.authContext.tenantId}/contributions/${randomUUID()}-${sanitizeFileName(file.name)}`;
-    try {
-      const upload = await storage.upload({
-        path: uploadPath,
-        buffer,
-        contentType: file.type || 'application/octet-stream',
-      });
-      arquivoUrl = upload.url;
-      tamanhoBytes = upload.sizeBytes;
-    } catch (error) {
-      logger.error('Falha ao enviar arquivo de contribuição para o storage', {
-        route: 'submitArchiveContributionAction',
-        ...errorToLogContext(error),
-      });
-      Sentry.captureException(error, { tags: { route: 'submitArchiveContributionAction' } });
-      return {
-        ...EMPTY_STATE,
-        error: 'Não foi possível enviar o arquivo. Tente novamente em instantes.',
-      };
+  const container = createServerContainer();
+  if (eventId) {
+    const event = await container.repositories.event.findById(eventId);
+    if (!event || event.tenantId !== session.authContext.tenantId || event.deletedAt) {
+      return { ...EMPTY_STATE, error: 'Evento não encontrado. Volte e tente pelo evento.' };
     }
   }
 
-  const container = createServerContainer();
-  const result = await container.useCases.submitArchiveContribution.execute(session.authContext, {
-    ...fields,
-    arquivoUrl,
-    tamanhoBytes,
-  });
-  if (!result.ok) {
-    if (uploadPath) {
+  const storage = new VercelBlobStorageAdapter();
+  const uploadedPaths: string[] = [];
+  const rollback = async () => {
+    for (const path of uploadedPaths) {
       try {
-        await storage.delete(uploadPath);
+        await storage.delete(path);
       } catch (error) {
         logger.error('Falha ao reverter upload órfão de contribuição', {
-          route: 'submitArchiveContributionAction',
-          uploadPath,
+          route: 'submitArchiveContributionAction:rollback',
+          uploadPath: path,
           ...errorToLogContext(error),
-        });
-        Sentry.captureException(error, {
-          tags: { route: 'submitArchiveContributionAction:rollback' },
         });
       }
     }
-    // `code === 'not_found'` aqui só acontece quando a sessão autenticada
-    // não tem nenhum cadastro de Irmão vinculado (usuário só de acesso
-    // administrativo, sem `Member`) — mensagem amigável em vez de vazar o
-    // erro de domínio bruto (nome de entidade + uid).
-    const friendlyError =
-      result.error.code === 'not_found'
-        ? 'Seu usuário não está vinculado a um cadastro de Irmão. Fale com a Administração da Loja.'
-        : result.error.message;
-    return { ...EMPTY_STATE, error: friendlyError };
+  };
+
+  // Sem arquivo (relato/memória): uma única contribuição, como antes.
+  const submissions = files.length > 0 ? files : [null];
+  for (const file of submissions) {
+    let arquivoUrl: string | null = null;
+    let tamanhoBytes: number | null = null;
+    let arquivoPath: string | null = null;
+    let arquivoSha256: string | null = null;
+    let metadata = {
+      largura: null as number | null,
+      altura: null as number | null,
+      capturadaEm: null as Date | null,
+      latitude: null as number | null,
+      longitude: null as number | null,
+      dispositivo: null as string | null,
+    };
+
+    if (file) {
+      const buffer = Buffer.from(await file.arrayBuffer());
+      arquivoSha256 = createHash('sha256').update(buffer).digest('hex');
+      metadata = readPhotoMetadata(buffer, file.type);
+      arquivoPath = `tenants/${session.authContext.tenantId}/contributions/${randomUUID()}-${sanitizeFileName(file.name)}`;
+      try {
+        const upload = await storage.upload({
+          path: arquivoPath,
+          buffer,
+          contentType: file.type || 'application/octet-stream',
+        });
+        arquivoUrl = upload.url;
+        tamanhoBytes = upload.sizeBytes;
+        uploadedPaths.push(arquivoPath);
+      } catch (error) {
+        logger.error('Falha ao enviar arquivo de contribuição para o storage', {
+          route: 'submitArchiveContributionAction',
+          ...errorToLogContext(error),
+        });
+        Sentry.captureException(error, { tags: { route: 'submitArchiveContributionAction' } });
+        await rollback();
+        return {
+          ...EMPTY_STATE,
+          error: 'Não foi possível enviar as fotos. Tente novamente em instantes.',
+        };
+      }
+    }
+
+    const result = await container.useCases.submitArchiveContribution.execute(
+      session.authContext,
+      {
+        ...fields,
+        arquivoUrl,
+        tamanhoBytes,
+        eventId,
+        arquivoNome: file?.name ?? null,
+        arquivoTipo: file?.type || null,
+        arquivoPath,
+        arquivoSha256,
+        ...metadata,
+      },
+    );
+    if (!result.ok) {
+      await rollback();
+      const friendlyError =
+        result.error.code === 'not_found'
+          ? 'Seu usuário não está vinculado a um cadastro de Irmão. Fale com a Administração da Loja.'
+          : result.error.message;
+      return { ...EMPTY_STATE, error: friendlyError };
+    }
   }
 
   revalidatePath('/acervo/contribuir');
+  if (eventId) {
+    revalidatePath(`/eventos/${eventId}/enviar-fotos`);
+    revalidatePath('/admin/acervo/contribuicoes');
+  }
   return { error: null, ok: true };
 }
 
@@ -159,6 +214,7 @@ export async function moderateArchiveContributionAction(
   contributionId: string,
   aprovar: boolean,
   motivoRejeicao: string | null,
+  eventId?: string | null,
 ): Promise<void> {
   const session = await requireSession();
   const container = createServerContainer();
@@ -167,8 +223,14 @@ export async function moderateArchiveContributionAction(
     contributionId,
     aprovar,
     motivoRejeicao,
+    eventId === undefined ? {} : { eventId },
   );
   if (!result.ok) throw new Error(result.error.message);
 
   revalidatePath('/admin/acervo/contribuicoes');
+  const publishedEventId = result.value.eventId;
+  if (publishedEventId) {
+    revalidatePath(`/acervo/eventos/${publishedEventId}`);
+    revalidatePath(`/eventos/${publishedEventId}/enviar-fotos`);
+  }
 }

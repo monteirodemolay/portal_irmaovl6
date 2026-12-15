@@ -16,6 +16,18 @@ export interface SubmitArchiveContributionDeps {
 export interface SubmitArchiveContributionInput extends ArchiveContributionFormValues {
   arquivoUrl: string | null;
   tamanhoBytes: number | null;
+  /** Evento ao qual a foto se refere (envio a partir da página do evento). */
+  eventId?: string | null;
+  arquivoNome?: string | null;
+  arquivoTipo?: string | null;
+  arquivoPath?: string | null;
+  arquivoSha256?: string | null;
+  largura?: number | null;
+  altura?: number | null;
+  capturadaEm?: Date | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  dispositivo?: string | null;
 }
 
 /**
@@ -45,6 +57,18 @@ export class SubmitArchiveContributionUseCase {
       tipo: input.tipo,
       arquivoUrl: input.arquivoUrl,
       tamanhoBytes: input.tamanhoBytes,
+      eventId: input.eventId ?? null,
+      arquivoNome: input.arquivoNome ?? null,
+      arquivoTipo: input.arquivoTipo ?? null,
+      arquivoPath: input.arquivoPath ?? null,
+      arquivoSha256: input.arquivoSha256 ?? null,
+      largura: input.largura ?? null,
+      altura: input.altura ?? null,
+      capturadaEm: input.capturadaEm ?? null,
+      latitude: input.latitude ?? null,
+      longitude: input.longitude ?? null,
+      dispositivo: input.dispositivo ?? null,
+      archiveMediaId: null,
       moderacaoStatus: 'pendente',
       motivoRejeicao: null,
       moderadoPor: null,
