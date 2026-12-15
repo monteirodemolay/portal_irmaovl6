@@ -111,6 +111,42 @@ describe('syncWixNews', () => {
     expect(report.alreadyInPortal).toBe(2);
   });
 
+  it('ignora aviso de matéria que o feed lista em outra categoria', async () => {
+    const report = await syncWixNews(container, authContext, {
+      fetchFeed: async () => FEED,
+      postUrl: 'https://www.vl6.com.br/post/palavra',
+    });
+    expect(mocks.importNews).toHaveBeenCalledTimes(1);
+    expect(mocks.importNews).not.toHaveBeenCalledWith(
+      container,
+      authContext,
+      'https://www.vl6.com.br/post/palavra',
+    );
+    expect(report.imported).toHaveLength(1);
+  });
+
+  it('importa na hora a matéria avisada que o feed ainda não lista', async () => {
+    const report = await syncWixNews(container, authContext, {
+      fetchFeed: async () => FEED,
+      postUrl: 'https://www.vl6.com.br/post/recem-publicada',
+    });
+    expect(mocks.importNews).toHaveBeenCalledWith(
+      container,
+      authContext,
+      'https://www.vl6.com.br/post/recem-publicada',
+    );
+    expect(mocks.importNews).toHaveBeenCalledTimes(2);
+    expect(report.imported).toHaveLength(2);
+  });
+
+  it('deixa de fora a Palavra do Venerável avisada antes de entrar no feed', async () => {
+    await syncWixNews(container, authContext, {
+      fetchFeed: async () => FEED,
+      postUrl: 'https://www.vl6.com.br/post/palavra-do-ven%C3%A9r%C3%A1vel-21-12-2026',
+    });
+    expect(mocks.importNews).toHaveBeenCalledTimes(1);
+  });
+
   it('recusa link avisado que não é matéria do vl6.com.br', async () => {
     const report = await syncWixNews(container, authContext, {
       fetchFeed: async () => FEED,

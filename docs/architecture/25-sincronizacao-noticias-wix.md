@@ -14,6 +14,8 @@ Decisão do Administrador em 15/12/2026: publicar direto, sem revisão, e não c
 
 Os três caminhos usam `syncWixNews` (`apps/web/src/lib/content/sync-wix-news.ts`), que lê o feed público `https://www.vl6.com.br/blog-feed.xml`, filtra a categoria Notícias e compara o link de cada matéria com o rodapé "Fonte original" das notícias do Portal, inclusive as excluídas. Uma matéria excluída no Portal não volta. Quem tem `news:publish` recebe um aviso na Central de Avisos; os Irmãos não são notificados, como no botão Publicar.
 
+O gatilho do Wix ("Novo post publicado") não tem filtro de categoria, então a automação avisa o Portal a cada matéria do blog, inclusive a Palavra do Venerável. Quando o feed já lista a matéria avisada, vale a categoria do feed. Quando ainda não lista, a matéria é importada na hora, exceto se o endereço segue o padrão da Palavra do Venerável (`/post/palavra-do-venerável-DD-MM-AAAA`).
+
 ## Configuração
 
 1. Na Vercel, defina `WIX_BLOG_WEBHOOK_SECRET` com um valor longo e aleatório. `WIX_BLOG_WEBHOOK_TENANT_ID` é opcional quando há uma só Loja.

@@ -97,6 +97,18 @@ function isVl6PostUrl(normalized: string): boolean {
 }
 
 /**
+ * A Palavra do Venerável também sai no blog do site, em categoria própria, e
+ * não entra como notícia. Quando o aviso do Wix chega antes de a matéria
+ * aparecer no feed, a categoria ainda não é conhecida; nesse caso o endereço
+ * padrão da Palavra (`/post/palavra-do-venerável-DD-MM-AAAA`) basta para
+ * deixá-la de fora.
+ */
+function looksLikePalavraDoVeneravel(normalized: string): boolean {
+  const semAcento = normalized.normalize('NFD').replace(/\p{M}/gu, '');
+  return semAcento.startsWith('vl6.com.br/post/palavra-do-veneravel');
+}
+
+/**
  * Sincroniza as notícias do blog do site institucional (Wix) com o Portal,
  * sem cron próprio: é chamada pelo aviso da automação do Wix
  * (`/api/integrations/wix/blog-post-published`), pelo cron diário já
@@ -170,14 +182,22 @@ export async function syncWixNews(
     }
   }
 
-  if (options.postUrl) {
-    await importAndPublish(options.postUrl, options.postUrl);
-  }
-
   const feed = parseWixBlogFeed(await fetchFeed());
   const newsItems = feed.filter(isWixNewsItem);
   report.feedItems = feed.length;
   report.newsItems = newsItems.length;
+
+  // O aviso do Wix vem para toda matéria publicada no blog, de qualquer
+  // categoria. Se o feed já a lista, vale a categoria do feed (o laço abaixo
+  // cuida dela quando for Notícias). Se ainda não lista, importa na hora,
+  // salvo quando o endereço é de Palavra do Venerável.
+  if (options.postUrl) {
+    const postNormalized = normalizeWixPostUrl(options.postUrl);
+    const inFeed = feed.some((item) => normalizeWixPostUrl(item.link) === postNormalized);
+    if (!inFeed && !(postNormalized && looksLikePalavraDoVeneravel(postNormalized))) {
+      await importAndPublish(options.postUrl, options.postUrl);
+    }
+  }
 
   // Mais antigas primeiro, para a ordem de criação acompanhar a do site.
   const ordered = [...newsItems].sort(
@@ -185,9 +205,6 @@ export async function syncWixNews(
       (a.publishedAt?.getTime() ?? 0) - (b.publishedAt?.getTime() ?? 0),
   );
   for (const item of ordered) {
-    const normalized = normalizeWixPostUrl(item.link);
-    // A matéria avisada pelo Wix já foi contada acima.
-    if (options.postUrl && normalized === normalizeWixPostUrl(options.postUrl)) continue;
     await importAndPublish(item.link, item.title);
   }
 
