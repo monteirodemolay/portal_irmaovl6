@@ -27,6 +27,7 @@ import { NextSessionCard } from '@/modules/dashboard/components/next-session-car
 import { OnThisDayCard } from '@/modules/dashboard/components/on-this-day-card';
 import { PalavraDoVeneravelCard } from '@/modules/dashboard/components/palavra-do-veneravel-card';
 import { splitPalavraENoticias } from '@/modules/content/lib/palavra-do-veneravel';
+import { publishDuePalavras } from '@/modules/content/lib/publish-due-palavras';
 import { UpcomingEventsPanel } from '@/modules/dashboard/components/upcoming-events-panel';
 import { timeOfDayGreeting } from '@/modules/dashboard/lib/greeting';
 import { pickQuote } from '@/modules/dashboard/lib/masonic-quotes';
@@ -38,6 +39,10 @@ export default async function DashboardPage() {
 
   const container = createServerContainer();
   const { authContext } = session;
+
+  // Palavra agendada que já venceu entra no ar (Portal + Wix) ao abrir o
+  // Início, sem esperar a rotina diária da meia-noite.
+  await publishDuePalavras(container, authContext.tenantId);
 
   const member = await container.repositories.member.findByUserId(
     authContext.tenantId,

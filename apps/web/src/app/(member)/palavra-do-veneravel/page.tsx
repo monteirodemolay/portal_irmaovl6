@@ -8,6 +8,7 @@ import {
   isPalavraDoVeneravel,
 } from '@/modules/content/lib/palavra-do-veneravel';
 import { resolvePalavraDoVeneravelAccess } from '@/modules/content/lib/palavra-do-veneravel-access';
+import { publishDuePalavras } from '@/modules/content/lib/publish-due-palavras';
 
 export const metadata: Metadata = { title: 'Palavra do Venerável · Portal do Irmão VL6' };
 
@@ -31,6 +32,7 @@ export default async function PalavraDoVeneravelPage() {
   if (!current) return null;
 
   const container = createServerContainer();
+  await publishDuePalavras(container, current.tenant.id);
   const [page, access] = await Promise.all([
     container.useCases.listPublishedNews.execute(current.tenant.id, { limit: 500 }),
     resolvePalavraDoVeneravelAccess(session.authContext),
@@ -49,14 +51,30 @@ export default async function PalavraDoVeneravelPage() {
             : 'A palavra semanal do Venerável Mestre, em página própria.'
         }
         actions={
-          access.podePublicar && (
+          <div className="flex flex-wrap gap-2">
+            {access.podePublicar && (
+              <Link
+                href="/palavra-do-veneravel/publicar"
+                className="bg-accent text-primary-dark inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold shadow-sm"
+              >
+                Publicar a palavra
+              </Link>
+            )}
             <Link
-              href="/palavra-do-veneravel/publicar"
-              className="bg-accent text-primary-dark inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold shadow-sm"
+              href="#anteriores"
+              className="border-border bg-surface inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold"
             >
-              Publicar a palavra
+              Palavras anteriores
             </Link>
-          )
+            <a
+              href="https://www.vl6.com.br/blog/categories/palavra-do-veneravel"
+              target="_blank"
+              rel="noreferrer"
+              className="border-border bg-surface inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold"
+            >
+              No site público
+            </a>
+          </div>
         }
       />
 
@@ -95,9 +113,23 @@ export default async function PalavraDoVeneravelPage() {
             </Link>
           </Card>
 
-          {anteriores.length > 0 && (
-            <Card className="p-5 shadow-sm sm:p-6">
+          <Card id="anteriores" className="scroll-mt-24 p-5 shadow-sm sm:p-6">
               <h2 className="font-display text-2xl font-semibold">Palavras anteriores</h2>
+              {anteriores.length === 0 ? (
+                <p className="text-muted mt-3 text-sm leading-6">
+                  Ainda não há palavras anteriores aqui. As já publicadas no site
+                  público ficam em{' '}
+                  <a
+                    href="https://www.vl6.com.br/blog/categories/palavra-do-veneravel"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-bold underline"
+                  >
+                    Palavra do Venerável no vl6.com.br
+                  </a>
+                  .
+                </p>
+              ) : (
               <ul className="mt-4 flex flex-col">
                 {anteriores.map((palavra) => (
                   <li key={palavra.id} className="border-border border-b last:border-0">
@@ -115,8 +147,18 @@ export default async function PalavraDoVeneravelPage() {
                   </li>
                 ))}
               </ul>
-            </Card>
-          )}
+              )}
+              <div className="mt-4">
+                <a
+                  href="https://www.vl6.com.br/blog/categories/palavra-do-veneravel"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="border-border bg-surface inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold"
+                >
+                  Mais palavras no site público
+                </a>
+              </div>
+          </Card>
         </>
       )}
     </div>

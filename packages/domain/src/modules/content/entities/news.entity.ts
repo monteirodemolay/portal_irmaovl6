@@ -59,6 +59,20 @@ export interface News extends BaseEntity {
   wixSyncError?: string | null;
   wixContentHash?: string | null;
   wixSyncedAt?: Date | null;
+  /**
+   * Agendamento de publicação (Palavra do Venerável): data/hora futura em
+   * que ela entra no ar sozinha, no Portal e no Wix. Enquanto aguarda,
+   * `publicado` é false e `status` é 'draft'; ao vencer, a rotina de
+   * publicação agendada publica e limpa este campo. Null nos demais casos.
+   */
+  publicarEm?: Date | null;
+  /**
+   * Member.id de quem assina a Palavra, sempre um integrante da Gestão
+   * vigente (o Venerável Mestre ou o substituto escolhido na tela de
+   * publicação). A assinatura é montada no servidor a partir deste
+   * vínculo, nunca digitada à mão.
+   */
+  palavraAssinanteMemberId?: string | null;
   publicado: boolean;
   dataPublicacao: Date | null;
   contagemVisualizacoes: number;

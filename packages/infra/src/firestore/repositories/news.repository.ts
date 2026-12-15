@@ -4,7 +4,7 @@ import { createEntityConverter } from '../converters/entity.converter';
 import { paginateInMemory } from '../paginate-in-memory';
 
 const COLLECTION = 'news';
-const DATE_FIELDS = ['dataPublicacao', 'wixSyncedAt'] as const;
+const DATE_FIELDS = ['dataPublicacao', 'wixSyncedAt', 'publicarEm'] as const;
 
 export class FirestoreNewsRepository implements INewsRepository {
   private readonly collection;

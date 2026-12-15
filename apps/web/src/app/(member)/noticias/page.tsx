@@ -324,10 +324,18 @@ export default async function PublicNewsPage({
                   )}
                   <Link
                     href="/noticias/todas"
-                    className="border-primary text-primary hover:bg-primary rounded-lg border px-4 py-2 text-sm font-semibold transition-colors hover:text-white"
+                    className="border-primary text-primary hover:bg-primary inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold transition-colors hover:text-white"
                   >
-                    Todas as notícias
+                    Mais notícias
                   </Link>
+                  <a
+                    href="https://www.vl6.com.br/blog/categories/notícias"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="border-border bg-surface inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold"
+                  >
+                    No site público
+                  </a>
                 </div>
               </div>
               <div className="flex flex-col gap-3">

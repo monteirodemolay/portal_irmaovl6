@@ -19,12 +19,14 @@ export interface PalavraDoVeneravelActionState {
 
 /**
  * Publicação pelo acesso próprio do Venerável. Ele informa só tema,
- * subtítulo opcional, texto e foto opcional; título, endereço, categoria,
- * saudação, assinatura e formatação são montados aqui, sempre no mesmo
- * padrão. A Palavra é sempre pública: ao publicar, aparece no Portal do
- * Irmão e na página pública do Wix, sem marcação nem aprovação extra. A
- * autorização é conferida no caso de uso, pelo cargo na Gestão
- * vigente ou pela Administração, nunca só pela tela.
+ * subtítulo opcional, texto, foto opcional, quem assina (ele ou o
+ * substituto, sempre da Gestão vigente) e, se quiser, o dia/hora do
+ * agendamento. Título, endereço, categoria, saudação, assinatura e
+ * formatação são montados aqui, sempre no mesmo padrão, sem depender de
+ * evento. A Palavra é sempre pública: ao publicar (agora ou no horário
+ * agendado), aparece no Portal do Irmão e na página pública do Wix, sem
+ * marcação nem aprovação extra. A autorização é conferida no caso de uso,
+ * pelo cargo na Gestão vigente ou pela Administração, nunca só pela tela.
  */
 export async function publishPalavraDoVeneravelAction(
   _prevState: PalavraDoVeneravelActionState,
@@ -47,7 +49,39 @@ export async function publishPalavraDoVeneravelAction(
   const texto = String(formData.get('texto') ?? '').trim();
   const imagemCapaUrl = String(formData.get('imagemCapaUrl') ?? '').trim() || null;
   const id = String(formData.get('id') ?? '').trim() || null;
-  const publicar = formData.get('intent') === 'publicar';
+  const intent = String(formData.get('intent') ?? 'rascunho');
+  const publicar = intent === 'publicar';
+  const agendar = intent === 'agendar';
+
+  // Quem assina vem sempre da Gestão vigente: o Venerável ou o substituto
+  // escolhido na tela. Nome e cargo são resolvidos aqui, no servidor.
+  const assinanteMemberId = String(formData.get('assinanteMemberId') ?? '').trim();
+  const assinante =
+    access.assinantes.find((item) => item.memberId === assinanteMemberId) ??
+    access.assinantes.find((item) => item.ehVeneravel) ??
+    null;
+  if (!assinante) {
+    return {
+      error:
+        'Não foi possível identificar quem assina na Gestão vigente. Peça à Administração para conferir a diretoria ativa.',
+    };
+  }
+
+  let agendadoPara: Date | null = null;
+  if (agendar) {
+    const valor = String(formData.get('agendadoPara') ?? '').trim();
+    // O campo da tela já manda o instante em ISO (fuso do aparelho).
+    const data = valor ? new Date(valor) : null;
+    if (!data || Number.isNaN(data.getTime())) {
+      return { error: 'Escolha o dia e a hora para agendar a publicação.' };
+    }
+    if (data.getTime() <= Date.now()) {
+      return {
+        error: 'O agendamento precisa ser para um dia/hora que ainda vai chegar.',
+      };
+    }
+    agendadoPara = data;
+  }
 
   if (tema.length < 3) return { error: 'Informe o tema da palavra.' };
   if (texto.length < 20) return { error: 'Escreva o texto da palavra antes de salvar.' };
@@ -59,32 +93,46 @@ export async function publishPalavraDoVeneravelAction(
     }
   }
 
-  const hoje = new Date();
+  // Título e endereço acompanham a data escolhida na tela (a data da
+  // palavra), tanto ao publicar na hora quanto ao agendar. Meio-dia de
+  // Brasília evita virar o dia por fuso.
+  const dataPalavraValor = String(formData.get('dataPalavra') ?? '').trim();
+  const dataPalavra = /^\d{4}-\d{2}-\d{2}$/.test(dataPalavraValor)
+    ? new Date(`${dataPalavraValor}T12:00:00-03:00`)
+    : null;
+  if (dataPalavraValor && (!dataPalavra || Number.isNaN(dataPalavra.getTime()))) {
+    return { error: 'Confira a data da palavra.' };
+  }
+  const dataReferencia = dataPalavra ?? agendadoPara ?? new Date();
   const container = createServerContainer();
   const result = await container.useCases.publishPalavraDoVeneravel.execute(
     session.authContext,
     {
       id,
-      titulo: palavraDoVeneravelTitulo(hoje),
+      titulo: palavraDoVeneravelTitulo(dataReferencia),
       subtitulo,
-      slug: palavraDoVeneravelSlug(hoje),
+      slug: palavraDoVeneravelSlug(dataReferencia),
       imagemCapaUrl,
       conteudoHtml: buildPalavraDoVeneravelHtml({
         tema,
         subtitulo,
         texto,
-        veneravelNome: access.veneravelNome,
+        veneravelNome: assinante.nome,
+        assinanteCargoLabel: assinante.cargoLabel,
+        assinanteSubstituto: !assinante.ehVeneravel,
         gestaoNome: access.gestaoNome,
       }),
       publicar,
+      agendadoPara,
+      assinanteMemberId: assinante.memberId,
     },
   );
   if (!result.ok) return { error: result.error.message };
 
   // Palavra é sempre pública: publicou, sai também no vl6.com.br pelo mesmo
   // sincronizador das notícias. Falha do Wix não desfaz a publicação no
-  // Portal; vira estado gravado na matéria. Rascunho não sai e, se a
-  // palavra estava no ar, voltar a rascunho retira do site público.
+  // Portal; vira estado gravado na matéria. Rascunho e agendada não saem
+  // ainda; voltar a rascunho retira do site público.
   try {
     await syncNewsToPublicPortal(container, result.value.id);
   } catch {
@@ -94,10 +142,25 @@ export async function publishPalavraDoVeneravelAction(
   revalidatePath('/dashboard');
   revalidatePath('/palavra-do-veneravel');
   revalidatePath(`/palavra-do-veneravel/${result.value.slug}`);
+  revalidatePath('/palavra-do-veneravel/publicar');
   revalidatePath('/noticias');
 
   if (publicar) {
     redirect(`/palavra-do-veneravel/${result.value.slug}`);
+  }
+  if (agendar && agendadoPara) {
+    const quando = new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'America/Sao_Paulo',
+    }).format(agendadoPara);
+    return {
+      error: null,
+      success: `Palavra agendada para ${quando}. Nesse dia ela entra sozinha no Portal do Irmão e no vl6.com.br.`,
+    };
   }
   return { error: null, success: 'Rascunho salvo. Você pode continuar quando quiser.' };
 }

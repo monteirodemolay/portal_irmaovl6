@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useRef, useState } from 'react';
 import { upload } from '@vercel/blob/client';
 import { Button, Card, Input, Label, Textarea } from '@vl6/ui';
 import {
@@ -14,21 +14,50 @@ export interface PalavraDoVeneravelFormInitial {
   subtitulo: string;
   texto: string;
   imagemCapaUrl: string;
+  /** Member.id de quem assina (Gestão vigente); vazio usa o Venerável. */
+  assinanteMemberId: string;
+  /** Agendamento atual em ISO, quando a palavra já está agendada. */
+  agendadoParaIso: string | null;
+  /** Data da palavra (AAAA-MM-DD) que aparece no título; vazio usa hoje. */
+  dataPalavra: string;
+}
+
+export interface PalavraAssinanteOption {
+  memberId: string;
+  nome: string;
+  cargoLabel: string;
+  ehVeneravel: boolean;
+}
+
+function hojeLocal(): string {
+  const data = new Date();
+  const pad = (valor: number) => String(valor).padStart(2, '0');
+  return `${data.getFullYear()}-${pad(data.getMonth() + 1)}-${pad(data.getDate())}`;
+}
+
+function horaLocal(iso: string | null): string {
+  if (!iso) return '00:00';
+  const data = new Date(iso);
+  if (Number.isNaN(data.getTime())) return '00:00';
+  const pad = (valor: number) => String(valor).padStart(2, '0');
+  return `${pad(data.getHours())}:${pad(data.getMinutes())}`;
 }
 
 /**
- * Formulário simples do Venerável: tema, linha de apoio opcional, texto e
- * foto opcional. A prévia mostra exatamente o padrão de sempre, com
+ * Formulário simples do Venerável: tema, linha de apoio opcional, texto,
+ * foto opcional, quem assina (ele ou o substituto, sempre da Gestão
+ * vigente) e agendamento opcional. Sem evento: a Palavra nunca depende de
+ * acontecimento. A prévia mostra exatamente o padrão de sempre, com
  * saudação e assinatura automáticas, para ele publicar tranquilo pelo
  * celular sem mexer em formatação.
  */
 export function PalavraDoVeneravelForm({
   initial,
-  veneravelNome,
+  assinantes,
   gestaoNome,
 }: {
   initial: PalavraDoVeneravelFormInitial;
-  veneravelNome: string;
+  assinantes: PalavraAssinanteOption[];
   gestaoNome: string | null;
 }) {
   const [state, formAction, pending] = useActionState<
@@ -41,6 +70,30 @@ export function PalavraDoVeneravelForm({
   const [imagemCapaUrl, setImagemCapaUrl] = useState(initial.imagemCapaUrl);
   const [enviandoFoto, setEnviandoFoto] = useState(false);
   const [erroFoto, setErroFoto] = useState<string | null>(null);
+  const veneravel = assinantes.find((item) => item.ehVeneravel) ?? assinantes[0];
+  const [assinanteMemberId, setAssinanteMemberId] = useState(
+    initial.assinanteMemberId || veneravel?.memberId || '',
+  );
+  const assinante =
+    assinantes.find((item) => item.memberId === assinanteMemberId) ?? veneravel;
+  const [dataPalavra, setDataPalavra] = useState(initial.dataPalavra || hojeLocal());
+  const [horaAgendamento, setHoraAgendamento] = useState(
+    horaLocal(initial.agendadoParaIso),
+  );
+  // A intenção vai num campo escondido gravado no clique: depender do
+  // name/value do botão de envio fazia "Publicar" chegar como rascunho.
+  const intentRef = useRef<HTMLInputElement>(null);
+  const agendadoParaRef = useRef<HTMLInputElement>(null);
+
+  function marcarIntent(intent: 'publicar' | 'agendar' | 'rascunho') {
+    if (intentRef.current) intentRef.current.value = intent;
+    if (agendadoParaRef.current) {
+      agendadoParaRef.current.value =
+        intent === 'agendar' && dataPalavra
+          ? new Date(`${dataPalavra}T${horaAgendamento || '00:00'}:00`).toISOString()
+          : '';
+    }
+  }
 
   async function handleFoto(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -81,6 +134,8 @@ export function PalavraDoVeneravelForm({
       <form action={formAction} className="flex flex-col gap-4">
         <input type="hidden" name="id" value={initial.id ?? ''} />
         <input type="hidden" name="imagemCapaUrl" value={imagemCapaUrl} />
+        <input type="hidden" name="intent" defaultValue="rascunho" ref={intentRef} />
+        <input type="hidden" name="agendadoPara" defaultValue="" ref={agendadoParaRef} />
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="palavra-tema">Tema da palavra</Label>
@@ -123,6 +178,62 @@ export function PalavraDoVeneravelForm({
         </div>
 
         <div className="flex flex-col gap-1.5">
+          <Label htmlFor="palavra-assinante">Quem assina</Label>
+          <select
+            id="palavra-assinante"
+            name="assinanteMemberId"
+            value={assinanteMemberId}
+            onChange={(event) => setAssinanteMemberId(event.target.value)}
+            className="border-border bg-surface text-foreground min-h-11 rounded-xl border px-3 text-base"
+          >
+            {assinantes.map((item) => (
+              <option key={item.memberId} value={item.memberId}>
+                {item.nome} — {item.cargoLabel}
+                {item.ehVeneravel ? '' : ' (substituto)'}
+              </option>
+            ))}
+          </select>
+          <p className="text-muted text-xs">
+            A assinatura vem da Gestão vigente{gestaoNome ? ` (${gestaoNome})` : ''}: o
+            Venerável Mestre ou o substituto escolhido aqui. Nada é digitado à mão.
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="palavra-data">Data da palavra</Label>
+            <Input
+              id="palavra-data"
+              name="dataPalavra"
+              type="date"
+              required
+              value={dataPalavra}
+              onChange={(event) => setDataPalavra(event.target.value)}
+            />
+            <p className="text-muted text-xs">
+              É a data que aparece no título: “Palavra do Venerável -{' '}
+              {dataPalavra
+                ? dataPalavra.split('-').reverse().join('/')
+                : 'DD/MM/AAAA'}
+              ”. O tema, acima, é o assunto.
+            </p>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="palavra-hora">Hora, se for agendar</Label>
+            <Input
+              id="palavra-hora"
+              type="time"
+              value={horaAgendamento}
+              onChange={(event) => setHoraAgendamento(event.target.value)}
+            />
+            <p className="text-muted text-xs">
+              Para agendar, vale a data ao lado nesta hora. Para sair na hora, use
+              “Publicar a palavra” — a data do título continua a escolhida.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="palavra-foto">Foto de capa (opcional)</Label>
           <Input
             id="palavra-foto"
@@ -151,15 +262,14 @@ export function PalavraDoVeneravelForm({
 
         <p className="text-muted text-sm">
           Ao publicar, a palavra aparece no Portal do Irmão e na página pública da Loja
-          (vl6.com.br), sempre nos dois lugares. O rascunho fica só aqui, até você
-          publicar.
+          (vl6.com.br), sempre nos dois lugares. O rascunho e a agendada ficam só aqui,
+          até entrar no ar. Não precisa de evento.
         </p>
 
         <div className="flex flex-wrap gap-3">
           <Button
             type="submit"
-            name="intent"
-            value="publicar"
+            onClick={() => marcarIntent('publicar')}
             disabled={pending || enviandoFoto}
             className="min-h-12 flex-1 rounded-full px-6 text-base font-bold sm:flex-none"
           >
@@ -167,9 +277,17 @@ export function PalavraDoVeneravelForm({
           </Button>
           <Button
             type="submit"
-            name="intent"
-            value="rascunho"
             variant="outline"
+            onClick={() => marcarIntent('agendar')}
+            disabled={pending || enviandoFoto || !dataPalavra}
+            className="min-h-12 flex-1 rounded-full px-6 text-base font-bold sm:flex-none"
+          >
+            Agendar publicação
+          </Button>
+          <Button
+            type="submit"
+            variant="outline"
+            onClick={() => marcarIntent('rascunho')}
             disabled={pending || enviandoFoto}
             className="min-h-12 flex-1 rounded-full px-6 text-base font-bold sm:flex-none"
           >
@@ -202,9 +320,11 @@ export function PalavraDoVeneravelForm({
           <p className="text-muted mt-3 leading-7">O texto aparece aqui enquanto você escreve.</p>
         )}
         <p className="mt-6 leading-6">
-          <strong>{veneravelNome}</strong>
+          <strong>{assinante?.nome ?? ''}</strong>
           <br />
-          Venerável Mestre
+          {assinante && !assinante.ehVeneravel
+            ? `${assinante.cargoLabel}, substituto do Venerável Mestre`
+            : 'Venerável Mestre'}
           <br />
           Loja Maçônica Verdadeira Luz nº 06
           {gestaoNome && (

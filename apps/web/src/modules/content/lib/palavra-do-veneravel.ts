@@ -72,6 +72,14 @@ export interface PalavraDoVeneravelInput {
   texto: string;
   /** Nome de quem assina, resolvido da Gestão vigente no servidor. */
   veneravelNome: string;
+  /**
+   * Cargo de quem assina na Gestão vigente. O Venerável assina como
+   * "Venerável Mestre"; o substituto escolhido na tela assina com o cargo
+   * dele, identificado como substituto. Ausente mantém o padrão antigo.
+   */
+  assinanteCargoLabel?: string | null;
+  /** true quando quem assina é o substituto, não o Venerável. */
+  assinanteSubstituto?: boolean;
   /** Gestão vigente, como "2026/2027". */
   gestaoNome: string | null;
 }
@@ -107,7 +115,9 @@ export function buildPalavraDoVeneravelHtml(input: PalavraDoVeneravelInput): str
   blocos.push(
     [
       `<p><strong>${escapeHtml(input.veneravelNome)}</strong><br />`,
-      'Venerável Mestre<br />',
+      input.assinanteSubstituto && input.assinanteCargoLabel
+        ? `${escapeHtml(input.assinanteCargoLabel)}, substituto do Venerável Mestre<br />`
+        : 'Venerável Mestre<br />',
       'Loja Maçônica Verdadeira Luz nº 06',
       input.gestaoNome ? `<br />Gestão ${escapeHtml(input.gestaoNome)}` : '',
       '<br /><em>“Fortalecendo Laços, Construindo o Futuro.”</em></p>',
@@ -116,18 +126,28 @@ export function buildPalavraDoVeneravelHtml(input: PalavraDoVeneravelInput): str
   return blocos.join('\n');
 }
 
+/** Dia/mês/ano no fuso da Loja, para o título não virar o dia à noite. */
+function dataNaLoja(data: Date): { dia: string; mes: string; ano: string } {
+  const partes = new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'America/Sao_Paulo',
+  }).formatToParts(data);
+  const get = (type: string) => partes.find((parte) => parte.type === type)?.value ?? '';
+  return { dia: get('day'), mes: get('month'), ano: get('year') };
+}
+
 /** Título no padrão de hoje: "Palavra do Venerável - DD/MM/AAAA". */
 export function palavraDoVeneravelTitulo(data: Date): string {
-  const dia = String(data.getDate()).padStart(2, '0');
-  const mes = String(data.getMonth() + 1).padStart(2, '0');
-  return `Palavra do Venerável - ${dia}/${mes}/${data.getFullYear()}`;
+  const { dia, mes, ano } = dataNaLoja(data);
+  return `Palavra do Venerável - ${dia}/${mes}/${ano}`;
 }
 
 /** Endereço no padrão de hoje: "palavra-do-veneravel-DD-MM-AAAA". */
 export function palavraDoVeneravelSlug(data: Date): string {
-  const dia = String(data.getDate()).padStart(2, '0');
-  const mes = String(data.getMonth() + 1).padStart(2, '0');
-  return `palavra-do-veneravel-${dia}-${mes}-${data.getFullYear()}`;
+  const { dia, mes, ano } = dataNaLoja(data);
+  return `palavra-do-veneravel-${dia}-${mes}-${ano}`;
 }
 
 function decodeHtml(value: string): string {
