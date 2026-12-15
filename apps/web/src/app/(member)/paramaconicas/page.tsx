@@ -1,3 +1,7 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { title: 'Paramaçônicas · Portal do Irmão VL6' };
+
 import Link from 'next/link';
 import { hasPermission, resolveHeroPhoto } from '@vl6/domain';
 import { FRATERNAL_AFFILIATION_LABELS, type FraternalAffiliationKind } from '@vl6/shared';

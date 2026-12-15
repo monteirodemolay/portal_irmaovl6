@@ -59,7 +59,18 @@ export default async function ArchiveContributePage() {
                     {ARCHIVE_CONTRIBUTION_STATUS_LABELS[contribution.moderacaoStatus]}
                   </Badge>
                 </div>
-                <h3 className="font-display mt-2 font-semibold">{contribution.titulo}</h3>
+                {contribution.arquivoUrl && contribution.tipo === 'fotografia' && (
+                  // Miniatura da própria foto enviada pelo Irmão.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={contribution.arquivoUrl}
+                    alt="Foto enviada por você"
+                    className="mt-3 h-32 w-full rounded-lg object-cover sm:w-48"
+                  />
+                )}
+                <h3 className="font-display mt-2 font-semibold">
+                  {contribution.eventId ? 'Foto de evento' : contribution.titulo}
+                </h3>
                 <p className="text-muted mt-1 text-sm leading-5">{contribution.descricao}</p>
                 {contribution.moderacaoStatus === 'rejeitada' && contribution.motivoRejeicao && (
                   <p className="mt-2 text-sm text-red-700">

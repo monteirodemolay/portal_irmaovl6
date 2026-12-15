@@ -16,13 +16,13 @@ export function GovernanceHighlightCard({ board }: { board: ActiveBoard | null }
   const veneravel = board.seats.find((seat) => seat.assignment.cargo === 'veneravel_mestre');
 
   return (
-    <div className="min-w-0 rounded-2xl border border-white/15 bg-white/10 p-4">
+    <div className="border-accent/35 min-w-0 rounded-3xl border bg-white/10 p-4 shadow-md backdrop-blur-md">
       <div className="flex items-stretch gap-3">
         {veneravel && (
           <MemberAvatar
             fotoUrl={veneravel.member.fotoUrl}
             nome={veneravel.member.nomeCompleto}
-            className="h-24 w-24 shrink-0 rounded-xl ring-1 ring-white/20"
+            className="ring-accent/70 h-24 w-24 shrink-0 rounded-full ring-2"
             imgClassName="object-top"
           />
         )}
@@ -40,7 +40,7 @@ export function GovernanceHighlightCard({ board }: { board: ActiveBoard | null }
                 <p className="text-accent mt-1.5 text-[10px] font-semibold uppercase tracking-wide">
                   Venerável Mestre
                 </p>
-                <p className="font-display truncate text-base font-semibold text-white">
+                <p className="font-display truncate text-2xl font-semibold leading-tight text-white">
                   {veneravel.member.nomeCompleto}
                 </p>
               </>
@@ -48,7 +48,7 @@ export function GovernanceHighlightCard({ board }: { board: ActiveBoard | null }
           </div>
           <Link
             href={`/acervo/gestoes/${board.term.id}`}
-            className="bg-accent text-primary-dark mt-3 inline-block w-fit rounded-full px-4 py-2 text-xs font-bold"
+            className="bg-accent text-primary-dark mt-3 inline-block w-fit rounded-full px-4 py-2 text-xs font-extrabold shadow-sm"
           >
             Ver Gestão →
           </Link>

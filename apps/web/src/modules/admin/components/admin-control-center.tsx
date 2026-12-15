@@ -180,9 +180,10 @@ export function AdminControlCenter({ data }: { data: DashboardOverviewData }) {
     [data.tasks],
   );
 
-  const pendingTotal = data.tasks
-    .filter((task) => task.kind !== 'Dica')
-    .reduce((sum, task) => sum + (task.count ?? 0), 0);
+  // O contador do topo é a soma de toda a fila operacional exibida abaixo
+  // (alertas, pendências e itens de orientação), para nunca mostrar "0"
+  // enquanto a fila lista itens aguardando atenção.
+  const pendingTotal = data.tasks.reduce((sum, task) => sum + (task.count ?? 0), 0);
 
   const auditItems = data.audit.items.filter(
     (item) => auditFilter === 'all' || item.action === auditFilter,
@@ -249,7 +250,7 @@ export function AdminControlCenter({ data }: { data: DashboardOverviewData }) {
             <span className="font-display block text-3xl font-semibold tabular-nums">
               {number(pendingTotal)}
             </span>
-            <span className="text-xs text-white/70">pendências</span>
+            <span className="text-xs text-white/70">itens aguardando atenção</span>
           </a>
         </div>
       </header>
@@ -324,7 +325,7 @@ export function AdminControlCenter({ data }: { data: DashboardOverviewData }) {
               </p>
               <h2 className="font-display mt-1 text-xl font-semibold">O que precisa de atenção</h2>
               <p className="text-muted mt-1 text-xs">
-                Pendências e alertas calculados a partir das fontes disponíveis.
+                Tudo o que aguarda atenção, calculado a partir das fontes disponíveis.
               </p>
             </div>
             <span className="bg-accent/10 text-accent rounded-xl px-3 py-2 text-sm font-semibold tabular-nums">

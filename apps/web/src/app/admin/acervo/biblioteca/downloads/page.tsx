@@ -46,7 +46,10 @@ export default async function Page() {
         </p>
       </header>
       {!rows.length ? (
-        <EmptyState title="Nenhum download registrado" />
+        <EmptyState
+          title="Nenhum download registrado"
+          description="Quando um irmão baixar uma obra da biblioteca, o registro aparece aqui com nome e data."
+        />
       ) : (
         <div className="grid gap-2">
           {rows.map(({ i, item }) => (
@@ -55,7 +58,7 @@ export default async function Page() {
                 <span className="min-w-0 break-words">
                   <b>{item.titulo ?? 'Obra'}</b>
                   <br />
-                  {emails.get(i.userId) ?? i.userId}
+                  {emails.get(i.userId) ?? 'Irmão sem e-mail identificado'}
                 </span>
                 <time className="text-muted shrink-0">{i.occurredAt.toLocaleString('pt-BR')}</time>
               </CardContent>

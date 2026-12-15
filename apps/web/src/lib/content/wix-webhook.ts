@@ -45,3 +45,21 @@ export function findWixPostUrl(payload: unknown, depth = 0): string | null {
   }
   return null;
 }
+
+/**
+ * ID do post no corpo do aviso. O gatilho "Novo post publicado" manda `id`
+ * no topo dos dados da automação (aninhado em `data` por padrão). Serve ao
+ * anti-laço: matéria que o Portal publicou no Wix guarda o mesmo ID em
+ * `wixPostId`.
+ */
+export function findWixPostId(payload: unknown): string | null {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
+  const record = payload as Record<string, unknown>;
+  const data = record.data;
+  const source =
+    data && typeof data === 'object' && !Array.isArray(data)
+      ? (data as Record<string, unknown>)
+      : record;
+  const id = source.id;
+  return typeof id === 'string' && /^[0-9a-f-]{16,64}$/i.test(id.trim()) ? id.trim() : null;
+}

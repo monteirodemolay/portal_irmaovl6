@@ -1,3 +1,7 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { title: 'Início · Portal do Irmão VL6' };
+
 import {
   HOME_NEWS_LIMIT,
   selectHomeEvents,
@@ -21,6 +25,7 @@ import { NewsHighlights } from '@/modules/dashboard/components/news-highlights';
 import { NextLodgeEventCard } from '@/modules/dashboard/components/next-lodge-event-card';
 import { NextSessionCard } from '@/modules/dashboard/components/next-session-card';
 import { OnThisDayCard } from '@/modules/dashboard/components/on-this-day-card';
+import { PalavraDoVeneravelCard } from '@/modules/dashboard/components/palavra-do-veneravel-card';
 import { UpcomingEventsPanel } from '@/modules/dashboard/components/upcoming-events-panel';
 import { timeOfDayGreeting } from '@/modules/dashboard/lib/greeting';
 import { pickQuote } from '@/modules/dashboard/lib/masonic-quotes';
@@ -110,6 +115,9 @@ export default async function DashboardPage() {
   const showDirectoryLink = hasPermission(authContext, 'memberDirectory:read');
   const canManageHeroPhoto = hasPermission(authContext, 'tenant:manage');
   const heroPhoto = resolveHeroPhoto(current.tenant, 'dashboard');
+  const veneravelNome =
+    activeBoard?.seats.find((seat) => seat.assignment.cargo === 'veneravel_mestre')?.member
+      .nomeCompleto ?? null;
   const displayName = resolveMemberDisplayName(member, session.user.email);
   const firstName = displayName.split(' ')[0];
   const hasAnniversaries = anniversaries.length > 0;
@@ -122,7 +130,7 @@ export default async function DashboardPage() {
   );
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6 sm:gap-8">
       {/* 1. Cabeçalho / saudação — hero institucional compacto com a
           Gestão vigente sobreposta e a frase do dia numa faixa discreta
           logo abaixo, sem dominar o layout. */}
@@ -130,7 +138,11 @@ export default async function DashboardPage() {
         <PageHero
           kicker={greeting}
           title={`Ir∴ ${firstName}`}
-          description={`Acompanhe a agenda, os avisos e o acervo da ${current.tenant.nome} — tudo em um só lugar.`}
+          description={
+            current.tenant.nome.includes('Verdadeira Luz')
+              ? '“Fortalecendo Laços, Construindo o Futuro” — agenda, avisos, notícias e memória da Loja em um só lugar.'
+              : `Acompanhe a agenda, os avisos e o acervo da ${current.tenant.nome} — tudo em um só lugar.`
+          }
           photoUrl={heroPhoto?.url}
           photoPosicao={heroPhoto?.posicao}
           side={<GovernanceHighlightCard board={activeBoard} />}
@@ -156,6 +168,10 @@ export default async function DashboardPage() {
         </div>
       </div>
 
+      {/* Palavra do Venerável próxima ao hero/Gestão, como no mockup
+          aprovado — publicação real ou espaço editorial honesto. */}
+      <PalavraDoVeneravelCard news={newsPage.items} veneravelNome={veneravelNome} />
+
       {/* 2-3. Próxima Sessão da Loja + Próximo Evento da Loja, lado a
           lado em telas largas — cada card só mostra dados do seu próprio
           tipo, nunca misturados. */}
@@ -170,7 +186,7 @@ export default async function DashboardPage() {
             <EmptyState
               icon={<CalendarDays size={22} />}
               title="Nenhuma sessão agendada"
-              description="Assim que uma nova sessão for cadastrada na Agenda, ela aparece aqui em destaque."
+              description="Pode ser recesso ou agenda ainda não publicada. Assim que uma nova sessão for cadastrada, ela aparece aqui em destaque — confira também a Minha Agenda."
             />
           </Card>
         )}

@@ -1,3 +1,5 @@
+'use client';
+
 import * as React from 'react';
 import { cn } from '../lib/cn';
 
@@ -41,38 +43,45 @@ export function PageHero({
   side,
   className,
 }: PageHeroProps) {
+  // Foto quebrada/expirada não pode deixar imagem fantasma nem área vazia:
+  // ao falhar o carregamento, cai no gradiente institucional.
+  const [photoFailed, setPhotoFailed] = React.useState(false);
+  const showPhoto = Boolean(photoUrl) && !photoFailed;
   return (
     <section
       className={cn(
-        'from-primary to-primary-dark relative isolate overflow-hidden rounded-2xl bg-gradient-to-br text-white shadow-md',
+        'from-primary via-primary to-primary-dark ring-accent/30 relative isolate overflow-hidden rounded-[28px] bg-gradient-to-br text-white shadow-md ring-1',
         className,
       )}
     >
-      <div className="bg-accent/10 pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full blur-3xl" />
-      {photoUrl && (
+      <div className="bg-accent/15 pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full blur-3xl" />
+      <div className="border-accent/25 pointer-events-none absolute -bottom-24 -right-10 h-64 w-64 rounded-full border" />
+      <div className="bg-accent pointer-events-none absolute inset-x-0 bottom-0 h-[3px] opacity-80" />
+      {showPhoto && (
         <>
           <img
-            src={photoUrl}
+            src={photoUrl ?? undefined}
             alt=""
             className="absolute inset-0 -z-20 h-full w-full object-cover"
             style={{ objectPosition: `center ${photoPosicao ?? 50}%` }}
+            onError={() => setPhotoFailed(true)}
           />
           <div className="from-primary-dark/95 via-primary-dark/80 to-primary-dark/40 absolute inset-0 -z-10 bg-gradient-to-r" />
         </>
       )}
 
-      <div className="relative flex flex-col gap-6 p-7 sm:p-9 lg:flex-row lg:items-center lg:justify-between">
+      <div className="relative flex flex-col gap-6 p-6 pb-8 sm:p-9 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex max-w-2xl flex-col gap-3">
           <span className="text-accent flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.19em]">
             {kickerIcon}
             {kicker}
           </span>
-          <h1 className="font-display text-3xl font-semibold leading-tight sm:text-4xl">{title}</h1>
+          <h1 className="font-display text-4xl font-semibold leading-[1.02] sm:text-5xl">{title}</h1>
           {description && <p className="max-w-xl text-sm leading-6 text-white/85">{description}</p>}
           {meta && <p className="text-accent/90 text-xs">{meta}</p>}
           {actions && <div className="mt-1 flex flex-wrap items-center gap-3">{actions}</div>}
         </div>
-        {side && <div className="shrink-0">{side}</div>}
+        {side && <div className="w-full shrink-0 lg:w-auto">{side}</div>}
       </div>
     </section>
   );

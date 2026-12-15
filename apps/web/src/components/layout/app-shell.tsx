@@ -159,7 +159,7 @@ function AppShellContent({
 
   const itemLinkClass = (active: boolean) =>
     cn(
-      'focus-visible:ring-accent focus-visible:ring-offset-primary my-0.5 flex min-h-11 w-full min-w-0 items-center gap-3 overflow-hidden rounded-lg px-3 py-2.5 text-left text-sm text-white/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+      'focus-visible:ring-accent focus-visible:ring-offset-primary my-0.5 flex min-h-11 w-full min-w-0 items-center gap-3 overflow-hidden rounded-2xl px-3.5 py-2.5 text-left text-[15px] font-medium text-white/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
       active ? 'bg-accent text-primary-dark font-semibold' : 'hover:bg-white/10',
     );
 
@@ -167,12 +167,12 @@ function AppShellContent({
     return (
       <nav
         aria-label="Navegação principal"
-        className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden px-4 py-2 [scrollbar-gutter:stable]"
+        className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 [scrollbar-gutter:stable]"
       >
         {sections.map((section, index) => (
           <div key={section.title ?? index} className="mb-1">
             {section.title && (
-              <p className="mb-2 mt-6 px-3 text-[11px] font-semibold uppercase tracking-widest text-white/45">
+              <p className="mb-2 mt-5 px-3 text-[11px] font-semibold uppercase tracking-widest text-white/45 first:mt-0">
                 {section.title}
               </p>
             )}
@@ -239,14 +239,14 @@ function AppShellContent({
       >
         Ir para o conteúdo
       </a>
-      <aside className="from-primary to-primary-dark fixed inset-y-0 left-0 z-10 hidden w-[288px] flex-col overflow-hidden border-r border-white/10 bg-gradient-to-b lg:flex print:hidden">
+      <aside className="from-primary via-primary to-primary-dark fixed inset-y-0 left-0 z-10 hidden w-[288px] flex-col overflow-hidden border-r border-white/10 bg-gradient-to-b lg:flex print:hidden">
         <div className="border-b border-white/10 px-5 py-5">{brand}</div>
         {renderNav()}
         {sidebarFooter && <div className="border-t border-white/10 px-5 py-4">{sidebarFooter}</div>}
       </aside>
 
       <div className="min-w-0 lg:pl-[288px] print:pl-0">
-        <header className="border-border bg-surface sticky top-0 z-20 flex h-[72px] items-center justify-between gap-4 border-b px-5 lg:px-7 print:hidden">
+        <header className="border-border/80 bg-surface/90 sticky top-0 z-20 flex h-[72px] items-center justify-between gap-4 border-b px-5 backdrop-blur-xl lg:px-7 print:hidden">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -270,7 +270,7 @@ function AppShellContent({
         <main
           id="portal-content"
           tabIndex={-1}
-          className="mx-auto max-w-[1440px] px-5 py-6 lg:px-9 lg:py-8 print:max-w-none print:p-0"
+          className="mx-auto w-full max-w-[1440px] px-4 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-7 lg:px-10 lg:py-9 print:max-w-none print:p-0"
         >
           {children}
         </main>
@@ -290,7 +290,7 @@ function AppShellContent({
           />
           <div
             ref={mobilePanelRef}
-            className="from-primary to-primary-dark absolute inset-y-0 left-0 flex w-[min(88vw,320px)] max-w-[calc(100vw-12px)] flex-col overflow-hidden bg-gradient-to-b shadow-md"
+            className="from-primary via-primary to-primary-dark absolute inset-y-0 left-0 flex w-[min(88vw,320px)] max-w-[calc(100vw-12px)] flex-col overflow-hidden rounded-r-[28px] bg-gradient-to-b shadow-md"
           >
             <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-5">
               {brand}

@@ -73,9 +73,17 @@ async function loadKnownSourceUrls(
   const known = new Set<string>();
   for (const news of [...active, ...concluded]) {
     const match = news.conteudoHtml?.match(SOURCE_URL_REGEX);
-    if (!match?.[1]) continue;
-    const normalized = normalizeWixPostUrl(match[1].replace(/&amp;/g, '&'));
-    if (normalized) known.add(normalized);
+    if (match?.[1]) {
+      const normalized = normalizeWixPostUrl(match[1].replace(/&amp;/g, '&'));
+      if (normalized) known.add(normalized);
+    }
+    // Anti-laço Portal → Wix → Portal: matéria que nasceu no Portal e foi
+    // publicada no Wix pelo sincronizador nunca volta como notícia nova.
+    if (news.wixPostUrl) {
+      const normalized = normalizeWixPostUrl(news.wixPostUrl);
+      if (normalized) known.add(normalized);
+    }
+    if (news.wixPostId) known.add(`wix-post-id:${news.wixPostId}`);
   }
   return known;
 }
@@ -90,7 +98,17 @@ export interface SyncWixNewsOptions {
    * na condição da automação do Wix.
    */
   postUrl?: string | null;
+  /** ID do post avisado pelo Wix, para o anti-laço por `wixPostId`. */
+  postId?: string | null;
+  /**
+   * Espera antes de importar matéria avisada que o feed ainda não lista,
+   * para o sincronizador Portal → Wix terminar de gravar `wixPostId` e
+   * `wixPostUrl` quando a matéria nasceu no Portal. Substituível em testes.
+   */
+  waitBeforeWebhookImport?: () => Promise<void>;
 }
+
+const WEBHOOK_SETTLE_MS = 5_000;
 
 function isVl6PostUrl(normalized: string): boolean {
   return normalized.startsWith('vl6.com.br/post/');
@@ -116,7 +134,8 @@ function looksLikePalavraDoVeneravel(normalized: string): boolean {
  * "Buscar agora". Lê o feed RSS público, separa a categoria "Notícias" e
  * importa, pela mesma rotina da importação manual, toda matéria cujo link
  * ainda não aparece como "Fonte original" de alguma notícia do Portal
- * (inclusive as excluídas, que não voltam). Em seguida publica pela mesma
+ * (inclusive as excluídas, que não voltam) nem como `wixPostUrl` de matéria
+ * que o próprio Portal publicou no Wix (anti-laço). Em seguida publica pela mesma
  * regra do botão Publicar (`PublishNewsUseCase`), decisão do Administrador
  * em 15/12/2026: o que sai no site sai também no Portal, sem revisão. Se a
  * publicação falhar, a matéria fica como rascunho e o erro entra no
@@ -195,7 +214,20 @@ export async function syncWixNews(
     const postNormalized = normalizeWixPostUrl(options.postUrl);
     const inFeed = feed.some((item) => normalizeWixPostUrl(item.link) === postNormalized);
     if (!inFeed && !(postNormalized && looksLikePalavraDoVeneravel(postNormalized))) {
-      await importAndPublish(options.postUrl, options.postUrl);
+      // O aviso chega segundos depois da publicação. Se a matéria nasceu no
+      // Portal, o mapa `wixPostId`/`wixPostUrl` pode ainda estar sendo
+      // gravado: espera um pouco e relê antes de importar, para não duplicar.
+      const wait =
+        options.waitBeforeWebhookImport ??
+        (() => new Promise<void>((resolve) => setTimeout(resolve, WEBHOOK_SETTLE_MS)));
+      await wait();
+      const fresh = await loadKnownSourceUrls(container, authContext.tenantId);
+      for (const entry of fresh) known.add(entry);
+      if (options.postId && known.has(`wix-post-id:${options.postId}`)) {
+        report.alreadyInPortal += 1;
+      } else {
+        await importAndPublish(options.postUrl, options.postUrl);
+      }
     }
   }
 

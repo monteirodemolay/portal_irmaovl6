@@ -2,7 +2,7 @@ import Link from '@/components/layout/context-link';
 import { notFound } from 'next/navigation';
 import { hasPermission, getEventCeremonyMembers } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
-import { CalendarDays, Download, EmptyState, FileArchive, MapPin, Milestone } from '@vl6/ui';
+import { CalendarDays, Camera, Download, EmptyState, FileArchive, MapPin, Milestone } from '@vl6/ui';
 import { requireSession } from '@/lib/auth/require-session';
 import { AcervoPageHeader } from '@/components/member/acervo-page-header';
 import { MemberAvatar } from '@/components/membership/member-avatar';
@@ -56,6 +56,16 @@ export default async function EventAlbumPage({ params }: { params: Promise<{ eve
   return (
     <div className="flex flex-col gap-6">
       <AcervoPageHeader title={event.titulo} backHref="/acervo/eventos" backLabel="Eventos" />
+
+      <div className="flex flex-wrap gap-2">
+        <Link
+          href={`/eventos/${event.id}/enviar-fotos`}
+          className="bg-accent text-primary-dark inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-opacity hover:opacity-90"
+        >
+          <Camera size={15} />
+          Enviar fotos deste evento
+        </Link>
+      </div>
 
       {album && album.media.length > 0 && (
         <div className="flex flex-wrap gap-2">

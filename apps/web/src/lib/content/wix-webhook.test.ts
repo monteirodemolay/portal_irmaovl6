@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findWixPostUrl, isValidWixWebhookToken } from './wix-webhook';
+import { findWixPostId, findWixPostUrl, isValidWixWebhookToken } from './wix-webhook';
 
 describe('isValidWixWebhookToken', () => {
   it('aceita só o segredo exato', () => {
@@ -27,5 +27,18 @@ describe('findWixPostUrl', () => {
     expect(findWixPostUrl({ url: 'https://www.vl6.com.br/blog' })).toBeNull();
     expect(findWixPostUrl({ url: 'https://exemplo.com/post/a' })).toBeNull();
     expect(findWixPostUrl(null)).toBeNull();
+  });
+});
+
+describe('findWixPostId', () => {
+  it('lê o id do post dentro de data ou no topo', () => {
+    const id = 'db9bb218-3723-4924-9e00-d971643a8c58';
+    expect(findWixPostId({ data: { id, title: 'x' } })).toBe(id);
+    expect(findWixPostId({ id })).toBe(id);
+  });
+
+  it('ignora corpo sem id válido', () => {
+    expect(findWixPostId(null)).toBeNull();
+    expect(findWixPostId({ data: { id: 'não é id' } })).toBeNull();
   });
 });

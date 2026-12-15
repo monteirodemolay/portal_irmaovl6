@@ -276,3 +276,7 @@ Os registros permanecem enquanto necessários à formação e à prestação de 
 ## Complemento preparado — 07/10/2026 — Exclusão de formações
 
 A administração autorizada pode retirar uma formação do catálogo por exclusão lógica. Quando houver participação registrada, é exigida confirmação do impacto. O histórico individual e a auditoria continuam preservados sob as regras de retenção já descritas; a formação e seus certificados deixam de estar acessíveis na área do Irmão.
+
+## Publicação no site público da Loja
+
+Notícias e Palavra do Venerável publicadas no Portal são sempre publicadas também no site público da Loja (vl6.com.br, hospedado no Wix), sem marcação extra. Nesse caso são enviados ao Wix apenas título, subtítulo, texto destinado ao público, categoria, capa e imagens da matéria e data, com autor institucional "Redação". Dados de cadastro, cartas, conhecimento, avisos internos, comentários e metadados não são enviados. A despublicação ou a exclusão no Portal retira a matéria do site público.

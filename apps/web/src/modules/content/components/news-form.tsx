@@ -217,8 +217,13 @@ export function NewsForm({
           id={`${formId}-categoria`}
           name="categoria"
           required
+          list={`${formId}-categorias`}
           defaultValue={news?.categoria ?? ''}
         />
+        <datalist id={`${formId}-categorias`}>
+          <option value="Notícias" />
+          <option value="Palavra do Venerável" />
+        </datalist>
       </FormField>
 
       <details open={hasOptionalNewsValues} className="border-border rounded-xl border p-4">
@@ -503,6 +508,61 @@ export function NewsForm({
               </div>
             ))}
           </div>
+        )}
+      </section>
+
+      <section className="border-border bg-surface rounded-xl border p-4">
+        <div className="text-sm">
+          <strong className="block">Portal público (vl6.com.br)</strong>
+          <span className="text-muted text-xs leading-relaxed">
+            Notícias e Palavra do Venerável vão sempre para os dois lugares: Portal do Irmão e
+            site público, com autor Redação. Rascunho não sai; ao publicar no Portal, sai
+            automaticamente no vl6.com.br. Despublicar ou excluir retira do site público.
+          </span>
+        </div>
+        <div className="mt-4">
+          <FormField
+            label="Texto para o Portal público (opcional)"
+            htmlFor={`${formId}-conteudoPublicoHtml`}
+            description="Se preencher, é este texto que sai no vl6.com.br. Se deixar vazio, sai o texto da notícia abaixo, exatamente como está. Use o texto separado quando a matéria interna tiver detalhe que não pode ir para a internet."
+          >
+            <Textarea
+              id={`${formId}-conteudoPublicoHtml`}
+              name="conteudoPublicoHtml"
+              rows={6}
+              defaultValue={news?.conteudoPublicoHtml ?? ''}
+            />
+          </FormField>
+        </div>
+        {news?.wixSyncStatus && (
+          <p role="status" className="mt-3 text-xs leading-relaxed">
+            <strong>Site público: </strong>
+            {news.wixSyncStatus === 'publicado' && (
+              <>
+                no ar
+                {news.wixPostUrl && (
+                  <>
+                    {' em '}
+                    <a
+                      href={news.wixPostUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary font-semibold hover:underline"
+                    >
+                      {news.wixPostUrl}
+                    </a>
+                  </>
+                )}
+                .
+              </>
+            )}
+            {news.wixSyncStatus === 'aguardando_configuracao' &&
+              'aguardando configuração na Vercel para sair automaticamente.'}
+            {news.wixSyncStatus === 'despublicado' && 'retirada do ar no vl6.com.br.'}
+            {news.wixSyncStatus === 'erro' && 'não saiu. Veja o aviso abaixo.'}
+            {news.wixSyncStatus === 'nao_sincronizado' && 'ainda não sincronizada.'}
+            {news.wixSyncError && <span className="text-muted block">{news.wixSyncError}</span>}
+          </p>
         )}
       </section>
 
