@@ -35,6 +35,13 @@ export const newsSchema = z.object({
    * as apresenta automaticamente sem duplicar o dado na entidade histórica.
    */
   instagramUrls: z.array(instagramUrlSchema).max(10).optional(),
+  /**
+   * Legado, sem efeito de bloqueio: Notícias e Palavra do Venerável
+   * publicadas vão sempre para o Portal público (vl6.com.br).
+   */
+  publicarPortalPublico: z.boolean().optional(),
+  /** Texto separado só para o público; vazio usa o texto da notícia. */
+  conteudoPublicoHtml: z.string().nullable().optional(),
   /** Data em que a notícia foi (ou será) considerada publicada — editável para corrigir o caso de notícias importadas de outra fonte, cuja publicação original é anterior à importação. */
   dataPublicacao: z.coerce.date().nullable(),
 });

@@ -298,3 +298,10 @@ Sem novo fornecedor além dos subprocessadores já documentados. A utilização 
 ## Complemento preparado — 07/10/2026 — Exclusão de formações
 
 Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`tenant:manage`, com confirmação do número de participantes quando existir progresso. O servidor revalida impacto e versão na transação. Progresso, respostas, versões e anexos permanecem sob a retenção já documentada; auditoria registra operador, data e quantidade afetada, sem novas informações pessoais. Não existe matrícula administrativa nesta versão: acesso por Grau e participação a partir do início da aula.
+
+### Publicação controlada no Portal público (vl6.com.br/Wix), adicionado em 15/12/2026
+
+- Notícias e Palavra do Venerável publicadas são sempre enviadas ao Wix, sem marcação extra, porque são sempre públicas nos dois lugares. Rascunho não sai e qualquer outra categoria não sai.
+- Lista branca de campos enviados: título, subtítulo, texto público (campo separado quando preenchido, senão o texto da notícia), categoria, capa e imagens do conteúdo/galeria importadas para a mídia do Wix, e data. Não são enviados autor interno, vínculo com evento, comentários, cadastro de Irmãos, cartas, conhecimento, avisos internos nem metadados/EXIF.
+- A notícia guarda o mapa de sincronização (identificador e endereço do post no Wix, estado, erro, hash e data), sem dado pessoal novo. Despublicar ou excluir no Portal retira o post do ar no Wix, voltando a rascunho.
+- A chave de API do Wix fica só em variável de ambiente do servidor na Vercel, restrita ao site e com permissões mínimas de blog e mídia. Agenda pública, galeria pública e aniversariantes não fazem parte desta etapa.
