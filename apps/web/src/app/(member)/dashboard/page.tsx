@@ -26,6 +26,7 @@ import { NextLodgeEventCard } from '@/modules/dashboard/components/next-lodge-ev
 import { NextSessionCard } from '@/modules/dashboard/components/next-session-card';
 import { OnThisDayCard } from '@/modules/dashboard/components/on-this-day-card';
 import { PalavraDoVeneravelCard } from '@/modules/dashboard/components/palavra-do-veneravel-card';
+import { splitPalavraENoticias } from '@/modules/content/lib/palavra-do-veneravel';
 import { UpcomingEventsPanel } from '@/modules/dashboard/components/upcoming-events-panel';
 import { timeOfDayGreeting } from '@/modules/dashboard/lib/greeting';
 import { pickQuote } from '@/modules/dashboard/lib/masonic-quotes';
@@ -83,7 +84,10 @@ export default async function DashboardPage() {
       ? container.useCases.getActiveBoard.execute(authContext)
       : Promise.resolve(null),
     container.useCases.listPublishedNews.execute(authContext.tenantId, {
-      limit: HOME_NEWS_LIMIT,
+      // Recorte maior que o das notícias: a Palavra mais recente precisa
+      // entrar mesmo quando há várias notícias mais novas que ela. A
+      // separação das editorias acontece logo abaixo, uma única vez.
+      limit: 60,
     }),
   ]);
 
@@ -112,6 +116,11 @@ export default async function DashboardPage() {
         )
       : null;
 
+  // Palavra do Venerável e Notícias são editorias separadas e nunca se
+  // misturam na tela principal: o destaque do Venerável recebe só a
+  // Palavra, e o módulo de notícias recebe só notícias.
+  const { palavra: palavrasDoVeneravel, noticias: noticiasDaLoja } =
+    splitPalavraENoticias(newsPage.items);
   const showDirectoryLink = hasPermission(authContext, 'memberDirectory:read');
   const canManageHeroPhoto = hasPermission(authContext, 'tenant:manage');
   const heroPhoto = resolveHeroPhoto(current.tenant, 'dashboard');
@@ -170,7 +179,7 @@ export default async function DashboardPage() {
 
       {/* Palavra do Venerável próxima ao hero/Gestão, como no mockup
           aprovado — publicação real ou espaço editorial honesto. */}
-      <PalavraDoVeneravelCard news={newsPage.items} veneravelNome={veneravelNome} />
+      <PalavraDoVeneravelCard palavras={palavrasDoVeneravel} veneravelNome={veneravelNome} />
 
       {/* 2-3. Próxima Sessão da Loja + Próximo Evento da Loja, lado a
           lado em telas largas — cada card só mostra dados do seu próprio
@@ -225,7 +234,7 @@ export default async function DashboardPage() {
       )}
 
       {/* 7. Acontece na Verdadeira Luz — módulo editorial de Notícias. */}
-      <NewsHighlights news={newsPage.items} />
+      <NewsHighlights news={noticiasDaLoja.slice(0, HOME_NEWS_LIMIT)} />
 
       {/* 8-9. Acervo VL6 + Constelação da Memória (bloco discreto, não
           mais uma categoria do Acervo). */}

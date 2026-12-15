@@ -1,0 +1,126 @@
+import type { Metadata } from 'next';
+import { createServerContainer } from '@vl6/infra';
+import { Card, EmptyState, PageHero } from '@vl6/ui';
+import Link from '@/components/layout/context-link';
+import { requireSession } from '@/lib/auth/require-session';
+import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
+import { PalavraDoVeneravelForm } from '@/modules/content/components/palavra-do-veneravel-form';
+import {
+  isPalavraDoVeneravel,
+  parsePalavraDoVeneravelHtml,
+} from '@/modules/content/lib/palavra-do-veneravel';
+import { resolvePalavraDoVeneravelAccess } from '@/modules/content/lib/palavra-do-veneravel-access';
+
+export const metadata: Metadata = {
+  title: 'Publicar a Palavra do Venerável · Portal do Irmão VL6',
+};
+
+/**
+ * Acesso próprio do Venerável para publicar a Palavra, pelo celular e sem
+ * entrar na Administração: só tema, texto, foto opcional, prévia e
+ * publicar ou salvar rascunho, sempre na formatação de sempre. Quem não é
+ * o Venerável da Gestão vigente nem da Administração não vê o formulário,
+ * e a publicação confere a autorização de novo no servidor.
+ */
+export default async function PublicarPalavraDoVeneravelPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ rascunho?: string }>;
+}) {
+  const [session, current] = await Promise.all([requireSession(), getCurrentTenant()]);
+  if (!current) return null;
+  const params = await searchParams;
+
+  const access = await resolvePalavraDoVeneravelAccess(session.authContext);
+  if (!access.podePublicar || !access.veneravelNome) {
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHero
+          kicker="Verdadeira Luz nº 6"
+          title="Palavra do Venerável"
+          description="Este acesso de publicação é só do Venerável Mestre da Gestão vigente."
+        />
+        <Card className="shadow-none">
+          <EmptyState
+            title="Acesso restrito ao Venerável"
+            description="Você pode ler a palavra mais recente e as anteriores na página da Palavra do Venerável."
+          />
+          <div className="flex justify-center pb-5">
+            <Link
+              href="/palavra-do-veneravel"
+              className="bg-primary inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold text-white shadow-sm"
+            >
+              Ler a Palavra do Venerável
+            </Link>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  const container = createServerContainer();
+  const page = await container.repositories.news.listAll(current.tenant.id, {
+    limit: 500,
+  });
+  const rascunhos = page.items.filter(
+    (item) => isPalavraDoVeneravel(item) && !item.publicado && !item.deletedAt,
+  );
+  const rascunho = params.rascunho
+    ? (rascunhos.find((item) => item.id === params.rascunho) ?? null)
+    : null;
+  const parsed = rascunho
+    ? parsePalavraDoVeneravelHtml(rascunho.conteudoHtml)
+    : { tema: '', texto: '' };
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHero
+        kicker="Acesso do Venerável"
+        title="Publicar a Palavra do Venerável"
+        description={`${access.veneravelNome} · Venerável Mestre${access.gestaoNome ? ` · Gestão ${access.gestaoNome}` : ''}. Escreva o tema e o texto; a formatação entra sozinha, sempre igual. Ao publicar, vai para o Portal do Irmão e para a página pública da Loja.`}
+      />
+
+      {rascunhos.length > 0 && (
+        <Card className="p-5 shadow-sm sm:p-6">
+          <h2 className="font-display text-xl font-semibold">Rascunhos salvos</h2>
+          <ul className="mt-3 flex flex-col">
+            {rascunhos.map((item) => (
+              <li key={item.id} className="border-border border-b last:border-0">
+                <Link
+                  href={`/palavra-do-veneravel/publicar?rascunho=${item.id}`}
+                  className="group flex items-center justify-between gap-4 py-3"
+                >
+                  <span className="font-semibold group-hover:underline">{item.titulo}</span>
+                  <span className="text-primary shrink-0 text-sm font-semibold">
+                    Continuar
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {rascunho && (
+            <Link
+              href="/palavra-do-veneravel/publicar"
+              className="text-primary mt-3 inline-flex text-sm font-semibold hover:underline"
+            >
+              Começar uma palavra nova
+            </Link>
+          )}
+        </Card>
+      )}
+
+      <PalavraDoVeneravelForm
+        key={rascunho?.id ?? 'nova'}
+        initial={{
+          id: rascunho?.id ?? null,
+          tema: parsed.tema,
+          subtitulo: rascunho?.subtitulo ?? '',
+          texto: parsed.texto,
+          imagemCapaUrl: rascunho?.imagemCapaUrl ?? '',
+        }}
+        veneravelNome={access.veneravelNome}
+        gestaoNome={access.gestaoNome}
+      />
+    </div>
+  );
+}

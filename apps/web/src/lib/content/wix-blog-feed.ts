@@ -7,6 +7,7 @@
 
 export const WIX_BLOG_FEED_URL = 'https://www.vl6.com.br/blog-feed.xml';
 export const WIX_NEWS_CATEGORY = 'Notícias';
+export const WIX_PALAVRA_CATEGORY = 'Palavra do Venerável';
 
 export interface WixFeedItem {
   title: string;
@@ -58,10 +59,19 @@ export function parseWixBlogFeed(xml: string): WixFeedItem[] {
   return items;
 }
 
-/** Só as matérias da categoria "Notícias" (a Palavra do Venerável fica de fora). */
-export function isWixNewsItem(item: WixFeedItem): boolean {
-  const target = WIX_NEWS_CATEGORY.normalize('NFC').toLowerCase();
+function hasCategory(item: WixFeedItem, categoria: string): boolean {
+  const target = categoria.normalize('NFC').toLowerCase();
   return item.categories.some((category) => category.normalize('NFC').toLowerCase() === target);
+}
+
+/** Só as matérias da categoria "Notícias". */
+export function isWixNewsItem(item: WixFeedItem): boolean {
+  return hasCategory(item, WIX_NEWS_CATEGORY);
+}
+
+/** Só as matérias da categoria "Palavra do Venerável", editoria separada. */
+export function isWixPalavraItem(item: WixFeedItem): boolean {
+  return hasCategory(item, WIX_PALAVRA_CATEGORY);
 }
 
 /**

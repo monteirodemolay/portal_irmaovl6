@@ -6,6 +6,7 @@ import { BRAZIL_TIME_ZONE } from '@vl6/shared';
 import { isAccessLevelVisible } from './access-level-visibility';
 import { archiveItemHref, buildArchiveItemId } from './archive-item-id';
 import type { ArchiveSearchResult } from './archive-search-match';
+import { editorialHref } from '@/modules/content/lib/palavra-do-veneravel';
 
 function formatEventResultDate(dataInicio: Date): string {
   return new Intl.DateTimeFormat('pt-BR', {
@@ -201,7 +202,7 @@ export async function loadArchiveSearchResults(
       ]
         .filter(Boolean)
         .join(' · '),
-      href: `/noticias/${news.slug}`,
+      href: editorialHref(news),
       compositeId: `news_${news.id}`,
       createdAt: news.dataPublicacao ?? news.createdAt,
       catalogText: [news.subtitulo, news.conteudoHtml.replace(/<[^>]*>/g, ' ')]

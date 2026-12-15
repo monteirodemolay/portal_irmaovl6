@@ -13,6 +13,7 @@ import { Badge, EmptyState, PageHero } from '@vl6/ui';
 import { PageHeroPhotoUpload } from '@/components/member/page-hero-photo-upload';
 import { requireSession } from '@/lib/auth/require-session';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
+import { isPalavraDoVeneravel } from '@/modules/content/lib/palavra-do-veneravel';
 
 function formatDate(date: Date | null): string {
   return date
@@ -86,7 +87,9 @@ export default async function PublicNewsPage({
   const heroPhoto = resolveHeroPhoto(current.tenant, 'noticias');
   const canManageHeroPhoto = hasPermission(session.authContext, 'tenant:manage');
 
-  const allNews = page.items;
+  // Notícias é só notícias: a Palavra do Venerável tem página própria e
+  // nunca entra nesta lista, nos destaques nem nos filtros de categoria.
+  const allNews = page.items.filter((item) => !isPalavraDoVeneravel(item));
   const categories = [...new Set(allNews.map((item) => item.categoria).filter(Boolean))].sort(
     (a, b) => a.localeCompare(b, 'pt-BR'),
   );

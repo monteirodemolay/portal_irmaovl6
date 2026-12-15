@@ -113,8 +113,8 @@ describe('syncWixNews', () => {
       fetchFeed: async () => FEED,
       postUrl: 'https://www.vl6.com.br/post/noticia-nova-%C3%A7',
     });
-    expect(mocks.importNews).toHaveBeenCalledTimes(1);
-    expect(report.imported).toHaveLength(1);
+    expect(mocks.importNews).toHaveBeenCalledTimes(2);
+    expect(report.imported).toHaveLength(2);
     expect(report.alreadyInPortal).toBe(3);
   });
 
@@ -124,7 +124,7 @@ describe('syncWixNews', () => {
       postUrl: 'https://exemplo.com/post/x',
     });
     expect(report.errors[0]!.message).toBe('Link inválido.');
-    expect(mocks.importNews).toHaveBeenCalledTimes(1);
+    expect(mocks.importNews).toHaveBeenCalledTimes(2);
   });
 
   it('registra a falha de importação sem interromper as demais', async () => {
@@ -136,11 +136,11 @@ describe('syncWixNews', () => {
       error: 'Página indisponível',
     });
     const report = await syncWixNews(container, authContext, { fetchFeed: async () => FEED });
-    expect(report.imported).toEqual([]);
+    expect(report.imported).toHaveLength(1);
     expect(report.errors).toEqual([
       {
-        url: 'https://www.vl6.com.br/post/noticia-nova-ç',
-        titulo: 'Notícia nova',
+        url: 'https://www.vl6.com.br/post/palavra',
+        titulo: 'Palavra do Venerável - 14/12/2026',
         message: 'Página indisponível',
       },
     ]);

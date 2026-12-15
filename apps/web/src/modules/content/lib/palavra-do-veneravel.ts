@@ -1,0 +1,174 @@
+import { PALAVRA_DO_VENERAVEL_CATEGORIA, type News } from '@vl6/domain';
+
+export { PALAVRA_DO_VENERAVEL_CATEGORIA };
+
+/**
+ * Palavra do Venerável é uma editoria própria, não uma notícia.
+ *
+ * No blog público (Wix) ela já vive na categoria "Palavra do Venerável",
+ * separada de "Notícias", com título no padrão "Palavra do Venerável -
+ * DD/MM/AAAA", tema em destaque, saudação, parágrafos espaçados e bloco de
+ * assinatura da Gestão. No Portal fechado ela usa a mesma coleção de
+ * conteúdo, mas sempre com esta categoria, e nenhuma tela mistura as duas
+ * editorias: a primeira tela mostra só a Palavra no destaque do Venerável,
+ * Notícias mostra só notícias e as palavras anteriores têm página própria.
+ */
+function normalizar(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+/** Reconhece a Palavra pela categoria própria ou pelo padrão de título/slug. */
+export function isPalavraDoVeneravel(
+  item: Pick<News, 'categoria' | 'titulo' | 'slug'>,
+): boolean {
+  if (normalizar(item.categoria) === normalizar(PALAVRA_DO_VENERAVEL_CATEGORIA)) {
+    return true;
+  }
+  const titulo = normalizar(item.titulo);
+  const slug = normalizar(item.slug);
+  return (
+    titulo.startsWith('palavra do veneravel') || slug.startsWith('palavra-do-veneravel')
+  );
+}
+
+/** Separa as duas editorias uma única vez, antes de qualquer tela renderizar. */
+export function splitPalavraENoticias(items: News[]): {
+  palavra: News[];
+  noticias: News[];
+} {
+  const palavra: News[] = [];
+  const noticias: News[] = [];
+  for (const item of items) {
+    if (isPalavraDoVeneravel(item)) palavra.push(item);
+    else noticias.push(item);
+  }
+  return { palavra, noticias };
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export interface PalavraDoVeneravelInput {
+  /** Tema da semana, como "O que levaremos para o próximo ano?". */
+  tema: string;
+  /** Linha de apoio opcional, logo abaixo do tema. */
+  subtitulo: string | null;
+  /** Texto em parágrafos simples, separados por linha em branco. */
+  texto: string;
+  /** Nome de quem assina, resolvido da Gestão vigente no servidor. */
+  veneravelNome: string;
+  /** Gestão vigente, como "2026/2027". */
+  gestaoNome: string | null;
+}
+
+/**
+ * Monta o HTML da Palavra sempre no mesmo padrão editorial de hoje:
+ * tema em destaque, subtítulo em itálico quando houver, saudação,
+ * parágrafos espaçados e assinatura da Gestão. O Venerável escreve só o
+ * texto; fonte, cor e espaçamento nunca dependem dele.
+ */
+export function buildPalavraDoVeneravelHtml(input: PalavraDoVeneravelInput): string {
+  const tema = input.tema.trim().toLocaleUpperCase('pt-BR');
+  const paragrafos = input.texto
+    .split(/\n\s*\n/)
+    .map((paragrafo) => paragrafo.trim())
+    .filter(Boolean)
+    // A saudação entra pelo modelo; se ele já a escreveu, não duplica.
+    .filter((paragrafo, index) => {
+      if (index !== 0) return true;
+      return !/^meus (queridos|estimados|queridos e estimados) irm[aã]os,?$/i.test(
+        paragrafo,
+      );
+    });
+
+  const blocos: string[] = [`<p><strong>${escapeHtml(tema)}</strong></p>`];
+  if (input.subtitulo?.trim()) {
+    blocos.push(`<p><em>${escapeHtml(input.subtitulo.trim())}</em></p>`);
+  }
+  blocos.push('<p>Meus queridos Irmãos,</p>');
+  for (const paragrafo of paragrafos) {
+    blocos.push(`<p>${escapeHtml(paragrafo).replace(/\n/g, '<br />')}</p>`);
+  }
+  blocos.push(
+    [
+      `<p><strong>${escapeHtml(input.veneravelNome)}</strong><br />`,
+      'Venerável Mestre<br />',
+      'Loja Maçônica Verdadeira Luz nº 06',
+      input.gestaoNome ? `<br />Gestão ${escapeHtml(input.gestaoNome)}` : '',
+      '<br /><em>“Fortalecendo Laços, Construindo o Futuro.”</em></p>',
+    ].join(''),
+  );
+  return blocos.join('\n');
+}
+
+/** Título no padrão de hoje: "Palavra do Venerável - DD/MM/AAAA". */
+export function palavraDoVeneravelTitulo(data: Date): string {
+  const dia = String(data.getDate()).padStart(2, '0');
+  const mes = String(data.getMonth() + 1).padStart(2, '0');
+  return `Palavra do Venerável - ${dia}/${mes}/${data.getFullYear()}`;
+}
+
+/** Endereço no padrão de hoje: "palavra-do-veneravel-DD-MM-AAAA". */
+export function palavraDoVeneravelSlug(data: Date): string {
+  const dia = String(data.getDate()).padStart(2, '0');
+  const mes = String(data.getMonth() + 1).padStart(2, '0');
+  return `palavra-do-veneravel-${dia}-${mes}-${data.getFullYear()}`;
+}
+
+function decodeHtml(value: string): string {
+  return value
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .trim();
+}
+
+/**
+ * Lê de volta um rascunho gravado no padrão da Palavra para o Venerável
+ * continuar escrevendo no mesmo formulário simples, sem ver HTML.
+ */
+export function parsePalavraDoVeneravelHtml(conteudoHtml: string): {
+  tema: string;
+  texto: string;
+} {
+  const paragrafos = [...conteudoHtml.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)].map(
+    (match) => match[1] ?? '',
+  );
+  let tema = '';
+  const texto: string[] = [];
+  paragrafos.forEach((paragrafo, index) => {
+    const limpo = decodeHtml(paragrafo);
+    if (!limpo) return;
+    if (index === 0 && /<strong>/i.test(paragrafo)) {
+      tema = limpo.charAt(0) + limpo.slice(1).toLocaleLowerCase('pt-BR');
+      return;
+    }
+    if (/^meus queridos irm[aã]os,?$/i.test(limpo)) return;
+    if (limpo.includes('Venerável Mestre') && limpo.includes('Verdadeira Luz')) return;
+    if (/^<em>/.test(paragrafo.trim()) && texto.length === 0 && index <= 1) return;
+    texto.push(limpo);
+  });
+  return { tema, texto: texto.join('\n\n') };
+}
+
+/** Endereço de leitura na editoria certa: Palavra nunca abre como notícia. */
+export function editorialHref(item: Pick<News, 'categoria' | 'titulo' | 'slug'>): string {
+  return isPalavraDoVeneravel(item)
+    ? `/palavra-do-veneravel/${item.slug}`
+    : `/noticias/${item.slug}`;
+}

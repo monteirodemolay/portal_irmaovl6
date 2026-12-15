@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   Megaphone,
   Newspaper,
+  BookOpen,
   Lock,
   Settings,
   Users,
@@ -58,6 +59,9 @@ const PORTAL_ITEMS: Array<{
   },
   // Sem `permission`: notícia publicada é conteúdo público (papel Visitante
   // já tem `news:read`, ver a própria página).
+  // Editoria própria, separada das Notícias: leitura para todos os Irmãos
+  // e publicação só pelo acesso do Venerável dentro da própria página.
+  { href: '/palavra-do-veneravel', label: 'Palavra do Venerável', icon: BookOpen },
   { href: '/noticias', label: 'Notícias', icon: Newspaper },
   { href: '/links-uteis', label: 'Links Úteis', icon: Globe, permission: 'link:read' },
   // Rota pessoal, distinta de `/admin/configuracoes` (administração do
@@ -143,7 +147,7 @@ export function buildNavSections(
     ),
     navigation: item.href === '/irmaos' ? irmaosNavigation : undefined,
   });
-  const lojaHrefs = ['/dashboard', '/agenda', '/avisos', '/irmaos', '/paramaconicas', '/noticias'];
+  const lojaHrefs = ['/dashboard', '/agenda', '/avisos', '/irmaos', '/paramaconicas', '/palavra-do-veneravel', '/noticias'];
   const sections: AppShellNavSection[] = [];
   if (isAdminTier(role)) {
     sections.push({

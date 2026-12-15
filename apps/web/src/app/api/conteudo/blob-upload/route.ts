@@ -4,6 +4,7 @@ import * as Sentry from '@sentry/nextjs';
 import { hasPermission } from '@vl6/domain';
 import { errorToLogContext, logger } from '@vl6/shared';
 import { getCurrentSession } from '@/lib/auth/get-current-session';
+import { resolvePalavraDoVeneravelAccess } from '@/modules/content/lib/palavra-do-veneravel-access';
 
 export const runtime = 'nodejs';
 
@@ -17,13 +18,15 @@ export const runtime = 'nodejs';
  */
 export async function POST(request: Request): Promise<NextResponse> {
   const session = await getCurrentSession();
-  if (
-    !session ||
-    !(
-      hasPermission(session.authContext, 'news:create') ||
-      hasPermission(session.authContext, 'news:update')
-    )
-  ) {
+  // Além de quem edita notícias, o Venerável Mestre da Gestão vigente envia
+  // a foto de capa da Palavra pelo acesso próprio dele, sem ganhar nenhuma
+  // permissão de notícias ou da Administração.
+  const podeEnviarFoto =
+    session &&
+    (hasPermission(session.authContext, 'news:create') ||
+      hasPermission(session.authContext, 'news:update') ||
+      (await resolvePalavraDoVeneravelAccess(session.authContext)).podePublicar);
+  if (!podeEnviarFoto) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
 
