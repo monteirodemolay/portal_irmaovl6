@@ -1794,6 +1794,12 @@ export function createServerContainer() {
     moderateArchiveContribution: new ModerateArchiveContributionUseCase({
       archiveContributionRepository: repositories.archiveContribution,
       clock,
+      eventRepository: repositories.event,
+      memberRepository: repositories.member,
+      archiveItemRepository: repositories.archiveItem,
+      archiveMediaRepository: repositories.archiveMedia,
+      mediaAssetRepository: repositories.mediaAsset,
+      idGenerator,
     }),
 
     // Fase 1 da Fundação do Acervo VL6 (docs/architecture/11-acervo-vl6.md §11.5)

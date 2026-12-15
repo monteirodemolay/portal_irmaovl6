@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
 import { createServerContainer } from '@vl6/infra';
 import { EVENT_KIND_LABELS } from '@vl6/shared';
-import { Badge, CalendarDays, Card, Clock, MapPin } from '@vl6/ui';
+import { Badge, Button, CalendarDays, Camera, Card, Clock, MapPin } from '@vl6/ui';
+import Link from '@/components/layout/context-link';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import { AttendanceButtons } from '@/modules/agenda/components/attendance-buttons';
 import { formatEventDate } from '@/modules/dashboard/lib/format-event-date';
@@ -74,6 +75,24 @@ export default async function EventDetailPage({
         {event.descricao && (
           <p className="relative whitespace-pre-line text-sm text-white/80">{event.descricao}</p>
         )}
+      </Card>
+
+      <Card className="flex flex-col gap-3 p-5 shadow-none">
+        <p className="font-display text-sm font-semibold">Fotos deste evento</p>
+        <p className="text-muted text-sm leading-6">
+          Tem fotos no celular? Contribua com o álbum do evento. A Administração confere e
+          publica as aprovadas com seu nome como autor.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="accent" className="w-fit">
+            <Link href={`/eventos/${eventId}/enviar-fotos`}>
+              <Camera size={16} /> Enviar fotos
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="w-fit">
+            <Link href={`/acervo/eventos/${eventId}`}>Ver álbum do evento</Link>
+          </Button>
+        </div>
       </Card>
 
       {event.exigeConfirmacaoPresenca && (
