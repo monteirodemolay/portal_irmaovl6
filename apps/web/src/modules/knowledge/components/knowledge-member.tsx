@@ -12,7 +12,6 @@ import {
   submitKnowledgeAnswersAction,
 } from '../actions/knowledge-actions';
 import './knowledge.css';
-import { timeOfDayGreeting } from '@/modules/dashboard/lib/greeting';
 
 type Course = KnowledgeMemberCourse;
 type Lesson = Course['content']['modules'][number]['lessons'][number];
@@ -109,8 +108,8 @@ function CourseCards({ courses, progress }: { courses: Course[]; progress: Knowl
     </div>
   ) : (
     <Empty
-      title="Nenhuma formação disponível"
-      description="As instruções publicadas para seu grau aparecerão aqui."
+      title="Nenhuma formação disponível para o seu grau no momento"
+      description="As instruções publicadas para o seu grau aparecerão aqui. Se você esperava algum material, fale com quem organiza a formação na Loja."
     />
   );
 }
@@ -199,7 +198,7 @@ export function KnowledgeMember({
         <Card className="k-card">
           <div className="k-head">
             <div>
-              <h2>{timeOfDayGreeting(new Date())}, Irmão {name.split(' ')[0]}.</h2>
+              <h2>Boa noite, Irmão {name.split(' ')[0]}.</h2>
               <p>
                 {last ? `Retome: ${last.content.title}` : 'Seu próximo aprendizado começa aqui.'}
               </p>
@@ -214,7 +213,6 @@ export function KnowledgeMember({
               </Link>
             )}
           </div>
-          {(started.length > 0 || completed.length > 0 || pending.length > 0) && (
           <Stats
             items={[
               [String(started.length), 'Formações iniciadas'],
@@ -223,7 +221,6 @@ export function KnowledgeMember({
               [last ? percent(last, recent) + '%' : '0%', 'Última formação'],
             ]}
           />
-          )}
         </Card>
         <section className="k-section">
           <div className="k-head">

@@ -49,7 +49,7 @@ function SectionCard({
           {icon}
         </span>
         <div>
-          <h2 className="font-display text-lg font-semibold">{title}</h2>
+          <h2 className="font-display text-lg font-semibold leading-snug">{title}</h2>
           <p className="text-muted text-xs leading-5">{description}</p>
         </div>
       </header>

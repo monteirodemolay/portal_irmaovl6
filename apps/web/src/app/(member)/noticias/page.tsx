@@ -226,7 +226,10 @@ export default async function PublicNewsPage({
       </div>
 
       {filtered.length === 0 || !primary ? (
-        <EmptyState title="Nenhuma notícia encontrada" />
+        <EmptyState
+          title="Nenhuma notícia encontrada"
+          description="Tente limpar a busca ou o filtro. As notícias publicadas pela Loja aparecem aqui assim que forem liberadas."
+        />
       ) : (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_330px]">
           <main className="min-w-0">

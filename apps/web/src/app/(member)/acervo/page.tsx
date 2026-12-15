@@ -12,6 +12,7 @@ import {
   CalendarDays,
   ChevronRight,
   Compass,
+  EmptyState,
   FileText,
   Heart,
   History,
@@ -481,9 +482,11 @@ export default async function AcervoPage({
               );
             })}
             {recentResults.length === 0 && (
-              <p className="text-muted py-8 text-center text-sm">
-                Nenhum conteúdo publicado ainda.
-              </p>
+              <EmptyState
+                icon={<Compass size={22} strokeWidth={1.75} />}
+                title="Nenhum conteúdo publicado ainda"
+                description="Documentos, fotos e registros da memória da Loja aparecerão aqui assim que forem publicados no Acervo."
+              />
             )}
           </div>
         </div>
