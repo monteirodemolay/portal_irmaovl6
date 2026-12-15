@@ -18,6 +18,8 @@ export interface PalavraDoVeneravelFormInitial {
   assinanteMemberId: string;
   /** Agendamento atual em ISO, quando a palavra já está agendada. */
   agendadoParaIso: string | null;
+  /** Data da palavra (AAAA-MM-DD) que aparece no título; vazio usa hoje. */
+  dataPalavra: string;
 }
 
 export interface PalavraAssinanteOption {
@@ -27,12 +29,18 @@ export interface PalavraAssinanteOption {
   ehVeneravel: boolean;
 }
 
-function paraCampoLocal(iso: string | null): string {
-  if (!iso) return '';
-  const data = new Date(iso);
-  if (Number.isNaN(data.getTime())) return '';
+function hojeLocal(): string {
+  const data = new Date();
   const pad = (valor: number) => String(valor).padStart(2, '0');
-  return `${data.getFullYear()}-${pad(data.getMonth() + 1)}-${pad(data.getDate())}T${pad(data.getHours())}:${pad(data.getMinutes())}`;
+  return `${data.getFullYear()}-${pad(data.getMonth() + 1)}-${pad(data.getDate())}`;
+}
+
+function horaLocal(iso: string | null): string {
+  if (!iso) return '00:00';
+  const data = new Date(iso);
+  if (Number.isNaN(data.getTime())) return '00:00';
+  const pad = (valor: number) => String(valor).padStart(2, '0');
+  return `${pad(data.getHours())}:${pad(data.getMinutes())}`;
 }
 
 /**
@@ -68,8 +76,9 @@ export function PalavraDoVeneravelForm({
   );
   const assinante =
     assinantes.find((item) => item.memberId === assinanteMemberId) ?? veneravel;
-  const [agendamentoLocal, setAgendamentoLocal] = useState(
-    paraCampoLocal(initial.agendadoParaIso),
+  const [dataPalavra, setDataPalavra] = useState(initial.dataPalavra || hojeLocal());
+  const [horaAgendamento, setHoraAgendamento] = useState(
+    horaLocal(initial.agendadoParaIso),
   );
   // A intenção vai num campo escondido gravado no clique: depender do
   // name/value do botão de envio fazia "Publicar" chegar como rascunho.
@@ -80,8 +89,8 @@ export function PalavraDoVeneravelForm({
     if (intentRef.current) intentRef.current.value = intent;
     if (agendadoParaRef.current) {
       agendadoParaRef.current.value =
-        intent === 'agendar' && agendamentoLocal
-          ? new Date(agendamentoLocal).toISOString()
+        intent === 'agendar' && dataPalavra
+          ? new Date(`${dataPalavra}T${horaAgendamento || '00:00'}:00`).toISOString()
           : '';
     }
   }
@@ -190,19 +199,38 @@ export function PalavraDoVeneravelForm({
           </p>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="palavra-agendamento">Agendar para (opcional)</Label>
-          <Input
-            id="palavra-agendamento"
-            type="datetime-local"
-            value={agendamentoLocal}
-            onChange={(event) => setAgendamentoLocal(event.target.value)}
-          />
-          <p className="text-muted text-xs">
-            Escolha o dia e a hora e use “Agendar publicação”: nesse momento a palavra
-            entra sozinha no Portal do Irmão e no vl6.com.br. Para sair na hora, use
-            “Publicar a palavra”.
-          </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="palavra-data">Data da palavra</Label>
+            <Input
+              id="palavra-data"
+              name="dataPalavra"
+              type="date"
+              required
+              value={dataPalavra}
+              onChange={(event) => setDataPalavra(event.target.value)}
+            />
+            <p className="text-muted text-xs">
+              É a data que aparece no título: “Palavra do Venerável -{' '}
+              {dataPalavra
+                ? dataPalavra.split('-').reverse().join('/')
+                : 'DD/MM/AAAA'}
+              ”. O tema, acima, é o assunto.
+            </p>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="palavra-hora">Hora, se for agendar</Label>
+            <Input
+              id="palavra-hora"
+              type="time"
+              value={horaAgendamento}
+              onChange={(event) => setHoraAgendamento(event.target.value)}
+            />
+            <p className="text-muted text-xs">
+              Para agendar, vale a data ao lado nesta hora. Para sair na hora, use
+              “Publicar a palavra” — a data do título continua a escolhida.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -251,7 +279,7 @@ export function PalavraDoVeneravelForm({
             type="submit"
             variant="outline"
             onClick={() => marcarIntent('agendar')}
-            disabled={pending || enviandoFoto || !agendamentoLocal}
+            disabled={pending || enviandoFoto || !dataPalavra}
             className="min-h-12 flex-1 rounded-full px-6 text-base font-bold sm:flex-none"
           >
             Agendar publicação

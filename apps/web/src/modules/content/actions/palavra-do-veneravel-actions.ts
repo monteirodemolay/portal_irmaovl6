@@ -93,9 +93,17 @@ export async function publishPalavraDoVeneravelAction(
     }
   }
 
-  // Título e endereço acompanham a data da palavra: a do agendamento,
-  // quando houver; senão, hoje.
-  const dataReferencia = agendadoPara ?? new Date();
+  // Título e endereço acompanham a data escolhida na tela (a data da
+  // palavra), tanto ao publicar na hora quanto ao agendar. Meio-dia de
+  // Brasília evita virar o dia por fuso.
+  const dataPalavraValor = String(formData.get('dataPalavra') ?? '').trim();
+  const dataPalavra = /^\d{4}-\d{2}-\d{2}$/.test(dataPalavraValor)
+    ? new Date(`${dataPalavraValor}T12:00:00-03:00`)
+    : null;
+  if (dataPalavraValor && (!dataPalavra || Number.isNaN(dataPalavra.getTime()))) {
+    return { error: 'Confira a data da palavra.' };
+  }
+  const dataReferencia = dataPalavra ?? agendadoPara ?? new Date();
   const container = createServerContainer();
   const result = await container.useCases.publishPalavraDoVeneravel.execute(
     session.authContext,
