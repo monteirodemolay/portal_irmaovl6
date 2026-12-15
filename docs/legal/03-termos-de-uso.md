@@ -198,4 +198,4 @@ A exclusão de uma formação por responsável autorizado remove o acesso à for
 
 ## Destino Portal público
 
-Quem publica notícia no Portal pode marcar o destino "Portal público (vl6.com.br)" apenas para matéria que possa ir para a internet, nas categorias Notícias ou Palavra do Venerável. Ao marcar, o responsável declara que o texto e as imagens estão aptos para publicação pública, usando o campo de texto público separado quando a matéria interna contiver detalhe que não deva sair. A Loja pode retirar a matéria do site público a qualquer tempo, desmarcando o destino, despublicando ou excluindo a notícia no Portal.
+Notícias e Palavra do Venerável são sempre públicas nos dois lugares, Portal do Irmão e vl6.com.br. Quem publica nessas categorias declara que o texto e as imagens estão aptos para publicação pública, usando o campo de texto público separado quando houver detalhe que não deva sair. A Loja pode retirar a matéria do site público a qualquer tempo, despublicando ou excluindo a notícia no Portal.
