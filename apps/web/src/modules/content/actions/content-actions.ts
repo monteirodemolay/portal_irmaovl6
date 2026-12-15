@@ -483,8 +483,8 @@ async function saveNews(
     sourceUrl: sourceMatch?.[1]?.replace(/&amp;/g, '&') ?? null,
   });
 
-  // Editar notícia já publicada atualiza o mesmo post no Wix; desmarcar o
-  // destino público retira o post do ar. Rascunho marcado só aguarda.
+  // Editar notícia já publicada atualiza o mesmo post no Wix.
+  // Rascunho não sai; publicou, sincroniza.
   await syncPublicPortalQuietly(container, newsId);
 
   revalidatePath('/admin/conteudo/noticias');
@@ -586,7 +586,7 @@ export async function toggleNewsPublishedAction(newsId: string, publicar: boolea
   );
   if (!result.ok) throw new Error(result.error.message);
 
-  // Publicar sai no vl6.com.br (se marcado e em categoria pública);
+  // Publicar Notícias/Palavra do Venerável sai sempre no vl6.com.br;
   // despublicar retira do ar. Falha do Wix não desfaz a publicação interna.
   await syncPublicPortalQuietly(container, newsId);
 
