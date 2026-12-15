@@ -159,7 +159,7 @@ function AppShellContent({
 
   const itemLinkClass = (active: boolean) =>
     cn(
-      'focus-visible:ring-accent focus-visible:ring-offset-primary my-0.5 flex min-h-11 w-full min-w-0 items-center gap-3 overflow-hidden rounded-lg px-3 py-2.5 text-left text-sm text-white/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+      'focus-visible:ring-accent focus-visible:ring-offset-primary my-0.5 flex min-h-11 w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 text-left text-[15px] text-white/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
       active ? 'bg-accent text-primary-dark font-semibold' : 'hover:bg-white/10',
     );
 
@@ -270,7 +270,7 @@ function AppShellContent({
         <main
           id="portal-content"
           tabIndex={-1}
-          className="mx-auto max-w-[1440px] px-5 py-6 lg:px-9 lg:py-8 print:max-w-none print:p-0"
+          className="mx-auto w-full max-w-[1440px] px-4 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-6 lg:px-9 lg:py-8 print:max-w-none print:p-0"
         >
           {children}
         </main>

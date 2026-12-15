@@ -126,7 +126,7 @@ export default async function DashboardPage() {
   );
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6 sm:gap-8">
       {/* 1. Cabeçalho / saudação — hero institucional compacto com a
           Gestão vigente sobreposta e a frase do dia numa faixa discreta
           logo abaixo, sem dominar o layout. */}
@@ -174,7 +174,7 @@ export default async function DashboardPage() {
             <EmptyState
               icon={<CalendarDays size={22} />}
               title="Nenhuma sessão agendada"
-              description="Assim que uma nova sessão for cadastrada na Agenda, ela aparece aqui em destaque."
+              description="Pode ser recesso ou agenda ainda não publicada. Assim que uma nova sessão for cadastrada, ela aparece aqui em destaque — confira também a Minha Agenda."
             />
           </Card>
         )}

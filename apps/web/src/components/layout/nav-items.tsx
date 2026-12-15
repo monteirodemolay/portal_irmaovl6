@@ -128,22 +128,33 @@ export function buildNavSections(
     overview: { href: ACERVO_ITEM.href, label: 'Visão geral' },
   };
 
-  const sections: AppShellNavSection[] = [
-    {
-      title: 'Portal',
-      items: PORTAL_ITEMS.filter(
-        (item) => !item.permission || hasPermission(authContext, item.permission),
-      ).map((item) => ({
-        href: item.href,
-        content: navContent(
-          item.icon,
-          item.label,
-          item.href === '/avisos' ? unreadNotificationsCount : undefined,
-        ),
-        navigation: item.href === '/irmaos' ? irmaosNavigation : undefined,
-      })),
-    },
-  ];
+  // Menu agrupado (proposta visual aprovada): Administração em destaque no
+  // topo para quem tem acesso; depois Loja, Memória e formação e Minha
+  // conta. Permissões e navegação interna de cada item não mudam.
+  const visiblePortalItems = PORTAL_ITEMS.filter(
+    (item) => !item.permission || hasPermission(authContext, item.permission),
+  );
+  const toNavItem = (item: (typeof PORTAL_ITEMS)[number]) => ({
+    href: item.href,
+    content: navContent(
+      item.icon,
+      item.label,
+      item.href === '/avisos' ? unreadNotificationsCount : undefined,
+    ),
+    navigation: item.href === '/irmaos' ? irmaosNavigation : undefined,
+  });
+  const lojaHrefs = ['/dashboard', '/agenda', '/avisos', '/irmaos', '/paramaconicas', '/noticias'];
+  const sections: AppShellNavSection[] = [];
+  if (isAdminTier(role)) {
+    sections.push({
+      title: 'Administração',
+      items: [{ href: '/admin', content: navContent(LayoutDashboard, 'Central de Administração') }],
+    });
+  }
+  sections.push({
+    title: 'Loja',
+    items: visiblePortalItems.filter((item) => lojaHrefs.includes(item.href)).map(toNavItem),
+  });
 
   const memoryItems: AppShellNavSection['items'] = [];
   if (hasPermission(authContext, 'archiveItem:read')) {
@@ -174,21 +185,19 @@ export function buildNavSections(
       },
     });
   }
-  if (memoryItems.length) sections.push({ title: 'Memória e conhecimento', items: memoryItems });
+  // Links Úteis entra em Memória e formação, junto de Acervo e Conhecimento.
+  memoryItems.push(
+    ...visiblePortalItems.filter((item) => item.href === '/links-uteis').map(toNavItem),
+  );
+  if (memoryItems.length) sections.push({ title: 'Memória e formação', items: memoryItems });
 
-  if (isActiveCriptaMember) {
-    const items = [];
-    if (isActiveCriptaMember)
-      items.push({ href: '/cripta', content: navContent(Lock, 'Minhas cartas') });
-    sections.push({ title: 'Cripta', items });
-  }
-
-  if (isAdminTier(role)) {
-    sections.push({
-      title: 'Administração',
-      items: [{ href: '/admin', content: navContent(LayoutDashboard, 'Central de Administração') }],
-    });
-  }
+  const accountItems: AppShellNavSection['items'] = [];
+  if (isActiveCriptaMember)
+    accountItems.push({ href: '/cripta', content: navContent(Lock, 'Minhas cartas') });
+  accountItems.push(
+    ...visiblePortalItems.filter((item) => item.href === '/configuracoes').map(toNavItem),
+  );
+  if (accountItems.length) sections.push({ title: 'Minha conta', items: accountItems });
 
   if (role?.chave === 'super_admin') {
     sections.push({
