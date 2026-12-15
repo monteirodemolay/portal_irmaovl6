@@ -10,6 +10,7 @@ import {
   palavraDoVeneravelTitulo,
 } from '../lib/palavra-do-veneravel';
 import { resolvePalavraDoVeneravelAccess } from '../lib/palavra-do-veneravel-access';
+import { syncNewsToPublicPortal } from '@/lib/content/wix-public-sync';
 
 export interface PalavraDoVeneravelActionState {
   error: string | null;
@@ -79,6 +80,16 @@ export async function publishPalavraDoVeneravelAction(
     },
   );
   if (!result.ok) return { error: result.error.message };
+
+  // Palavra é sempre pública: publicou, sai também no vl6.com.br pelo mesmo
+  // sincronizador das notícias. Falha do Wix não desfaz a publicação no
+  // Portal; vira estado gravado na matéria. Rascunho não sai e, se a
+  // palavra estava no ar, voltar a rascunho retira do site público.
+  try {
+    await syncNewsToPublicPortal(container, result.value.id);
+  } catch {
+    // O sincronizador já registra o erro na matéria; aqui é só rede.
+  }
 
   revalidatePath('/dashboard');
   revalidatePath('/palavra-do-veneravel');

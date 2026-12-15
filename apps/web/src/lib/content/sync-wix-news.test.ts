@@ -16,6 +16,8 @@ const FEED = `<rss><channel>
 <category>Notícias</category><pubDate>Sun, 13 Dec 2026 11:00:00 GMT</pubDate></item>
 <item><title>Palavra do Venerável - 14/12/2026</title><link>https://www.vl6.com.br/post/palavra</link>
 <category>Palavra do Venerável</category></item>
+<item><title>Nasceu no Portal</title><link>https://www.vl6.com.br/post/nasceu-no-portal</link>
+<category>Notícias</category><pubDate>Wed, 16 Dec 2026 11:00:00 GMT</pubDate></item>
 </channel></rss>`;
 
 function newsWithSource(url: string) {
@@ -32,6 +34,11 @@ const container = {
         items: [
           newsWithSource('https://www.vl6.com.br/post/ja-importada-ç'),
           { conteudoHtml: '<p>manual</p>' },
+          {
+            conteudoHtml: '<p>nasceu no Portal e saiu no Wix</p>',
+            wixPostId: 'post-123',
+            wixPostUrl: 'https://www.vl6.com.br/post/nasceu-no-portal',
+          },
         ],
         nextCursor: null,
       })),
@@ -64,28 +71,29 @@ describe('syncWixNews', () => {
     });
   });
 
-  it('importa notícias e Palavra nas categorias próprias, sem misturar nem trazer excluídas', async () => {
+  it('importa só as notícias do site que ainda não existem no Portal, nem como excluídas', async () => {
     const report = await syncWixNews(container, authContext, { fetchFeed: async () => FEED });
 
-    expect(mocks.importNews).toHaveBeenCalledTimes(2);
+    expect(mocks.importNews).toHaveBeenCalledTimes(1);
     expect(mocks.importNews).toHaveBeenCalledWith(
       container,
       authContext,
       'https://www.vl6.com.br/post/noticia-nova-ç',
-      { categoria: 'Notícias VL6' },
     );
-    expect(mocks.importNews).toHaveBeenCalledWith(
-      container,
-      authContext,
-      'https://www.vl6.com.br/post/palavra',
-      { categoria: 'Palavra do Venerável' },
-    );
-    expect(report.feedItems).toBe(4);
-    expect(report.newsItems).toBe(3);
-    expect(report.palavraItems).toBe(1);
-    expect(report.alreadyInPortal).toBe(2);
-    expect(report.imported).toHaveLength(2);
-    expect(report.errors).toEqual([]);
+    expect(report).toEqual({
+      feedItems: 5,
+      newsItems: 4,
+      alreadyInPortal: 3,
+      imported: [
+        {
+          newsId: 'n1',
+          titulo: 'Notícia nova',
+          url: 'https://www.vl6.com.br/post/noticia-nova-ç',
+          publicado: true,
+        },
+      ],
+      errors: [],
+    });
   });
 
   it('publica a notícia importada pela regra do botão Publicar', async () => {
@@ -107,7 +115,7 @@ describe('syncWixNews', () => {
     });
     expect(mocks.importNews).toHaveBeenCalledTimes(2);
     expect(report.imported).toHaveLength(2);
-    expect(report.alreadyInPortal).toBe(2);
+    expect(report.alreadyInPortal).toBe(3);
   });
 
   it('recusa link avisado que não é matéria do vl6.com.br', async () => {

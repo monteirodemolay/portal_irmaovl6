@@ -38,15 +38,28 @@ export interface News extends BaseEntity {
    * campo ou perder idempotência.
    */
   archiveSyncVersion?: number;
-  publicado: boolean;
   /**
-   * Destino público (vl6.com.br). Notícia e Palavra do Venerável são
-   * sempre públicas, nos dois lugares, sem marcação nem aprovação extra:
-   * publicou no Portal, sai também no site público. O campo registra esse
-   * destino sempre ligado para esses tipos; outras categorias e os demais
-   * módulos internos nunca saem por aqui.
+   * Legado: Notícias e Palavra do Venerável publicadas vão sempre para o
+   * Portal público (vl6.com.br/Wix), sem depender deste campo.
+   * Ver docs/architecture/25-sincronizacao-noticias-wix.md.
    */
   publicarPortalPublico?: boolean;
+  /** Texto só para o público; vazio usa o texto da notícia (a tela avisa). */
+  conteudoPublicoHtml?: string | null;
+  /** Mapa Portal ↔ Wix (idempotência e anti-laço da importação inversa). */
+  wixPostId?: string | null;
+  wixPostUrl?: string | null;
+  wixSyncStatus?:
+    | 'nao_sincronizado'
+    | 'aguardando_configuracao'
+    | 'publicado'
+    | 'despublicado'
+    | 'erro'
+    | null;
+  wixSyncError?: string | null;
+  wixContentHash?: string | null;
+  wixSyncedAt?: Date | null;
+  publicado: boolean;
   dataPublicacao: Date | null;
   contagemVisualizacoes: number;
 }
