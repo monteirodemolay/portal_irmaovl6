@@ -203,6 +203,66 @@ async function resolveCategoryId(
   return found.id;
 }
 
+export interface WixCategoryPost {
+  id: string;
+  title: string;
+  slug: string;
+  firstPublishedDate: string | null;
+}
+
+/**
+ * Lista TODOS os posts publicados de uma categoria do blog do Wix, com
+ * paginação completa (a API devolve até 100 por página). É o caminho para
+ * importar o acervo inteiro de uma editoria: o RSS público só traz os
+ * posts mais recentes do blog todo e deixava as Palavras antigas de fora.
+ * Sem chave configurada devolve `null` e quem chama cai para o RSS.
+ */
+export async function listWixCategoryPosts(
+  categoria: WixPublicCategory,
+  options: SyncOptions = {},
+): Promise<WixCategoryPost[] | null> {
+  const read = readWixPublicConfig(options.env);
+  if (!('config' in read)) return null;
+  const config = read.config;
+  const fetchFn = options.fetchFn ?? fetch;
+  const categoryId = await resolveCategoryId(config, fetchFn, categoria);
+
+  const posts: WixCategoryPost[] = [];
+  const limit = 100;
+  for (let offset = 0; ; offset += limit) {
+    const result = await wixRequest(config, fetchFn, 'POST', '/blog/v3/posts/query', {
+      query: {
+        filter: { categoryIds: { $hasSome: [categoryId] } },
+        sort: [{ fieldName: 'firstPublishedDate', order: 'ASC' }],
+        paging: { limit, offset },
+      },
+    });
+    const page = Array.isArray(result.posts)
+      ? (result.posts as Array<{
+          id?: string;
+          title?: string;
+          slug?: string;
+          firstPublishedDate?: string;
+        }>)
+      : [];
+    for (const post of page) {
+      if (!post.id || !post.title || !post.slug) continue;
+      posts.push({
+        id: post.id,
+        title: post.title,
+        slug: post.slug,
+        firstPublishedDate: post.firstPublishedDate ?? null,
+      });
+    }
+    const paging = result.pagingMetadata as
+      | { total?: number; hasNext?: boolean }
+      | undefined;
+    if (page.length < limit || paging?.hasNext === false) break;
+    if (typeof paging?.total === 'number' && posts.length >= paging.total) break;
+  }
+  return posts;
+}
+
 function postUrlFromResponse(
   response: Record<string, unknown>,
   slug: string,

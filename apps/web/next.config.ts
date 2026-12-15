@@ -21,6 +21,10 @@ const nextConfig: NextConfig = {
   // empacotados por ele. Marcá-los externos faz o Next usar `require()` do
   // Node direto em vez de empacotar.
   serverExternalPackages: ['pdf-parse', 'pdfjs-dist'],
+  // Deploy mais rápido: o ESLint roda pelo script `pnpm lint`, fora do
+  // build de produção (era parte dos ~53s de "Linting and checking validity
+  // of types"). A checagem de tipos continua no build.
+  eslint: { ignoreDuringBuilds: true },
   // Alinhado ao maior limite de arquivo aceito por uma Server Action no app
   // (MAX_TEMPLATE_SIZE_BYTES/MAX_ASSET_SIZE_BYTES = 15 MB, em
   // communication-actions.ts) — um limite global menor que a validação da

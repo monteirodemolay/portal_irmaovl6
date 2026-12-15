@@ -30,9 +30,10 @@ export function SyncWixNewsPanel() {
         </Button>
       </div>
       <p className="text-muted text-xs">
-        Todo dia, às 19h, o Portal confere o blog de vl6.com.br, traz e publica as matérias da
-        categoria Notícias que ainda não estão aqui. Quem pode publicar notícias recebe um aviso. A
-        Palavra do Venerável fica de fora. Matérias excluídas aqui não voltam.
+        Todo dia o Portal confere o blog de vl6.com.br e traz, já publicadas, as matérias de
+        Notícias e todas as Palavras do Venerável que ainda não estão aqui, cada uma na sua
+        editoria, sem duplicar. Quem pode publicar notícias recebe um aviso. Matérias excluídas
+        aqui não voltam.
       </p>
 
       {result && (
@@ -41,7 +42,8 @@ export function SyncWixNewsPanel() {
             <p className="text-destructive text-xs">{result.error}</p>
           ) : result.imported.length === 0 && result.errors.length === 0 ? (
             <p className="text-muted text-xs">
-              Tudo em dia: as {result.newsItems} notícias mais recentes do site já estão no Portal.
+              Tudo em dia: as {result.newsItems} notícias mais recentes e as{' '}
+              {result.palavraItems} Palavras do Venerável do site já estão no Portal.
             </p>
           ) : null}
           <ul className="flex flex-col gap-1.5">
