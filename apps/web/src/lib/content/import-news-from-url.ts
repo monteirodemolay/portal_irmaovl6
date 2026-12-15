@@ -48,6 +48,7 @@ export async function importNewsFromUrl(
   container: ServerContainer,
   authContext: AuthContext,
   url: string,
+  options?: { categoria?: string },
 ): Promise<ImportNewsResult> {
   const scraped = await scrapeNewsMetadata(url);
   if (!scraped.ok) {
@@ -79,7 +80,7 @@ export async function importNewsFromUrl(
         slug,
         imagemCapaUrl,
         conteudoHtml,
-        categoria: 'Notícias VL6',
+        categoria: options?.categoria ?? 'Notícias VL6',
         destaque: false,
         destaquePrincipal: false,
         eventId: null,

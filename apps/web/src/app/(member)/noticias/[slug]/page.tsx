@@ -1,6 +1,6 @@
 import { ContextReturn } from '@/components/layout/context-link';
 import Link from '@/components/layout/context-link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { createServerContainer } from '@vl6/infra';
 import { Badge } from '@vl6/ui';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
@@ -9,6 +9,7 @@ import { NewsCommentForm } from '@/modules/content/components/news-comment-form'
 import { NewsImageGallery } from '@/modules/content/components/news-image-gallery';
 import { NewsInstagramLinks } from '@/modules/content/components/news-instagram-links';
 import { resolveCommentAuthorNames } from '@/modules/content/lib/resolve-comment-authors';
+import { isPalavraDoVeneravel } from '@/modules/content/lib/palavra-do-veneravel';
 
 function formatDate(date: Date | null): string {
   return date
@@ -59,6 +60,9 @@ export default async function PublicNewsDetailPage({
   const container = createServerContainer();
   const news = await container.repositories.news.findPublishedBySlug(current.tenant.id, slug);
   if (!news) notFound();
+  // Endereço antigo de uma Palavra cai na página própria dela, nunca na
+  // leitura de notícia.
+  if (isPalavraDoVeneravel(news)) redirect(`/palavra-do-veneravel/${news.slug}`);
 
   await container.repositories.news.incrementViews(news.id).catch(() => undefined);
 

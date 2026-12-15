@@ -64,29 +64,28 @@ describe('syncWixNews', () => {
     });
   });
 
-  it('importa só as notícias do site que ainda não existem no Portal, nem como excluídas', async () => {
+  it('importa notícias e Palavra nas categorias próprias, sem misturar nem trazer excluídas', async () => {
     const report = await syncWixNews(container, authContext, { fetchFeed: async () => FEED });
 
-    expect(mocks.importNews).toHaveBeenCalledTimes(1);
+    expect(mocks.importNews).toHaveBeenCalledTimes(2);
     expect(mocks.importNews).toHaveBeenCalledWith(
       container,
       authContext,
       'https://www.vl6.com.br/post/noticia-nova-ç',
+      { categoria: 'Notícias VL6' },
     );
-    expect(report).toEqual({
-      feedItems: 4,
-      newsItems: 3,
-      alreadyInPortal: 2,
-      imported: [
-        {
-          newsId: 'n1',
-          titulo: 'Notícia nova',
-          url: 'https://www.vl6.com.br/post/noticia-nova-ç',
-          publicado: true,
-        },
-      ],
-      errors: [],
-    });
+    expect(mocks.importNews).toHaveBeenCalledWith(
+      container,
+      authContext,
+      'https://www.vl6.com.br/post/palavra',
+      { categoria: 'Palavra do Venerável' },
+    );
+    expect(report.feedItems).toBe(4);
+    expect(report.newsItems).toBe(3);
+    expect(report.palavraItems).toBe(1);
+    expect(report.alreadyInPortal).toBe(2);
+    expect(report.imported).toHaveLength(2);
+    expect(report.errors).toEqual([]);
   });
 
   it('publica a notícia importada pela regra do botão Publicar', async () => {
@@ -106,8 +105,8 @@ describe('syncWixNews', () => {
       fetchFeed: async () => FEED,
       postUrl: 'https://www.vl6.com.br/post/noticia-nova-%C3%A7',
     });
-    expect(mocks.importNews).toHaveBeenCalledTimes(1);
-    expect(report.imported).toHaveLength(1);
+    expect(mocks.importNews).toHaveBeenCalledTimes(2);
+    expect(report.imported).toHaveLength(2);
     expect(report.alreadyInPortal).toBe(2);
   });
 
@@ -117,7 +116,7 @@ describe('syncWixNews', () => {
       postUrl: 'https://exemplo.com/post/x',
     });
     expect(report.errors[0]!.message).toBe('Link inválido.');
-    expect(mocks.importNews).toHaveBeenCalledTimes(1);
+    expect(mocks.importNews).toHaveBeenCalledTimes(2);
   });
 
   it('registra a falha de importação sem interromper as demais', async () => {
@@ -129,11 +128,11 @@ describe('syncWixNews', () => {
       error: 'Página indisponível',
     });
     const report = await syncWixNews(container, authContext, { fetchFeed: async () => FEED });
-    expect(report.imported).toEqual([]);
+    expect(report.imported).toHaveLength(1);
     expect(report.errors).toEqual([
       {
-        url: 'https://www.vl6.com.br/post/noticia-nova-ç',
-        titulo: 'Notícia nova',
+        url: 'https://www.vl6.com.br/post/palavra',
+        titulo: 'Palavra do Venerável - 14/12/2026',
         message: 'Página indisponível',
       },
     ]);

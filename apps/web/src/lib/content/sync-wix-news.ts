@@ -1,10 +1,11 @@
 import 'server-only';
 
-import type { AuthContext, News } from '@vl6/domain';
+import { PALAVRA_DO_VENERAVEL_CATEGORIA, type AuthContext, type News } from '@vl6/domain';
 import type { createServerContainer } from '@vl6/infra';
 import { importNewsFromUrl } from './import-news-from-url';
 import {
   isWixNewsItem,
+  isWixPalavraItem,
   normalizeWixPostUrl,
   parseWixBlogFeed,
   WIX_BLOG_FEED_URL,
@@ -21,6 +22,7 @@ const SOURCE_URL_REGEX = /(?:Importado de|Fonte original:)\s*<a href="([^"]+)"/;
 export interface WixNewsSyncReport {
   feedItems: number;
   newsItems: number;
+  palavraItems: number;
   alreadyInPortal: number;
   imported: Array<{ newsId: string; titulo: string; url: string; publicado: boolean }>;
   errors: Array<{ url: string; titulo: string; message: string }>;
@@ -86,8 +88,9 @@ export interface SyncWixNewsOptions {
   /**
    * Link de uma matéria avisada pelo próprio Wix (automação "post
    * publicado"). É tratado antes do feed, porque o feed pode demorar alguns
-   * minutos para incluir a matéria recém-publicada. A categoria é filtrada
-   * na condição da automação do Wix.
+   * minutos para incluir a matéria recém-publicada. A editoria é resolvida
+   * pelo padrão do endereço: Palavra do Venerável entra na categoria
+   * própria, nunca misturada com Notícias.
    */
   postUrl?: string | null;
 }
@@ -101,8 +104,9 @@ function isVl6PostUrl(normalized: string): boolean {
  * sem cron próprio: é chamada pelo aviso da automação do Wix
  * (`/api/integrations/wix/blog-post-published`), pelo cron diário já
  * existente `reconcile-news-archive` (rede de segurança) e pelo botão
- * "Buscar agora". Lê o feed RSS público, separa a categoria "Notícias" e
- * importa, pela mesma rotina da importação manual, toda matéria cujo link
+ * "Buscar agora". Lê o feed RSS público, separa as categorias "Notícias" e
+ * "Palavra do Venerável" e importa cada uma na sua editoria, pela mesma
+ * rotina da importação manual, toda matéria cujo link
  * ainda não aparece como "Fonte original" de alguma notícia do Portal
  * (inclusive as excluídas, que não voltam). Em seguida publica pela mesma
  * regra do botão Publicar (`PublishNewsUseCase`), decisão do Administrador
@@ -120,12 +124,17 @@ export async function syncWixNews(
   const report: WixNewsSyncReport = {
     feedItems: 0,
     newsItems: 0,
+    palavraItems: 0,
     alreadyInPortal: 0,
     imported: [],
     errors: [],
   };
 
-  async function importAndPublish(link: string, fallbackTitle: string): Promise<void> {
+  async function importAndPublish(
+    link: string,
+    fallbackTitle: string,
+    categoria: string,
+  ): Promise<void> {
     const normalized = normalizeWixPostUrl(link);
     if (!normalized || !isVl6PostUrl(normalized)) {
       report.errors.push({ url: link, titulo: fallbackTitle, message: 'Link inválido.' });
@@ -143,7 +152,7 @@ export async function syncWixNews(
       url = link;
     }
 
-    const result = await importNewsFromUrl(container, authContext, url);
+    const result = await importNewsFromUrl(container, authContext, url, { categoria });
     if (!result.ok || !result.newsId) {
       report.errors.push({
         url,
@@ -171,24 +180,34 @@ export async function syncWixNews(
   }
 
   if (options.postUrl) {
-    await importAndPublish(options.postUrl, options.postUrl);
+    const normalizedPost = normalizeWixPostUrl(options.postUrl) ?? '';
+    const categoriaAvisada = normalizedPost.includes('/post/palavra-do-veneravel')
+      ? PALAVRA_DO_VENERAVEL_CATEGORIA
+      : 'Notícias VL6';
+    await importAndPublish(options.postUrl, options.postUrl, categoriaAvisada);
   }
 
   const feed = parseWixBlogFeed(await fetchFeed());
   const newsItems = feed.filter(isWixNewsItem);
+  const palavraItems = feed.filter(isWixPalavraItem);
   report.feedItems = feed.length;
   report.newsItems = newsItems.length;
+  report.palavraItems = palavraItems.length;
 
   // Mais antigas primeiro, para a ordem de criação acompanhar a do site.
-  const ordered = [...newsItems].sort(
-    (a: WixFeedItem, b: WixFeedItem) =>
-      (a.publishedAt?.getTime() ?? 0) - (b.publishedAt?.getTime() ?? 0),
+  // Cada editoria entra na sua categoria: notícia em Notícias, Palavra na
+  // categoria própria, sem mistura em nenhuma tela do Portal.
+  const ordered = [
+    ...newsItems.map((item) => ({ item, categoria: 'Notícias VL6' })),
+    ...palavraItems.map((item) => ({ item, categoria: PALAVRA_DO_VENERAVEL_CATEGORIA })),
+  ].sort(
+    (a, b) => (a.item.publishedAt?.getTime() ?? 0) - (b.item.publishedAt?.getTime() ?? 0),
   );
-  for (const item of ordered) {
+  for (const { item, categoria } of ordered) {
     const normalized = normalizeWixPostUrl(item.link);
     // A matéria avisada pelo Wix já foi contada acima.
     if (options.postUrl && normalized === normalizeWixPostUrl(options.postUrl)) continue;
-    await importAndPublish(item.link, item.title);
+    await importAndPublish(item.link, item.title, categoria);
   }
 
   return report;
