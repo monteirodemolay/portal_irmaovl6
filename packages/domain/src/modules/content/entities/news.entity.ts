@@ -31,9 +31,9 @@ export interface News extends BaseEntity {
    */
   archiveSyncVersion?: number;
   /**
-   * Destino público (vl6.com.br/Wix). Padrão desligado: só sai notícia
-   * publicada, marcada aqui e em categoria pública (Notícias ou Palavra do
-   * Venerável). Ver docs/architecture/25-sincronizacao-noticias-wix.md.
+   * Legado: Notícias e Palavra do Venerável publicadas vão sempre para o
+   * Portal público (vl6.com.br/Wix), sem depender deste campo.
+   * Ver docs/architecture/25-sincronizacao-noticias-wix.md.
    */
   publicarPortalPublico?: boolean;
   /** Texto só para o público; vazio usa o texto da notícia (a tela avisa). */

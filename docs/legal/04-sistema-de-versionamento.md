@@ -280,6 +280,6 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 ### Publicação automática controlada Portal → Portal público (Wix)
 
 - **Classificação:** `mudanca_lgpd` com nova finalidade de compartilhamento controlado.
-- **Motivo:** notícia marcada expressamente para o Portal público, em categoria Notícias ou Palavra do Venerável, passa a sair automaticamente no vl6.com.br pelas APIs oficiais do Wix, com lista branca de campos e padrão desligado.
-- **Itens alterados:** inventário de dados (nova seção de publicação controlada), Política de Privacidade (seção do site público) e Termos de Uso (responsabilidade de quem marca o destino).
-- **Novo aceite:** recomendado quando o sistema de aceite estiver ativo, por ser nova finalidade de compartilhamento com terceiro, ainda que limitado a conteúdo editorial marcado para o público e sem dados de cadastro, cartas ou conhecimento.
+- **Motivo:** Notícias e Palavra do Venerável publicadas passam a sair automaticamente no vl6.com.br pelas APIs oficiais do Wix, com lista branca de campos, sempre nos dois lugares.
+- **Itens alterados:** inventário de dados (nova seção de publicação controlada), Política de Privacidade (seção do site público) e Termos de Uso (responsabilidade de quem publica nessas categorias).
+- **Novo aceite:** recomendado quando o sistema de aceite estiver ativo, por ser nova finalidade de compartilhamento com terceiro, limitado a Notícias e Palavra do Venerável, sempre públicas e sem dados de cadastro, cartas ou conhecimento.

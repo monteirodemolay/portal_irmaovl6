@@ -36,8 +36,8 @@ export const newsSchema = z.object({
    */
   instagramUrls: z.array(instagramUrlSchema).max(10).optional(),
   /**
-   * Destino Portal público (vl6.com.br). Padrão desligado; o portão editorial
-   * do servidor só deixa sair categoria pública com a notícia publicada.
+   * Legado, sem efeito de bloqueio: Notícias e Palavra do Venerável
+   * publicadas vão sempre para o Portal público (vl6.com.br).
    */
   publicarPortalPublico: z.boolean().optional(),
   /** Texto separado só para o público; vazio usa o texto da notícia. */
