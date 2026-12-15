@@ -18,6 +18,10 @@
   --color-text: 209 72% 8%;
   --color-text-muted: 209 27% 35%;
   --radius: 16px;
+  --radius-button: 12px;
+  --space-card: 16px;
+  --space-section: 20px;
+  --color-accent-soft: 46 53% 53% / 0.14;
   --shadow-sm: 0 1px 2px rgba(4, 18, 35, 0.07);
   --shadow-md: 0 8px 24px rgba(4, 18, 35, 0.1);
   --font-body:

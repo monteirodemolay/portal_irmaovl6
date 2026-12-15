@@ -1,3 +1,7 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { title: 'Notícias · Portal do Irmão VL6' };
+
 import { LiveSearchForm } from '@/components/search/live-search-form';
 
 import { normalizeForSearch } from '@vl6/shared';
