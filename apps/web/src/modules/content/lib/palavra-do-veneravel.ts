@@ -22,10 +22,15 @@ function normalizar(value: string): string {
 }
 
 /** Reconhece a Palavra pela categoria própria ou pelo padrão de título/slug. */
-export function isPalavraDoVeneravel(
-  item: Pick<News, 'categoria' | 'titulo' | 'slug'>,
-): boolean {
-  if (normalizar(item.categoria) === normalizar(PALAVRA_DO_VENERAVEL_CATEGORIA)) {
+export function isPalavraDoVeneravel(item: {
+  categoria?: string | null;
+  titulo: string;
+  slug: string;
+}): boolean {
+  if (
+    item.categoria &&
+    normalizar(item.categoria) === normalizar(PALAVRA_DO_VENERAVEL_CATEGORIA)
+  ) {
     return true;
   }
   const titulo = normalizar(item.titulo);
@@ -167,7 +172,11 @@ export function parsePalavraDoVeneravelHtml(conteudoHtml: string): {
 }
 
 /** Endereço de leitura na editoria certa: Palavra nunca abre como notícia. */
-export function editorialHref(item: Pick<News, 'categoria' | 'titulo' | 'slug'>): string {
+export function editorialHref(item: {
+  categoria?: string | null;
+  titulo: string;
+  slug: string;
+}): string {
   return isPalavraDoVeneravel(item)
     ? `/palavra-do-veneravel/${item.slug}`
     : `/noticias/${item.slug}`;
