@@ -71,29 +71,30 @@ describe('syncWixNews', () => {
     });
   });
 
-  it('importa só as notícias do site que ainda não existem no Portal, nem como excluídas', async () => {
+  it('importa só as matérias do site que ainda não existem no Portal, cada uma na sua editoria', async () => {
     const report = await syncWixNews(container, authContext, { fetchFeed: async () => FEED });
 
-    expect(mocks.importNews).toHaveBeenCalledTimes(1);
+    expect(mocks.importNews).toHaveBeenCalledTimes(2);
     expect(mocks.importNews).toHaveBeenCalledWith(
       container,
       authContext,
       'https://www.vl6.com.br/post/noticia-nova-ç',
+      { categoria: 'Notícias VL6' },
     );
-    expect(report).toEqual({
+    expect(mocks.importNews).toHaveBeenCalledWith(
+      container,
+      authContext,
+      'https://www.vl6.com.br/post/palavra',
+      { categoria: 'Palavra do Venerável' },
+    );
+    expect(report).toMatchObject({
       feedItems: 5,
       newsItems: 4,
+      palavraItems: 1,
       alreadyInPortal: 3,
-      imported: [
-        {
-          newsId: 'n1',
-          titulo: 'Notícia nova',
-          url: 'https://www.vl6.com.br/post/noticia-nova-ç',
-          publicado: true,
-        },
-      ],
       errors: [],
     });
+    expect(report.imported).toHaveLength(2);
   });
 
   it('publica a notícia importada pela regra do botão Publicar', async () => {
@@ -114,24 +115,25 @@ describe('syncWixNews', () => {
       waitBeforeWebhookImport: async () => {},
       postUrl: 'https://www.vl6.com.br/post/noticia-nova-%C3%A7',
     });
-    expect(mocks.importNews).toHaveBeenCalledTimes(1);
-    expect(report.imported).toHaveLength(1);
+    expect(mocks.importNews).toHaveBeenCalledTimes(2);
+    expect(report.imported).toHaveLength(2);
     expect(report.alreadyInPortal).toBe(3);
   });
 
-  it('ignora aviso de matéria que o feed lista em outra categoria', async () => {
+  it('aviso de matéria que o feed já lista segue a categoria do feed, sem duplicar', async () => {
     const report = await syncWixNews(container, authContext, {
       fetchFeed: async () => FEED,
       waitBeforeWebhookImport: async () => {},
       postUrl: 'https://www.vl6.com.br/post/palavra',
     });
-    expect(mocks.importNews).toHaveBeenCalledTimes(1);
-    expect(mocks.importNews).not.toHaveBeenCalledWith(
+    expect(mocks.importNews).toHaveBeenCalledTimes(2);
+    expect(mocks.importNews).toHaveBeenCalledWith(
       container,
       authContext,
       'https://www.vl6.com.br/post/palavra',
+      { categoria: 'Palavra do Venerável' },
     );
-    expect(report.imported).toHaveLength(1);
+    expect(report.imported).toHaveLength(2);
   });
 
   it('importa na hora a matéria avisada que o feed ainda não lista', async () => {
@@ -144,9 +146,10 @@ describe('syncWixNews', () => {
       container,
       authContext,
       'https://www.vl6.com.br/post/recem-publicada',
+      { categoria: 'Notícias VL6' },
     );
-    expect(mocks.importNews).toHaveBeenCalledTimes(2);
-    expect(report.imported).toHaveLength(2);
+    expect(mocks.importNews).toHaveBeenCalledTimes(3);
+    expect(report.imported).toHaveLength(3);
   });
 
   it('não duplica matéria avisada que o Portal acabou de publicar no Wix', async () => {
@@ -177,13 +180,18 @@ describe('syncWixNews', () => {
     expect(report.alreadyInPortal).toBe(4);
   });
 
-  it('deixa de fora a Palavra do Venerável avisada antes de entrar no feed', async () => {
+  it('importa na categoria própria a Palavra do Venerável avisada antes de entrar no feed', async () => {
     await syncWixNews(container, authContext, {
       fetchFeed: async () => FEED,
       waitBeforeWebhookImport: async () => {},
       postUrl: 'https://www.vl6.com.br/post/palavra-do-ven%C3%A9r%C3%A1vel-21-12-2026',
     });
-    expect(mocks.importNews).toHaveBeenCalledTimes(1);
+    expect(mocks.importNews).toHaveBeenCalledWith(
+      container,
+      authContext,
+      'https://www.vl6.com.br/post/palavra-do-venérável-21-12-2026',
+      { categoria: 'Palavra do Venerável' },
+    );
   });
 
   it('recusa link avisado que não é matéria do vl6.com.br', async () => {
@@ -193,7 +201,7 @@ describe('syncWixNews', () => {
       postUrl: 'https://exemplo.com/post/x',
     });
     expect(report.errors[0]!.message).toBe('Link inválido.');
-    expect(mocks.importNews).toHaveBeenCalledTimes(1);
+    expect(mocks.importNews).toHaveBeenCalledTimes(2);
   });
 
   it('registra a falha de importação sem interromper as demais', async () => {
@@ -205,11 +213,11 @@ describe('syncWixNews', () => {
       error: 'Página indisponível',
     });
     const report = await syncWixNews(container, authContext, { fetchFeed: async () => FEED });
-    expect(report.imported).toEqual([]);
+    expect(report.imported).toHaveLength(1);
     expect(report.errors).toEqual([
       {
-        url: 'https://www.vl6.com.br/post/noticia-nova-ç',
-        titulo: 'Notícia nova',
+        url: 'https://www.vl6.com.br/post/palavra',
+        titulo: 'Palavra do Venerável - 14/12/2026',
         message: 'Página indisponível',
       },
     ]);

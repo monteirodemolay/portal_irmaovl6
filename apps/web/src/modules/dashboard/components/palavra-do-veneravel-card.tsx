@@ -3,23 +3,20 @@ import { Card } from '@vl6/ui';
 import Link from '@/components/layout/context-link';
 
 /**
- * Palavra do Venerável na primeira tela, logo abaixo do hero com a
- * Gestão vigente — como no mockup aprovado por Luís. Só mostra texto
- * real: a publicação mais recente cuja categoria ou título indica a
- * Palavra do Venerável. Sem publicação, mostra o espaço editorial
- * honesto, sem inventar palavra, título ou data.
+ * Palavra do Venerável na primeira tela, logo abaixo do hero com a Gestão
+ * vigente. Recebe só palavras, já separadas das notícias: neste destaque
+ * nunca aparece notícia, e a leitura e as palavras anteriores ficam na
+ * página própria da Palavra. Só mostra texto real; sem publicação, mostra
+ * o espaço editorial honesto, sem inventar palavra, título ou data.
  */
 export function PalavraDoVeneravelCard({
-  news,
+  palavras,
   veneravelNome,
 }: {
-  news: News[];
+  palavras: News[];
   veneravelNome: string | null;
 }) {
-  const palavra = news.find((item) => {
-    const texto = `${item.categoria} ${item.titulo}`.toLocaleLowerCase('pt-BR');
-    return texto.includes('palavra do vener') || texto.includes('palavra-do-vener');
-  });
+  const palavra = palavras[0] ?? null;
 
   return (
     <Card className="border-l-accent border-l-4 p-5 shadow-sm sm:p-6">
@@ -35,13 +32,13 @@ export function PalavraDoVeneravelCard({
           <p className="text-muted mt-2 text-sm">{palavra.titulo}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
-              href={`/noticias/${palavra.slug}`}
+              href={`/palavra-do-veneravel/${palavra.slug}`}
               className="bg-primary inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold text-white shadow-sm"
             >
               Ler a palavra
             </Link>
             <Link
-              href="/noticias"
+              href="/palavra-do-veneravel"
               className="border-border bg-surface inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold"
             >
               Palavras anteriores
@@ -51,15 +48,15 @@ export function PalavraDoVeneravelCard({
       ) : (
         <>
           <p className="text-muted mt-2 text-sm leading-6">
-            A palavra mais recente do Venerável aparece aqui, curta na primeira tela, assim que for
-            publicada nas Notícias da Loja.
+            A palavra mais recente do Venerável aparece aqui, em destaque próprio, assim
+            que for publicada pelo acesso do Venerável.
           </p>
           <div className="mt-4">
             <Link
-              href="/noticias"
+              href="/palavra-do-veneravel"
               className="border-border bg-surface inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold"
             >
-              Ver Notícias da Loja
+              Ver a Palavra do Venerável
             </Link>
           </div>
         </>

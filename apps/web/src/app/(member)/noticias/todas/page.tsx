@@ -7,6 +7,7 @@ import { resolveHeroPhoto, type News } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { EmptyState, PageHero } from '@vl6/ui';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
+import { isPalavraDoVeneravel } from '@/modules/content/lib/palavra-do-veneravel';
 
 const PAGE_SIZE = 12;
 
@@ -92,7 +93,8 @@ export default async function AllNewsPage({
     limit: 500,
   });
 
-  const allNews = published.items;
+  // Só notícias: a Palavra do Venerável vive na página própria dela.
+  const allNews = published.items.filter((item) => !isPalavraDoVeneravel(item));
   const heroPhoto = resolveHeroPhoto(current.tenant, 'noticias');
   const categories = [...new Set(allNews.map((item) => item.categoria).filter(Boolean))].sort(
     (a, b) => a.localeCompare(b, 'pt-BR'),

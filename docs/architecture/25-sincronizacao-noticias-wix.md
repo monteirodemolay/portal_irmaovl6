@@ -37,7 +37,7 @@ A integração GitHub do Wix não é usada: ela cria repositório novo só para 
 
 ## Wix → Portal (sentido inverso, já existente)
 
-Matéria criada direto no blog do Wix, categoria **Notícias**, entra no Portal já publicada, pela mesma importação do botão "Importar do site VL6" e pela mesma regra do botão Publicar. A Palavra do Venerável criada direto no Wix fica de fora desse sentido. Decisão do Administrador em 15/12/2026: publicar direto, sem revisão, e não criar cron novo.
+Matéria criada direto no blog do Wix, nas categorias **Notícias** e **Palavra do Venerável**, entra no Portal já publicada, cada uma na sua editoria, pela mesma importação do botão "Importar do site VL6" e pela mesma regra do botão Publicar. A Palavra entra na categoria própria, com página própria e destaque próprio na tela principal, sem mistura com Notícias em nenhuma tela. Decisão do Administrador em 15/12/2026: publicar direto, sem revisão, e não criar cron novo.
 
 Anti-laço: a importação ignora qualquer post cuja URL conste em `wixPostUrl` de notícia do Portal, além do rodapé "Fonte original" já conhecido (inclusive de notícia excluída, que não volta). Matéria que nasceu no Portal nunca duplica ao voltar pelo feed.
 
@@ -47,9 +47,9 @@ Anti-laço: a importação ignora qualquer post cuja URL conste em `wixPostUrl` 
 | Conferência diária   | Uma vez por dia, dentro do cron já existente `reconcile-news-archive` | `syncWixNews` roda antes da reconciliação com o Acervo                                                                                |
 | Botão "Buscar agora" | Quando o Administrador quiser                                         | Publicar › Notícias, painel "Sincronização automática com o site VL6"                                                                 |
 
-Os três caminhos usam `syncWixNews` (`apps/web/src/lib/content/sync-wix-news.ts`), que lê o feed público `https://www.vl6.com.br/blog-feed.xml`, filtra a categoria Notícias e compara o link de cada matéria com o rodapé "Fonte original" e com o mapa `wixPostUrl` das notícias do Portal. Quem tem `news:publish` recebe um aviso na Central de Avisos; os Irmãos não são notificados, como no botão Publicar.
+Os três caminhos usam `syncWixNews` (`apps/web/src/lib/content/sync-wix-news.ts`), que lê o feed público `https://www.vl6.com.br/blog-feed.xml`, separa as categorias Notícias e Palavra do Venerável e compara o link de cada matéria com o rodapé "Fonte original" e com o mapa `wixPostUrl` das notícias do Portal. Quem tem `news:publish` recebe um aviso na Central de Avisos; os Irmãos não são notificados, como no botão Publicar.
 
-O gatilho do Wix ("Novo post publicado") não tem filtro de categoria, então a automação avisa o Portal a cada matéria do blog, inclusive a Palavra do Venerável. Quando o feed já lista a matéria avisada, vale a categoria do feed. Quando ainda não lista, a matéria é importada na hora, exceto se o endereço segue o padrão da Palavra do Venerável (`/post/palavra-do-venerável-DD-MM-AAAA`).
+O gatilho do Wix ("Novo post publicado") não tem filtro de categoria, então a automação avisa o Portal a cada matéria do blog, inclusive a Palavra do Venerável. Quando o feed já lista a matéria avisada, vale a categoria do feed. Quando ainda não lista, o Portal espera alguns segundos, relê o mapa `wixPostId`/`wixPostUrl` (para não trazer de volta o que ele mesmo acabou de publicar no Wix) e importa na hora, na editoria indicada pelo endereço: Palavra do Venerável quando segue o padrão `/post/palavra-do-venerável-DD-MM-AAAA`, Notícias nos demais casos.
 
 Configuração do sentido inverso:
 
@@ -67,3 +67,7 @@ Se a automação falhar ou ficar desligada, a conferência diária traz as maté
 ## Revisão de docs/legal
 
 Atualizado nesta mudança (inventário, Política, Termos e registro de versão): passa a existir envio de Notícias e Palavra do Venerável ao Wix, com lista branca de campos, sempre nos dois lugares. É novo compartilhamento com terceiro já conhecido da Loja, limitado a Notícias e Palavra do Venerável publicadas, que são sempre públicas nos dois lugares; recomenda-se novo aceite quando o sistema de aceite estiver ativo, por ser nova finalidade de compartilhamento.
+
+## Palavra do Venerável no Portal
+
+A Palavra tem página própria em `/palavra-do-veneravel`, destaque próprio na tela principal ao lado da Gestão vigente e acesso de publicação próprio em `/palavra-do-veneravel/publicar`, restrito ao Venerável Mestre da Gestão vigente, pelo cargo, ou à Administração. O formulário pede só tema, linha de apoio opcional, texto e foto opcional, com prévia, salvar rascunho e publicar; título, endereço, categoria, saudação, assinatura e formatação são automáticos, sempre no padrão de hoje. Ao publicar, a ação chama o mesmo sincronizador Portal → Wix: a Palavra aparece no Portal do Irmão e na página pública, sempre nos dois lugares. Só o rascunho aguarda.

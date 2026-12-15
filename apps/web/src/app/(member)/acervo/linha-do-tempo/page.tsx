@@ -7,6 +7,7 @@ import { requireSession } from '@/lib/auth/require-session';
 import { AcervoPageHeader } from '@/components/member/acervo-page-header';
 import { formatArchiveSummaryLabel } from '@/modules/archive/lib/format-archive-summary-label';
 import { loadEventArchiveSummary } from '@/modules/archive/lib/load-event-album';
+import { editorialHref } from '@/modules/content/lib/palavra-do-veneravel';
 
 interface TimelineEntry {
   date: Date;
@@ -152,7 +153,7 @@ export default async function ArchiveTimelinePage() {
                           {entry.relatedNews.map((news) => (
                             <Link
                               key={news.slug}
-                              href={`/noticias/${news.slug}`}
+                              href={editorialHref(news)}
                               className="group block"
                             >
                               <span className="font-display group-hover:text-accent text-sm font-semibold">

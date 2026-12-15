@@ -1,14 +1,14 @@
 import 'server-only';
 
-import type { AuthContext, News } from '@vl6/domain';
+import { PALAVRA_DO_VENERAVEL_CATEGORIA, type AuthContext, type News } from '@vl6/domain';
 import type { createServerContainer } from '@vl6/infra';
 import { importNewsFromUrl } from './import-news-from-url';
 import {
   isWixNewsItem,
+  isWixPalavraItem,
   normalizeWixPostUrl,
   parseWixBlogFeed,
   WIX_BLOG_FEED_URL,
-  type WixFeedItem,
 } from './wix-blog-feed';
 
 type ServerContainer = ReturnType<typeof createServerContainer>;
@@ -21,6 +21,7 @@ const SOURCE_URL_REGEX = /(?:Importado de|Fonte original:)\s*<a href="([^"]+)"/;
 export interface WixNewsSyncReport {
   feedItems: number;
   newsItems: number;
+  palavraItems: number;
   alreadyInPortal: number;
   imported: Array<{ newsId: string; titulo: string; url: string; publicado: boolean }>;
   errors: Array<{ url: string; titulo: string; message: string }>;
@@ -94,8 +95,9 @@ export interface SyncWixNewsOptions {
   /**
    * Link de uma matéria avisada pelo próprio Wix (automação "post
    * publicado"). É tratado antes do feed, porque o feed pode demorar alguns
-   * minutos para incluir a matéria recém-publicada. A categoria é filtrada
-   * na condição da automação do Wix.
+   * minutos para incluir a matéria recém-publicada. A editoria é resolvida
+   * pelo padrão do endereço: Palavra do Venerável entra na categoria
+   * própria, nunca misturada com Notícias.
    */
   postUrl?: string | null;
   /** ID do post avisado pelo Wix, para o anti-laço por `wixPostId`. */
@@ -115,11 +117,9 @@ function isVl6PostUrl(normalized: string): boolean {
 }
 
 /**
- * A Palavra do Venerável também sai no blog do site, em categoria própria, e
- * não entra como notícia. Quando o aviso do Wix chega antes de a matéria
- * aparecer no feed, a categoria ainda não é conhecida; nesse caso o endereço
- * padrão da Palavra (`/post/palavra-do-venerável-DD-MM-AAAA`) basta para
- * deixá-la de fora.
+ * Quando o aviso do Wix chega antes de a matéria aparecer no feed, a
+ * categoria ainda não é conhecida; o endereço padrão da Palavra
+ * (`/post/palavra-do-venerável-DD-MM-AAAA`, com ou sem acento) a identifica.
  */
 function looksLikePalavraDoVeneravel(normalized: string): boolean {
   const semAcento = normalized.normalize('NFD').replace(/\p{M}/gu, '');
@@ -131,8 +131,9 @@ function looksLikePalavraDoVeneravel(normalized: string): boolean {
  * sem cron próprio: é chamada pelo aviso da automação do Wix
  * (`/api/integrations/wix/blog-post-published`), pelo cron diário já
  * existente `reconcile-news-archive` (rede de segurança) e pelo botão
- * "Buscar agora". Lê o feed RSS público, separa a categoria "Notícias" e
- * importa, pela mesma rotina da importação manual, toda matéria cujo link
+ * "Buscar agora". Lê o feed RSS público, separa as categorias "Notícias" e
+ * "Palavra do Venerável" e importa cada uma na sua editoria, pela mesma
+ * rotina da importação manual, toda matéria cujo link
  * ainda não aparece como "Fonte original" de alguma notícia do Portal
  * (inclusive as excluídas, que não voltam) nem como `wixPostUrl` de matéria
  * que o próprio Portal publicou no Wix (anti-laço). Em seguida publica pela mesma
@@ -151,12 +152,17 @@ export async function syncWixNews(
   const report: WixNewsSyncReport = {
     feedItems: 0,
     newsItems: 0,
+    palavraItems: 0,
     alreadyInPortal: 0,
     imported: [],
     errors: [],
   };
 
-  async function importAndPublish(link: string, fallbackTitle: string): Promise<void> {
+  async function importAndPublish(
+    link: string,
+    fallbackTitle: string,
+    categoria: string,
+  ): Promise<void> {
     const normalized = normalizeWixPostUrl(link);
     if (!normalized || !isVl6PostUrl(normalized)) {
       report.errors.push({ url: link, titulo: fallbackTitle, message: 'Link inválido.' });
@@ -174,7 +180,7 @@ export async function syncWixNews(
       url = link;
     }
 
-    const result = await importNewsFromUrl(container, authContext, url);
+    const result = await importNewsFromUrl(container, authContext, url, { categoria });
     if (!result.ok || !result.newsId) {
       report.errors.push({
         url,
@@ -203,17 +209,23 @@ export async function syncWixNews(
 
   const feed = parseWixBlogFeed(await fetchFeed());
   const newsItems = feed.filter(isWixNewsItem);
+  const palavraItems = feed.filter(isWixPalavraItem);
   report.feedItems = feed.length;
   report.newsItems = newsItems.length;
+  report.palavraItems = palavraItems.length;
 
   // O aviso do Wix vem para toda matéria publicada no blog, de qualquer
   // categoria. Se o feed já a lista, vale a categoria do feed (o laço abaixo
-  // cuida dela quando for Notícias). Se ainda não lista, importa na hora,
-  // salvo quando o endereço é de Palavra do Venerável.
+  // cuida dela). Se ainda não lista, importa na hora, com a editoria
+  // resolvida pelo endereço: Palavra do Venerável na categoria própria.
   if (options.postUrl) {
     const postNormalized = normalizeWixPostUrl(options.postUrl);
     const inFeed = feed.some((item) => normalizeWixPostUrl(item.link) === postNormalized);
-    if (!inFeed && !(postNormalized && looksLikePalavraDoVeneravel(postNormalized))) {
+    if (!inFeed) {
+      const categoriaAvisada =
+        postNormalized && looksLikePalavraDoVeneravel(postNormalized)
+          ? PALAVRA_DO_VENERAVEL_CATEGORIA
+          : 'Notícias VL6';
       // O aviso chega segundos depois da publicação. Se a matéria nasceu no
       // Portal, o mapa `wixPostId`/`wixPostUrl` pode ainda estar sendo
       // gravado: espera um pouco e relê antes de importar, para não duplicar.
@@ -226,18 +238,20 @@ export async function syncWixNews(
       if (options.postId && known.has(`wix-post-id:${options.postId}`)) {
         report.alreadyInPortal += 1;
       } else {
-        await importAndPublish(options.postUrl, options.postUrl);
+        await importAndPublish(options.postUrl, options.postUrl, categoriaAvisada);
       }
     }
   }
 
   // Mais antigas primeiro, para a ordem de criação acompanhar a do site.
-  const ordered = [...newsItems].sort(
-    (a: WixFeedItem, b: WixFeedItem) =>
-      (a.publishedAt?.getTime() ?? 0) - (b.publishedAt?.getTime() ?? 0),
-  );
-  for (const item of ordered) {
-    await importAndPublish(item.link, item.title);
+  // Cada editoria entra na sua categoria: notícia em Notícias, Palavra na
+  // categoria própria, sem mistura em nenhuma tela do Portal.
+  const ordered = [
+    ...newsItems.map((item) => ({ item, categoria: 'Notícias VL6' })),
+    ...palavraItems.map((item) => ({ item, categoria: PALAVRA_DO_VENERAVEL_CATEGORIA })),
+  ].sort((a, b) => (a.item.publishedAt?.getTime() ?? 0) - (b.item.publishedAt?.getTime() ?? 0));
+  for (const { item, categoria } of ordered) {
+    await importAndPublish(item.link, item.title, categoria);
   }
 
   return report;

@@ -162,6 +162,7 @@ export * from './modules/content/repositories/inspirational-quote.repository';
 export * from './modules/content/use-cases/create-news.use-case';
 export * from './modules/content/use-cases/update-news.use-case';
 export * from './modules/content/use-cases/publish-news.use-case';
+export * from './modules/content/use-cases/publish-palavra-do-veneravel.use-case';
 export * from './modules/content/use-cases/list-published-news.use-case';
 export * from './modules/content/use-cases/list-all-news.use-case';
 export * from './modules/content/use-cases/create-announcement.use-case';
