@@ -9,7 +9,7 @@ import type { AppShellNavSection, AppShellSubItem } from './app-shell';
 
 /**
  * Menu do painel: cinco entradas fixas (Publicar, Irmãos, Acervo, Portal, Sistema)
- * mais o botão "Nova publicação". A navegação não concede permissões: cada destino
+ * mais o botão "Publicar agora" (assistente guiado; "Nova publicação" continua acessível). A navegação não concede permissões: cada destino
  * mantém seu gate no servidor, e o menu só esconde o que o perfil não pode usar.
  */
 export function buildAdminNavSections(ctx: AuthContext, role: Role | null): AppShellNavSection[] {
@@ -96,11 +96,11 @@ export function buildAdminNavSections(ctx: AuthContext, role: Role | null): AppS
     sections.push({
       items: [
         {
-          href: '/admin/publicar',
+          href: '/admin/publicar/agora',
           content: (
             <span className="bg-accent text-primary-dark -mx-1 flex min-h-11 flex-1 items-center gap-3 rounded-xl px-3 py-2 font-semibold shadow-sm">
               <Plus size={18} strokeWidth={2} />
-              <span className="flex-1">Nova publicação</span>
+              <span className="flex-1">Publicar agora</span>
             </span>
           ),
         },
