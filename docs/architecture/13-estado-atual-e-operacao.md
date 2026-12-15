@@ -28,7 +28,7 @@ Server Components + Server Actions + Route Handlers (/api/*)
 
 - Modelo multi-tenant: documentos com `tenantId`, resolução pelo contexto da requisição, regras de permissão nos casos de uso/rotas e regras Firestore. **Não presumir** que uma tela autenticada autoriza leitura de qualquer coleção.
 - Site institucional público `www.vl6.com.br`: origem externa em Wix, não deve ser confundido com o Portal autenticado `portal.vl6.com.br`.
-- A aplicação usa Vercel para o Next.js, suas funções e tarefas agendadas; `apps/web/vercel.json` configura seis rotas de cron. A ausência de Firebase Cloud Functions **não implica** que o projeto Firebase esteja no plano Spark: a instância operacional de `portalvl6` foi identificada no plano Blaze em 28/09/2026.
+- A aplicação usa Vercel para o Next.js, suas funções e tarefas agendadas; `apps/web/vercel.json` configura sete rotas de cron. A sincronização das notícias do site VL6 não tem cron próprio, ver `25-sincronizacao-noticias-wix.md`. A ausência de Firebase Cloud Functions **não implica** que o projeto Firebase esteja no plano Spark: a instância operacional de `portalvl6` foi identificada no plano Blaze em 28/09/2026.
 - Credenciais administrativas: servidor via Firebase Admin SDK (`packages/infra/src/firebase/admin-app.ts`); nunca enviar `FIREBASE_PRIVATE_KEY`, `FIREBASE_PRIVATE_KEY_BASE64` ou arquivos de conta de serviço ao Git, à documentação ou ao cliente.
 
 ## 13.2 Componentes em funcionamento de código

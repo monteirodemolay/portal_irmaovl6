@@ -1,0 +1,141 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('server-only', () => ({}));
+const mocks = vi.hoisted(() => ({ importNews: vi.fn(), publish: vi.fn() }));
+vi.mock('./import-news-from-url', () => ({ importNewsFromUrl: mocks.importNews }));
+vi.mock('./scrape-news-metadata', () => ({ scrapeNewsMetadata: vi.fn() }));
+
+import { syncWixNews } from './sync-wix-news';
+
+const FEED = `<rss><channel>
+<item><title>Notícia nova</title><link>https://www.vl6.com.br/post/noticia-nova-%C3%A7</link>
+<category>Notícias</category><pubDate>Tue, 15 Dec 2026 11:00:00 GMT</pubDate></item>
+<item><title>Notícia já importada</title><link>https://www.vl6.com.br/post/ja-importada-%C3%A7</link>
+<category>Notícias</category><pubDate>Mon, 14 Dec 2026 11:00:00 GMT</pubDate></item>
+<item><title>Notícia excluída no Portal</title><link>https://www.vl6.com.br/post/excluida</link>
+<category>Notícias</category><pubDate>Sun, 13 Dec 2026 11:00:00 GMT</pubDate></item>
+<item><title>Palavra do Venerável - 14/12/2026</title><link>https://www.vl6.com.br/post/palavra</link>
+<category>Palavra do Venerável</category></item>
+</channel></rss>`;
+
+function newsWithSource(url: string) {
+  return {
+    conteudoHtml: `<p>texto</p>\n<p><em>Fonte original: <a href="${url}" target="_blank">${url}</a>.</em></p>`,
+  };
+}
+
+const container = {
+  useCases: { publishNews: { execute: mocks.publish } },
+  repositories: {
+    news: {
+      listAll: vi.fn(async () => ({
+        items: [
+          newsWithSource('https://www.vl6.com.br/post/ja-importada-ç'),
+          { conteudoHtml: '<p>manual</p>' },
+        ],
+        nextCursor: null,
+      })),
+      listConcluded: vi.fn(async () => ({
+        items: [newsWithSource('https://www.vl6.com.br/post/excluida')],
+        nextCursor: null,
+      })),
+    },
+  },
+} as never;
+
+const authContext = {
+  uid: 'system:test',
+  tenantId: 't1',
+  roleId: 'system',
+  permissions: [],
+} as never;
+
+describe('syncWixNews', () => {
+  beforeEach(() => {
+    mocks.importNews.mockReset();
+    mocks.publish.mockReset();
+    mocks.publish.mockResolvedValue({ ok: true, value: {} });
+    mocks.importNews.mockResolvedValue({
+      ok: true,
+      url: 'x',
+      titulo: 'Notícia nova',
+      newsId: 'n1',
+      error: null,
+    });
+  });
+
+  it('importa só as notícias do site que ainda não existem no Portal, nem como excluídas', async () => {
+    const report = await syncWixNews(container, authContext, { fetchFeed: async () => FEED });
+
+    expect(mocks.importNews).toHaveBeenCalledTimes(1);
+    expect(mocks.importNews).toHaveBeenCalledWith(
+      container,
+      authContext,
+      'https://www.vl6.com.br/post/noticia-nova-ç',
+    );
+    expect(report).toEqual({
+      feedItems: 4,
+      newsItems: 3,
+      alreadyInPortal: 2,
+      imported: [
+        {
+          newsId: 'n1',
+          titulo: 'Notícia nova',
+          url: 'https://www.vl6.com.br/post/noticia-nova-ç',
+          publicado: true,
+        },
+      ],
+      errors: [],
+    });
+  });
+
+  it('publica a notícia importada pela regra do botão Publicar', async () => {
+    await syncWixNews(container, authContext, { fetchFeed: async () => FEED });
+    expect(mocks.publish).toHaveBeenCalledWith(authContext, 'n1', true);
+  });
+
+  it('mantém como rascunho e registra o erro quando a publicação falha', async () => {
+    mocks.publish.mockResolvedValueOnce({ ok: false, error: { message: 'Sem permissão' } });
+    const report = await syncWixNews(container, authContext, { fetchFeed: async () => FEED });
+    expect(report.imported[0]!.publicado).toBe(false);
+    expect(report.errors[0]!.message).toContain('não foi publicada');
+  });
+
+  it('importa primeiro a matéria avisada pelo Wix, sem contá-la de novo pelo feed', async () => {
+    const report = await syncWixNews(container, authContext, {
+      fetchFeed: async () => FEED,
+      postUrl: 'https://www.vl6.com.br/post/noticia-nova-%C3%A7',
+    });
+    expect(mocks.importNews).toHaveBeenCalledTimes(1);
+    expect(report.imported).toHaveLength(1);
+    expect(report.alreadyInPortal).toBe(2);
+  });
+
+  it('recusa link avisado que não é matéria do vl6.com.br', async () => {
+    const report = await syncWixNews(container, authContext, {
+      fetchFeed: async () => FEED,
+      postUrl: 'https://exemplo.com/post/x',
+    });
+    expect(report.errors[0]!.message).toBe('Link inválido.');
+    expect(mocks.importNews).toHaveBeenCalledTimes(1);
+  });
+
+  it('registra a falha de importação sem interromper as demais', async () => {
+    mocks.importNews.mockResolvedValueOnce({
+      ok: false,
+      url: 'x',
+      titulo: null,
+      newsId: null,
+      error: 'Página indisponível',
+    });
+    const report = await syncWixNews(container, authContext, { fetchFeed: async () => FEED });
+    expect(report.imported).toEqual([]);
+    expect(report.errors).toEqual([
+      {
+        url: 'https://www.vl6.com.br/post/noticia-nova-ç',
+        titulo: 'Notícia nova',
+        message: 'Página indisponível',
+      },
+    ]);
+  });
+});

@@ -35,7 +35,11 @@ function escapeHtml(value: string): string {
 }
 
 function normalizeWhitespace(value: string): string {
-  return value.replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  return value
+    .replace(/\r/g, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 function textToHtml(value: string): string {
@@ -78,9 +82,7 @@ function findArticleJsonLd(html: string): Record<string, unknown> | null {
         if (
           types.some(
             (candidate) =>
-              candidate === 'Article' ||
-              candidate === 'NewsArticle' ||
-              candidate === 'BlogPosting',
+              candidate === 'Article' || candidate === 'NewsArticle' || candidate === 'BlogPosting',
           )
         ) {
           return record;
@@ -97,7 +99,10 @@ function findArticleJsonLd(html: string): Record<string, unknown> | null {
   return null;
 }
 
-function extractJsonLdImage(article: Record<string, unknown> | null, baseUrl: string): string | null {
+function extractJsonLdImage(
+  article: Record<string, unknown> | null,
+  baseUrl: string,
+): string | null {
   if (!article) return null;
   const value = article.image;
   const candidates = Array.isArray(value) ? value : [value];
@@ -128,10 +133,7 @@ function extractArticleBodyHtml(
     return /<\/?[a-z][\s\S]*>/i.test(body) ? body : textToHtml(body);
   }
 
-  const candidates = [
-    /<article\b[^>]*>([\s\S]*?)<\/article>/i,
-    /<main\b[^>]*>([\s\S]*?)<\/main>/i,
-  ];
+  const candidates = [/<article\b[^>]*>([\s\S]*?)<\/article>/i, /<main\b[^>]*>([\s\S]*?)<\/main>/i];
 
   for (const regex of candidates) {
     const match = html.match(regex);
@@ -150,7 +152,10 @@ function sanitizeImportedHtml(source: string, baseUrl: string): string {
       /<(script|style|noscript|svg|canvas|iframe|form|button|input|select|textarea|nav|header|footer|aside)\b[\s\S]*?<\/\1>/gi,
       '',
     )
-    .replace(/<(script|style|noscript|svg|canvas|iframe|form|button|input|select|textarea)\b[^>]*\/?\s*>/gi, '');
+    .replace(
+      /<(script|style|noscript|svg|canvas|iframe|form|button|input|select|textarea)\b[^>]*\/?\s*>/gi,
+      '',
+    );
 
   html = html.replace(
     /<img\b([^>]*?)\bsrc\s*=\s*(["'])(.*?)\2([^>]*)>/gi,
@@ -244,6 +249,24 @@ function isLikelyNonEditorialImage(url: string, attributes: string): boolean {
   return /\.(svg|gif)(\?|$)/i.test(url);
 }
 
+const IMAGE_HOST_SUFFIXES = ['wixstatic.com', 'vl6.com.br'];
+
+/** Fotos das matérias do Wix vêm de static.wixstatic.com; o resto é descartado. */
+function isAllowedImageHost(value: string): boolean {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    if (url.protocol !== 'https:') return false;
+    if (!IMAGE_HOST_SUFFIXES.some((suffix) => host === suffix || host.endsWith(`.${suffix}`))) {
+      return false;
+    }
+    // Página de post não é foto (ex.: pedaço de srcset resolvido contra /post/...).
+    return !(host.endsWith('vl6.com.br') && url.pathname.startsWith('/post/'));
+  } catch {
+    return false;
+  }
+}
+
 function canonicalWixImageUrl(value: string): string {
   try {
     const url = new URL(value);
@@ -274,14 +297,23 @@ function imageIdentity(value: string): string {
   }
 }
 
-function extractSrcsetCandidates(attributes: string): string[] {
-  const raw =
-    attributes.match(/\b(?:srcset|data-srcset)\s*=\s*(["'])(.*?)\1/i)?.[2] ?? '';
-  if (!raw) return [];
+/**
+ * Lê os candidatos de um `srcset`. O Wix usa vírgulas dentro da própria URL
+ * (`/v1/fill/w_147,h_98,al_c,q_80,enc_auto/foto.jpg 1x`), então separar só
+ * por vírgula gerava pedaços como `enc_auto/foto.jpg`, que viravam links
+ * quebrados relativos à página do post. A separação usa o descritor de
+ * largura ou densidade (`147w`, `2x`) que fecha cada candidato; sem
+ * descritores, separa por vírgula seguida de espaço.
+ */
+export function extractSrcsetCandidates(attributes: string): string[] {
+  const raw = attributes.match(/\b(?:srcset|data-srcset)\s*=\s*(["'])(.*?)\1/i)?.[2] ?? '';
+  if (!raw.trim()) return [];
 
-  return raw
-    .split(',')
-    .map((entry) => entry.trim().split(/\s+/)[0])
+  const descriptor = /\s+\d+(?:\.\d+)?[wx]\s*(?:,|$)\s*/i;
+  const parts = descriptor.test(raw) ? raw.split(descriptor) : raw.split(/,\s+/);
+
+  return parts
+    .map((entry) => entry.trim().split(/\s+/)[0] ?? '')
     .filter((value): value is string => Boolean(value));
 }
 
@@ -298,6 +330,7 @@ function extractAllImages(html: string, baseUrl: string): string[] {
     for (const source of candidates) {
       const normalized = absoluteUrl(source, baseUrl);
       if (!normalized || isLikelyNonEditorialImage(normalized, attributes)) continue;
+      if (!isAllowedImageHost(normalized)) continue;
       if (!(/\.(jpe?g|png|webp)(\?|$)/i.test(normalized) || normalized.includes('wixstatic.com'))) {
         continue;
       }
@@ -327,6 +360,70 @@ function appendImageGallery(contentHtml: string, images: string[]): string {
     .join('\n');
 
   return contentHtml + '\n<div data-news-gallery="true">\n' + gallery + '\n</div>';
+}
+
+const IMAGE_CHECK_TIMEOUT_MS = 8_000;
+const IMAGE_CHECK_CONCURRENCY = 6;
+const MIN_IMAGE_BYTES = 2_048;
+
+/**
+ * Confere se o link responde de fato com uma foto: status 200, tipo
+ * `image/jpeg|png|webp|avif` e tamanho mínimo quando informado. Evita que a
+ * importação grave fotos em branco ou quebradas. Só consulta hosts de
+ * imagem permitidos, o que mantém a proteção contra SSRF.
+ */
+async function isReachablePhoto(url: string): Promise<boolean> {
+  if (!isAllowedImageHost(url)) return false;
+  const request = async (method: 'HEAD' | 'GET') => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), IMAGE_CHECK_TIMEOUT_MS);
+    try {
+      return await fetch(url, {
+        method,
+        signal: controller.signal,
+        redirect: 'follow',
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; PortalVL6/2.0; +https://portal.vl6.com.br)',
+          Accept: 'image/avif,image/webp,image/jpeg,image/png,image/*;q=0.8',
+          ...(method === 'GET' ? { Range: 'bytes=0-4095' } : {}),
+        },
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
+  };
+
+  try {
+    let response = await request('HEAD');
+    if (response.status === 405 || response.status === 403) response = await request('GET');
+    if (!response.ok) return false;
+    const type = (response.headers.get('content-type') ?? '').toLowerCase();
+    if (!/^image\/(jpe?g|png|webp|avif)\b/.test(type)) return false;
+    const length = Number(response.headers.get('content-length') ?? 0);
+    if (response.status === 200 && length > 0 && length < MIN_IMAGE_BYTES) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Mantém, na ordem original, só os links que respondem como foto. */
+export async function filterReachablePhotos(
+  urls: string[],
+  check: (url: string) => Promise<boolean> = isReachablePhoto,
+): Promise<string[]> {
+  const results = new Array<boolean>(urls.length).fill(false);
+  let next = 0;
+  async function worker() {
+    while (next < urls.length) {
+      const index = next++;
+      results[index] = await check(urls[index]!);
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(IMAGE_CHECK_CONCURRENCY, urls.length) }, () => worker()),
+  );
+  return urls.filter((_, index) => results[index]);
 }
 
 async function fetchWithTimeout(url: string): Promise<Response> {
@@ -414,10 +511,7 @@ export async function scrapeNewsMetadata(pageUrl: string): Promise<ScrapeNewsMet
     return { ok: false, error: 'Link inválido.' };
   }
 
-  if (
-    parsedUrl.protocol !== 'https:' ||
-    !ALLOWED_HOSTS.has(parsedUrl.hostname.toLowerCase())
-  ) {
+  if (parsedUrl.protocol !== 'https:' || !ALLOWED_HOSTS.has(parsedUrl.hostname.toLowerCase())) {
     return { ok: false, error: 'Informe um link de notícia do site vl6.com.br.' };
   }
 
@@ -454,25 +548,31 @@ export async function scrapeNewsMetadata(pageUrl: string): Promise<ScrapeNewsMet
   }
 
   const description =
-    (typeof article?.description === 'string'
-      ? decodeHtmlEntities(article.description)
-      : null) ?? meta.description;
+    (typeof article?.description === 'string' ? decodeHtmlEntities(article.description) : null) ??
+    meta.description;
 
   const publishedRaw =
-    (typeof article?.datePublished === 'string' ? article.datePublished : null) ??
-    meta.publishedAt;
+    (typeof article?.datePublished === 'string' ? article.datePublished : null) ?? meta.publishedAt;
   const publishedAt = publishedRaw ? new Date(publishedRaw) : null;
 
   const articleBody = extractArticleBodyHtml(html, article);
   const imageSource =
     articleBody && /<img\b/i.test(articleBody) ? articleBody : extractMainHtml(html);
-  const images = extractAllImages(imageSource, parsedUrl.toString());
-  const media = extractLinkedMedia(imageSource, parsedUrl.toString());
-  const cover =
-    extractJsonLdImage(article, parsedUrl.toString()) ??
-    (meta.image ? absoluteUrl(meta.image, parsedUrl.toString()) : null) ??
-    images[0] ??
-    null;
+  const candidateImages = extractAllImages(imageSource, parsedUrl.toString());
+  const candidateCovers = [
+    extractJsonLdImage(article, parsedUrl.toString()),
+    meta.image ? absoluteUrl(meta.image, parsedUrl.toString()) : null,
+  ].filter((value): value is string => Boolean(value));
+
+  // Valida cada foto antes de gravar: o que não responde como imagem fica de fora.
+  const checked = new Set(
+    await filterReachablePhotos([...new Set([...candidateCovers, ...candidateImages])]),
+  );
+  const images = candidateImages.filter((url) => checked.has(url));
+  const media = extractLinkedMedia(imageSource, parsedUrl.toString()).filter(
+    (item) => item.kind !== 'image' || checked.has(item.url),
+  );
+  const cover = candidateCovers.find((url) => checked.has(url)) ?? images[0] ?? null;
 
   let contentHtml = articleBody
     ? sanitizeImportedHtml(articleBody, parsedUrl.toString())
