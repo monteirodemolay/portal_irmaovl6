@@ -31,7 +31,7 @@ export function NewsHighlights({ news }: { news: News[] }) {
     .slice(0, 2);
 
   return (
-    <Card className="flex flex-col gap-4 p-5 shadow-none">
+    <Card className="flex flex-col gap-5 p-5 shadow-sm sm:p-6">
       <DashboardSectionHeading
         icon={Newspaper}
         title="Acontece na Verdadeira Luz"
@@ -42,20 +42,20 @@ export function NewsHighlights({ news }: { news: News[] }) {
         {main && (
           <Link
             href={`/noticias/${main.slug}`}
-            className="group grid grid-cols-[130px_minmax(0,1fr)] items-start gap-3.5 sm:grid-cols-[150px_minmax(0,1fr)]"
+            className="group grid grid-cols-1 items-start gap-4 sm:grid-cols-[220px_minmax(0,1fr)]"
           >
             {main.imagemCapaUrl ? (
               <img
                 src={main.imagemCapaUrl}
                 alt=""
-                className="h-28 w-full rounded-lg object-cover"
+                className="h-40 w-full rounded-3xl object-cover sm:h-48"
               />
             ) : (
-              <div className="from-primary to-primary-dark h-28 w-full rounded-lg bg-gradient-to-br" />
+              <div className="from-primary to-primary-dark h-40 w-full rounded-3xl bg-gradient-to-br sm:h-48" />
             )}
             <div className="min-w-0">
               <p className="text-muted text-xs">{formatNewsDate(main.dataPublicacao)}</p>
-              <p className="font-display mt-1 line-clamp-3 text-lg font-semibold leading-tight group-hover:underline">
+              <p className="font-display mt-1 line-clamp-3 text-2xl font-semibold leading-tight group-hover:underline">
                 {main.titulo}
               </p>
               {main.subtitulo && (
