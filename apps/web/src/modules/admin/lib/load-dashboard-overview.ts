@@ -672,8 +672,8 @@ export async function loadDashboardOverview(
   addTask(
     can('member:read'),
     unclaimed,
-    'Orientar a reivindicação de cadastro',
-    'Ativos sem userId. O destino mostra todos os ativos; confira quais não têm vínculo.',
+    'Cadastros aguardando vínculo',
+    'Irmãos ativos que ainda não vincularam o acesso ao Portal. Oriente a reivindicação do cadastro para liberar a entrada.',
     '/admin/pessoas/irmaos?situacao=ativo',
     'Dica',
   );
