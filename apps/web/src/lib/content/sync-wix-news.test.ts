@@ -16,6 +16,8 @@ const FEED = `<rss><channel>
 <category>Notícias</category><pubDate>Sun, 13 Dec 2026 11:00:00 GMT</pubDate></item>
 <item><title>Palavra do Venerável - 14/12/2026</title><link>https://www.vl6.com.br/post/palavra</link>
 <category>Palavra do Venerável</category></item>
+<item><title>Nasceu no Portal</title><link>https://www.vl6.com.br/post/nasceu-no-portal</link>
+<category>Notícias</category><pubDate>Wed, 16 Dec 2026 11:00:00 GMT</pubDate></item>
 </channel></rss>`;
 
 function newsWithSource(url: string) {
@@ -32,6 +34,11 @@ const container = {
         items: [
           newsWithSource('https://www.vl6.com.br/post/ja-importada-ç'),
           { conteudoHtml: '<p>manual</p>' },
+          {
+            conteudoHtml: '<p>nasceu no Portal e saiu no Wix</p>',
+            wixPostId: 'post-123',
+            wixPostUrl: 'https://www.vl6.com.br/post/nasceu-no-portal',
+          },
         ],
         nextCursor: null,
       })),
@@ -74,9 +81,9 @@ describe('syncWixNews', () => {
       'https://www.vl6.com.br/post/noticia-nova-ç',
     );
     expect(report).toEqual({
-      feedItems: 4,
-      newsItems: 3,
-      alreadyInPortal: 2,
+      feedItems: 5,
+      newsItems: 4,
+      alreadyInPortal: 3,
       imported: [
         {
           newsId: 'n1',
@@ -108,7 +115,7 @@ describe('syncWixNews', () => {
     });
     expect(mocks.importNews).toHaveBeenCalledTimes(1);
     expect(report.imported).toHaveLength(1);
-    expect(report.alreadyInPortal).toBe(2);
+    expect(report.alreadyInPortal).toBe(3);
   });
 
   it('recusa link avisado que não é matéria do vl6.com.br', async () => {

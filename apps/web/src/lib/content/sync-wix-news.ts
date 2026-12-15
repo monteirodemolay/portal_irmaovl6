@@ -73,9 +73,17 @@ async function loadKnownSourceUrls(
   const known = new Set<string>();
   for (const news of [...active, ...concluded]) {
     const match = news.conteudoHtml?.match(SOURCE_URL_REGEX);
-    if (!match?.[1]) continue;
-    const normalized = normalizeWixPostUrl(match[1].replace(/&amp;/g, '&'));
-    if (normalized) known.add(normalized);
+    if (match?.[1]) {
+      const normalized = normalizeWixPostUrl(match[1].replace(/&amp;/g, '&'));
+      if (normalized) known.add(normalized);
+    }
+    // Anti-laço Portal → Wix → Portal: matéria que nasceu no Portal e foi
+    // publicada no Wix pelo sincronizador nunca volta como notícia nova.
+    if (news.wixPostUrl) {
+      const normalized = normalizeWixPostUrl(news.wixPostUrl);
+      if (normalized) known.add(normalized);
+    }
+    if (news.wixPostId) known.add(`wix-post-id:${news.wixPostId}`);
   }
   return known;
 }
@@ -104,7 +112,8 @@ function isVl6PostUrl(normalized: string): boolean {
  * "Buscar agora". Lê o feed RSS público, separa a categoria "Notícias" e
  * importa, pela mesma rotina da importação manual, toda matéria cujo link
  * ainda não aparece como "Fonte original" de alguma notícia do Portal
- * (inclusive as excluídas, que não voltam). Em seguida publica pela mesma
+ * (inclusive as excluídas, que não voltam) nem como `wixPostUrl` de matéria
+ * que o próprio Portal publicou no Wix (anti-laço). Em seguida publica pela mesma
  * regra do botão Publicar (`PublishNewsUseCase`), decisão do Administrador
  * em 15/12/2026: o que sai no site sai também no Portal, sem revisão. Se a
  * publicação falhar, a matéria fica como rascunho e o erro entra no
