@@ -10,7 +10,7 @@ export const metadata = { title: 'Nova publicação · Administração VL6' };
 
 function TypeCard({ type, primary }: { type: PublishType; primary: boolean }) {
   return (
-    <li className="border-border bg-surface flex flex-col gap-3 rounded-2xl border p-5 shadow-sm">
+    <li className="border-border bg-surface hover:border-accent/60 flex flex-col gap-3 rounded-2xl border p-5 shadow-sm transition-colors">
       <h3 className="font-display text-lg font-semibold">{type.title}</h3>
       <p className="text-sm leading-6">{type.what}</p>
       <dl className="text-muted space-y-1.5 text-xs leading-5">
@@ -58,9 +58,32 @@ export default async function NewPublicationPage() {
         title="Nova publicação"
         description="Escolha o que você quer publicar. Cada cartão mostra onde os Irmãos vão ver e o que falta para valer."
       />
+      <ol className="border-border bg-surface grid gap-3 rounded-2xl border p-4 text-sm shadow-sm sm:grid-cols-3 sm:p-5">
+        <li>
+          <span className="vl6-eyebrow">Passo 1</span>
+          <p className="mt-1 font-semibold">Escolha o que publicar</p>
+          <p className="text-muted mt-0.5">Sessão, aviso, notícia, fotos ou documento.</p>
+        </li>
+        <li>
+          <span className="vl6-eyebrow">Passo 2</span>
+          <p className="mt-1 font-semibold">Preencha uma vez</p>
+          <p className="text-muted mt-0.5">
+            O acontecimento é o centro: aviso, notícia e fotos se ligam a ele, sem cadastrar
+            duas vezes.
+          </p>
+        </li>
+        <li>
+          <span className="vl6-eyebrow">Passo 3</span>
+          <p className="mt-1 font-semibold">Publique e confira</p>
+          <p className="text-muted mt-0.5">
+            Cada cartão diz onde os Irmãos vão ver e o que faz valer. Depois, acompanhe em
+            Publicações.
+          </p>
+        </li>
+      </ol>
       <section aria-labelledby="tipos-principais" className="space-y-3">
-        <h2 id="tipos-principais" className="sr-only">
-          Tipos de publicação
+        <h2 id="tipos-principais" className="font-display text-xl font-semibold leading-snug">
+          O que você quer publicar?
         </h2>
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {primary.map((type) => (
@@ -80,8 +103,8 @@ export default async function NewPublicationPage() {
           </ul>
         </section>
       )}
-      <p className="text-muted text-xs">
-        Para ver, editar ou publicar o que já existe, use{' '}
+      <p className="text-muted text-sm">
+        Já publicou e quer ver, editar ou encerrar? Use{' '}
         <Link href="/admin/publicacoes" className="text-primary font-semibold underline">
           Publicações
         </Link>

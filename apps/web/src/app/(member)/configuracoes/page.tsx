@@ -1,3 +1,7 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { title: 'Configurações · Portal do Irmão VL6' };
+
 import Link from 'next/link';
 import { hasPermission, resolveHeroPhoto } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
@@ -45,7 +49,7 @@ function SectionCard({
           {icon}
         </span>
         <div>
-          <h2 className="font-display text-lg font-semibold">{title}</h2>
+          <h2 className="font-display text-lg font-semibold leading-snug">{title}</h2>
           <p className="text-muted text-xs leading-5">{description}</p>
         </div>
       </header>

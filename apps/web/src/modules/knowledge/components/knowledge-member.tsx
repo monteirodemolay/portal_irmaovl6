@@ -108,8 +108,8 @@ function CourseCards({ courses, progress }: { courses: Course[]; progress: Knowl
     </div>
   ) : (
     <Empty
-      title="Nenhuma formação disponível"
-      description="As instruções publicadas para seu grau aparecerão aqui."
+      title="Nenhuma formação disponível para o seu grau no momento"
+      description="As instruções publicadas para o seu grau aparecerão aqui. Se você esperava algum material, fale com quem organiza a formação na Loja."
     />
   );
 }

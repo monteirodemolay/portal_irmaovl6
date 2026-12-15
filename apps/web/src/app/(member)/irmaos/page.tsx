@@ -1,3 +1,7 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { title: 'Irmãos · Portal do Irmão VL6' };
+
 import {
   hasPermission,
   type BusinessDirectoryEntryDTO,
