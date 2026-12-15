@@ -58,7 +58,7 @@ export function PageHero({
       {showPhoto && (
         <>
           <img
-            src={photoUrl}
+            src={photoUrl ?? undefined}
             alt=""
             className="absolute inset-0 -z-20 h-full w-full object-cover"
             style={{ objectPosition: `center ${photoPosicao ?? 50}%` }}
