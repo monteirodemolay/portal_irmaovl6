@@ -1,3 +1,7 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { title: 'Acervo VL6 · Portal do Irmão VL6' };
+
 import { LiveSearchForm } from '@/components/search/live-search-form';
 import Link from '@/components/layout/context-link';
 import { hasPermission, resolveHeroPhoto } from '@vl6/domain';
