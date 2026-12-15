@@ -7,6 +7,8 @@ import { requireSession } from '@/lib/auth/require-session';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import { isPalavraDoVeneravel } from '@/modules/content/lib/palavra-do-veneravel';
 import { resolvePalavraDoVeneravelAccess } from '@/modules/content/lib/palavra-do-veneravel-access';
+import { DeleteButton } from '@/components/admin/delete-button';
+import { deletePalavraDoVeneravelAction } from '@/modules/content/actions/palavra-do-veneravel-actions';
 
 export const metadata: Metadata = { title: 'Palavra do Venerável · Portal do Irmão VL6' };
 
@@ -49,7 +51,7 @@ export default async function PalavraDoVeneravelDetailPage({
     .slice(0, 8);
 
   return (
-    <article className="mx-auto w-full max-w-5xl">
+    <article className="mx-auto w-full min-w-0 max-w-5xl [&>*]:min-w-0">
       <Link
         href="/palavra-do-veneravel"
         className="text-primary text-sm font-semibold hover:underline"
@@ -86,6 +88,24 @@ export default async function PalavraDoVeneravelDetailPage({
         dangerouslySetInnerHTML={{ __html: palavra.conteudoHtml }}
       />
 
+      {access.podePublicar && (
+        <Card className="mx-auto mt-10 w-full min-w-0 max-w-3xl border-red-200 p-4 shadow-sm sm:p-6">
+          <h2 className="font-display text-xl font-semibold">Palavra errada?</h2>
+          <p className="text-muted mt-1 break-words text-sm leading-6">
+            Excluir apaga esta Palavra do Portal do Irmão e do site público
+            (vl6.com.br), nos dois lugares. A tela pede confirmação antes.
+          </p>
+          <DeleteButton
+            action={deletePalavraDoVeneravelAction.bind(null, palavra.id)}
+            confirmMessage={`Excluir "${palavra.titulo}" do Portal do Irmão e do site público (vl6.com.br)?`}
+            label="Excluir esta Palavra dos dois lugares"
+            variant="destructive"
+            redirectTo="/palavra-do-veneravel"
+            className="mt-4 min-h-12 w-full whitespace-normal break-words px-4 text-base sm:w-auto"
+          />
+        </Card>
+      )}
+
       {anteriores.length > 0 && (
         <Card className="mx-auto mt-10 max-w-3xl p-5 shadow-sm sm:p-6">
           <h2 className="font-display text-2xl font-semibold">Palavras anteriores</h2>
@@ -96,7 +116,7 @@ export default async function PalavraDoVeneravelDetailPage({
                   href={`/palavra-do-veneravel/${item.slug}`}
                   className="group flex items-center justify-between gap-4 py-3"
                 >
-                  <span className="font-semibold group-hover:underline">{item.titulo}</span>
+                  <span className="min-w-0 break-words font-semibold [overflow-wrap:anywhere] group-hover:underline">{item.titulo}</span>
                   <span className="text-muted shrink-0 text-sm">
                     {formatDate(item.dataPublicacao)}
                   </span>

@@ -174,6 +174,24 @@ describe('PublishPalavraDoVeneravelUseCase', () => {
     expect(result.value.dataPublicacao).toBeNull();
   });
 
+  it('agenda para o dia certo sem publicar antes e sem evento', async () => {
+    const { useCase } = await buildUseCase();
+    const result = await useCase.execute(veneravelCtx, {
+      ...input,
+      publicar: false,
+      agendadoPara: new Date('2026-12-21T03:00:00Z'),
+      assinanteMemberId: 'member-veneravel',
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.publicado).toBe(false);
+    expect(result.value.status).toBe('draft');
+    expect(result.value.dataPublicacao).toBeNull();
+    expect(result.value.publicarEm?.toISOString()).toBe('2026-12-21T03:00:00.000Z');
+    expect(result.value.eventId).toBeNull();
+    expect(result.value.palavraAssinanteMemberId).toBe('member-veneravel');
+  });
+
   it('não edita registro de outra editoria por este caminho', async () => {
     const { useCase, newsRepository } = await buildUseCase();
     const created = await useCase.execute(veneravelCtx, input);

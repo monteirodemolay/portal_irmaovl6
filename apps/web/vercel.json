@@ -1,6 +1,10 @@
 {
   "crons": [
     {
+      "path": "/api/cron/publish-scheduled-palavras",
+      "schedule": "0 3 * * *"
+    },
+    {
       "path": "/api/cron/birthday-reminder",
       "schedule": "0 9 * * *"
     },

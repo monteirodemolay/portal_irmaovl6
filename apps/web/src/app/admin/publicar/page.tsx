@@ -58,7 +58,7 @@ export default async function NewPublicationPage() {
         title="Nova publicação"
         description="Escolha o que você quer publicar. Cada cartão mostra onde os Irmãos vão ver e o que falta para valer."
       />
-      <ol className="border-border bg-surface grid gap-3 rounded-2xl border p-4 text-sm shadow-sm sm:grid-cols-3 sm:p-5">
+      <ol className="border-border bg-surface grid grid-cols-1 gap-3 rounded-2xl border p-4 text-sm shadow-sm sm:grid-cols-3 sm:p-5">
         <li>
           <span className="vl6-eyebrow">Passo 1</span>
           <p className="mt-1 font-semibold">Escolha o que publicar</p>
@@ -85,7 +85,7 @@ export default async function NewPublicationPage() {
         <h2 id="tipos-principais" className="font-display text-xl font-semibold leading-snug">
           O que você quer publicar?
         </h2>
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
           {primary.map((type) => (
             <TypeCard key={type.key} type={type} primary />
           ))}
@@ -96,7 +96,7 @@ export default async function NewPublicationPage() {
           <h2 id="outros-conteudos" className="font-display text-lg font-semibold">
             Outros conteúdos
           </h2>
-          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
             {others.map((type) => (
               <TypeCard key={type.key} type={type} primary={false} />
             ))}

@@ -94,6 +94,9 @@ export async function importNewsFromUrlAction(url: string): Promise<ImportNewsRe
 export interface SyncWixNewsActionResult {
   ok: boolean;
   newsItems: number;
+  palavraItems: number;
+  palavraAlreadyInPortal: number;
+  palavraImported: number;
   alreadyInPortal: number;
   imported: Array<{ newsId: string; titulo: string; url: string; publicado: boolean }>;
   errors: Array<{ url: string; titulo: string; message: string }>;
@@ -118,6 +121,7 @@ export async function syncWixNewsNowAction(): Promise<SyncWixNewsActionResult> {
     if (report.imported.length > 0) {
       revalidatePath('/admin/conteudo/noticias');
       revalidatePath('/noticias');
+      revalidatePath('/palavra-do-veneravel');
       revalidatePath('/dashboard');
     }
     return { ok: true, ...report, error: null };
@@ -125,6 +129,9 @@ export async function syncWixNewsNowAction(): Promise<SyncWixNewsActionResult> {
     return {
       ok: false,
       newsItems: 0,
+      palavraItems: 0,
+      palavraAlreadyInPortal: 0,
+      palavraImported: 0,
       alreadyInPortal: 0,
       imported: [],
       errors: [],

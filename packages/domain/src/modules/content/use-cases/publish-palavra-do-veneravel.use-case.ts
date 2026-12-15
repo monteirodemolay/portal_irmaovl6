@@ -32,8 +32,17 @@ export interface PublishPalavraDoVeneravelInput {
   slug: string;
   imagemCapaUrl: string | null;
   conteudoHtml: string;
-  /** true publica na hora; false salva como rascunho. */
+  /** true publica na hora; false salva como rascunho (ou agendada). */
   publicar: boolean;
+  /**
+   * Data/hora futura para entrar no ar sozinha. Com agendamento, a
+   * palavra fica aguardando (`publicado` false) até vencer; a rotina de
+   * publicação agendada publica no Portal e sincroniza o Wix. Sem
+   * evento vinculado: a Palavra nunca depende de acontecimento.
+   */
+  agendadoPara?: Date | null;
+  /** Member.id do assinante na Gestão vigente (Venerável ou substituto). */
+  assinanteMemberId?: string | null;
 }
 
 /**
@@ -62,6 +71,11 @@ export class PublishPalavraDoVeneravelUseCase {
     }
 
     const now = this.deps.clock.now();
+    const agendadoPara =
+      input.agendadoPara && input.agendadoPara.getTime() > now.getTime()
+        ? input.agendadoPara
+        : null;
+    const publicarAgora = input.publicar && !agendadoPara;
 
     if (input.id) {
       const current = await this.deps.newsRepository.findById(input.id);
@@ -73,20 +87,42 @@ export class PublishPalavraDoVeneravelUseCase {
           new ConflictError('Este registro não é uma Palavra do Venerável.'),
         );
       }
+      // Rascunho/agendada ainda não tem endereço público: o slug acompanha
+      // a data escolhida (hoje ou a do agendamento). Já publicada, mantém.
+      if (!current.publicado && input.slug !== current.slug) {
+        const slugTaken = await this.deps.newsRepository.existsBySlug(
+          ctx.tenantId,
+          input.slug,
+        );
+        if (slugTaken) {
+          return err(
+            new ConflictError(
+              'Já existe uma Palavra do Venerável com esta data. Edite a existente ou escolha outra data.',
+            ),
+          );
+        }
+      }
       const updated: News = {
         ...current,
         titulo: input.titulo,
         subtitulo: input.subtitulo,
-        slug: current.slug,
+        slug: current.publicado ? current.slug : input.slug,
         imagemCapaUrl: input.imagemCapaUrl,
         conteudoHtml: input.conteudoHtml,
         categoria: PALAVRA_DO_VENERAVEL_CATEGORIA,
         destaque: false,
         destaquePrincipal: false,
-        publicado: input.publicar,
+        eventId: null,
+        publicarEm: agendadoPara,
+        palavraAssinanteMemberId: input.assinanteMemberId ?? null,
+        publicado: publicarAgora,
         publicarPortalPublico: true,
-        dataPublicacao: input.publicar ? (current.dataPublicacao ?? now) : current.dataPublicacao,
-        status: input.publicar ? 'active' : 'draft',
+        dataPublicacao: publicarAgora
+          ? (current.dataPublicacao ?? now)
+          : agendadoPara
+            ? null
+            : current.dataPublicacao,
+        status: publicarAgora ? 'active' : 'draft',
         updatedAt: now,
         updatedBy: ctx.uid,
       };
@@ -116,16 +152,18 @@ export class PublishPalavraDoVeneravelUseCase {
       destaque: false,
       destaquePrincipal: false,
       eventId: null,
-      publicado: input.publicar,
+      publicarEm: agendadoPara,
+      palavraAssinanteMemberId: input.assinanteMemberId ?? null,
+      publicado: publicarAgora,
       publicarPortalPublico: true,
-      dataPublicacao: input.publicar ? now : null,
+      dataPublicacao: publicarAgora ? now : null,
       contagemVisualizacoes: 0,
       createdAt: now,
       updatedAt: now,
       createdBy: ctx.uid,
       updatedBy: ctx.uid,
       deletedAt: null,
-      status: input.publicar ? 'active' : 'draft',
+      status: publicarAgora ? 'active' : 'draft',
       ativo: true,
     };
     await this.deps.newsRepository.create(palavra);

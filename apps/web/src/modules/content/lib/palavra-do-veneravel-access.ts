@@ -1,6 +1,16 @@
 import 'server-only';
 import { hasPermission, type AuthContext } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
+import { getBoardPositionHierarchyRank, getBoardPositionLabel } from '@vl6/shared';
+
+export interface PalavraAssinante {
+  memberId: string;
+  nome: string;
+  cargo: string;
+  cargoLabel: string;
+  /** true para o Venerável Mestre; os demais assinam como substituto. */
+  ehVeneravel: boolean;
+}
 
 export interface PalavraDoVeneravelAccess {
   podePublicar: boolean;
@@ -8,6 +18,13 @@ export interface PalavraDoVeneravelAccess {
   veneravelNome: string | null;
   /** Gestão vigente sem o prefixo, como "2026/2027". */
   gestaoNome: string | null;
+  /**
+   * Quem pode assinar, sempre da Gestão vigente: o Venerável Mestre e,
+   * como substitutos selecionáveis na tela de publicação, os demais
+   * integrantes da diretoria ativa. A assinatura é montada no servidor a
+   * partir deste vínculo, nunca digitada à mão.
+   */
+  assinantes: PalavraAssinante[];
 }
 
 /**
@@ -25,15 +42,28 @@ export async function resolvePalavraDoVeneravelAccess(
 
   let veneravelNome: string | null = null;
   let ehVeneravel = false;
+  const assinantes: PalavraAssinante[] = [];
   if (term) {
-    const assignment =
-      await container.repositories.boardPositionAssignment.findByGestaoAndCargo(
-        term.id,
-        'veneravel_mestre',
-      );
-    if (assignment) {
+    const assignments =
+      await container.repositories.boardPositionAssignment.listByGestao(term.id);
+    const ordenados = [...assignments].sort(
+      (a, b) =>
+        getBoardPositionHierarchyRank(a.cargo) - getBoardPositionHierarchyRank(b.cargo) ||
+        a.ordem - b.ordem,
+    );
+    for (const assignment of ordenados) {
       const member = await container.repositories.member.findById(assignment.memberId);
-      if (member && member.tenantId === authContext.tenantId) {
+      if (!member || member.tenantId !== authContext.tenantId || member.deletedAt) continue;
+      if (assinantes.some((item) => item.memberId === member.id)) continue;
+      const ehCargoVeneravel = assignment.cargo === 'veneravel_mestre';
+      assinantes.push({
+        memberId: member.id,
+        nome: member.nomeCompleto,
+        cargo: assignment.cargo,
+        cargoLabel: getBoardPositionLabel(assignment.cargo),
+        ehVeneravel: ehCargoVeneravel,
+      });
+      if (ehCargoVeneravel) {
         veneravelNome = member.nomeCompleto;
         ehVeneravel = member.situacao === 'ativo' && member.userId === authContext.uid;
       }
@@ -44,5 +74,6 @@ export async function resolvePalavraDoVeneravelAccess(
     podePublicar: ehVeneravel || hasPermission(authContext, 'news:manage'),
     veneravelNome,
     gestaoNome,
+    assinantes,
   };
 }

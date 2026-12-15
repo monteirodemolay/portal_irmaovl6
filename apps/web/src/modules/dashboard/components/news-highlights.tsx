@@ -94,6 +94,14 @@ export function NewsHighlights({ news }: { news: News[] }) {
           </div>
         )}
       </div>
+      <div>
+        <Link
+          href="/noticias/todas"
+          className="border-border bg-surface text-foreground inline-flex min-h-11 max-w-full items-center justify-center whitespace-normal break-words rounded-full border px-5 text-center text-sm font-bold"
+        >
+          Mais notícias
+        </Link>
+      </div>
     </Card>
   );
 }
