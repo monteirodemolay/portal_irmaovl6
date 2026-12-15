@@ -104,7 +104,11 @@ export default async function NewPublicationPage() {
         </section>
       )}
       <p className="text-muted text-sm">
-        Já publicou e quer ver, editar ou encerrar? Use{' '}
+        Prefere um caminho guiado, passo a passo? Use{' '}
+        <Link href="/admin/publicar/agora" className="text-primary font-semibold underline">
+          Publicar agora
+        </Link>
+        . Já publicou e quer ver, editar ou encerrar? Use{' '}
         <Link href="/admin/publicacoes" className="text-primary font-semibold underline">
           Publicações
         </Link>
