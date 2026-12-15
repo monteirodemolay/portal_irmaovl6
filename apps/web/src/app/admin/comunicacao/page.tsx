@@ -102,7 +102,7 @@ export default async function CommunicationCenterPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-semibold">Central de Comunicação</h1>
           <p className="text-muted text-sm">
@@ -122,7 +122,7 @@ export default async function CommunicationCenterPage({
         </p>
       )}
 
-      <div className="border-border flex gap-4 border-b text-sm">
+      <div className="border-border flex max-w-full gap-4 overflow-x-auto border-b text-sm">
         {TABS.map((tab) => (
           <Link
             key={tab.key}

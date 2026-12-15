@@ -114,7 +114,7 @@ export default async function Page() {
           </>
         }
         side={
-          <div className="flex min-w-[200px] flex-col gap-2 rounded-2xl border border-white/15 bg-white/[0.06] p-5">
+          <div className="flex w-full min-w-0 flex-col gap-2 rounded-2xl border border-white/15 bg-white/[0.06] p-5 sm:min-w-[200px]">
             <span className="text-[10px] uppercase tracking-widest text-white/60">
               Situação agora
             </span>

@@ -172,7 +172,7 @@ export default async function ParamasonicEntityDetailPage({
               <h3 className="text-muted text-xs font-semibold uppercase tracking-wide">
                 {group.label} ({group.members.length})
               </h3>
-              <div className="border-border overflow-hidden rounded-xl border">
+              <div className="border-border max-w-full overflow-x-auto rounded-xl border">
                 <table className="w-full text-sm">
                   <thead className="bg-surface text-muted text-xs uppercase tracking-wide">
                     <tr>

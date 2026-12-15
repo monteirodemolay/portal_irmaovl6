@@ -97,7 +97,7 @@ export function WeekAgendaGrid({
 
   return (
     <div className="border-border rounded-xl border bg-white p-4">
-      <div className="mb-3.5 grid grid-cols-[26px_1fr_26px] items-center">
+      <div className="mb-3.5 grid grid-cols-[26px_minmax(0,1fr)_26px] items-center">
         <button
           type="button"
           aria-label="Semana anterior"

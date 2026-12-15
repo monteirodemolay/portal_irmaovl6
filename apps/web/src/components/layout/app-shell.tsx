@@ -246,8 +246,8 @@ function AppShellContent({
       </aside>
 
       <div className="min-w-0 lg:pl-[288px] print:pl-0">
-        <header className="border-border/80 bg-surface/90 sticky top-0 z-20 flex h-[72px] items-center justify-between gap-4 border-b px-5 backdrop-blur-xl lg:px-7 print:hidden">
-          <div className="flex items-center gap-3">
+        <header className="border-border/80 bg-surface/90 sticky top-0 z-20 flex h-[72px] min-w-0 max-w-full items-center justify-between gap-2 border-b px-4 backdrop-blur-xl sm:gap-4 sm:px-5 lg:px-7 print:hidden">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -258,7 +258,7 @@ function AppShellContent({
             </button>
             {topbarLeft}
           </div>
-          <div className="flex items-center gap-3">{topbarRight}</div>
+          <div className="flex min-w-0 shrink items-center gap-2 sm:gap-3">{topbarRight}</div>
         </header>
 
         {activeItem?.navigation && (
@@ -270,7 +270,7 @@ function AppShellContent({
         <main
           id="portal-content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-[1440px] px-4 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-7 lg:px-10 lg:py-9 print:max-w-none print:p-0"
+          className="mx-auto w-full min-w-0 max-w-[1440px] px-4 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-7 lg:px-10 lg:py-9 print:max-w-none print:p-0"
         >
           {children}
         </main>

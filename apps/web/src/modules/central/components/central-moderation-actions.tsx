@@ -95,7 +95,7 @@ export function MigrateEmpresaButton() {
         {isPending ? 'Migrando…' : "Migrar 'Empresa atual' para Negócios"}
       </Button>
       {report && (
-        <div className="border-border bg-surface max-h-64 overflow-y-auto rounded-lg border">
+        <div className="border-border bg-surface max-h-64 max-w-full overflow-auto rounded-lg border">
           <table className="w-full text-sm">
             <thead className="border-border sticky top-0 border-b bg-inherit text-left">
               <tr>
