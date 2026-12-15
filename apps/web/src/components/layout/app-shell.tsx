@@ -167,12 +167,12 @@ function AppShellContent({
     return (
       <nav
         aria-label="Navegação principal"
-        className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden px-4 py-2 [scrollbar-gutter:stable]"
+        className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 [scrollbar-gutter:stable]"
       >
         {sections.map((section, index) => (
           <div key={section.title ?? index} className="mb-1">
             {section.title && (
-              <p className="mb-2 mt-6 px-3 text-[11px] font-semibold uppercase tracking-widest text-white/45">
+              <p className="mb-2 mt-5 px-3 text-[11px] font-semibold uppercase tracking-widest text-white/45 first:mt-0">
                 {section.title}
               </p>
             )}
