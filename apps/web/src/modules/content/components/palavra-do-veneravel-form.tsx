@@ -149,6 +149,12 @@ export function PalavraDoVeneravelForm({
           </p>
         )}
 
+        <p className="text-muted text-sm">
+          Ao publicar, a palavra aparece no Portal do Irmão e na página pública da Loja
+          (vl6.com.br), sempre nos dois lugares. O rascunho fica só aqui, até você
+          publicar.
+        </p>
+
         <div className="flex flex-wrap gap-3">
           <Button
             type="submit"

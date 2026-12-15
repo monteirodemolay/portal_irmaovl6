@@ -20,7 +20,9 @@ export interface PalavraDoVeneravelActionState {
  * Publicação pelo acesso próprio do Venerável. Ele informa só tema,
  * subtítulo opcional, texto e foto opcional; título, endereço, categoria,
  * saudação, assinatura e formatação são montados aqui, sempre no mesmo
- * padrão. A autorização é conferida no caso de uso, pelo cargo na Gestão
+ * padrão. A Palavra é sempre pública: ao publicar, aparece no Portal do
+ * Irmão e na página pública do Wix, sem marcação nem aprovação extra. A
+ * autorização é conferida no caso de uso, pelo cargo na Gestão
  * vigente ou pela Administração, nunca só pela tela.
  */
 export async function publishPalavraDoVeneravelAction(

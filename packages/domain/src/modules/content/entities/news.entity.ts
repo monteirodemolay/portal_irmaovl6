@@ -39,6 +39,14 @@ export interface News extends BaseEntity {
    */
   archiveSyncVersion?: number;
   publicado: boolean;
+  /**
+   * Destino público (vl6.com.br). Notícia e Palavra do Venerável são
+   * sempre públicas, nos dois lugares, sem marcação nem aprovação extra:
+   * publicou no Portal, sai também no site público. O campo registra esse
+   * destino sempre ligado para esses tipos; outras categorias e os demais
+   * módulos internos nunca saem por aqui.
+   */
+  publicarPortalPublico?: boolean;
   dataPublicacao: Date | null;
   contagemVisualizacoes: number;
 }

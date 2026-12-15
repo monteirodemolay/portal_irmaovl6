@@ -44,7 +44,10 @@ export interface PublishPalavraDoVeneravelInput {
  * Por isso a autorização aqui é pelo cargo na Gestão vigente, resolvido a
  * cada publicação, e não por permissão de notícias. A Administração da Loja
  * (`news:manage`) também pode publicar, para apoiar ou corrigir. Nenhum
- * outro Irmão consegue, e este caminho só escreve na categoria da Palavra,
+ * outro Irmão consegue, e este caminho só escreve na categoria da Palavra.
+ * A Palavra é sempre pública: ao publicar, vai para o Portal do Irmão e
+ * para a página pública do Wix, sem marcação nem aprovação extra. Só o
+ * rascunho fica aguardando, até ele publicar.
  * nunca em Notícias nem em qualquer outra área da Administração.
  */
 export class PublishPalavraDoVeneravelUseCase {
@@ -81,6 +84,7 @@ export class PublishPalavraDoVeneravelUseCase {
         destaque: false,
         destaquePrincipal: false,
         publicado: input.publicar,
+        publicarPortalPublico: true,
         dataPublicacao: input.publicar ? (current.dataPublicacao ?? now) : current.dataPublicacao,
         status: input.publicar ? 'active' : 'draft',
         updatedAt: now,
@@ -113,6 +117,7 @@ export class PublishPalavraDoVeneravelUseCase {
       destaquePrincipal: false,
       eventId: null,
       publicado: input.publicar,
+      publicarPortalPublico: true,
       dataPublicacao: input.publicar ? now : null,
       contagemVisualizacoes: 0,
       createdAt: now,

@@ -153,6 +153,7 @@ describe('PublishPalavraDoVeneravelUseCase', () => {
     expect(result.value.publicado).toBe(true);
     expect(result.value.autorId).toBe('user-veneravel');
     expect(result.value.destaque).toBe(false);
+    expect(result.value.publicarPortalPublico).toBe(true);
   });
 
   it('outro Irmão não publica', async () => {

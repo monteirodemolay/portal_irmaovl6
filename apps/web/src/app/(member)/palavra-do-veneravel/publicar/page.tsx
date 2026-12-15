@@ -77,7 +77,7 @@ export default async function PublicarPalavraDoVeneravelPage({
       <PageHero
         kicker="Acesso do Venerável"
         title="Publicar a Palavra do Venerável"
-        description={`${access.veneravelNome} · Venerável Mestre${access.gestaoNome ? ` · Gestão ${access.gestaoNome}` : ''}. Escreva o tema e o texto; a formatação entra sozinha, sempre igual.`}
+        description={`${access.veneravelNome} · Venerável Mestre${access.gestaoNome ? ` · Gestão ${access.gestaoNome}` : ''}. Escreva o tema e o texto; a formatação entra sozinha, sempre igual. Ao publicar, vai para o Portal do Irmão e para a página pública da Loja.`}
       />
 
       {rascunhos.length > 0 && (
