@@ -104,7 +104,7 @@ export function ParamasonicEntityMembersBrowser({
             value={entidadeFiltro}
             onChange={(e) => setEntidadeFiltro(e.target.value)}
             aria-label="Filtrar por entidade"
-            className="w-auto"
+            className="w-full min-w-0 sm:w-auto"
           >
             <option value="">Todas as entidades</option>
             {entidadeOptions.map((nome) => (
@@ -118,7 +118,7 @@ export function ParamasonicEntityMembersBrowser({
           value={categoriaFiltro}
           onChange={(e) => setCategoriaFiltro(e.target.value)}
           aria-label="Filtrar por categoria"
-          className="w-auto"
+          className="w-full min-w-0 sm:w-auto"
         >
           <option value="">Todas as categorias</option>
           {GROUP_ORDER.map((group) => (
@@ -132,7 +132,7 @@ export function ParamasonicEntityMembersBrowser({
           value={situacaoFiltro}
           onChange={(e) => setSituacaoFiltro(e.target.value)}
           aria-label="Filtrar por situação"
-          className="w-auto"
+          className="w-full min-w-0 sm:w-auto"
         >
           <option value="">Todas as situações</option>
           {Object.entries(PARAMASONIC_ENTITY_MEMBER_SITUATION_LABELS).map(([value, label]) => (
@@ -156,7 +156,55 @@ export function ParamasonicEntityMembersBrowser({
             <h3 className="text-muted text-xs font-semibold uppercase tracking-wide">
               {group.label} ({group.members.length})
             </h3>
-            <div className="border-border overflow-hidden rounded-xl border">
+            {/* Celular: cartões empilhados, Situação sempre visível dentro
+                da margem. A partir de sm, a tabela de sempre. */}
+            <ul className="flex min-w-0 max-w-full flex-col gap-2 sm:hidden">
+              {group.members.map((member) => (
+                <li
+                  key={member.id}
+                  className="border-border bg-surface min-w-0 max-w-full rounded-xl border p-4"
+                >
+                  <p className="min-w-0 break-words font-medium">
+                    {member.memberId ? (
+                      <Link href={`/irmaos/${member.memberId}`} className="text-accent hover:underline">
+                        {member.nomeCompleto}
+                      </Link>
+                    ) : (
+                      member.nomeCompleto
+                    )}
+                  </p>
+                  <dl className="mt-2 flex min-w-0 flex-col gap-1.5 text-sm">
+                    {showEntidadeColumn && (
+                      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                        <dt className="text-muted text-xs font-medium uppercase tracking-wide">Entidade</dt>
+                        <dd className="text-muted min-w-0 break-words">
+                          {member.entidadeHref ? (
+                            <Link href={member.entidadeHref} className="hover:underline">
+                              {member.entidadeNome}
+                            </Link>
+                          ) : (
+                            member.entidadeNome
+                          )}
+                        </dd>
+                      </div>
+                    )}
+                    <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                      <dt className="text-muted text-xs font-medium uppercase tracking-wide">Cargo</dt>
+                      <dd className="text-muted min-w-0 break-words">{member.cargo ?? '—'}</dd>
+                    </div>
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-2">
+                      <dt className="text-muted text-xs font-medium uppercase tracking-wide">Situação</dt>
+                      <dd>
+                        <Badge variant={member.situacao === 'ativo' ? 'success' : 'outline'}>
+                          {PARAMASONIC_ENTITY_MEMBER_SITUATION_LABELS[member.situacao]}
+                        </Badge>
+                      </dd>
+                    </div>
+                  </dl>
+                </li>
+              ))}
+            </ul>
+            <div className="border-border hidden max-w-full overflow-x-auto rounded-xl border sm:block">
               <table className="w-full text-sm">
                 <thead className="bg-surface text-muted text-xs uppercase tracking-wide">
                   <tr>

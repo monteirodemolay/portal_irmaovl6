@@ -106,7 +106,7 @@ export default async function NewsPage({
       key: 'titulo',
       header: 'Título',
       cell: (n) => (
-        <div className="min-w-[260px]">
+        <div className="min-w-0 break-words sm:min-w-[260px]">
           <Link href={`${BASE_PATH}/${n.id}`} className="font-medium hover:underline">
             {n.titulo}
           </Link>

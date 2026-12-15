@@ -61,7 +61,7 @@ export function AgendaCalendar() {
     <div className="border-border shrink-0 rounded-xl border bg-white p-4">
       <p className="text-muted mb-3.5 text-[10px] font-bold uppercase tracking-wide">Calendário</p>
 
-      <div className="mb-3.5 grid grid-cols-[26px_1fr_26px] items-center">
+      <div className="mb-3.5 grid grid-cols-[26px_minmax(0,1fr)_26px] items-center">
         <button
           type="button"
           aria-label="Mês anterior"

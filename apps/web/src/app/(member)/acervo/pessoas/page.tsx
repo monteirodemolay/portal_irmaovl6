@@ -171,13 +171,13 @@ export default async function ArchivePeoplePage({
         method="get"
         className="border-border bg-surface flex flex-wrap items-end gap-3 rounded-xl border p-4"
       >
-        <div className="min-w-[200px] flex-1">
+        <div className="w-full min-w-0 flex-1 sm:min-w-[200px]">
           <label htmlFor="q" className="text-muted mb-1 block text-xs font-medium">
             Buscar por nome
           </label>
           <Input id="q" name="q" defaultValue={termo} placeholder="Nome do Irmão" />
         </div>
-        <div className="min-w-[160px]">
+        <div className="w-full min-w-0 sm:w-auto sm:min-w-[160px]">
           <label htmlFor="grau" className="text-muted mb-1 block text-xs font-medium">
             Grau
           </label>
@@ -190,7 +190,7 @@ export default async function ArchivePeoplePage({
             ))}
           </Select>
         </div>
-        <div className="min-w-[160px]">
+        <div className="w-full min-w-0 sm:w-auto sm:min-w-[160px]">
           <label htmlFor="situacao" className="text-muted mb-1 block text-xs font-medium">
             Situação
           </label>

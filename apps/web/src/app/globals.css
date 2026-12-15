@@ -64,8 +64,32 @@
    no `body` — é o "initial containing block" que os navegadores mobile
    usam para decidir a largura de layout. */
 html {
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100%;
+}
+
+@layer base {
+  /* Margens no celular: nenhum filho de grid/flex pode empurrar a pagina
+     para fora da viewport. `min-width: 0` aqui e so o padrao — utilitarios
+     `min-w-*` (camada utilities, depois de base) continuam valendo onde
+     foram pedidos de proposito. Grade sem colunas declaradas vira uma
+     coluna que encolhe, em vez de trilha automatica do tamanho do conteudo
+     mais largo (era o que cortava cartoes e tabelas a direita). */
+  :where(#portal-content, #portal-content *) {
+    min-width: 0;
+  }
+  :where(#portal-content .grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :where(#portal-content) {
+    overflow-wrap: break-word;
+  }
+  :where(#portal-content table) {
+    max-width: 100%;
+  }
+  :where(#portal-content td, #portal-content th) {
+    overflow-wrap: anywhere;
+  }
 }
 
 *,
@@ -94,7 +118,8 @@ body {
   color: hsl(var(--color-text));
   font-family: var(--font-body);
   line-height: 1.5;
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }

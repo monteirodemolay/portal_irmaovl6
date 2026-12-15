@@ -59,7 +59,7 @@ function MergeGroupCard({
               key={member.id}
               className="border-border flex flex-wrap items-center gap-3 rounded-lg border p-3"
             >
-              <label className="flex min-w-[240px] flex-1 items-center gap-3">
+              <label className="flex w-full min-w-0 flex-1 items-center gap-3 sm:min-w-[240px]">
                 <input
                   type="radio"
                   name={`canonical-${group.nomeNormalizado}`}

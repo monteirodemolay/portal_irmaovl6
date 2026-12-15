@@ -292,6 +292,8 @@
   top: 30px;
 }
 .k-table {
+  overflow-x: auto;
+  max-width: 100%;
   overflow: auto;
 }
 .k-table table {
@@ -416,12 +418,22 @@
     overflow: auto;
   }
   .k-nav a {
-    flex: 1;
-    min-width: 130px;
+    flex: 1 1 130px;
+    min-width: 0;
     text-align: center;
   }
   .k-certificate {
     padding: 22px;
+  }
+  .k-table td,
+  .k-table th {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 10px 8px;
+  }
+  .k-paper {
+    padding: 16px;
+    overflow-wrap: anywhere;
   }
 }
 @media print {

@@ -152,7 +152,7 @@ export function CentralDeAvisos({ notifications }: { notifications: Notification
           placeholder="Buscar notificações…"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          className="max-w-xs"
+          className="w-full min-w-0 sm:max-w-xs"
         />
         <div className="flex flex-wrap items-center gap-2">
           {counts.unread > 0 && (
@@ -180,7 +180,7 @@ export function CentralDeAvisos({ notifications }: { notifications: Notification
         </div>
       </div>
 
-      <div className="border-border flex gap-1 overflow-x-auto border-b" role="tablist">
+      <div className="border-border flex max-w-full gap-1 overflow-x-auto border-b" role="tablist">
         {TABS.map((item) => (
           <button
             key={item.key}
@@ -210,7 +210,7 @@ export function CentralDeAvisos({ notifications }: { notifications: Notification
           description="Você está em dia com esta lista."
         />
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-[360px_1fr]">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
           <ul
             className={cn(
               'flex flex-col gap-1.5 lg:max-h-[70vh] lg:overflow-y-auto',

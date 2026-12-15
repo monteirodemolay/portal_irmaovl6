@@ -38,6 +38,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export async function generateViewport(): Promise<Viewport> {
   const current = await getCurrentTenant();
   return {
+    width: 'device-width',
+    initialScale: 1,
     themeColor: current?.branding.corPrimaria ?? '#061C36',
   };
 }

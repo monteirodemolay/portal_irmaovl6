@@ -45,7 +45,7 @@ function Section({
         </h2>
         <p className="text-muted text-xs">{description}</p>
       </div>
-      <div className="border-border bg-surface overflow-hidden rounded-lg border">
+      <div className="border-border bg-surface max-w-full overflow-x-auto rounded-lg border">
         <table className="w-full text-sm">
           <tbody>
             {rows.map((row) => (

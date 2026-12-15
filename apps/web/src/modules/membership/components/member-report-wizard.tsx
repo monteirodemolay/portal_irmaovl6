@@ -193,7 +193,7 @@ function MemberReportDocument({ report }: { report: MemberReportPreview }) {
           {report.filtrosResumo} · Gerado em {report.geradoEm} · {report.totalShown} registro(s)
         </p>
       </div>
-      <div className="border-border max-h-[520px] overflow-y-auto rounded-lg border print:max-h-none print:overflow-visible print:border-0">
+      <div className="border-border max-h-[520px] max-w-full overflow-auto rounded-lg border print:max-h-none print:overflow-visible print:border-0">
         <table className="w-full text-sm">
           <thead className="bg-background sticky top-0 print:static">
             <tr>
