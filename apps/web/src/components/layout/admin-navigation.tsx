@@ -98,7 +98,7 @@ export function buildAdminNavSections(ctx: AuthContext, role: Role | null): AppS
         {
           href: '/admin/publicar',
           content: (
-            <span className="bg-accent text-primary-dark -mx-1 flex flex-1 items-center gap-3 rounded-lg px-3 py-1.5 font-semibold shadow-sm">
+            <span className="bg-accent text-primary-dark -mx-1 flex min-h-11 flex-1 items-center gap-3 rounded-xl px-3 py-2 font-semibold shadow-sm">
               <Plus size={18} strokeWidth={2} />
               <span className="flex-1">Nova publicação</span>
             </span>
