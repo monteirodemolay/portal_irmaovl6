@@ -35,7 +35,10 @@ function splitNewsGallery(html: string): { bodyHtml: string; images: string[] } 
   const images: string[] = [];
   const galleryHtml = galleryMatch[1] ?? '';
   for (const match of galleryHtml.matchAll(/<img\b[^>]*\bsrc\s*=\s*(["'])(.*?)\1/gi)) {
-    if (match[2]) images.push(match[2].replace(/&amp;/g, '&'));
+    const src = match[2]?.replace(/&amp;/g, '&');
+    // Pedaços de srcset do Wix gravados por importações antigas viravam
+    // links de página (`vl6.com.br/post/enc_auto/...`), não fotos.
+    if (src && !/^https?:\/\/(www\.)?vl6\.com\.br\/post\//i.test(src)) images.push(src);
   }
 
   return {
