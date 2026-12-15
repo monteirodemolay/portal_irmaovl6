@@ -195,3 +195,7 @@ Certificados institucionais, quando habilitados, dependem das etapas obrigatóri
 ## Complemento preparado — 07/10/2026 — Exclusão de formações
 
 A exclusão de uma formação por responsável autorizado remove o acesso à formação, à retomada das aulas e aos certificados no Portal. Havendo participação registrada, o responsável deve confirmar o impacto antes de excluir. A operação preserva registros históricos para auditoria e não exclui livros vinculados da Biblioteca.
+
+## Destino Portal público
+
+Quem publica notícia no Portal pode marcar o destino "Portal público (vl6.com.br)" apenas para matéria que possa ir para a internet, nas categorias Notícias ou Palavra do Venerável. Ao marcar, o responsável declara que o texto e as imagens estão aptos para publicação pública, usando o campo de texto público separado quando a matéria interna contiver detalhe que não deva sair. A Loja pode retirar a matéria do site público a qualquer tempo, desmarcando o destino, despublicando ou excluindo a notícia no Portal.
