@@ -4,32 +4,35 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-// Menu de 9 itens do modelo, na mesma ordem. Gestão aponta para a página
-// singular da Gestão vigente; as Gestões anteriores continuam em
-// /inicio/gestoes, ligadas da página da Gestão e do rodapé.
+// Menu unificado do site público: cada item com título e subtítulo,
+// cobrindo todas as telas públicas existentes, sem faltar nenhuma.
+// Gestão leva à vigente e Gestões anteriores tem item próprio;
+// Palavra reúne a atual e as passadas; História vem acompanhada da
+// Linha do Tempo e dos ex-Veneráveis.
 export const PUBLIC_MENU = [
-  { href: '/inicio', label: 'Início' },
-  { href: '/inicio/gestao', label: 'Gestão 26/27' },
-  { href: '/inicio/a-maconaria', label: 'A Maçonaria' },
-  { href: '/inicio/historia', label: 'História' },
-  { href: '/inicio/ex-veneraveis', label: 'Ex-Veneráveis' },
-  { href: '/inicio/noticias', label: 'Notícias' },
-  { href: '/inicio/palavra-do-veneravel', label: 'Palavra do Venerável' },
-  { href: '/inicio/linha-do-tempo', label: 'Linha do Tempo' },
-  { href: '/inicio/contato', label: 'Contato' },
+  { href: '/inicio', label: 'Início', sub: 'A Verdadeira Luz' },
+  { href: '/inicio/gestao', label: 'Gestão', sub: 'Atual e vigente' },
+  { href: '/inicio/gestoes', label: 'Gestões anteriores', sub: 'Memória das diretorias' },
+  { href: '/inicio/palavra-do-veneravel', label: 'Palavra do Venerável', sub: 'Atual e passadas' },
+  { href: '/inicio/historia', label: 'História', sub: 'Desde 1947' },
+  { href: '/inicio/linha-do-tempo', label: 'Linha do Tempo', sub: 'Marcos da Oficina' },
+  { href: '/inicio/ex-veneraveis', label: 'Ex-Veneráveis', sub: 'Quem conduziu a Loja' },
+  { href: '/inicio/a-maconaria', label: 'A Maçonaria', sub: 'Tradição e valores' },
+  { href: '/inicio/noticias', label: 'Notícias', sub: 'Acontece na Loja' },
+  { href: '/inicio/paramaconicas', label: 'Paramaçônicas', sub: 'Família Verdadeira Luz' },
+  { href: '/inicio/contato', label: 'Contato', sub: 'Fale com a Loja' },
 ] as const;
 
 function isActive(pathname: string, href: string): boolean {
   if (href === '/inicio') return pathname === '/inicio';
-  if (href === '/inicio/gestao') {
-    return pathname.startsWith('/inicio/gestao') || pathname.startsWith('/inicio/gestoes');
-  }
+  if (href === '/inicio/gestao') return pathname === '/inicio/gestao';
   return pathname.startsWith(href);
 }
 
-/** Navegação do topo no modelo: itens em linha no computador e painel
- * suspenso creme no celular (container query de 1080px no CSS de /inicio).
- * O Portal do Irmão continua acessível no celular, dentro do painel. */
+/** Navegação unificada: itens com título e subtítulo em grade no
+ * computador e painel suspenso creme no celular (container query de
+ * 1080px no CSS de /inicio). O Portal do Irmão continua acessível no
+ * celular, dentro do painel. */
 export function PublicMenu() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname() ?? '/inicio';
@@ -63,12 +66,16 @@ export function PublicMenu() {
               aria-current={active ? 'page' : undefined}
               onClick={() => setOpen(false)}
             >
-              {item.label}
+              <span className="vl6-nav-titulo">{item.label}</span>
+              <span className="vl6-nav-sub">{item.sub}</span>
             </Link>
           );
         })}
-        <Link href="/login" onClick={() => setOpen(false)} style={{ color: '#9a7424', fontWeight: 800 }}>
-          Portal do Irmão
+        <Link href="/login" onClick={() => setOpen(false)}>
+          <span className="vl6-nav-titulo" style={{ color: '#9a7424' }}>
+            Portal do Irmão
+          </span>
+          <span className="vl6-nav-sub">Área fechada do Irmão</span>
         </Link>
       </nav>
       <button

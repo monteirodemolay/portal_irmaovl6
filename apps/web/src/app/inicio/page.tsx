@@ -41,16 +41,18 @@ const CONHECA = [
 
 /**
  * Início público no modelo do Claude, adaptado aos dados existentes:
- * hero, números, 3 notícias, Palavra, Conheça, paramaçônicas, letreiro
- * do Instagram com fotos públicas já existentes, agenda só de eventos
- * públicos, galeria aprovada e fecho da Gestão. Sem feed automático do
- * Instagram e sem data de sessão inventada: o card do hero só mostra
- * evento público cadastrado, senão o dia e horário institucionais.
+ * fachada do Templo esmaecida na entrada, sem texto sobre a foto, com
+ * o texto institucional abaixo; depois números, 3 notícias, Palavra,
+ * Conheça, paramaçônicas, letreiro do Instagram com fotos públicas já
+ * existentes, agenda só de eventos públicos, galeria aprovada e fecho
+ * da Gestão. Sem reuniões, sessões nem pauta fechada na entrada, e
+ * sem feed automático do Instagram. A foto da fachada mora no Wix
+ * Media (Institucional / Templo Ivan Damasceno), conforme o doc 27:
+ * nada de Blob nem binário novo no repositório.
  */
 export default async function PublicHomePage() {
   const data = await loadPublicHome();
   const palavra = data.palavras[0] ?? null;
-  const proximoEvento = data.agenda[0] ?? null;
   const veneravel = data.gestaoVigente?.diretoria.find(
     (seat) => seat.cargo === 'veneravel_mestre',
   );
@@ -69,65 +71,35 @@ export default async function PublicHomePage() {
 
   return (
     <PublicShell>
-      <section className="vl6-sec" style={{ paddingTop: 64 }}>
-        <div className="vl6-wrap vl6-c2" style={{ alignItems: 'center' }}>
-          <div>
-            <p className="vl6-eyebrow vl6-rise">Desde 31 de julho de 1947</p>
-            <h1 className="vl6-h1 vl6-rise vl6-d1">
-              Construindo homens melhores para uma sociedade melhor.
-            </h1>
-            <div className="vl6-filete" aria-hidden="true" />
-            <p className="vl6-lead vl6-rise vl6-d2" style={{ marginTop: 24, maxWidth: 560 }}>
-              Loja Maçônica Verdadeira Luz nº 06, uma das mais tradicionais Oficinas da
-              Maçonaria Goiana, em Rio Verde. Jurisdicionada à Grande Loja Maçônica do Estado de
-              Goiás.
-            </p>
-            <div className="vl6-stackM vl6-rise vl6-d3 mt-9 flex flex-wrap gap-3">
-              <Link href="/inicio/historia" className="vl6-btn">
-                Conheça a nossa história
-              </Link>
-              <Link href="/inicio/contato" className="vl6-btn vl6-btn-ghost">
-                Fale com a Loja
-              </Link>
-            </div>
-          </div>
-          <div className="vl6-hero-img">
-            <img
-              src="/inicio/hero-templo.webp"
-              alt="Fachada do Templo Ivan Damasceno, da Loja Maçônica Verdadeira Luz nº 06, em Rio Verde"
-              width={1693}
-              height={929}
-              fetchPriority="high"
-            />
-            <div className="vl6-hero-card">
-              {proximoEvento ? (
-                <div className="min-w-0">
-                  <p className="vl6-meta">Próximo evento público</p>
-                  <p className="vl6-h3 mt-1.5" style={{ fontSize: 21 }}>
-                    {proximoEvento.titulo}
-                  </p>
-                  <p className="mt-1 text-sm text-[#6b6656]">
-                    {formatPublicDate(proximoEvento.dataInicio)}
-                    {proximoEvento.local ? ` · ${proximoEvento.local}` : ''}
-                  </p>
-                </div>
-              ) : (
-                <div>
-                  <p className="vl6-meta">Reuniões</p>
-                  <p className="vl6-h3 mt-1.5" style={{ fontSize: 21 }}>
-                    Segundas-feiras · 20h
-                  </p>
-                  <p className="mt-1 text-sm text-[#6b6656]">Templo Ivan Damasceno, Centro</p>
-                </div>
-              )}
-              <img
-                src="/inicio/selo-gestao-2026-2027.webp"
-                alt="Gestão 2026/2027"
-                width={72}
-                height={72}
-                style={{ width: 72, height: 'auto', flex: 'none' }}
-              />
-            </div>
+      <section className="vl6-entrada">
+        <img
+          src="https://static.wixstatic.com/media/fda302_3cd6de1c638c42bc8cfa44c142220f57~mv2.jpg"
+          alt="Fachada do Templo Ivan Damasceno, da Loja Maçônica Verdadeira Luz nº 06, em Rio Verde"
+          width={1152}
+          height={2048}
+          fetchPriority="high"
+        />
+      </section>
+
+      <section className="vl6-sec" style={{ paddingTop: 44, paddingBottom: 56 }}>
+        <div className="vl6-wrap" style={{ maxWidth: 980 }}>
+          <p className="vl6-eyebrow vl6-rise">Desde 31 de julho de 1947</p>
+          <h1 className="vl6-h1 vl6-rise vl6-d1">
+            Construindo homens melhores para uma sociedade melhor.
+          </h1>
+          <div className="vl6-filete" aria-hidden="true" />
+          <p className="vl6-lead vl6-rise vl6-d2" style={{ marginTop: 24, maxWidth: 720 }}>
+            Loja Maçônica Verdadeira Luz nº 06, uma das mais tradicionais Oficinas da
+            Maçonaria Goiana, em Rio Verde. Jurisdicionada à Grande Loja Maçônica do Estado de
+            Goiás.
+          </p>
+          <div className="vl6-stackM vl6-rise vl6-d3 mt-9 flex flex-wrap gap-3">
+            <Link href="/inicio/historia" className="vl6-btn">
+              Conheça a nossa história
+            </Link>
+            <Link href="/inicio/contato" className="vl6-btn vl6-btn-ghost">
+              Fale com a Loja
+            </Link>
           </div>
         </div>
       </section>
@@ -143,8 +115,8 @@ export default async function PublicHomePage() {
             <span>De história em Rio Verde</span>
           </div>
           <div className="vl6-cell">
-            <b>Segundas</b>
-            <span>Reuniões às 20h</span>
+            <b>2026/2027</b>
+            <span>Gestão vigente da Oficina</span>
           </div>
           <div className="vl6-cell">
             <b>Centro</b>
