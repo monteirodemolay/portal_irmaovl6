@@ -22,7 +22,7 @@ import {
 } from '@vl6/domain';
 import { isAdminTier } from '@/lib/auth/is-admin-tier';
 import { notifyAllActiveUsers } from '@/modules/notification/lib/notify-all-active-users';
-import { createServerContainer, VercelBlobStorageAdapter } from '@vl6/infra';
+import { createServerContainer, createMediaStorage } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 
 const PUBLISH_HUB_PATH = '/admin/acervo/publicar';
@@ -284,7 +284,7 @@ async function uploadArchiveMediaInner(formData: FormData): Promise<UploadArchiv
   const buffer = Buffer.from(await file.arrayBuffer());
   const sha256 = createHash('sha256').update(buffer).digest('hex');
   const safeName = sanitizeFileName(file.name);
-  const storage = new VercelBlobStorageAdapter();
+  const storage = createMediaStorage();
   const path = `tenants/${session.authContext.tenantId}/archive/${randomUUID()}-${safeName}`;
 
   let upload;
@@ -293,6 +293,8 @@ async function uploadArchiveMediaInner(formData: FormData): Promise<UploadArchiv
       path,
       buffer,
       contentType: file.type || 'application/octet-stream',
+      // Pasta do evento no Wix Media (ano > mês > evento).
+      destino: { tipo: 'evento', data: event.dataInicio, titulo: event.titulo },
     });
   } catch (error) {
     logger.error('Falha ao enviar mídia do Acervo para o storage', {
@@ -325,8 +327,8 @@ async function uploadArchiveMediaInner(formData: FormData): Promise<UploadArchiv
     extension,
     size: upload.sizeBytes,
     sha256,
-    provider: 'vercel_blob',
-    storageKey: path,
+    provider: upload.provider,
+    storageKey: upload.storageKey,
     width: null,
     height: null,
     duration: null,
@@ -506,12 +508,17 @@ async function importPostImageInner(
   const sha256 = createHash('sha256').update(buffer).digest('hex');
   const originalName = decodeURIComponent(parsedUrl.pathname.split('/').pop() || 'imagem.jpg');
   const safeName = sanitizeFileName(originalName);
-  const storage = new VercelBlobStorageAdapter();
+  const storage = createMediaStorage();
   const path = `tenants/${session.authContext.tenantId}/archive/${randomUUID()}-${safeName}`;
 
   let upload;
   try {
-    upload = await storage.upload({ path, buffer, contentType });
+    upload = await storage.upload({
+      path,
+      buffer,
+      contentType,
+      destino: { tipo: 'evento', data: event.dataInicio, titulo: event.titulo },
+    });
   } catch (error) {
     logger.error('Falha ao enviar imagem importada de URL para o storage', {
       route: 'importPostImageAction',
@@ -543,8 +550,8 @@ async function importPostImageInner(
     extension,
     size: upload.sizeBytes,
     sha256,
-    provider: 'vercel_blob',
-    storageKey: path,
+    provider: upload.provider,
+    storageKey: upload.storageKey,
     width: null,
     height: null,
     duration: null,
@@ -1038,7 +1045,7 @@ async function uploadArchiveMediaPosterInner(
   const buffer = Buffer.from(await file.arrayBuffer());
   const sha256 = createHash('sha256').update(buffer).digest('hex');
   const safeName = sanitizeFileName(file.name || 'miniatura.jpg');
-  const storage = new VercelBlobStorageAdapter();
+  const storage = createMediaStorage();
   const path = `tenants/${session.authContext.tenantId}/archive/posters/${randomUUID()}-${safeName}`;
 
   let upload;
@@ -1061,8 +1068,8 @@ async function uploadArchiveMediaPosterInner(
     extension,
     size: upload.sizeBytes,
     sha256,
-    provider: 'vercel_blob',
-    storageKey: path,
+    provider: upload.provider,
+    storageKey: upload.storageKey,
     width: null,
     height: null,
     duration: null,

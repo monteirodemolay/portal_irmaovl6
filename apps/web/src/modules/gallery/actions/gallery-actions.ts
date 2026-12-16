@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import * as Sentry from '@sentry/nextjs';
 import { errorToLogContext, galleryAlbumSchema, logger } from '@vl6/shared';
-import { createServerContainer, VercelBlobStorageAdapter } from '@vl6/infra';
+import { createServerContainer, createMediaStorage } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 
 export interface GalleryActionState {
@@ -72,7 +72,7 @@ export async function addGalleryMediaAction(
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  const storage = new VercelBlobStorageAdapter();
+  const storage = createMediaStorage();
   const path = `tenants/${session.authContext.tenantId}/gallery/${randomUUID()}-${sanitizeFileName(file.name)}`;
 
   let upload;

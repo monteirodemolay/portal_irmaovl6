@@ -2,7 +2,7 @@
 
 import { useId, useActionState, useMemo, useState } from 'react';
 import { useFormStatus } from 'react-dom';
-import { upload } from '@vercel/blob/client';
+import { uploadPhotoFromBrowser } from '@/lib/media/upload-photo-from-browser';
 import type { News } from '@vl6/domain';
 import { Button, Input, Textarea } from '@vl6/ui';
 import { FormField } from '@/components/forms/form-field';
@@ -16,12 +16,6 @@ function toDateInputValue(date: Date | null): string | undefined {
 }
 
 const ACCEPTED_IMAGE_TYPES = 'image/jpeg,image/png,image/webp,image/gif';
-
-function extensionFor(file: File): string {
-  const fromName = file.name.split('.').pop()?.toLowerCase();
-  if (fromName && /^[a-z0-9]{2,5}$/.test(fromName)) return fromName;
-  return file.type.split('/')[1] ?? 'jpg';
-}
 
 function extractContentImages(html: string): string[] {
   const urls = new Set<string>();
@@ -160,8 +154,9 @@ export function NewsForm({
   );
 
   /**
-   * Envio direto do navegador pro Vercel Blob (`/api/conteudo/blob-upload`) —
-   * cada foto que termina entra na galeria da notícia na hora; uma falha
+   * Envio direto do navegador pro Wix Media, na pasta da notícia (ano > mês >
+   * data e título; `uploadPhotoFromBrowser`), ou pro Vercel Blob se o Wix não
+   * estiver configurado. Cada foto que termina entra na galeria da notícia na hora; uma falha
    * não derruba as outras. Só vira definitivo ao salvar a notícia.
    */
   async function handleFilesSelected(event: React.ChangeEvent<HTMLInputElement>) {
@@ -174,16 +169,13 @@ export function NewsForm({
     await Promise.all(
       files.map(async (file) => {
         try {
-          const result = await upload(
-            `noticias/${crypto.randomUUID()}.${extensionFor(file)}`,
-            file,
-            {
-              access: 'public',
-              handleUploadUrl: '/api/conteudo/blob-upload',
-              contentType: file.type,
-            },
-          );
-          setContentHtml((current) => appendGalleryImages(current, [result.url]));
+          const url = await uploadPhotoFromBrowser(file, {
+            titulo: title,
+            data: publicationDate,
+            categoria: 'Notícias',
+            blobPrefix: 'noticias',
+          });
+          setContentHtml((current) => appendGalleryImages(current, [url]));
         } catch (error) {
           const reason = error instanceof Error ? error.message : 'falha no envio';
           setUploadErrors((current) => [...current, file.name + ': ' + reason]);
@@ -515,9 +507,9 @@ export function NewsForm({
         <div className="text-sm">
           <strong className="block">Portal público (vl6.com.br)</strong>
           <span className="text-muted text-xs leading-relaxed">
-            Notícias e Palavra do Venerável vão sempre para os dois lugares: Portal do Irmão e
-            site público, com autor Redação. Rascunho não sai; ao publicar no Portal, sai
-            automaticamente no vl6.com.br. Despublicar ou excluir retira do site público.
+            Notícias e Palavra do Venerável vão sempre para os dois lugares: Portal do Irmão e site
+            público, com autor Redação. Rascunho não sai; ao publicar no Portal, sai automaticamente
+            no vl6.com.br. Despublicar ou excluir retira do site público.
           </span>
         </div>
         <div className="mt-4">

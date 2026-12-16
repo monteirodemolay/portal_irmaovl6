@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { VercelBlobStorageAdapter } from '@vl6/infra';
+import { createMediaStorage } from '@vl6/infra';
 
 /**
  * Compartilhado entre o cadastro administrativo (`member-actions.ts`) e o
@@ -30,7 +30,7 @@ export async function uploadMemberPhoto(
 ): Promise<string> {
   const buffer = Buffer.from(await file.arrayBuffer());
   const ext = ALLOWED_PHOTO_TYPES[file.type] ?? 'jpg';
-  const storage = new VercelBlobStorageAdapter();
+  const storage = createMediaStorage();
   const upload = await storage.upload({
     path: `tenants/${tenantId}/members/${memberId}/foto-${randomUUID()}.${ext}`,
     buffer,

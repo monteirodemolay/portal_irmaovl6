@@ -1,7 +1,13 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { Timestamp } from 'firebase-admin/firestore';
 import { logger } from '@vl6/shared';
-import { getAdminFirestore, putBackupBlob } from '@vl6/infra';
+import JSZip from 'jszip';
+import {
+  getAdminFirestore,
+  putBackupBlob,
+  readWixMediaConfig,
+  WixMediaStorageAdapter,
+} from '@vl6/infra';
 import { withApiLogging } from '@/lib/api/with-api-logging';
 import { requireCronSecret } from '@/lib/api/require-cron-secret';
 
@@ -53,7 +59,8 @@ function toJsonSafe(value: unknown): unknown {
 
 /**
  * Export diário completo do Firestore (todas as coleções, todos os
- * tenants) para o Vercel Blob — substitui a Cloud Function `dailyBackup`
+ * tenants) para o Wix Media como ZIP privado (com `WIX_API_KEY`) ou, sem
+ * ela, para o Vercel Blob — substitui a Cloud Function `dailyBackup`
  * (Managed Export do Firestore para Cloud Storage), que exige plano Blaze
  * mesmo só para o bucket de destino, o mesmo problema que já tiramos o
  * Storage do caminho. Um blob JSON por coleção, sob `backups/{data}/`.
@@ -71,12 +78,35 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
   const today = new Date().toISOString().slice(0, 10);
   const resultado: Record<string, number> = {};
 
+  const wixConfig = readWixMediaConfig();
+  const zip = wixConfig ? new JSZip() : null;
+
   for (const collectionName of COLLECTIONS) {
     const snap = await db.collection(collectionName).get();
     const docs = snap.docs.map((doc) => ({ id: doc.id, ...(toJsonSafe(doc.data()) as object) }));
 
-    await putBackupBlob(`backups/${today}/${collectionName}.json`, JSON.stringify(docs));
+    if (zip) {
+      zip.file(`${collectionName}.json`, JSON.stringify(docs));
+    } else {
+      await putBackupBlob(`backups/${today}/${collectionName}.json`, JSON.stringify(docs));
+    }
     resultado[collectionName] = docs.length;
+  }
+
+  if (zip && wixConfig) {
+    // Um ZIP por dia, PRIVADO no Wix Media (link público responde 403), na
+    // pasta "Portal do Irmão - Restrito / Backups". Só o servidor baixa,
+    // com link temporário (`getDownloadUrl`). docs/architecture/27.
+    const buffer = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+    await new WixMediaStorageAdapter(wixConfig).upload(
+      {
+        path: `backup-portal-${today}.zip`,
+        buffer,
+        contentType: 'application/zip',
+        destino: { tipo: 'restrito', categoria: 'Backups' },
+      },
+      { privado: true },
+    );
   }
 
   logger.info('dailyBackup: concluído', { route: ROUTE, colecoes: COLLECTIONS.length });

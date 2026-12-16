@@ -283,3 +283,13 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** Notícias e Palavra do Venerável publicadas passam a sair automaticamente no vl6.com.br pelas APIs oficiais do Wix, com lista branca de campos, sempre nos dois lugares.
 - **Itens alterados:** inventário de dados (nova seção de publicação controlada), Política de Privacidade (seção do site público) e Termos de Uso (responsabilidade de quem publica nessas categorias).
 - **Novo aceite:** recomendado quando o sistema de aceite estiver ativo, por ser nova finalidade de compartilhamento com terceiro, limitado a Notícias e Palavra do Venerável, sempre públicas e sem dados de cadastro, cartas ou conhecimento.
+
+## Registro de alteração — 16/12/2026
+
+### Arquivos e fotos do Portal no Wix Media
+
+- **Classificação:** `ajuste_informativo` (troca de operador de armazenamento já declarado, sem dado, finalidade ou prazo novo).
+- **Motivo:** o Vercel Blob foi suspenso por excesso de uso no plano gratuito. Os envios novos do Portal passam para o Wix Media Manager, já declarado como operador, em pastas por ano, mês e evento; dados pessoais em pasta restrita; backup diário como arquivo privado.
+- **Itens alterados:** inventário de dados (nova seção "Arquivos e fotos no Wix Media", linhas de armazenamento) e Política de Privacidade (lista de operadores: Wix Media amplia o uso; Vercel Blob fica com os arquivos anteriores). Termos de Uso: sem alteração, pois não descrevem o provedor de armazenamento.
+- **Novo aceite:** não, por ser ajuste informativo: o Wix já constava como operador, o regime de URL dos arquivos é o mesmo e o backup fica mais protegido.
+- **Estado:** documentação preparada no PR; conferir a versão vigente antes de publicar no painel jurídico.

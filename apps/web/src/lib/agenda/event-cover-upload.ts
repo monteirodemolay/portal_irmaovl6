@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { VercelBlobStorageAdapter } from '@vl6/infra';
+import { createMediaStorage } from '@vl6/infra';
 
 /**
  * Capa do Evento (vitrine "Eventos da Loja" do Início) — só raster, mesmo
@@ -26,7 +26,7 @@ export function validateEventCoverFile(file: File): string | null {
 export async function uploadEventCover(file: File, tenantId: string): Promise<string> {
   const buffer = Buffer.from(await file.arrayBuffer());
   const ext = ALLOWED_EVENT_COVER_TYPES[file.type] ?? 'jpg';
-  const storage = new VercelBlobStorageAdapter();
+  const storage = createMediaStorage();
   const upload = await storage.upload({
     path: `tenants/${tenantId}/agenda/eventos/capa-${randomUUID()}.${ext}`,
     buffer,
