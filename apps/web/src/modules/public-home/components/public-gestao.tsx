@@ -28,7 +28,7 @@ export function PublicSeatCard({
           src={seat.fotoUrl}
           alt={`Foto oficial de ${seat.nome}`}
           loading="lazy"
-          className="vl6-retrato"
+          className="vl6-retrato vl6-retrato-inteiro"
         />
       ) : (
         <span className="flex aspect-[3/4] items-center justify-center bg-[#ece6d6] p-10">
