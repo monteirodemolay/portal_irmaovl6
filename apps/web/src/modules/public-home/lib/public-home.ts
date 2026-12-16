@@ -397,6 +397,52 @@ export interface PublicBoardSeat {
 }
 
 /**
+ * Comissão cadastrada de uma Gestão, só com nome, descrição pública do
+ * cadastro e nomes dos membros. Comissão sem membro resolvido não entra
+ * na página: só aparece função/cargo/comissão de quem tiver cadastro
+ * (Luís, 16/12/2026).
+ */
+export interface PublicCommittee {
+  id: string;
+  nome: string;
+  descricao: string | null;
+  membros: string[];
+}
+
+/**
+ * Endereço próprio de cada Gestão pelo ano (ex.: "2026/2027" vira
+ * "2026-2027"). Sem ano no nome, cai para o ano de início do cadastro,
+ * para nenhuma Gestão cadastrada ficar sem página.
+ */
+export function gestaoSlug(nome: string, periodoInicioIso?: string | null): string {
+  const anos = nome.match(/\d{4}/g);
+  if (anos && anos.length >= 2) return `${anos[0]}-${anos[1]}`;
+  if (anos && anos.length === 1) return anos[0]!;
+  const inicio = periodoInicioIso ? new Date(periodoInicioIso) : null;
+  if (inicio && !Number.isNaN(inicio.getTime())) return String(inicio.getUTCFullYear());
+  return normalizeLabel(nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'gestao';
+}
+
+/**
+ * Matérias de uma Gestão conforme início e fim do cadastro dela:
+ * memória virtual da Loja, cada Gestão guarda o que ocorreu no seu
+ * período, sem misturar com a Gestão vizinha.
+ */
+export function editorialInGestaoPeriod(
+  items: PublicEditorialItem[],
+  periodoInicioIso: string,
+  periodoFimIso: string,
+): PublicEditorialItem[] {
+  const inicio = new Date(periodoInicioIso).getTime();
+  const fim = new Date(periodoFimIso).getTime();
+  return items.filter((item) => {
+    if (!item.dataPublicacao) return false;
+    const publicada = new Date(item.dataPublicacao).getTime();
+    return publicada >= inicio && publicada <= fim;
+  });
+}
+
+/**
  * Mapa de vínculos com o Wix atual (vl6.com.br). O Wix continua no ar como
  * reserva e banco de arquivos até Luís aprovar o corte de domínio; estes
  * são os destinos correspondentes no Portal para não quebrar endereços

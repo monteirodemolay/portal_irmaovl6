@@ -2,9 +2,15 @@ import 'server-only';
 import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
 import { createServerContainer } from '@vl6/infra';
-import { getBoardPositionHierarchyRank, getBoardPositionLabel } from '@vl6/shared';
+import {
+  getBoardPositionHierarchyRank,
+  getBoardPositionLabel,
+  getBoardPositionOrdinalLabel,
+} from '@vl6/shared';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import {
+  editorialInGestaoPeriod,
+  gestaoSlug,
   publicWixPhotoUrl,
   sanitizePublicHtml,
   selectPublicAgenda,
@@ -12,18 +18,21 @@ import {
   selectPublicGallery,
   type PublicAgendaItem,
   type PublicBoardSeat,
+  type PublicCommittee,
   type PublicEditorialItem,
   type PublicGalleryItem,
 } from './public-home';
 
 export interface PublicGestao {
   id: string;
+  slug: string;
   nome: string;
   periodoInicio: string;
   periodoFim: string;
   vigente: boolean;
   veneravelNome: string | null;
   diretoria: PublicBoardSeat[];
+  comissoes: PublicCommittee[];
 }
 
 export interface PublicHomeData {
@@ -79,7 +88,11 @@ async function loadGestao(
   term: { id: string; nome: string; periodoInicio: Date; periodoFim: Date },
   vigente: boolean,
 ): Promise<PublicGestao> {
-  const assignments = await container.repositories.boardPositionAssignment.listByGestao(term.id);
+  const [assignments, committees] = await Promise.all([
+    container.repositories.boardPositionAssignment.listByGestao(term.id),
+    // Comissões cadastradas da Gestão; falha aqui não derruba a página.
+    safe(container.repositories.committee.listByGestao(term.id), []),
+  ]);
   const seats = await Promise.all(
     assignments
       .filter((assignment) => !assignment.deletedAt)
@@ -102,22 +115,64 @@ async function loadGestao(
         };
       }),
   );
-  const diretoria = seats
+  const ordenados = seats
     .filter((seat): seat is NonNullable<typeof seat> => seat !== null)
     .sort(
       (a, b) =>
         getBoardPositionHierarchyRank(a.cargo) - getBoardPositionHierarchyRank(b.cargo) ||
         a.ordem - b.ordem,
     )
-    .map(({ cargo, cargoLabel, nome, fotoUrl }) => ({ cargo, cargoLabel, nome, fotoUrl }));
+    // Mesmo cargo e mesmo nome duas vezes no cadastro aparece uma vez só.
+    .filter(
+      (seat, index, all) =>
+        all.findIndex((other) => other.cargo === seat.cargo && other.nome === seat.nome) === index,
+    );
+  // Diácono/Experto admitem múltiplos: 1º, 2º... na ordem do cadastro.
+  const posicaoPorCargo = new Map<string, number>();
+  const diretoria = ordenados.map(({ cargo, nome, fotoUrl }) => {
+    const posicao = (posicaoPorCargo.get(cargo) ?? 0) + 1;
+    posicaoPorCargo.set(cargo, posicao);
+    return { cargo, cargoLabel: getBoardPositionOrdinalLabel(cargo, posicao), nome, fotoUrl };
+  });
+  // Só comissão cadastrada e com membro resolvido aparece; nome e
+  // descrição do cadastro e nome dos membros, nada além disso.
+  const comissoes = (
+    await Promise.all(
+      committees
+        .filter((committee) => !committee.deletedAt && committee.nome.trim())
+        .map(async (committee) => {
+          const membros = (
+            await Promise.all(
+              [...new Set(committee.membrosIds)].map(async (memberId) => {
+                const member = await safe(container.repositories.member.findById(memberId), null);
+                return member && !member.deletedAt ? member.nomeCompleto : null;
+              }),
+            )
+          ).filter((nome): nome is string => Boolean(nome));
+          if (membros.length === 0) return null;
+          return {
+            id: committee.id,
+            nome: committee.nome.trim().slice(0, 200),
+            descricao: committee.descricao?.trim()
+              ? committee.descricao.trim().slice(0, 500)
+              : null,
+            membros,
+          };
+        }),
+    )
+  )
+    .filter((committee): committee is PublicCommittee => committee !== null)
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   return {
     id: term.id,
+    slug: gestaoSlug(term.nome, term.periodoInicio.toISOString()),
     nome: term.nome,
     periodoInicio: term.periodoInicio.toISOString(),
     periodoFim: term.periodoFim.toISOString(),
     vigente,
     veneravelNome: diretoria.find((seat) => seat.cargo === 'veneravel_mestre')?.nome ?? null,
     diretoria,
+    comissoes,
   };
 }
 
@@ -134,18 +189,20 @@ async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
     sorted.map((term) =>
       safe(loadGestao(container, term, term.id === active?.id), {
         id: term.id,
+        slug: gestaoSlug(term.nome, term.periodoInicio.toISOString()),
         nome: term.nome,
         periodoInicio: term.periodoInicio.toISOString(),
         periodoFim: term.periodoFim.toISOString(),
         vigente: term.id === active?.id,
         veneravelNome: null,
         diretoria: [],
+        comissoes: [],
       }),
     ),
   );
 }
 
-const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v2'], {
+const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v3'], {
   revalidate: SHARED_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });
@@ -235,7 +292,7 @@ async function readPublicHomeBlocks(tenantId: string): Promise<PublicHomeBlocks>
   return blocks;
 }
 
-const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v4'], {
+const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v5'], {
   revalidate: SHARED_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });
@@ -292,3 +349,72 @@ const readPublicEditorialDetailShared = unstable_cache(
   ['public-home-detail-v3'],
   { revalidate: SHARED_REVALIDATE_SECONDS, tags: ['public-home'] },
 );
+
+
+export interface PublicGestaoDetail {
+  gestao: PublicGestao;
+  noticias: PublicEditorialItem[];
+  palavras: PublicEditorialItem[];
+  eventos: PublicAgendaItem[];
+}
+
+async function readPublicGestaoEvents(
+  tenantId: string,
+  periodoInicioIso: string,
+  periodoFimIso: string,
+): Promise<PublicAgendaItem[]> {
+  const container = createServerContainer();
+  const events = await container.repositories.event.listInRange(
+    tenantId,
+    new Date(periodoInicioIso),
+    new Date(periodoFimIso),
+  );
+  // Mesma lista branca da agenda: só evento público, Sessão fechada
+  // nunca sai. Aqui o período já passou, então sem corte de "futuro".
+  return events
+    .filter(
+      (event) => !event.deletedAt && event.nivelAcesso === 'publico' && event.tipo !== 'sessao',
+    )
+    .sort((a, b) => b.dataInicio.getTime() - a.dataInicio.getTime())
+    .slice(0, 24)
+    .map((event) => ({
+      titulo: event.titulo.trim().slice(0, 200),
+      dataInicio: event.dataInicio.toISOString(),
+      local: event.local.trim().slice(0, 200),
+      descricaoCurta: null,
+      capaUrl: null,
+    }));
+}
+
+const readPublicGestaoEventsShared = unstable_cache(
+  readPublicGestaoEvents,
+  ['public-home-gestao-eventos-v1'],
+  { revalidate: SHARED_REVALIDATE_SECONDS, tags: ['public-home'] },
+);
+
+/**
+ * Página própria de cada Gestão pelo ano: cargos e comissões do
+ * cadastro dela e Notícias, Palavra e eventos públicos do período
+ * (início e fim do Cadastro de Gestões), sem inventar o que não tiver.
+ */
+export async function loadPublicGestaoDetail(slug: string): Promise<PublicGestaoDetail | null> {
+  const gestoes = await safe(loadPublicGestoes(), [] as PublicGestao[]);
+  const gestao = gestoes.find((item) => item.slug === slug) ?? null;
+  if (!gestao) return null;
+  const [home, tenant] = await Promise.all([
+    safe(loadPublicHome(), FALLBACK_HOME),
+    safe(getCurrentTenant(), null),
+  ]);
+  const eventos = tenant
+    ? await safe(
+        readPublicGestaoEventsShared(tenant.tenant.id, gestao.periodoInicio, gestao.periodoFim),
+        [] as PublicAgendaItem[],
+      )
+    : [];
+  return {
+    gestao,
+    noticias: editorialInGestaoPeriod(home.noticias, gestao.periodoInicio, gestao.periodoFim),
+    palavras: editorialInGestaoPeriod(home.palavras, gestao.periodoInicio, gestao.periodoFim),
+    eventos,
+  };
+}

@@ -143,3 +143,22 @@ novo compartilhamento nem mudança de retenção ou permissão. O
 formulário não envia, o Instagram é só link e letreiro de fotos já
 públicas, e o compartilhar sai apenas por ação de quem lê, com o
 endereço público da página.
+
+## Gestão completa e Gestões Passadas (16/12/2026, tarde)
+
+Sem retirar o que já estava bom em `/inicio/gestao` (lema, selo, Luzes
+e demais cargos com foto oficial, na referência
+`vl6.com.br/cópia-a-loja`), só acréscimos dentro do mesmo escopo:
+comissões cadastradas da Gestão (`Committee.listByGestao`, só nome,
+descrição do cadastro e nome dos membros; comissão sem membro
+resolvido não aparece, e cargo/comissão sem cadastro nunca é
+inventado) e caminho natural de memória para as Gestões anteriores,
+sem botão artificial. Cada Gestão cadastrada ganhou página própria
+pelo ano em `/inicio/gestoes/[slug]` (ex.: `2026-2027`), com logo,
+cargos e comissões do cadastro dela e Palavra, Notícias e eventos
+públicos conforme início e fim do Cadastro de Gestões — seção sem
+informação não aparece. Sessão fechada continua nunca saindo no
+público. Cache das Gestões subiu para `v3` e o da home para `v5`
+pelo novo formato; eventos do período têm cache próprio de 10
+minutos. Login, painel, administração, banco, Blob, domínio e Wix
+intocados.

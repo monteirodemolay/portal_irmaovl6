@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  editorialInGestaoPeriod,
+  gestaoSlug,
   mapLegacyWixPath,
   palavraPresentation,
   publicAssunto,
@@ -111,6 +113,24 @@ describe('página pública pelo Portal — lista branca', () => {
     expect(palavras[0]?.titulo).toBe('O QUE LEVAREMOS?');
     expect(palavras[0]?.subtitulo).toBe('Uma reflexão sobre o ano');
     expect(palavras[0]?.excerpt).toBe('Uma reflexão sobre o ano');
+  });
+
+  it('Gestão: endereço pelo ano e matérias só do período do cadastro', () => {
+    expect(gestaoSlug('2026/2027')).toBe('2026-2027');
+    expect(gestaoSlug('Gestão 2025/2026')).toBe('2025-2026');
+    expect(gestaoSlug('Sem ano', '2024-06-01T00:00:00.000Z')).toBe('2024');
+    const { noticias } = selectPublicEditorial([
+      { ...base, slug: 'dentro', dataPublicacao: new Date('2026-12-15T12:00:00Z') },
+      { ...base, slug: 'antes', dataPublicacao: new Date('2025-01-10T12:00:00Z') },
+      { ...base, slug: 'depois', dataPublicacao: new Date('2028-01-10T12:00:00Z') },
+    ]);
+    expect(
+      editorialInGestaoPeriod(
+        noticias,
+        '2026-06-01T00:00:00.000Z',
+        '2027-06-30T23:59:59.000Z',
+      ).map((item) => item.slug),
+    ).toEqual(['dentro']);
   });
 
   it('sanitiza HTML e mapeia endereços legados do Wix', () => {

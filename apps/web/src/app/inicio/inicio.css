@@ -164,3 +164,14 @@
    importado somem — o respiro é só a margem dos parágrafos — e a
    assinatura vem do cadastro da Gestão, uma vez ao final, sem logo. */
 .vl6-palavra-texto div[type="empty-line"]{display:none}
+
+/* Gestão: caminho natural para as Gestões anteriores e matérias do
+   período, no ritmo editorial da página — sem botão artificial. */
+.vl6-memoria-link{display:flex;gap:20px;align-items:center;margin-top:64px;padding-top:36px;border-top:1px solid #d8bd7a}
+.vl6-memoria-link img{flex:none;width:54px;height:auto}
+.vl6-memoria-texto{font-family:var(--font-publico-serif),'Cormorant Garamond',serif;font-size:24px;line-height:1.35;color:#13234f;margin:8px 0 0;text-wrap:pretty}
+.vl6-memoria-texto a{font-weight:700;color:#9a7424;white-space:nowrap}
+.vl6-materia-linha{padding:22px 4px;border-bottom:1px solid #e4d2a0}
+.vl6-materia-linha a{color:#13234f}
+.vl6-materia-linha a:hover{color:#9a7424}
+@media(max-width:760px){.vl6-memoria-link{align-items:flex-start;gap:14px}.vl6-memoria-texto{font-size:21px}.vl6-memoria-texto a{white-space:normal}}
