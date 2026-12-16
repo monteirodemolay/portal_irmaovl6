@@ -136,7 +136,7 @@ export function PublicPalavraPopup({
               </p>
               {conteudoHtml ? (
                 <div
-                  className="vl6-artigo"
+                  className="vl6-artigo vl6-palavra-texto"
                   style={{ marginTop: 24 }}
                   dangerouslySetInnerHTML={{ __html: conteudoHtml }}
                 />
