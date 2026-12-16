@@ -156,9 +156,9 @@ export const loadPublicHome = cache(async (): Promise<PublicHomeData> => {
     // cota do Firestore), os demais blocos e a página continuam de pé.
     const [activeTerm, newsPage, eventsPage, mediaPage] = await Promise.all([
       safe(container.repositories.boardTerm.findActive(tenantId), null),
-      safe(container.useCases.listPublishedNews.execute(tenantId, { limit: 80 }), { items: [] }),
-      safe(container.repositories.event.listUpcoming(tenantId, new Date(), { limit: 30 }), { items: [] }),
-      safe(container.repositories.archiveMedia.findByTenant(tenantId, { limit: 48 }), { items: [] }),
+      safe(container.useCases.listPublishedNews.execute(tenantId, { limit: 80 }), { items: [], nextCursor: null, hasMore: false }),
+      safe(container.repositories.event.listUpcoming(tenantId, new Date(), { limit: 30 }), { items: [], nextCursor: null, hasMore: false }),
+      safe(container.repositories.archiveMedia.findByTenant(tenantId, { limit: 48 }), { items: [], nextCursor: null, hasMore: false }),
     ]);
     const { noticias, palavras } = selectPublicEditorial(newsPage.items as never[]);
     const data: PublicHomeData = {
