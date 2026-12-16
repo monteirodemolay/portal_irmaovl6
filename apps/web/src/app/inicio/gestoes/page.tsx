@@ -32,10 +32,17 @@ export default async function PublicGestoesPage() {
         </p>
       ) : (
         <div className="mt-6 flex min-w-0 flex-col gap-4">
-          {[...(vigente ? [vigente] : []), ...anteriores].map((gestao) => (
+          {[...(vigente ? [vigente] : []), ...anteriores].map((gestao, index) => (
             <section
               key={gestao.id}
-              className={`border-border bg-surface min-w-0 rounded-3xl border p-5 shadow-sm sm:p-6 ${gestao.vigente ? 'border-l-accent border-l-4' : ''}`}
+              id={
+                gestao.vigente
+                  ? 'gestao-vigente'
+                  : index === (vigente ? 1 : 0)
+                    ? 'ex-veneraveis'
+                    : undefined
+              }
+              className={`border-border bg-surface min-w-0 scroll-mt-24 rounded-3xl border p-5 shadow-sm sm:p-6 ${gestao.vigente ? 'border-l-accent border-l-4' : ''}`}
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="font-display break-words text-2xl font-semibold">
