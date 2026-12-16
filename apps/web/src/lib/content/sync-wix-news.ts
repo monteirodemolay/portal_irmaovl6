@@ -108,10 +108,30 @@ export interface SyncWixNewsOptions {
    * própria, nunca misturada com Notícias.
    */
   postUrl?: string | null;
+  /** ID do post avisado pelo Wix, para o anti-laço por `wixPostId`. */
+  postId?: string | null;
+  /**
+   * Espera antes de importar matéria avisada que o feed ainda não lista,
+   * para o sincronizador Portal → Wix terminar de gravar `wixPostId` e
+   * `wixPostUrl` quando a matéria nasceu no Portal. Substituível em testes.
+   */
+  waitBeforeWebhookImport?: () => Promise<void>;
 }
+
+const WEBHOOK_SETTLE_MS = 5_000;
 
 function isVl6PostUrl(normalized: string): boolean {
   return normalized.startsWith('vl6.com.br/post/');
+}
+
+/**
+ * Quando o aviso do Wix chega antes de a matéria aparecer no feed, a
+ * categoria ainda não é conhecida; o endereço padrão da Palavra
+ * (`/post/palavra-do-venerável-DD-MM-AAAA`, com ou sem acento) a identifica.
+ */
+function looksLikePalavraDoVeneravel(normalized: string): boolean {
+  const semAcento = normalized.normalize('NFD').replace(/\p{M}/gu, '');
+  return semAcento.startsWith('vl6.com.br/post/palavra-do-veneravel');
 }
 
 /**
@@ -202,14 +222,6 @@ export async function syncWixNews(
     }
   }
 
-  if (options.postUrl) {
-    const normalizedPost = normalizeWixPostUrl(options.postUrl) ?? '';
-    const categoriaAvisada = normalizedPost.includes('/post/palavra-do-veneravel')
-      ? PALAVRA_DO_VENERAVEL_CATEGORIA
-      : 'Notícias VL6';
-    await importAndPublish(options.postUrl, options.postUrl, categoriaAvisada);
-  }
-
   const feed = parseWixBlogFeed(await fetchFeed());
   const newsItems = feed.filter(isWixNewsItem);
   // O RSS só traz os posts mais recentes do blog todo: as Palavras antigas
@@ -236,8 +248,7 @@ export async function syncWixNews(
           title: post.title,
           link,
           categories: ['Palavra do Venerável'],
-          publishedAt:
-            publishedAt && !Number.isNaN(publishedAt.getTime()) ? publishedAt : null,
+          publishedAt: publishedAt && !Number.isNaN(publishedAt.getTime()) ? publishedAt : null,
         },
       });
     }
@@ -255,6 +266,42 @@ export async function syncWixNews(
   report.newsItems = newsItems.length;
   report.palavraItems = palavraEntries.length;
 
+  // O aviso do Wix vem para toda matéria publicada no blog, de qualquer
+  // categoria. Se o feed já a lista, vale a categoria do feed (o laço abaixo
+  // cuida dela). Se ainda não lista, importa na hora, com a editoria
+  // resolvida pelo endereço: Palavra do Venerável na categoria própria.
+  if (options.postUrl) {
+    const postNormalized = normalizeWixPostUrl(options.postUrl);
+    const inFeed =
+      feed.some((item) => normalizeWixPostUrl(item.link) === postNormalized) ||
+      (postNormalized !== null && palavraByUrl.has(postNormalized));
+    if (!inFeed) {
+      const categoriaAvisada =
+        postNormalized && looksLikePalavraDoVeneravel(postNormalized)
+          ? PALAVRA_DO_VENERAVEL_CATEGORIA
+          : 'Notícias VL6';
+      // O aviso chega segundos depois da publicação. Se a matéria nasceu no
+      // Portal, o mapa `wixPostId`/`wixPostUrl` pode ainda estar sendo
+      // gravado: espera um pouco e relê antes de importar, para não duplicar.
+      const wait =
+        options.waitBeforeWebhookImport ??
+        (() => new Promise<void>((resolve) => setTimeout(resolve, WEBHOOK_SETTLE_MS)));
+      await wait();
+      const fresh = await loadKnownSourceUrls(container, authContext.tenantId);
+      for (const entry of fresh) known.add(entry);
+      if (options.postId && known.has(`wix-post-id:${options.postId}`)) {
+        report.alreadyInPortal += 1;
+      } else {
+        await importAndPublish(
+          options.postUrl,
+          options.postUrl,
+          categoriaAvisada,
+          options.postId ?? undefined,
+        );
+      }
+    }
+  }
+
   // Mais antigas primeiro, para a ordem de criação acompanhar a do site.
   // Cada editoria entra na sua categoria: notícia em Notícias, Palavra na
   // categoria própria, sem mistura em nenhuma tela do Portal.
@@ -269,13 +316,8 @@ export async function syncWixNews(
       categoria: PALAVRA_DO_VENERAVEL_CATEGORIA,
       wixPostId,
     })),
-  ].sort(
-    (a, b) => (a.item.publishedAt?.getTime() ?? 0) - (b.item.publishedAt?.getTime() ?? 0),
-  );
+  ].sort((a, b) => (a.item.publishedAt?.getTime() ?? 0) - (b.item.publishedAt?.getTime() ?? 0));
   for (const { item, categoria, wixPostId } of ordered) {
-    const normalized = normalizeWixPostUrl(item.link);
-    // A matéria avisada pelo Wix já foi contada acima.
-    if (options.postUrl && normalized === normalizeWixPostUrl(options.postUrl)) continue;
     await importAndPublish(item.link, item.title, categoria, wixPostId);
   }
 

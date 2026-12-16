@@ -5,7 +5,7 @@ import { errorToLogContext, logger } from '@vl6/shared';
 import { withApiLogging } from '@/lib/api/with-api-logging';
 import { syncWixNews } from '@/lib/content/sync-wix-news';
 import { notifyNewsEditorsOfWixSync } from '@/lib/content/notify-wix-news-sync';
-import { findWixPostUrl, isValidWixWebhookToken } from '@/lib/content/wix-webhook';
+import { findWixPostId, findWixPostUrl, isValidWixWebhookToken } from '@/lib/content/wix-webhook';
 
 export const runtime = 'nodejs';
 export const maxDuration = 120;
@@ -43,6 +43,7 @@ export const POST = withApiLogging(ROUTE, async (request: NextRequest) => {
     payload = null;
   }
   const postUrl = findWixPostUrl(payload);
+  const postId = findWixPostId(payload);
 
   const tenantId = await resolveTenantId();
   if (!tenantId) {
@@ -58,7 +59,7 @@ export const POST = withApiLogging(ROUTE, async (request: NextRequest) => {
   const container = createServerContainer();
 
   try {
-    const report = await syncWixNews(container, authContext, { postUrl });
+    const report = await syncWixNews(container, authContext, { postUrl, postId });
     for (const error of report.errors) {
       logger.error('Falha ao importar notícia do site VL6', {
         route: ROUTE,

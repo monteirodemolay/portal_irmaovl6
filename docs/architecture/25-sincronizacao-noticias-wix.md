@@ -49,10 +49,12 @@ Anti-laço: a importação ignora qualquer post cuja URL conste em `wixPostUrl` 
 
 Os três caminhos usam `syncWixNews` (`apps/web/src/lib/content/sync-wix-news.ts`), que lê o feed público `https://www.vl6.com.br/blog-feed.xml`, separa as categorias Notícias e Palavra do Venerável e compara o link de cada matéria com o rodapé "Fonte original" e com o mapa `wixPostUrl` das notícias do Portal. Quem tem `news:publish` recebe um aviso na Central de Avisos; os Irmãos não são notificados, como no botão Publicar.
 
+O gatilho do Wix ("Novo post publicado") não tem filtro de categoria, então a automação avisa o Portal a cada matéria do blog, inclusive a Palavra do Venerável. Quando o feed já lista a matéria avisada, vale a categoria do feed. Quando ainda não lista, o Portal espera alguns segundos, relê o mapa `wixPostId`/`wixPostUrl` (para não trazer de volta o que ele mesmo acabou de publicar no Wix) e importa na hora, na editoria indicada pelo endereço: Palavra do Venerável quando segue o padrão `/post/palavra-do-venerável-DD-MM-AAAA`, Notícias nos demais casos.
+
 Configuração do sentido inverso:
 
 1. Na Vercel, defina `WIX_BLOG_WEBHOOK_SECRET` com um valor longo e aleatório. `WIX_BLOG_WEBHOOK_TENANT_ID` é opcional quando há uma só Loja.
-2. No Wix, em Automações, crie uma automação com o gatilho "Post publicado" do Blog, a condição "Categoria inclui Notícias" e a ação "Enviar requisição HTTP": método POST, URL `https://portal.vl6.com.br/api/integrations/wix/blog-post-published?token=<segredo>`, corpo com todos os dados da automação.
+2. No Wix, em Automações, a automação "Avisar o Portal do Irmão de nova matéria no blog" (criada em 15/12/2026) usa o gatilho "Novo post publicado" do Blog, sem condição de categoria (o gatilho não oferece esse filtro), e a ação "Enviar requisição HTTP": método POST, URL `https://portal.vl6.com.br/api/integrations/wix/blog-post-published?token=<segredo>`, corpo com todos os dados da automação.
 3. Envie a requisição de teste da própria automação. A resposta traz quantas matérias foram importadas e quantas já estavam no Portal.
 
 Se a automação falhar ou ficar desligada, a conferência diária traz as matérias no dia seguinte.

@@ -101,13 +101,19 @@ describe('syncWixNews', () => {
   });
 
   it('publica a notícia importada pela regra do botão Publicar', async () => {
-    await syncWixNews(container, authContext, { fetchFeed: async () => FEED, fetchPalavras: async () => null });
+    await syncWixNews(container, authContext, {
+      fetchFeed: async () => FEED,
+      fetchPalavras: async () => null,
+    });
     expect(mocks.publish).toHaveBeenCalledWith(authContext, 'n1', true);
   });
 
   it('mantém como rascunho e registra o erro quando a publicação falha', async () => {
     mocks.publish.mockResolvedValueOnce({ ok: false, error: { message: 'Sem permissão' } });
-    const report = await syncWixNews(container, authContext, { fetchFeed: async () => FEED, fetchPalavras: async () => null });
+    const report = await syncWixNews(container, authContext, {
+      fetchFeed: async () => FEED,
+      fetchPalavras: async () => null,
+    });
     expect(report.imported[0]!.publicado).toBe(false);
     expect(report.errors[0]!.message).toContain('não foi publicada');
   });
@@ -115,6 +121,7 @@ describe('syncWixNews', () => {
   it('importa primeiro a matéria avisada pelo Wix, sem contá-la de novo pelo feed', async () => {
     const report = await syncWixNews(container, authContext, {
       fetchFeed: async () => FEED,
+      waitBeforeWebhookImport: async () => {},
       fetchPalavras: async () => null,
       postUrl: 'https://www.vl6.com.br/post/noticia-nova-%C3%A7',
     });
@@ -123,9 +130,88 @@ describe('syncWixNews', () => {
     expect(report.alreadyInPortal).toBe(3);
   });
 
+  it('aviso de matéria que o feed já lista segue a categoria do feed, sem duplicar', async () => {
+    const report = await syncWixNews(container, authContext, {
+      fetchFeed: async () => FEED,
+      waitBeforeWebhookImport: async () => {},
+      fetchPalavras: async () => null,
+      postUrl: 'https://www.vl6.com.br/post/palavra',
+    });
+    expect(mocks.importNews).toHaveBeenCalledTimes(2);
+    expect(mocks.importNews).toHaveBeenCalledWith(
+      container,
+      authContext,
+      'https://www.vl6.com.br/post/palavra',
+      { categoria: 'Palavra do Venerável' },
+    );
+    expect(report.imported).toHaveLength(2);
+  });
+
+  it('importa na hora a matéria avisada que o feed ainda não lista', async () => {
+    const report = await syncWixNews(container, authContext, {
+      fetchFeed: async () => FEED,
+      waitBeforeWebhookImport: async () => {},
+      fetchPalavras: async () => null,
+      postUrl: 'https://www.vl6.com.br/post/recem-publicada',
+    });
+    expect(mocks.importNews).toHaveBeenCalledWith(
+      container,
+      authContext,
+      'https://www.vl6.com.br/post/recem-publicada',
+      { categoria: 'Notícias VL6' },
+    );
+    expect(mocks.importNews).toHaveBeenCalledTimes(3);
+    expect(report.imported).toHaveLength(3);
+  });
+
+  it('não duplica matéria avisada que o Portal acabou de publicar no Wix', async () => {
+    const listAll = (
+      container as unknown as { repositories: { news: { listAll: ReturnType<typeof vi.fn> } } }
+    ).repositories.news.listAll;
+    const original = listAll.getMockImplementation();
+    listAll.mockImplementationOnce(original!).mockImplementationOnce(async () => ({
+      items: [
+        {
+          conteudoHtml: '<p>nasceu no Portal</p>',
+          wixPostId: 'abcdef12-3456-7890-abcd-ef1234567890',
+        },
+      ],
+      nextCursor: null,
+    }));
+    const report = await syncWixNews(container, authContext, {
+      fetchFeed: async () => FEED,
+      waitBeforeWebhookImport: async () => {},
+      fetchPalavras: async () => null,
+      postUrl: 'https://www.vl6.com.br/post/recem-publicada-pelo-portal',
+      postId: 'abcdef12-3456-7890-abcd-ef1234567890',
+    });
+    expect(mocks.importNews).not.toHaveBeenCalledWith(
+      container,
+      authContext,
+      'https://www.vl6.com.br/post/recem-publicada-pelo-portal',
+    );
+    expect(report.alreadyInPortal).toBe(4);
+  });
+
+  it('importa na categoria própria a Palavra do Venerável avisada antes de entrar no feed', async () => {
+    await syncWixNews(container, authContext, {
+      fetchFeed: async () => FEED,
+      waitBeforeWebhookImport: async () => {},
+      fetchPalavras: async () => null,
+      postUrl: 'https://www.vl6.com.br/post/palavra-do-ven%C3%A9r%C3%A1vel-21-12-2026',
+    });
+    expect(mocks.importNews).toHaveBeenCalledWith(
+      container,
+      authContext,
+      'https://www.vl6.com.br/post/palavra-do-venérável-21-12-2026',
+      { categoria: 'Palavra do Venerável' },
+    );
+  });
+
   it('recusa link avisado que não é matéria do vl6.com.br', async () => {
     const report = await syncWixNews(container, authContext, {
       fetchFeed: async () => FEED,
+      waitBeforeWebhookImport: async () => {},
       fetchPalavras: async () => null,
       postUrl: 'https://exemplo.com/post/x',
     });
@@ -141,7 +227,10 @@ describe('syncWixNews', () => {
       newsId: null,
       error: 'Página indisponível',
     });
-    const report = await syncWixNews(container, authContext, { fetchFeed: async () => FEED, fetchPalavras: async () => null });
+    const report = await syncWixNews(container, authContext, {
+      fetchFeed: async () => FEED,
+      fetchPalavras: async () => null,
+    });
     expect(report.imported).toHaveLength(1);
     expect(report.errors).toEqual([
       {
