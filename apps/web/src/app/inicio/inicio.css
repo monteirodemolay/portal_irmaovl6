@@ -159,3 +159,8 @@
 .vl6-palavra-texto p:has(>em:only-child){font-family:var(--font-publico-serif),'Cormorant Garamond',serif;font-style:italic;font-size:21px;line-height:1.45;color:#5d4c22;margin:0 0 26px}
 .vl6-palavra-texto p:last-child{margin-bottom:0}
 @media(max-width:760px){.vl6-palavra-texto p:has(>strong:only-child){font-size:26px}.vl6-palavra-texto p:has(>em:only-child){font-size:19px}}
+
+/* Palavra: apresentação única (16/12/2026). Linhas vazias do HTML
+   importado somem — o respiro é só a margem dos parágrafos — e a
+   assinatura vem do cadastro da Gestão, uma vez ao final, sem logo. */
+.vl6-palavra-texto div[type="empty-line"]{display:none}

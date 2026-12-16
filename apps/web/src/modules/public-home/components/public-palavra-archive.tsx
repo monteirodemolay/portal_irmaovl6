@@ -8,9 +8,11 @@ import type { PublicEditorialItem } from '../lib/public-home';
 export function PublicPalavraArchive({
   items,
   veneravelNome,
+  titulo = 'Anteriores',
 }: {
   items: PublicEditorialItem[];
   veneravelNome: string | null;
+  titulo?: string;
 }) {
   const [busca, setBusca] = useState('');
   const filtrados = useMemo(() => {
@@ -35,7 +37,7 @@ export function PublicPalavraArchive({
         className="flex flex-wrap items-end justify-between gap-4"
         style={{ marginTop: 64, marginBottom: 12 }}
       >
-        <h2 className="vl6-h2">Anteriores</h2>
+        <h2 className="vl6-h2">{titulo}</h2>
         <input
           type="search"
           value={busca}
@@ -55,8 +57,10 @@ export function PublicPalavraArchive({
               <Link href={item.href} className="flex items-center gap-5 py-5">
                 <span className="min-w-0">
                   <span className="vl6-h3 block">{item.titulo}</span>
+                  {item.subtitulo && (
+                    <span className="mt-1 block text-[15px] italic text-[#5d4c22]">{item.subtitulo}</span>
+                  )}
                   <span className="mt-1 block text-sm text-[#6b6656]">
-                    {veneravelNome ? `${veneravelNome} · ` : ''}
                     {item.dataPublicacao
                       ? new Intl.DateTimeFormat('pt-BR', {
                           day: '2-digit',

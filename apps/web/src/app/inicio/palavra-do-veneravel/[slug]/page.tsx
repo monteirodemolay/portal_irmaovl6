@@ -18,6 +18,7 @@ export default async function PublicPalavraDetailPage({ params }: { params: Prom
         voltarHref="/inicio/palavra-do-veneravel"
         voltarLabel="Palavra do Venerável"
         relacionadas={result.data.palavras.filter((item) => item.slug !== result.item.slug)}
+        assinatura={result.assinatura}
       />
     </PublicShell>
   );

@@ -249,11 +249,29 @@ export async function loadPublicEditorialDetail(
   if (!current) return null;
   const detail = await safe(readPublicEditorialDetailShared(current.tenant.id, slug), null);
   if (!detail || detail.item.categoria !== categoria) return null;
-  return {
-    data: await loadPublicHome(),
-    item: detail.item,
-    conteudoHtml: detail.conteudoHtml,
-  };
+  const data = await loadPublicHome();
+  // Assinatura salva no cadastro da Gestão (Luís, 16/12/2026): quem é o
+  // Venerável e o nome da Gestão da época da Palavra, sem logo embaixo.
+  // Sem Gestão da época resolvida, vale a vigente; sem cadastro, a
+  // página usa a assinatura guardada no texto como reserva.
+  let assinatura: { veneravelNome: string; gestaoNome: string | null } | null = null;
+  if (categoria === 'Palavra do Venerável') {
+    const gestoes = await safe(loadPublicGestoes(), [] as PublicGestao[]);
+    const publicadaEm = detail.item.dataPublicacao ? new Date(detail.item.dataPublicacao).getTime() : null;
+    const daEpoca =
+      publicadaEm === null
+        ? null
+        : (gestoes.find(
+            (gestao) =>
+              new Date(gestao.periodoInicio).getTime() <= publicadaEm &&
+              publicadaEm <= new Date(gestao.periodoFim).getTime(),
+          ) ?? null);
+    const gestao = daEpoca ?? data.gestaoVigente;
+    if (gestao?.veneravelNome) {
+      assinatura = { veneravelNome: gestao.veneravelNome, gestaoNome: gestao.nome };
+    }
+  }
+  return { data, item: detail.item, conteudoHtml: detail.conteudoHtml, assinatura };
 }
 
 async function readPublicEditorialDetail(tenantId: string, slug: string) {

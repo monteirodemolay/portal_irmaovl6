@@ -188,14 +188,17 @@ export default async function PublicHomePage() {
             width={1000}
             height={580}
             loading="lazy"
-            className="w-full rounded-2xl object-cover"
-            style={{ minHeight: 300 }}
+            className="w-full rounded-2xl object-contain"
+            style={{ minHeight: 300, background: '#0e1a3c' }}
           />
           <div>
             <p className="vl6-eyebrow">Palavra do Venerável · Toda semana</p>
             <blockquote className="vl6-citacao" style={{ margin: '22px 0 0' }}>
-              “Reflexão, orientação e fraternidade para o fortalecimento da nossa Oficina.”
+              {palavra?.titulo ?? 'Reflexão, orientação e fraternidade para o fortalecimento da nossa Oficina.'}
             </blockquote>
+            {palavra?.subtitulo && (
+              <p className="mt-4 text-[17px] italic leading-relaxed text-[#e8e2d2]">{palavra.subtitulo}</p>
+            )}
             <p className="mt-6 text-[15px] text-[#e8e2d2]">
               {veneravel?.nome ?? 'Dino Moraes de Sousa'} · Venerável Mestre
               {palavra ? ` · ${formatPublicDate(palavra.dataPublicacao)}` : ''}
