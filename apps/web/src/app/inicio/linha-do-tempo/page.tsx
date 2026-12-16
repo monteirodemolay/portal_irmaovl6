@@ -20,7 +20,7 @@ export default function PublicLinhaDoTempoPage() {
         <div className="vl6-wrap">
           <ol className="vl6-tl" style={{ margin: '0 auto', paddingTop: 0 }}>
             {LINHA_DO_TEMPO.map((marco) => (
-              <li key={`${marco.data}-${marco.texto.slice(0, 24)}`}>
+              <li key={`${marco.data}-${marco.texto.slice(0, 24)}`} className="vl6-tl-marco" tabIndex={0} title={marco.texto}>
                 <p className="vl6-tl-data">{marco.data}</p>
                 <p className="vl6-lead" style={{ marginTop: 10, maxWidth: 760 }}>
                   {marco.texto}
