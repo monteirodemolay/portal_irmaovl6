@@ -66,27 +66,51 @@ export default async function PublicGestaoDetailPage({
       <section className="vl6-sec" style={{ paddingTop: 56, paddingBottom: 0 }}>
         <div className="vl6-wrap vl6-c2" style={{ alignItems: 'center' }}>
           <div className="text-center">
+            {/* Capa da Gestão: o Venerável que a representa, foto
+                inteira sem cortar a cabeça, padrão permanente. Sem
+                foto oficial pública, entra o brasão/selo da Loja. */}
+            {gestao.veneravelFotoUrl ? (
+              <img
+                src={gestao.veneravelFotoUrl}
+                alt={`Foto oficial de ${gestao.veneravelNome ?? 'Venerável Mestre'}, Gestão ${gestao.nome}`}
+                className="vl6-gestao-capa-foto"
+              />
+            ) : (
+              <img
+                src={
+                  gestao.vigente
+                    ? 'https://static.wixstatic.com/media/fda302_6d1ff9698e0440dbb7c06407e899c271~mv2.webp'
+                    : 'https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp'
+                }
+                alt={
+                  gestao.vigente
+                    ? 'Selo da Gestão 2026/2027, Fortalecendo Laços, Construindo o Futuro'
+                    : 'Brasão da Loja Maçônica Verdadeira Luz nº 06'
+                }
+                width={440}
+                height={447}
+                style={{ width: '100%', maxWidth: 320, height: 'auto', margin: '0 auto' }}
+              />
+            )}
             <img
-              src={
-                gestao.vigente
-                  ? 'https://static.wixstatic.com/media/fda302_6d1ff9698e0440dbb7c06407e899c271~mv2.webp'
-                  : 'https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp'
-              }
-              alt={
-                gestao.vigente
-                  ? 'Selo da Gestão 2026/2027, Fortalecendo Laços, Construindo o Futuro'
-                  : 'Brasão da Loja Maçônica Verdadeira Luz nº 06'
-              }
-              width={440}
-              height={447}
-              style={{ width: '100%', maxWidth: 320, height: 'auto', margin: '0 auto' }}
+              src="https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp"
+              alt=""
+              width={72}
+              height={72}
+              style={{ width: 72, height: 'auto', margin: '18px auto 0' }}
             />
           </div>
           <div>
             <p className="vl6-eyebrow">
               {gestao.vigente ? 'Venerável Mestre' : 'Ex-Venerável Mestre'}
             </p>
-            <h2 className="vl6-h2">{gestao.veneravelNome ?? `Gestão ${gestao.nome}`}</h2>
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="vl6-h2">{gestao.veneravelNome ?? `Gestão ${gestao.nome}`}</h2>
+              {gestao.vigente && <span className="vl6-selo-vigente">Vigente</span>}
+            </div>
+            {gestao.nota && (
+              <p className="mt-2 text-[15px] text-[#6b6656]">{gestao.nota}</p>
+            )}
             <p className="vl6-lead" style={{ marginTop: 20 }}>
               {gestao.vigente
                 ? 'A Gestão vigente conduz a Oficina com fraternidade, presença da família e compromisso com a comunidade de Rio Verde.'

@@ -8,6 +8,7 @@ import {
   getBoardPositionOrdinalLabel,
 } from '@vl6/shared';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
+import { EX_VENERAVEIS_GESTOES } from './institutional-content';
 import {
   editorialInGestaoPeriod,
   gestaoSlug,
@@ -31,6 +32,10 @@ export interface PublicGestao {
   periodoFim: string;
   vigente: boolean;
   veneravelNome: string | null;
+  /** Capa da Gestão: foto oficial do Venerável que a representa. */
+  veneravelFotoUrl: string | null;
+  /** Nota da galeria aprovada (ex.: substituição no meio do mandato). */
+  nota: string | null;
   diretoria: PublicBoardSeat[];
   comissoes: PublicCommittee[];
 }
@@ -83,10 +88,28 @@ async function safe<T>(promise: Promise<T>, fallback: T): Promise<T> {
   }
 }
 
+type MemberCache = Map<string, Promise<{ nomeCompleto: string; fotoUrl: string | null; deletedAt: Date | null } | null>>;
+
+/** Um membro aparece em várias Gestões: uma leitura só por membro na
+ * varredura inteira, para não multiplicar leituras do banco (cota). */
+function findMemberCached(
+  container: ReturnType<typeof createServerContainer>,
+  cache: MemberCache,
+  memberId: string,
+) {
+  let pending = cache.get(memberId);
+  if (!pending) {
+    pending = safe(container.repositories.member.findById(memberId), null);
+    cache.set(memberId, pending);
+  }
+  return pending;
+}
+
 async function loadGestao(
   container: ReturnType<typeof createServerContainer>,
   term: { id: string; nome: string; periodoInicio: Date; periodoFim: Date },
   vigente: boolean,
+  memberCache: MemberCache = new Map(),
 ): Promise<PublicGestao> {
   const [assignments, committees] = await Promise.all([
     container.repositories.boardPositionAssignment.listByGestao(term.id),
@@ -97,7 +120,7 @@ async function loadGestao(
     assignments
       .filter((assignment) => !assignment.deletedAt)
       .map(async (assignment) => {
-        const member = await safe(container.repositories.member.findById(assignment.memberId), null);
+        const member = await findMemberCached(container, memberCache, assignment.memberId);
         if (!member || member.deletedAt) return null;
         // Lista branca: nome público, cargo e, só na Gestão vigente ou
         // para o Venerável de cada Gestão, a foto oficial já pública no
@@ -144,7 +167,7 @@ async function loadGestao(
           const membros = (
             await Promise.all(
               [...new Set(committee.membrosIds)].map(async (memberId) => {
-                const member = await safe(container.repositories.member.findById(memberId), null);
+                const member = await findMemberCached(container, memberCache, memberId);
                 return member && !member.deletedAt ? member.nomeCompleto : null;
               }),
             )
@@ -171,38 +194,87 @@ async function loadGestao(
     periodoFim: term.periodoFim.toISOString(),
     vigente,
     veneravelNome: diretoria.find((seat) => seat.cargo === 'veneravel_mestre')?.nome ?? null,
+    veneravelFotoUrl:
+      diretoria.find((seat) => seat.cargo === 'veneravel_mestre')?.fotoUrl ?? null,
+    nota: null,
     diretoria,
     comissoes,
   };
 }
 
-async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
-  const container = createServerContainer();
-  const [terms, active] = await Promise.all([
-    container.repositories.boardTerm.listByTenant(tenantId),
-    container.repositories.boardTerm.findActive(tenantId),
-  ]);
-  const sorted = terms
-    .filter((term) => !term.deletedAt)
-    .sort((a, b) => b.periodoInicio.getTime() - a.periodoInicio.getTime());
-  const gestoes = await Promise.all(
-    sorted.map((term) =>
-      safe(loadGestao(container, term, term.id === active?.id), {
-        id: term.id,
-        slug: gestaoSlug(term.nome, term.periodoInicio.toISOString()),
-        nome: term.nome,
-        periodoInicio: term.periodoInicio.toISOString(),
-        periodoFim: term.periodoFim.toISOString(),
-        vigente: term.id === active?.id,
-        veneravelNome: null,
-        diretoria: [],
-        comissoes: [],
-      }),
-    ),
-  );
-  // Duas Gestões no mesmo ano (substituição no meio do mandato, ex.:
-  // 2012/2013) ganham endereço próprio cada uma, com o Venerável no
-  // endereço, para nenhuma ficar escondida atrás da outra.
+/**
+ * Unificação Gestões Anteriores + Galeria de Ex-Veneráveis (Luís,
+ * 16/12/2026): a lista aprovada da galeria completa o cadastro quando
+ * uma leitura falha (cota) ou o cargo ainda não foi lançado. Nome do
+ * Venerável e nota vêm da galeria; 1º/2º Vigilantes e demais cargos
+ * só aparecem quando cadastrados — sem cadastro, sem cargo inventado.
+ */
+function enrichGestoesWithExVeneraveis(gestoes: PublicGestao[]): PublicGestao[] {
+  const usados = new Set<string>();
+  return gestoes.map((gestao) => {
+    const daGaleria = EX_VENERAVEIS_GESTOES.filter((item) => item.gestao === gestao.nome);
+    if (daGaleria.length === 0) return gestao;
+    const porNome = gestao.veneravelNome
+      ? daGaleria.find((item) => item.nome === gestao.veneravelNome)
+      : undefined;
+    const escolhido =
+      porNome ?? daGaleria.find((item) => !usados.has(`${item.gestao}-${item.nome}`));
+    if (!escolhido) return gestao;
+    usados.add(`${escolhido.gestao}-${escolhido.nome}`);
+    if (gestao.veneravelNome) return { ...gestao, nota: escolhido.nota ?? gestao.nota };
+    return {
+      ...gestao,
+      veneravelNome: escolhido.nome,
+      nota: escolhido.nota ?? null,
+      diretoria: [
+        {
+          cargo: 'veneravel_mestre',
+          cargoLabel: getBoardPositionLabel('veneravel_mestre'),
+          nome: escolhido.nome,
+          fotoUrl: gestao.veneravelFotoUrl,
+        },
+        ...gestao.diretoria,
+      ],
+    };
+  });
+}
+
+/**
+ * Reserva honesta quando o cadastro não responde (cota do banco): a
+ * galeria aprovada sustenta a página de Gestões em vez de tela vazia.
+ * Período segue o padrão do Cadastro de Gestões (31/05 a 30/05) só
+ * para recortar Palavra/Notícias; cargos além do Venerável não são
+ * inventados e voltam do cadastro assim que ele responder.
+ */
+function fallbackGestoesFromExVeneraveis(): PublicGestao[] {
+  const gestoes = EX_VENERAVEIS_GESTOES.map((item) => {
+    const [inicio, fim] = item.gestao.split('/').map(Number);
+    return {
+      id: `galeria-${item.gestao}-${item.nome}`,
+      slug: gestaoSlug(item.gestao),
+      nome: item.gestao,
+      periodoInicio: new Date(Date.UTC((inicio ?? 2009), 4, 31)).toISOString(),
+      periodoFim: new Date(Date.UTC((fim ?? 2010), 4, 30)).toISOString(),
+      vigente: false,
+      veneravelNome: item.nome,
+      veneravelFotoUrl: null,
+      nota: item.nota ?? null,
+      diretoria: [
+        {
+          cargo: 'veneravel_mestre',
+          cargoLabel: getBoardPositionLabel('veneravel_mestre'),
+          nome: item.nome,
+          fotoUrl: null,
+        },
+      ],
+      comissoes: [],
+    } satisfies PublicGestao;
+  });
+  return dedupeGestaoSlugs(gestoes);
+}
+
+/** Duas Gestões no mesmo ano ganham endereço próprio cada uma. */
+function dedupeGestaoSlugs(gestoes: PublicGestao[]): PublicGestao[] {
   const contagem = new Map<string, number>();
   for (const gestao of gestoes) contagem.set(gestao.slug, (contagem.get(gestao.slug) ?? 0) + 1);
   const usados = new Set<string>();
@@ -226,7 +298,37 @@ async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
   });
 }
 
-const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v4'], {
+async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
+  const container = createServerContainer();
+  const [terms, active] = await Promise.all([
+    container.repositories.boardTerm.listByTenant(tenantId),
+    container.repositories.boardTerm.findActive(tenantId),
+  ]);
+  const sorted = terms
+    .filter((term) => !term.deletedAt)
+    .sort((a, b) => b.periodoInicio.getTime() - a.periodoInicio.getTime());
+  const memberCache: MemberCache = new Map();
+  const gestoes = await Promise.all(
+    sorted.map((term) =>
+      safe(loadGestao(container, term, term.id === active?.id, memberCache), {
+        id: term.id,
+        slug: gestaoSlug(term.nome, term.periodoInicio.toISOString()),
+        nome: term.nome,
+        periodoInicio: term.periodoInicio.toISOString(),
+        periodoFim: term.periodoFim.toISOString(),
+        vigente: term.id === active?.id,
+        veneravelNome: null,
+        veneravelFotoUrl: null,
+        nota: null,
+        diretoria: [],
+        comissoes: [],
+      }),
+    ),
+  );
+  return dedupeGestaoSlugs(enrichGestoesWithExVeneraveis(gestoes));
+}
+
+const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v5'], {
   revalidate: SHARED_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });
@@ -236,12 +338,23 @@ export const loadPublicGestoes = cache(async (): Promise<PublicGestao[]> => {
   if (gestoesCache && Date.now() - gestoesCache.at < gestoesCache.ttl) return gestoesCache.data;
   try {
     const current = await getCurrentTenant();
-    if (!current) return [];
+    if (!current) return fallbackGestoesFromExVeneraveis();
     const data = await readPublicGestoesShared(current.tenant.id);
+    // Cadastro vazio aqui é banco indisponível, não Loja sem Gestões:
+    // a galeria aprovada sustenta a página e a próxima visita relê.
+    if (data.length === 0) {
+      const reserva = fallbackGestoesFromExVeneraveis();
+      gestoesCache = { at: Date.now(), ttl: FALLBACK_TTL_MS, data: reserva };
+      return reserva;
+    }
     gestoesCache = { at: Date.now(), ttl: CACHE_TTL_MS, data };
     return data;
   } catch {
-    gestoesCache = { at: Date.now(), ttl: FALLBACK_TTL_MS, data: gestoesCache?.data ?? [] };
+    gestoesCache = {
+      at: Date.now(),
+      ttl: FALLBACK_TTL_MS,
+      data: gestoesCache?.data ?? fallbackGestoesFromExVeneraveis(),
+    };
     return gestoesCache.data;
   }
 });

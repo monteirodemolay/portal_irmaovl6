@@ -195,3 +195,14 @@
 .vl6-selo-vigente{display:inline-flex;align-items:center;gap:7px;background:#e7f5ec;color:#17663a;border:1px solid #bfe3cc;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:800;line-height:1}
 .vl6-selo-vigente::before{content:"";width:8px;height:8px;border-radius:50%;background:#22a35a;animation:vl6pulseVerde 2s infinite}
 @keyframes vl6pulseVerde{0%{box-shadow:0 0 0 0 rgba(34,163,90,.45)}70%{box-shadow:0 0 0 8px rgba(34,163,90,0)}100%{box-shadow:0 0 0 0 rgba(34,163,90,0)}}
+
+/* Gestões unificadas com a Galeria de Ex-Veneráveis (16/12/2026):
+   capa com o Venerável da Gestão, foto inteira sem cortar a cabeça. */
+.vl6-gestao-card{display:grid;grid-template-columns:300px minmax(0,1fr);overflow:hidden}
+.vl6-gestao-capa{display:block;background:#ece6d6;min-height:100%}
+.vl6-gestao-capa>img{width:100%;height:100%;max-height:460px;object-fit:contain;object-position:center top;display:block}
+.vl6-gestao-capa-brasao{display:flex;height:100%;min-height:320px;align-items:center;justify-content:center;padding:32px}
+.vl6-gestao-capa-brasao img{width:150px;height:auto}
+.vl6-gestao-capa-foto{width:100%;max-width:380px;aspect-ratio:3/4;object-fit:contain;object-position:center top;display:block;margin:0 auto;background:#ece6d6;border-radius:18px}
+.vl6-retrato-inteiro{object-fit:contain;object-position:center top}
+@media(max-width:760px){.vl6-gestao-card{grid-template-columns:minmax(0,1fr)}.vl6-gestao-capa>img{max-height:420px}.vl6-gestao-capa-brasao{min-height:240px}}
