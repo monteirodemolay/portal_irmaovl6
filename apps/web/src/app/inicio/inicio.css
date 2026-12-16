@@ -146,3 +146,7 @@
 @media (prefers-reduced-motion:reduce){
  .vl6pub *, .vl6pub *::before, .vl6pub *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+.vl6-tl-marco{border-radius:18px;padding:14px 18px;transition:background .25s ease,transform .25s ease}
+.vl6-tl-marco:hover,.vl6-tl-marco:focus{background:#fffaf0;transform:translateY(-2px);outline:1px solid #d8bd7a}
+@media(max-width:760px){.vl6-tl-marco{padding:12px}}

@@ -1,0 +1,144 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+
+/**
+ * Palavra da semana na página inicial: abre em janela por cima do site
+ * (central no computador, tela cheia suave no celular), fecha no X, no
+ * Esc ou tocando fora. Foto e dizeres vêm da Gestão vigente, então o
+ * padrão permanece quando o Venerável mudar.
+ */
+export function PublicPalavraPopup({
+  titulo,
+  excerpt,
+  href,
+  veneravelNome,
+  gestaoNome,
+  fotoUrl,
+  dataLabel,
+}: {
+  titulo: string;
+  excerpt: string;
+  href: string;
+  veneravelNome: string;
+  gestaoNome: string | null;
+  fotoUrl: string | null;
+  dataLabel: string;
+}) {
+  const [aberto, setAberto] = useState(false);
+  useEffect(() => {
+    if (!aberto) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAberto(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [aberto]);
+  return (
+    <>
+      <button type="button" className="vl6-btn vl6-btn-gold" onClick={() => setAberto(true)}>
+        Ler a mensagem mais recente
+      </button>
+      {aberto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Palavra do Venerável"
+          onClick={() => setAberto(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 80,
+            background: 'rgba(8,20,40,.72)',
+            backdropFilter: 'blur(6px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+          }}
+        >
+          <article
+            onClick={(event) => event.stopPropagation()}
+            style={{
+              position: 'relative',
+              width: 'min(760px,100%)',
+              maxHeight: '92dvh',
+              overflowY: 'auto',
+              borderRadius: 28,
+              background: 'linear-gradient(180deg,#fffaf0,#f6efe0)',
+              color: '#10233f',
+              boxShadow: '0 30px 90px rgba(0,0,0,.45)',
+            }}
+          >
+            <button
+              type="button"
+              aria-label="Fechar"
+              onClick={() => setAberto(false)}
+              style={{
+                position: 'absolute',
+                top: 14,
+                right: 14,
+                zIndex: 2,
+                width: 42,
+                height: 42,
+                borderRadius: 999,
+                border: '1px solid #d8bd7a',
+                background: '#0b1d36',
+                color: '#f3d98b',
+                fontSize: 22,
+                cursor: 'pointer',
+              }}
+            >
+              ×
+            </button>
+            {fotoUrl && (
+              <div style={{ position: 'relative' }}>
+                <img
+                  src={fotoUrl}
+                  alt={`Foto oficial de ${veneravelNome}`}
+                  width={1000}
+                  height={560}
+                  style={{ width: '100%', height: 300, objectFit: 'cover', display: 'block' }}
+                />
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    background:
+                      'linear-gradient(0deg,#fffaf0 0%,transparent 55%),radial-gradient(ellipse at 20% 100%,rgba(255,255,255,.9),transparent 55%),radial-gradient(ellipse at 80% 100%,rgba(246,239,224,.9),transparent 55%)',
+                  }}
+                />
+              </div>
+            )}
+            <div style={{ padding: '28px clamp(22px,5vw,48px) 40px' }}>
+              <p className="vl6-eyebrow">Palavra do Venerável · {dataLabel}</p>
+              <h2 className="vl6-h2" style={{ marginTop: 12 }}>
+                {titulo}
+              </h2>
+              <p style={{ marginTop: 8, color: '#6b5a2a', fontWeight: 700 }}>
+                {veneravelNome} · Venerável Mestre{gestaoNome ? ` · ${gestaoNome}` : ''}
+              </p>
+              {excerpt && (
+                <p style={{ marginTop: 20, fontSize: 18, lineHeight: 1.7 }}>{excerpt}</p>
+              )}
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href={href} className="vl6-btn">
+                  Ler a palavra completa
+                </Link>
+                <Link href="/inicio/palavra-do-veneravel" className="vl6-btn vl6-btn-ghost">
+                  Palavras anteriores
+                </Link>
+              </div>
+            </div>
+          </article>
+        </div>
+      )}
+    </>
+  );
+}

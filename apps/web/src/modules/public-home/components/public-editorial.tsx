@@ -3,6 +3,7 @@ import { GESTAO_LEMA } from '../lib/institutional-content';
 import type { PublicEditorialItem } from '../lib/public-home';
 import { PublicNewsBrowser, PublicNewsCard } from './public-news-pager';
 import { PublicShare } from './public-share';
+import { PublicPalavraArchive } from './public-palavra-archive';
 import { formatPublicDate, PublicPageHeader } from './public-shell';
 
 function seloData(iso: string | null): { dia: string; mes: string } {
@@ -135,39 +136,7 @@ export function PublicPalavraList({
                 </div>
               </article>
 
-              {anteriores.length > 0 && (
-                <>
-                  <h2 className="vl6-h2" style={{ marginTop: 64, marginBottom: 28 }}>
-                    Anteriores
-                  </h2>
-                  <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-                    {anteriores.map((item) => {
-                      const selo = seloData(item.dataPublicacao);
-                      return (
-                        <li key={item.slug} style={{ borderBottom: '1px solid #e6dfcf' }}>
-                          <Link href={item.href} className="flex items-center gap-5 py-5">
-                            <span className="vl6-data-selo" aria-hidden="true">
-                              <b>{selo.dia}</b>
-                              <span>{selo.mes}</span>
-                            </span>
-                            <span className="min-w-0">
-                              <span className="vl6-h3 block">{item.titulo}</span>
-                              <span className="mt-1 block text-sm text-[#6b6656]">
-                                {veneravelNome ? `${veneravelNome} · ` : ''}
-                                {formatPublicDate(item.dataPublicacao)}
-                                {item.videoUrl ? ' · com vídeo' : ''}
-                              </span>
-                            </span>
-                            <span aria-hidden="true" className="ml-auto font-bold text-[#9a7424]">
-                              →
-                            </span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </>
-              )}
+              <PublicPalavraArchive items={anteriores} veneravelNome={veneravelNome} />
 
               <div
                 className="mt-16 flex flex-wrap items-center justify-between gap-5 rounded-2xl p-8"

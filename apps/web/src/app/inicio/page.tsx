@@ -8,6 +8,7 @@ import {
   PublicShell,
 } from '@/modules/public-home/components/public-shell';
 import { PublicNewsCard } from '@/modules/public-home/components/public-news-pager';
+import { PublicPalavraPopup } from '@/modules/public-home/components/public-palavra-popup';
 
 export const metadata: Metadata = {
   title: 'Verdadeira Luz nº 06 · Loja Maçônica em Rio Verde',
@@ -200,9 +201,21 @@ export default async function PublicHomePage() {
               {palavra ? ` · ${formatPublicDate(palavra.dataPublicacao)}` : ''}
             </p>
             <div className="vl6-stackM mt-8 flex flex-wrap gap-3">
-              <Link href={palavra?.href ?? '/inicio/palavra-do-veneravel'} className="vl6-btn vl6-btn-gold">
-                {palavra ? 'Ler a mensagem mais recente' : 'Ler a Palavra'}
-              </Link>
+              {palavra ? (
+                <PublicPalavraPopup
+                  titulo={palavra.titulo}
+                  excerpt={palavra.excerpt}
+                  href={palavra.href}
+                  veneravelNome={veneravel?.nome ?? 'Dino Moraes de Sousa'}
+                  gestaoNome={data.gestaoVigente?.nome ?? null}
+                  fotoUrl={veneravel?.fotoUrl ?? palavra.imagemCapaUrl}
+                  dataLabel={formatPublicDate(palavra.dataPublicacao)}
+                />
+              ) : (
+                <Link href="/inicio/palavra-do-veneravel" className="vl6-btn vl6-btn-gold">
+                  Ler a Palavra
+                </Link>
+              )}
               <Link
                 href="/inicio/palavra-do-veneravel"
                 className="vl6-btn"

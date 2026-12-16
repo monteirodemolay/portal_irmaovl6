@@ -23,13 +23,15 @@ export function PublicShell({ children }: {
 }) {
   return (
     <div className="vl6pub">
-      <div className="vl6-faixa">
-        <span className="vl6-pulse" aria-hidden="true" />
-        <span>
-          Reuniões às <strong style={{ color: '#e3c57a' }}>segundas-feiras, às 20h</strong>, no
-          Templo Ivan Damasceno, em Rio Verde.
-        </span>
-      </div>
+      {new Date() < new Date('2027-01-24T00:00:00-03:00') && (
+        <div className="vl6-faixa">
+          <span className="vl6-pulse" aria-hidden="true" />
+          <span>
+            Estamos em <strong style={{ color: '#e3c57a' }}>recesso</strong>. As atividades
+            retornam em janeiro de 2027.
+          </span>
+        </div>
+      )}
       <header className="vl6-header">
         <div className="vl6-header-in">
           <Link href="/inicio" aria-label="Verdadeira Luz nº 06, início" className="vl6-marca">
