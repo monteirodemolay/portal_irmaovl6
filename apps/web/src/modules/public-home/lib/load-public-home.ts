@@ -34,6 +34,34 @@ export interface PublicHomeData {
   galeria: PublicGalleryItem[];
 }
 
+const FALLBACK_HOME: PublicHomeData = {
+  tenantNome: 'Loja Maçônica Verdadeira Luz nº 6',
+  brasaoUrl: '/branding/brasao.png',
+  heroPhotoUrl: null,
+  gestaoVigente: null,
+  noticias: [],
+  palavras: [],
+  agenda: [],
+  galeria: [],
+};
+
+// Cache curto entre requisições: a página pública é institucional e não
+// precisa reler centenas de documentos do Firestore a cada visita. Isso
+// também evita martelar o banco quando a cota diária estoura — nesse caso
+// servimos o institucional honesto em vez da tela "Algo deu errado".
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const FALLBACK_TTL_MS = 60 * 1000;
+let homeCache: { at: number; ttl: number; data: PublicHomeData } | null = null;
+let gestoesCache: { at: number; ttl: number; data: PublicGestao[] } | null = null;
+
+async function safe<T>(promise: Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await promise;
+  } catch {
+    return fallback;
+  }
+}
+
 async function loadGestao(
   container: ReturnType<typeof createServerContainer>,
   term: { id: string; nome: string; periodoInicio: Date; periodoFim: Date },
@@ -44,7 +72,7 @@ async function loadGestao(
     assignments
       .filter((assignment) => !assignment.deletedAt)
       .map(async (assignment) => {
-        const member = await container.repositories.member.findById(assignment.memberId);
+        const member = await safe(container.repositories.member.findById(assignment.memberId), null);
         if (!member || member.deletedAt) return null;
         // Lista branca: só nome público e cargo. Nada de contato, cadastro
         // ou qualquer outro dado pessoal interno.
@@ -77,17 +105,37 @@ async function loadGestao(
 
 /** Todas as Gestões cadastradas, vigente primeiro — página pública de Gestões. */
 export const loadPublicGestoes = cache(async (): Promise<PublicGestao[]> => {
-  const current = await getCurrentTenant();
-  if (!current) return [];
-  const container = createServerContainer();
-  const [terms, active] = await Promise.all([
-    container.repositories.boardTerm.listByTenant(current.tenant.id),
-    container.repositories.boardTerm.findActive(current.tenant.id),
-  ]);
-  const sorted = terms
-    .filter((term) => !term.deletedAt)
-    .sort((a, b) => b.periodoInicio.getTime() - a.periodoInicio.getTime());
-  return Promise.all(sorted.map((term) => loadGestao(container, term, term.id === active?.id)));
+  if (gestoesCache && Date.now() - gestoesCache.at < gestoesCache.ttl) return gestoesCache.data;
+  try {
+    const current = await getCurrentTenant();
+    if (!current) return [];
+    const container = createServerContainer();
+    const [terms, active] = await Promise.all([
+      container.repositories.boardTerm.listByTenant(current.tenant.id),
+      container.repositories.boardTerm.findActive(current.tenant.id),
+    ]);
+    const sorted = terms
+      .filter((term) => !term.deletedAt)
+      .sort((a, b) => b.periodoInicio.getTime() - a.periodoInicio.getTime());
+    const data = await Promise.all(
+      sorted.map((term) =>
+        safe(loadGestao(container, term, term.id === active?.id), {
+          id: term.id,
+          nome: term.nome,
+          periodoInicio: term.periodoInicio.toISOString(),
+          periodoFim: term.periodoFim.toISOString(),
+          vigente: term.id === active?.id,
+          veneravelNome: null,
+          diretoria: [],
+        }),
+      ),
+    );
+    gestoesCache = { at: Date.now(), ttl: CACHE_TTL_MS, data };
+    return data;
+  } catch {
+    gestoesCache = { at: Date.now(), ttl: FALLBACK_TTL_MS, data: gestoesCache?.data ?? [] };
+    return gestoesCache.data;
+  }
 });
 
 /**
@@ -98,40 +146,37 @@ export const loadPublicGestoes = cache(async (): Promise<PublicGestao[]> => {
  * honesto, sem inventar conteúdo.
  */
 export const loadPublicHome = cache(async (): Promise<PublicHomeData> => {
-  const current = await getCurrentTenant();
-  if (!current) {
-    return {
-      tenantNome: 'Loja Maçônica Verdadeira Luz nº 6',
-      brasaoUrl: '/branding/brasao.png',
-      heroPhotoUrl: null,
-      gestaoVigente: null,
-      noticias: [],
-      palavras: [],
-      agenda: [],
-      galeria: [],
+  if (homeCache && Date.now() - homeCache.at < homeCache.ttl) return homeCache.data;
+  try {
+    const current = await getCurrentTenant();
+    if (!current) return FALLBACK_HOME;
+    const container = createServerContainer();
+    const tenantId = current.tenant.id;
+    // Limites enxutos e cada bloco isolado: se uma consulta falhar (ex.:
+    // cota do Firestore), os demais blocos e a página continuam de pé.
+    const [activeTerm, newsPage, eventsPage, mediaPage] = await Promise.all([
+      safe(container.repositories.boardTerm.findActive(tenantId), null),
+      safe(container.useCases.listPublishedNews.execute(tenantId, { limit: 80 }), { items: [], nextCursor: null, hasMore: false }),
+      safe(container.repositories.event.listUpcoming(tenantId, new Date(), { limit: 30 }), { items: [], nextCursor: null, hasMore: false }),
+      safe(container.repositories.archiveMedia.findByTenant(tenantId, { limit: 48 }), { items: [], nextCursor: null, hasMore: false }),
+    ]);
+    const { noticias, palavras } = selectPublicEditorial(newsPage.items as never[]);
+    const data: PublicHomeData = {
+      tenantNome: current.tenant.nome,
+      brasaoUrl: current.branding.brasaoUrl ?? '/branding/brasao.png',
+      heroPhotoUrl: current.tenant.heroPhotos?.dashboard?.url ?? null,
+      gestaoVigente: activeTerm ? await safe(loadGestao(container, activeTerm, true), null) : null,
+      noticias,
+      palavras,
+      agenda: selectPublicAgenda(eventsPage.items as never[]),
+      galeria: selectPublicGallery(mediaPage.items as never[]),
     };
+    homeCache = { at: Date.now(), ttl: CACHE_TTL_MS, data };
+    return data;
+  } catch {
+    homeCache = { at: Date.now(), ttl: FALLBACK_TTL_MS, data: homeCache?.data ?? FALLBACK_HOME };
+    return homeCache.data;
   }
-
-  const container = createServerContainer();
-  const tenantId = current.tenant.id;
-  const [activeTerm, newsPage, eventsPage, mediaPage] = await Promise.all([
-    container.repositories.boardTerm.findActive(tenantId),
-    container.useCases.listPublishedNews.execute(tenantId, { limit: 500 }),
-    container.repositories.event.listUpcoming(tenantId, new Date(), { limit: 100 }),
-    container.repositories.archiveMedia.findByTenant(tenantId, { limit: 200 }),
-  ]);
-
-  const { noticias, palavras } = selectPublicEditorial(newsPage.items);
-  return {
-    tenantNome: current.tenant.nome,
-    brasaoUrl: current.branding.brasaoUrl ?? '/branding/brasao.png',
-    heroPhotoUrl: current.tenant.heroPhotos?.dashboard?.url ?? null,
-    gestaoVigente: activeTerm ? await loadGestao(container, activeTerm, true) : null,
-    noticias,
-    palavras,
-    agenda: selectPublicAgenda(eventsPage.items),
-    galeria: selectPublicGallery(mediaPage.items),
-  };
 });
 
 /** Leitura pública de uma matéria pelo slug, na editoria certa. */
@@ -139,10 +184,10 @@ export async function loadPublicEditorialDetail(
   slug: string,
   categoria: 'Notícias' | 'Palavra do Venerável',
 ) {
-  const current = await getCurrentTenant();
+  const current = await safe(getCurrentTenant(), null);
   if (!current) return null;
   const container = createServerContainer();
-  const news = await container.repositories.news.findPublishedBySlug(current.tenant.id, slug);
+  const news = await safe(container.repositories.news.findPublishedBySlug(current.tenant.id, slug), null);
   if (!news) return null;
   const { toPublicEditorialItem, sanitizePublicHtml } = await import('./public-home');
   const item = toPublicEditorialItem(news);
