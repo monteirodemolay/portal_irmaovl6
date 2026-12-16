@@ -46,9 +46,9 @@ describe('relinkBlobFilesToWix', () => {
     expect(second.mediaAssets + second.memberPhotos).toBe(0);
   });
 
-  it('mapa conferido tem 246 arquivos do Acervo e 12 fotos de ex-Veneráveis', () => {
+  it('mapa conferido tem 246 arquivos do Acervo e 49 fotos de ex-Veneráveis', () => {
     expect(Object.keys(mapping.mediaAssets)).toHaveLength(246);
-    expect(Object.keys(mapping.memberPhotos)).toHaveLength(12);
+    expect(Object.keys(mapping.memberPhotos)).toHaveLength(49);
     for (const id of [...Object.values(mapping.mediaAssets), ...Object.values(mapping.memberPhotos)]) {
       expect(id).toMatch(/^fda302_[0-9a-f]{32,}(~mv2)?\.[a-z0-9]+$/);
     }
