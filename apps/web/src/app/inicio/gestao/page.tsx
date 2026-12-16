@@ -4,6 +4,10 @@ import { loadPublicHome } from '@/modules/public-home/lib/load-public-home';
 import { GESTAO_LEMA } from '@/modules/public-home/lib/institutional-content';
 import type { PublicBoardSeat } from '@/modules/public-home/lib/public-home';
 import { PublicPageHeader, PublicShell } from '@/modules/public-home/components/public-shell';
+import {
+  PublicComissoes,
+  PublicGestoesPassadasLink,
+} from '@/modules/public-home/components/public-gestao';
 
 export const metadata: Metadata = { title: 'Gestão 2026/2027 · Verdadeira Luz nº 06' };
 
@@ -111,6 +115,11 @@ export default async function PublicGestaoPage() {
               </ul>
             </>
           )}
+
+          {/* Só comissão cadastrada e com membro aparece (Luís, 16/12/2026). */}
+          <PublicComissoes comissoes={gestao?.comissoes ?? []} />
+
+          <PublicGestoesPassadasLink />
         </div>
       </section>
 

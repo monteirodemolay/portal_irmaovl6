@@ -66,6 +66,12 @@ export default async function PublicGestoesPage() {
                       <span className="vl6-h3 mt-1 block">{gestao.veneravelNome}</span>
                     </p>
                   )}
+                  {(gestao.comissoes?.length ?? 0) > 0 && (
+                    <p className="mt-5 text-[15px]">
+                      <strong className="text-[#13234f]">Comissões:</strong>{' '}
+                      {gestao.comissoes.map((comissao) => comissao.nome).join(' · ')}
+                    </p>
+                  )}
                   {gestao.diretoria.length > 0 && (
                     <ul
                       className="mt-6 grid grid-cols-1 gap-x-8 gap-y-2.5 sm:grid-cols-2"
@@ -78,11 +84,14 @@ export default async function PublicGestoesPage() {
                       ))}
                     </ul>
                   )}
-                  {gestao.vigente && (
-                    <Link href="/inicio/gestao" className="mt-7 inline-block font-bold text-[#9a7424]">
-                      Conheça a Gestão 2026/2027 →
-                    </Link>
-                  )}
+                  <Link
+                    href={gestao.vigente ? '/inicio/gestao' : `/inicio/gestoes/${gestao.slug}`}
+                    className="mt-7 inline-block font-bold text-[#9a7424]"
+                  >
+                    {gestao.vigente
+                      ? 'Conheça a Gestão 2026/2027 →'
+                      : 'Abrir a página desta Gestão →'}
+                  </Link>
                 </article>
               ))}
             </div>
