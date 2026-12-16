@@ -239,7 +239,19 @@ export const LEGACY_WIX_LINKS = [
     portal: '/inicio/palavra-do-veneravel',
   },
   { label: 'A Maçonaria', wix: 'https://www.vl6.com.br/amaconaria', portal: '/inicio/a-maconaria' },
-  { label: 'Gestões e ex-Veneráveis', wix: null, portal: '/inicio/gestoes' },
+  { label: 'História', wix: 'https://www.vl6.com.br/historia', portal: '/inicio/historia' },
+  {
+    label: 'Ex-Veneráveis',
+    wix: 'https://www.vl6.com.br/exveneraveis',
+    portal: '/inicio/ex-veneraveis',
+  },
+  {
+    label: 'Linha do Tempo',
+    wix: 'https://www.vl6.com.br/linhadotempo',
+    portal: '/inicio/linha-do-tempo',
+  },
+  { label: 'Contato', wix: 'https://www.vl6.com.br/contact-5', portal: '/inicio/contato' },
+  { label: 'Gestões', wix: null, portal: '/inicio/gestoes' },
   { label: 'Área do Irmão', wix: null, portal: '/login' },
 ] as const;
 
@@ -247,6 +259,10 @@ export function mapLegacyWixPath(pathname: string): string | null {
   const path = decodeURIComponent(pathname).replace(/\/+$/, '') || '/';
   if (path === '/') return '/inicio';
   if (path === '/amaconaria') return '/inicio/a-maconaria';
+  if (path === '/historia') return '/inicio/historia';
+  if (path === '/exveneraveis') return '/inicio/ex-veneraveis';
+  if (path === '/linhadotempo') return '/inicio/linha-do-tempo';
+  if (path === '/contact-5') return '/inicio/contato';
   if (path === '/blog' || path === '/blog/categories/notícias' || path === '/noticias') {
     return '/inicio/noticias';
   }

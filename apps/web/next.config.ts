@@ -81,6 +81,10 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       { source: '/amaconaria', destination: '/inicio/a-maconaria', permanent: false },
+      { source: '/historia', destination: '/inicio/historia', permanent: false },
+      { source: '/exveneraveis', destination: '/inicio/ex-veneraveis', permanent: false },
+      { source: '/linhadotempo', destination: '/inicio/linha-do-tempo', permanent: false },
+      { source: '/contact-5', destination: '/inicio/contato', permanent: false },
       { source: '/admin/arquivos', destination: '/admin/acervo/arquivos', permanent: false },
       {
         source: '/admin/arquivos/novo',

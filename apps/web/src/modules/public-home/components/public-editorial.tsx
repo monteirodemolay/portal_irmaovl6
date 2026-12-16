@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import type { PublicEditorialItem } from '../lib/public-home';
-import { formatPublicDate } from './public-shell';
+import { formatPublicDate, PublicPageTitle } from './public-shell';
 
+/** Lista de Notícias ou Palavras no padrão do blog do vl6.com.br. */
 export function PublicEditorialList({
   titulo,
   descricao,
@@ -17,53 +18,54 @@ export function PublicEditorialList({
 }) {
   return (
     <section>
-      <p className="vl6-eyebrow">Portal VL6</p>
-      <h1 className="font-display mt-1 break-words text-4xl font-semibold leading-tight">{titulo}</h1>
-      <p className="text-muted mt-2 max-w-2xl leading-relaxed">{descricao}</p>
+      <PublicPageTitle>{titulo}</PublicPageTitle>
+      <p className="mx-auto mt-4 max-w-2xl text-center leading-relaxed text-[#5d5d61]">
+        {descricao}
+      </p>
       {items.length === 0 ? (
-        <p className="text-muted mt-6 text-sm leading-6">
-          Nada publicado aqui ainda. O arquivo atual continua no{' '}
+        <p className="mt-10 text-center text-sm leading-6 text-[#5d5d61]">
+          Nada para mostrar neste momento. O arquivo continua no{' '}
           <a href={legacyUrl} target="_blank" rel="noreferrer" className="font-bold underline">
             {legacyLabel}
           </a>
           .
         </p>
       ) : (
-        <div className="mt-6 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+        <ul className="mt-10 grid min-w-0 grid-cols-1 gap-8 sm:grid-cols-2">
           {items.map((item) => (
-            <Link
-              key={item.slug}
-              href={item.href}
-              className="group border-border bg-surface min-w-0 overflow-hidden rounded-3xl border shadow-sm"
-            >
-              {item.imagemCapaUrl && (
-                <img src={item.imagemCapaUrl} alt="" className="h-44 w-full object-cover" />
-              )}
-              <div className="p-5">
-                <p className="text-muted text-xs">{formatPublicDate(item.dataPublicacao)}</p>
-                <h2 className="font-display mt-1 break-words text-xl font-semibold leading-snug group-hover:underline">
-                  {item.titulo}
-                </h2>
-                <p className="text-muted mt-2 line-clamp-3 text-sm leading-6">{item.excerpt}</p>
-              </div>
-            </Link>
+            <li key={item.slug} className="min-w-0">
+              <Link href={item.href} className="group block border border-[#e4e0d6] bg-white">
+                <span className="block aspect-[4/3] overflow-hidden bg-[#0b1f4d]">
+                  {item.imagemCapaUrl && (
+                    <img
+                      src={item.imagemCapaUrl}
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-cover transition group-hover:scale-[1.02]"
+                    />
+                  )}
+                </span>
+                <span className="block p-5">
+                  <span className="block text-sm text-[#5d5d61]">
+                    {formatPublicDate(item.dataPublicacao)}
+                  </span>
+                  <span className="mt-1 block break-words text-xl font-semibold leading-snug group-hover:underline">
+                    {item.titulo}
+                  </span>
+                  <span className="mt-2 line-clamp-3 block text-[15px] leading-6 text-[#5d5d61]">
+                    {item.excerpt}
+                  </span>
+                </span>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-      <div className="mt-6">
-        <a
-          href={legacyUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="border-border bg-surface text-foreground inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold"
-        >
-          {legacyLabel}
-        </a>
-      </div>
     </section>
   );
 }
 
+/** Leitura de uma matéria, no padrão de post do vl6.com.br. */
 export function PublicEditorialDetail({
   item,
   conteudoHtml,
@@ -77,41 +79,37 @@ export function PublicEditorialDetail({
 }) {
   return (
     <article className="mx-auto w-full min-w-0 max-w-3xl">
-      <Link href={voltarHref} className="text-primary inline-flex min-h-11 items-center text-sm font-bold">
+      <Link
+        href={voltarHref}
+        className="inline-flex min-h-11 items-center text-sm font-semibold text-[#5d5d61] hover:underline"
+      >
         ← {voltarLabel}
       </Link>
-      <p className="vl6-eyebrow mt-2">{item.categoria}</p>
-      <h1 className="font-display mt-1 break-words text-4xl font-semibold leading-tight">
+      <p className="mt-2 text-sm text-[#5d5d61]">
+        {item.categoria} · {formatPublicDate(item.dataPublicacao)}
+      </p>
+      <h1 className="mt-2 break-words text-3xl font-semibold leading-tight sm:text-4xl">
         {item.titulo}
       </h1>
-      {item.subtitulo && <p className="text-muted mt-3 text-lg italic leading-relaxed">{item.subtitulo}</p>}
-      <p className="text-muted mt-3 text-sm">{formatPublicDate(item.dataPublicacao)}</p>
-      {item.imagemCapaUrl && (
-        <img
-          src={item.imagemCapaUrl}
-          alt={item.titulo}
-          className="mt-6 max-h-[520px] w-full rounded-3xl object-cover"
-        />
+      {item.subtitulo && (
+        <p
+          className="mt-4 text-xl italic leading-relaxed text-[#5d5d61]"
+          style={{ fontFamily: 'var(--font-publico-serif), "EB Garamond", serif' }}
+        >
+          {item.subtitulo}
+        </p>
       )}
       <div
-        className="prose prose-slate prose-headings:font-display prose-img:rounded-2xl mt-8 max-w-none break-words"
+        className="prose prose-slate prose-img:mx-auto mt-8 max-w-none break-words text-[17px] leading-[1.75]"
         dangerouslySetInnerHTML={{ __html: conteudoHtml }}
       />
-      <div className="border-border mt-10 flex flex-wrap gap-2 border-t pt-6">
+      <div className="mt-12 border-t border-[#e4e0d6] pt-6">
         <Link
           href={voltarHref}
-          className="border-border bg-surface text-foreground inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold"
+          className="inline-flex min-h-11 items-center border border-[#303132] px-5 text-sm font-semibold uppercase tracking-[0.12em] hover:bg-[#303132] hover:text-white"
         >
           {voltarLabel}
         </Link>
-        <a
-          href={item.legacyWixUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="border-border bg-surface text-foreground inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold"
-        >
-          No site atual (vl6.com.br)
-        </a>
       </div>
     </article>
   );

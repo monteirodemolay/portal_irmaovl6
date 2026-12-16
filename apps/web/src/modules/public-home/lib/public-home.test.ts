@@ -62,6 +62,9 @@ describe('página pública pelo Portal — lista branca', () => {
     expect(sanitizePublicHtml('<p onclick="x()">Oi</p><script>alert(1)</script>')).toBe('<p>Oi</p>');
     expect(mapLegacyWixPath('/')).toBe('/inicio');
     expect(mapLegacyWixPath('/amaconaria')).toBe('/inicio/a-maconaria');
+    expect(mapLegacyWixPath('/historia')).toBe('/inicio/historia');
+    expect(mapLegacyWixPath('/exveneraveis')).toBe('/inicio/ex-veneraveis');
+    expect(mapLegacyWixPath('/contact-5')).toBe('/inicio/contato');
     expect(mapLegacyWixPath('/blog/categories/notícias')).toBe('/inicio/noticias');
     expect(mapLegacyWixPath('/post/palavra-do-venerável-14-12-2026')).toBe(
       '/inicio/palavra-do-veneravel/palavra-do-venerável-14-12-2026',
