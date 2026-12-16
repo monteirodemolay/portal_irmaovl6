@@ -7,6 +7,7 @@ import { withApiLogging } from '@/lib/api/with-api-logging';
 import { reconcilePublishedNewsArchive } from '@/lib/content/reconcile-news-archive';
 import { syncWixNews } from '@/lib/content/sync-wix-news';
 import { notifyNewsEditorsOfWixSync } from '@/lib/content/notify-wix-news-sync';
+import { relinkBlobFilesToWix, type RelinkFirestore } from '@/lib/media/relink-blob-to-wix';
 
 const ROUTE = 'GET /api/cron/reconcile-news-archive';
 
@@ -22,6 +23,9 @@ export const maxDuration = 300;
  * as notícias que o aviso da automação do Wix não tenha entregue. Fica
  * nesta rotina para não criar um cron a mais; uma falha aqui não impede a
  * reconciliação.
+ *
+ * Também religa ao Wix Media os arquivos do Vercel Blob suspenso que já
+ * existem no Wix (`relinkBlobFilesToWix`, idempotente).
  */
 export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
   const denied = requireCronSecret(request);
@@ -30,6 +34,24 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
   const db = getAdminFirestore();
   const container = createServerContainer();
   const tenants = await db.collection('tenants').get();
+
+  let relinked = { mediaAssets: 0, memberPhotos: 0, skipped: 0, errors: 0 };
+  try {
+    const relink = await relinkBlobFilesToWix(db as unknown as RelinkFirestore);
+    relinked = { ...relink, errors: relink.errors.length };
+    for (const error of relink.errors) {
+      logger.error('Falha ao religar arquivo do Blob ao Wix Media', {
+        route: ROUTE,
+        id: error.id,
+        error: error.message,
+      });
+    }
+  } catch (error) {
+    logger.error('Falha ao religar arquivos do Blob ao Wix Media', {
+      route: ROUTE,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
 
   const totals = {
     tenants: 0,
@@ -111,6 +133,10 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
     }
   }
 
-  logger.info('Reconciliação automática Notícias → Acervo concluída', { route: ROUTE, ...totals });
-  return NextResponse.json(totals);
+  logger.info('Reconciliação automática Notícias → Acervo concluída', {
+    route: ROUTE,
+    ...totals,
+    relinked,
+  });
+  return NextResponse.json({ ...totals, relinked });
 });
