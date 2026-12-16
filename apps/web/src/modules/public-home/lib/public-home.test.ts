@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   mapLegacyWixPath,
   palavraPresentation,
+  palavraTituloPadrao,
   publicAssunto,
   publicVideoUrl,
   publicWixPhotoUrl,
@@ -108,7 +109,7 @@ describe('página pública pelo Portal — lista branca', () => {
         conteudoHtml: html,
       },
     ]);
-    expect(palavras[0]?.titulo).toBe('O QUE LEVAREMOS?');
+    expect(palavras[0]?.titulo).toBe('O que levaremos?');
     expect(palavras[0]?.subtitulo).toBe('Uma reflexão sobre o ano');
     expect(palavras[0]?.excerpt).toBe('Uma reflexão sobre o ano');
   });
@@ -126,5 +127,19 @@ describe('página pública pelo Portal — lista branca', () => {
     );
     expect(mapLegacyWixPath('/post/confraternização-2026')).toBe('/inicio/noticias/confraternização-2026');
     expect(mapLegacyWixPath('/pagina-desconhecida')).toBeNull();
+  });
+
+  it('título da Palavra no padrão do português, sem data no título', () => {
+    expect(palavraTituloPadrao('7 DE SETEMBRO – INDEPENDÊNCIA, LIBERDADE E RESPONSABILIDADE')).toBe(
+      '7 de setembro – Independência, liberdade e responsabilidade',
+    );
+    expect(palavraTituloPadrao('Quando novos Irmãos chegam, nossa responsabilidade aumenta')).toBe(
+      'Quando novos Irmãos chegam, nossa responsabilidade aumenta',
+    );
+    expect(palavraTituloPadrao('Ser Pai em Tempos de Mudança')).toBe('Ser Pai em tempos de mudança');
+    expect(palavraTituloPadrao('Palavra do Venerável - 03/08/2026')).toBe('Palavra do Venerável');
+    expect(palavraTituloPadrao('O QUE LEVAREMOS PARA O PRÓXIMO ANO?')).toBe(
+      'O que levaremos para o próximo ano?',
+    );
   });
 });

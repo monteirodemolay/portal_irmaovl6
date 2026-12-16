@@ -175,6 +175,46 @@ export function palavraPresentation(htmlInput: string): PublicPalavraPresentatio
   return { tema, subtitulo, corpoHtml: html.trim(), assinaturaGuardada };
 }
 
+/**
+ * Título da Palavra no padrão do português (Luís, 16/12/2026): primeira
+ * letra maiúscula, maiúscula só em nome próprio e regra do português,
+ * sem tudo em maiúsculas nem mistura estranha, e sem a data que vinha
+ * colocada no título ("Palavra do Venerável - 03/08/2026"). Só muda a
+ * apresentação pública; o título guardado continua como está.
+ */
+const PALAVRA_NOMES_PROPRIOS = new Map([
+  ['irmão', 'Irmão'], ['irmãos', 'Irmãos'], ['pai', 'Pai'], ['deus', 'Deus'],
+  ['loja', 'Loja'], ['maçonaria', 'Maçonaria'], ['maçônica', 'Maçônica'],
+  ['venerável', 'Venerável'], ['gestão', 'Gestão'], ['oriente', 'Oriente'],
+  ['independência', 'Independência'], ['brasil', 'Brasil'],
+  ['verdadeira', 'Verdadeira'], ['luz', 'Luz'], ['rio', 'Rio'], ['verde', 'Verde'],
+  ['abnt', 'ABNT'], ['vl6', 'VL6'], ['gleg', 'GLEG'],
+]);
+
+export function palavraTituloPadrao(titulo: string): string {
+  const semData = titulo
+    .trim()
+    .replace(/\s*[-–—]\s*\d{1,2}\/\d{1,2}\/\d{2,4}\s*$/, '')
+    .replace(/\s+\d{1,2}\/\d{1,2}\/\d{2,4}\s*$/, '')
+    .trim();
+  let capitalizarProxima = true;
+  return semData
+    .toLocaleLowerCase('pt-BR')
+    .split(/(\s+)/)
+    .map((parte) => {
+      if (!parte.trim()) return parte;
+      const nucleo = parte.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+      const proprio = PALAVRA_NOMES_PROPRIOS.get(nucleo);
+      let palavra = proprio ? parte.replace(nucleo, proprio) : parte;
+      if (capitalizarProxima) {
+        palavra = palavra.replace(/\p{L}/u, (letra) => letra.toLocaleUpperCase('pt-BR'));
+      }
+      capitalizarProxima = /[.!?:]$/.test(parte);
+      return palavra;
+    })
+    .join('');
+}
+
 function httpsUrlOrNull(value: string | null | undefined): string | null {
   if (!value) return null;
   try {
@@ -265,7 +305,10 @@ export function toPublicEditorialItem(item: EditorialSource): PublicEditorialIte
       : (primeiroParagrafo ?? ''));
   const slug = item.slug.trim();
   return {
-    titulo: (apresentacao?.tema ?? item.titulo.trim()).slice(0, 200),
+    titulo: (categoria === 'Palavra do Venerável'
+      ? palavraTituloPadrao(apresentacao?.tema ?? item.titulo.trim())
+      : (apresentacao?.tema ?? item.titulo.trim())
+    ).slice(0, 200),
     subtitulo: subtitulo ? subtitulo.slice(0, 500) : null,
     slug,
     categoria,
