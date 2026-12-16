@@ -6,6 +6,7 @@ import { getBoardPositionHierarchyRank, getBoardPositionLabel } from '@vl6/share
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import {
   publicWixPhotoUrl,
+  sanitizePublicHtml,
   selectPublicAgenda,
   selectPublicEditorial,
   selectPublicGallery,
@@ -32,6 +33,7 @@ export interface PublicHomeData {
   gestaoVigente: PublicGestao | null;
   noticias: PublicEditorialItem[];
   palavras: PublicEditorialItem[];
+  palavraAtualHtml: string | null;
   agenda: PublicAgendaItem[];
   galeria: PublicGalleryItem[];
 }
@@ -43,6 +45,7 @@ const FALLBACK_HOME: PublicHomeData = {
   gestaoVigente: null,
   noticias: [],
   palavras: [],
+  palavraAtualHtml: null,
   agenda: [],
   galeria: [],
 };
@@ -191,7 +194,7 @@ export const loadPublicHome = cache(async (): Promise<PublicHomeData> => {
 
 type PublicHomeBlocks = Pick<
   PublicHomeData,
-  'gestaoVigente' | 'noticias' | 'palavras' | 'agenda' | 'galeria'
+  'gestaoVigente' | 'noticias' | 'palavras' | 'palavraAtualHtml' | 'agenda' | 'galeria'
 >;
 
 async function readPublicHomeBlocks(tenantId: string): Promise<PublicHomeBlocks> {
@@ -205,10 +208,22 @@ async function readPublicHomeBlocks(tenantId: string): Promise<PublicHomeBlocks>
     safe(container.repositories.archiveMedia.findByTenant(tenantId, { limit: 48 }), { items: [], nextCursor: null, hasMore: false }),
   ]);
   const { noticias, palavras } = selectPublicEditorial(newsPage.items as never[]);
+  // Texto inteiro só da Palavra mais recente, para leitura completa no
+  // pop-up da página inicial sem sair dela (pedido de Luís, 16/12/2026).
+  // Sanitizado igual à página de leitura; as demais Palavras continuam
+  // só com resumo na lista, sem pesar o cache.
+  const palavraAtual = palavras[0]
+    ? (newsPage.items as { slug: string; conteudoHtml: string; conteudoPublicoHtml?: string | null }[]).find(
+        (item) => item.slug.trim() === palavras[0]!.slug,
+      )
+    : undefined;
   const blocks: PublicHomeBlocks = {
     gestaoVigente: activeTerm ? await safe(loadGestao(container, activeTerm, true), null) : null,
     noticias,
     palavras,
+    palavraAtualHtml: palavraAtual
+      ? sanitizePublicHtml(palavraAtual.conteudoPublicoHtml?.trim() || palavraAtual.conteudoHtml)
+      : null,
     agenda: selectPublicAgenda(eventsPage.items as never[]),
     galeria: selectPublicGallery(mediaPage.items as never[]),
   };
@@ -220,7 +235,7 @@ async function readPublicHomeBlocks(tenantId: string): Promise<PublicHomeBlocks>
   return blocks;
 }
 
-const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v2'], {
+const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v3'], {
   revalidate: SHARED_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });

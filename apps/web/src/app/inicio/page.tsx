@@ -204,6 +204,7 @@ export default async function PublicHomePage() {
               {palavra ? (
                 <PublicPalavraPopup
                   titulo={palavra.titulo}
+                  conteudoHtml={data.palavraAtualHtml}
                   excerpt={palavra.excerpt}
                   href={palavra.href}
                   veneravelNome={veneravel?.nome ?? 'Dino Moraes de Sousa'}
