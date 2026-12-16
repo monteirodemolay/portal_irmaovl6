@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { DataTable, type DataTableColumn } from './data-table';
@@ -26,8 +26,11 @@ describe('DataTable', () => {
 
     expect(screen.getByRole('columnheader', { name: 'Nome' })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Grau' })).toBeInTheDocument();
-    expect(screen.getByText('Fulano de Tal')).toBeInTheDocument();
-    expect(screen.getByText('Beltrano da Silva')).toBeInTheDocument();
+    // No celular a mesma lista sai também em cartões (sm:hidden); a
+    // conferência aqui é da tabela.
+    const table = screen.getByRole('table');
+    expect(within(table).getByText('Fulano de Tal')).toBeInTheDocument();
+    expect(within(table).getByText('Beltrano da Silva')).toBeInTheDocument();
     expect(screen.getAllByRole('row')).toHaveLength(3); // 1 de cabeçalho + 2 de dados
   });
 
@@ -42,7 +45,7 @@ describe('DataTable', () => {
       />,
     );
 
-    await userEvent.click(screen.getByText('Beltrano da Silva'));
+    await userEvent.click(within(screen.getByRole('table')).getByText('Beltrano da Silva'));
 
     expect(onRowClick).toHaveBeenCalledOnce();
     expect(onRowClick).toHaveBeenCalledWith(rows[1]);
