@@ -173,7 +173,7 @@ export function PublicPalavraPopup({
                   {veneravelNome}
                 </p>
                 <p style={{ margin: '2px 0 0', color: '#5d4c22' }}>
-                  Venerável Mestre{gestaoNome ? ` · ${gestaoNome}` : ''}
+                  Venerável Mestre{gestaoNome ? ` · ${/^gest[aã]o\b/i.test(gestaoNome) ? gestaoNome : `Gestão ${gestaoNome}`}` : ''}
                 </p>
               </footer>
               <div className="mt-8 flex flex-wrap gap-3">

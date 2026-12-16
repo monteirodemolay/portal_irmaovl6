@@ -235,7 +235,7 @@ async function readPublicHomeBlocks(tenantId: string): Promise<PublicHomeBlocks>
   return blocks;
 }
 
-const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v3'], {
+const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v4'], {
   revalidate: SHARED_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });
@@ -289,6 +289,6 @@ async function readPublicEditorialDetail(tenantId: string, slug: string) {
 
 const readPublicEditorialDetailShared = unstable_cache(
   readPublicEditorialDetail,
-  ['public-home-detail-v2'],
+  ['public-home-detail-v3'],
   { revalidate: SHARED_REVALIDATE_SECONDS, tags: ['public-home'] },
 );

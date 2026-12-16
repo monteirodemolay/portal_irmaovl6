@@ -57,7 +57,7 @@ export function PublicPalavraArchive({
               <Link href={item.href} className="flex items-center gap-5 py-5">
                 <span className="min-w-0">
                   <span className="vl6-h3 block">{item.titulo}</span>
-                  {item.subtitulo && (
+                  {item.subtitulo && item.subtitulo.length <= 200 && (
                     <span className="mt-1 block text-[15px] italic text-[#5d4c22]">{item.subtitulo}</span>
                   )}
                   <span className="mt-1 block text-sm text-[#6b6656]">

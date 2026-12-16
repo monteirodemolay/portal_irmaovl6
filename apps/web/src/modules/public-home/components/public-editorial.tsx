@@ -263,7 +263,11 @@ export function PublicEditorialDetail({
               <p style={{ margin: '2px 0 0', color: '#5d4c22' }}>
                 Venerável Mestre
                 {(assinatura ?? apresentacao!.assinaturaGuardada)!.gestaoNome
-                  ? ` · ${(assinatura ?? apresentacao!.assinaturaGuardada)!.gestaoNome}`
+                  ? ` · ${
+                      /^gest[aã]o\b/i.test((assinatura ?? apresentacao!.assinaturaGuardada)!.gestaoNome!)
+                        ? (assinatura ?? apresentacao!.assinaturaGuardada)!.gestaoNome
+                        : `Gestão ${(assinatura ?? apresentacao!.assinaturaGuardada)!.gestaoNome}`
+                    }`
                   : ''}
               </p>
             </footer>
