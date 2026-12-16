@@ -7,6 +7,8 @@ describe('catálogo de Nova publicação', () => {
     const hrefs = new Set([
       ...ADMIN_TOOLS.map((tool) => tool.href),
       ...ADMIN_CHILD_ROUTES.map((route) => route.href),
+      // Palavra do Venerável: tela própria do Venerável, fora de /admin.
+      '/palavra-do-veneravel/publicar',
     ]);
     for (const type of PUBLISH_TYPES) expect(hrefs.has(type.href), type.href).toBe(true);
   });
@@ -25,7 +27,7 @@ describe('catálogo de Nova publicação', () => {
 
   it('mostra só os tipos que o perfil pode criar', () => {
     const only = visiblePublishTypes((permission) => permission === 'news:create');
-    expect(only.map((t) => t.key)).toEqual(['noticia']);
+    expect(only.map((t) => t.key)).toEqual(['noticia', 'palavra-do-veneravel']);
     expect(visiblePublishTypes(() => false)).toEqual([]);
   });
 });
