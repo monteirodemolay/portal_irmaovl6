@@ -47,7 +47,7 @@ export default async function PublicExVeneraveisPage() {
                     <img src={foto} alt={`Foto de ${item.nome}`} loading="lazy" className="vl6-retrato" />
                   ) : (
                     <span className="flex aspect-[3/4] items-center justify-center bg-[#ece6d6] p-8">
-                      <img src="https://static.wixstatic.com/media/fda302_08d44230f87140dc8b23357c83be47aa~mv2.png/v1/crop/x_329,y_143,w_1338,h_1342/fill/w_480,h_481,al_c,q_90,enc_avif,quality_auto/fda302_08d44230f87140dc8b23357c83be47aa~mv2.png" alt="" width={100} height={100} style={{ width: 100, height: 'auto' }} />
+                      <img src="https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp" alt="" width={100} height={100} style={{ width: 100, height: 'auto' }} />
                     </span>
                   )}
                   <span className="block p-5 text-center">

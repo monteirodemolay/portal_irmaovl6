@@ -33,7 +33,7 @@ export function PublicSeatCard({
       ) : (
         <span className="flex aspect-[3/4] items-center justify-center bg-[#ece6d6] p-10">
           <img
-            src="https://static.wixstatic.com/media/fda302_08d44230f87140dc8b23357c83be47aa~mv2.png/v1/crop/x_329,y_143,w_1338,h_1342/fill/w_480,h_481,al_c,q_90,enc_avif,quality_auto/fda302_08d44230f87140dc8b23357c83be47aa~mv2.png"
+            src="https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp"
             alt=""
             width={120}
             height={120}
@@ -89,7 +89,7 @@ export function PublicComissoes({ comissoes }: { comissoes: PublicCommittee[] })
 export function PublicGestoesPassadasLink() {
   return (
     <div className="vl6-memoria-link">
-      <img src="https://static.wixstatic.com/media/fda302_08d44230f87140dc8b23357c83be47aa~mv2.png/v1/crop/x_329,y_143,w_1338,h_1342/fill/w_480,h_481,al_c,q_90,enc_avif,quality_auto/fda302_08d44230f87140dc8b23357c83be47aa~mv2.png" alt="" width={54} height={54} />
+      <img src="https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp" alt="" width={54} height={54} />
       <div>
         <p className="vl6-eyebrow">Memória da Oficina</p>
         <p className="vl6-memoria-texto">

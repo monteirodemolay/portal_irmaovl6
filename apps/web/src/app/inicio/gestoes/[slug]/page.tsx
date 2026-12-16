@@ -69,8 +69,8 @@ export default async function PublicGestaoDetailPage({
             <img
               src={
                 gestao.vigente
-                  ? '/inicio/selo-gestao-2026-2027.webp'
-                  : '/inicio/brasao-loja.webp'
+                  ? 'https://static.wixstatic.com/media/fda302_6d1ff9698e0440dbb7c06407e899c271~mv2.webp'
+                  : 'https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp'
               }
               alt={
                 gestao.vigente
