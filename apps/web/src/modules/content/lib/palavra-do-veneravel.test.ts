@@ -88,7 +88,9 @@ describe('buildPalavraDoVeneravelHtml', () => {
 
 describe('título e slug', () => {
   it('seguem o padrão de hoje', () => {
-    const data = new Date(2026, 11, 14);
+    // Meio-dia: a data é formatada no fuso de Brasília; meia-noite local
+    // num servidor em UTC caía no dia anterior.
+    const data = new Date(2026, 11, 14, 12);
     expect(palavraDoVeneravelTitulo(data)).toBe('Palavra do Venerável - 14/12/2026');
     expect(palavraDoVeneravelSlug(data)).toBe('palavra-do-veneravel-14-12-2026');
   });

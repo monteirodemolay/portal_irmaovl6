@@ -17,6 +17,10 @@ vi.mock('@/lib/content/scrape-news-metadata', () => ({ scrapeNewsMetadata: vi.fn
 vi.mock('@/lib/content/sync-news-media-to-archive', () => ({ syncNewsMediaToArchive: vi.fn() }));
 vi.mock('@/lib/content/import-news-from-url', () => ({ importNewsFromUrl: vi.fn() }));
 vi.mock('@/lib/content/sync-wix-news', () => ({ syncWixNews: vi.fn() }));
+vi.mock('@/lib/content/wix-public-sync', () => ({
+  revertNewsFromPublicPortal: vi.fn(),
+  syncNewsToPublicPortal: vi.fn(),
+}));
 vi.mock('@vl6/infra', () => ({
   createServerContainer: () => ({
     useCases: {

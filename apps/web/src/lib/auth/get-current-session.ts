@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { createServerContainer } from '@vl6/infra';
 import type { Role, User } from '@vl6/domain';
@@ -11,8 +12,14 @@ export interface CurrentSession {
   authContext: ReturnType<typeof buildAuthContext>;
 }
 
-/** Lê e valida o cookie de sessão da requisição atual. `null` se ausente/inválido/expirado. */
-export async function getCurrentSession(): Promise<CurrentSession | null> {
+/**
+ * Lê e valida o cookie de sessão da requisição atual. `null` se
+ * ausente/inválido/expirado. Memoizado por requisição (`cache` do React):
+ * layout, página e componentes chamam isto várias vezes na mesma
+ * renderização, e cada chamada sem memoização relia `users` e `roles` no
+ * Firestore — leitura repetida que pesa na cota diária.
+ */
+export const getCurrentSession = cache(async (): Promise<CurrentSession | null> => {
   try {
     return await loadCurrentSession();
   } catch {
@@ -20,7 +27,7 @@ export async function getCurrentSession(): Promise<CurrentSession | null> {
     // derrubar a página com "Algo deu errado".
     return null;
   }
-}
+});
 
 async function loadCurrentSession(): Promise<CurrentSession | null> {
   const cookieStore = await cookies();

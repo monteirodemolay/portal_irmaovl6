@@ -124,7 +124,11 @@ export function selectPublicEditorial(items: EditorialSource[]): {
 /** HTML público: remove executável e atributos de evento, mantém o jornal. */
 export function sanitizePublicHtml(html: string): string {
   return html
-    .replace(/<(script|style|iframe|object|embed|form|button|input|link|meta)\b[\s\S]*?(?:<\/\1>|\/?>)/gi, '')
+    // Primeiro o par abre/fecha com o conteúdo dentro; depois qualquer tag
+    // solta que sobrar. A regex antiga parava no `>` da tag de abertura e
+    // deixava o conteúdo do <script> no HTML público.
+    .replace(/<(script|style|iframe|object|embed)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+    .replace(/<\/?(script|style|iframe|object|embed|form|button|input|link|meta)\b[^>]*>/gi, '')
     .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
     .replace(/\s(href|src)\s*=\s*(["'])\s*javascript:[\s\S]*?\2/gi, '')
     .replace(/<img\b[^>]*\bsrc\s*=\s*(["'])(?!https:\/\/)[\s\S]*?\1[^>]*>/gi, '')

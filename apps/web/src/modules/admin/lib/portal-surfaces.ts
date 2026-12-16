@@ -307,6 +307,8 @@ export const PORTAL_NOT_ADMIN_FED: Record<string, string> = {
   'cripta-demonstracao': 'Ensaio da Cripta; listado em Administração avançada.',
   'cripta-laboratorio': 'Ensaio da Cripta; listado em Administração avançada.',
   'cripta-projetor': 'Projeção da cerimônia; listada em Administração > Cripta.',
+  'palavra-do-veneravel':
+    'Alimentada pelo próprio Venerável em /palavra-do-veneravel/publicar (acesso da Gestão vigente).',
 };
 
 export interface SurfaceCounts {

@@ -721,6 +721,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
  * realmente aponta para a filha.
  */
 export const ADMIN_CHILD_ROUTES: { href: string; parent: string }[] = [
+  { href: '/admin/publicar/agora', parent: '/admin/publicar' },
   { href: '/admin/conteudo/agenda/novo', parent: '/admin/conteudo/agenda' },
   { href: '/admin/conteudo/avisos/novo', parent: '/admin/conteudo/avisos' },
   { href: '/admin/conteudo/noticias/nova', parent: '/admin/conteudo/noticias' },
