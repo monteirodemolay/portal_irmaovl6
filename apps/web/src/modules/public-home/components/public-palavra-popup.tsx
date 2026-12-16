@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
  * Palavra da semana na página inicial: abre em janela por cima do site
  * (central no computador, tela cheia suave no celular), fecha no X, no
  * Esc ou tocando fora. Foto e dizeres vêm da Gestão vigente, então o
- * padrão permanece quando o Venerável mudar.
+ * padrão permanece quando o Venerável mudar. Foto inteira, sem cortar a cabeça.
  */
 export function PublicPalavraPopup({
   titulo,
