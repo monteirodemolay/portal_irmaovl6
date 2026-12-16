@@ -24,14 +24,14 @@ até Luís aprovar o corte de domínio. Nada foi apagado no Wix.
 
 ## Fontes privadas que alimentam o público (lista branca)
 
-| Bloco público | Fonte no banco do Portal | Campos que saem |
-|---|---|---|
-| Hero/Gestão | Tenant + branding + BoardTerm vigente + cargos | nome da Loja, brasão, nome da Gestão, Venerável e diretoria só com nome e cargo |
-| Palavra | News publicada, categoria Palavra do Venerável | título, subtítulo, slug, capa https, data, texto público |
-| Notícias | News publicada, Notícias ou Notícias VL6 (importadas) | idem, editoria separada |
-| Agenda pública | Event futuro `nivelAcesso=publico`, nunca Sessão | título, data, local, descrição curta, capa https |
-| Galeria | ArchiveMedia foto `accessLevel=publico` + `publicado` | legenda, texto alternativo, binário pelo proxy público |
-| Gestões | BoardTerm + cargos de todas as Gestões | nome, período, ex-Venerável e diretoria só com nome e cargo |
+| Bloco público  | Fonte no banco do Portal                              | Campos que saem                                                                 |
+| -------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Hero/Gestão    | Tenant + branding + BoardTerm vigente + cargos        | nome da Loja, brasão, nome da Gestão, Venerável e diretoria só com nome e cargo |
+| Palavra        | News publicada, categoria Palavra do Venerável        | título, subtítulo, slug, capa https, data, texto público                        |
+| Notícias       | News publicada, Notícias ou Notícias VL6 (importadas) | idem, editoria separada                                                         |
+| Agenda pública | Event futuro `nivelAcesso=publico`, nunca Sessão      | título, data, local, descrição curta, capa https                                |
+| Galeria        | ArchiveMedia foto `accessLevel=publico` + `publicado` | legenda, texto alternativo, binário pelo proxy público                          |
+| Gestões        | BoardTerm + cargos de todas as Gestões                | nome, período, ex-Venerável e diretoria só com nome e cargo                     |
 
 Nunca saem: dados de Irmãos além de nome/cargo público, cartas,
 conhecimento restrito, administração, avisos internos, comentários,
@@ -51,15 +51,15 @@ importação). Coleções CMS existentes: `eventos`, `albuns`,
 `AcervoDigital`, `arquivos`, `downloads`, `categorias`, além das vazias
 `AgendaPublica`/`GaleriaPublica` e `AniversariantesPublicos` desligada.
 
-| Endereço atual (Wix) | Correspondente no Portal |
-|---|---|
-| `/` | `/inicio` |
-| `/blog/categories/notícias` | `/inicio/noticias` |
-| `/blog/categories/palavra-do-veneravel` | `/inicio/palavra-do-veneravel` |
-| `/post/<slug>` (45 posts) | `/inicio/noticias/<slug>` ou `/inicio/palavra-do-veneravel/<slug>` |
-| `/amaconaria` | `/inicio/a-maconaria` |
-| Agenda/galeria/arquivos (coleções CMS) | blocos de agenda pública e galeria aprovada em `/inicio`, alimentados pelo banco do Portal |
-| Área do Irmão | `/login` → painel do Portal |
+| Endereço atual (Wix)                    | Correspondente no Portal                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `/`                                     | `/inicio`                                                                                  |
+| `/blog/categories/notícias`             | `/inicio/noticias`                                                                         |
+| `/blog/categories/palavra-do-veneravel` | `/inicio/palavra-do-veneravel`                                                             |
+| `/post/<slug>` (45 posts)               | `/inicio/noticias/<slug>` ou `/inicio/palavra-do-veneravel/<slug>`                         |
+| `/amaconaria`                           | `/inicio/a-maconaria`                                                                      |
+| Agenda/galeria/arquivos (coleções CMS)  | blocos de agenda pública e galeria aprovada em `/inicio`, alimentados pelo banco do Portal |
+| Área do Irmão                           | `/login` → painel do Portal                                                                |
 
 Redirecionamentos equivalentes já estão no `next.config.ts` deste app
 (`/post/:slug`, `/blog`, categorias e `/amaconaria`). Eles só passam a
@@ -92,3 +92,13 @@ de Luís.
    tenant/domínio cadastrado; manter o Wix no ar em endereço reserva.
 3. Conferir redirecionamentos dos 45 posts e das categorias com o domínio
    já no Portal, e só então decidir o destino final do Wix.
+
+## Visual igual ao vl6.com.br (16/12/2026)
+
+A pedido de Luís, o `/inicio` e o menu lateral foram refeitos a partir dos prints do site atual: topo escuro com menu hambúrguer, logo Portal VL6 e brasões da Loja e da GLEG; foto do Templo com a curva dourada e o selo da Gestão 2026/2027; faixa de jurisdição; "Acontece na Verdadeira Luz" com duas notícias por página; banner da Palavra do Venerável; Instagram; rodapé "Fique conectado".
+
+- Imagens originais do Wix copiadas para `apps/web/public/inicio/`, sem redesenho.
+- Fontes Raleway e EB Garamond (as mesmas do Wix), carregadas só em `/inicio`.
+- História, A Maçonaria, Ex-Veneráveis e Contato com o texto do site atual, em `modules/public-home/lib/institutional-content.ts`, sem leitura do Firestore. Linha do Tempo usa os marcos da própria História, porque a página do Wix está vazia.
+- Endereços antigos `/historia`, `/exveneraveis`, `/linhadotempo` e `/contact-5` redirecionam para as páginas novas.
+- Contato sem formulário: não coleta dado pessoal novo no Portal, por isso `docs/legal/` não muda.
