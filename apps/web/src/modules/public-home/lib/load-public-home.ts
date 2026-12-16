@@ -185,7 +185,7 @@ async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
   const sorted = terms
     .filter((term) => !term.deletedAt)
     .sort((a, b) => b.periodoInicio.getTime() - a.periodoInicio.getTime());
-  return Promise.all(
+  const gestoes = await Promise.all(
     sorted.map((term) =>
       safe(loadGestao(container, term, term.id === active?.id), {
         id: term.id,
@@ -200,9 +200,33 @@ async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
       }),
     ),
   );
+  // Duas Gestões no mesmo ano (substituição no meio do mandato, ex.:
+  // 2012/2013) ganham endereço próprio cada uma, com o Venerável no
+  // endereço, para nenhuma ficar escondida atrás da outra.
+  const contagem = new Map<string, number>();
+  for (const gestao of gestoes) contagem.set(gestao.slug, (contagem.get(gestao.slug) ?? 0) + 1);
+  const usados = new Set<string>();
+  return gestoes.map((gestao) => {
+    if ((contagem.get(gestao.slug) ?? 0) < 2 && !usados.has(gestao.slug)) {
+      usados.add(gestao.slug);
+      return gestao;
+    }
+    const nome = (gestao.veneravelNome ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean);
+    const sufixo = nome.length > 1 ? `${nome[0]}-${nome[nome.length - 1]}` : nome[0] ?? 'outra';
+    let slug = `${gestao.slug}-${sufixo}`;
+    let contador = 2;
+    while (usados.has(slug)) slug = `${gestao.slug}-${sufixo}-${contador++}`;
+    usados.add(slug);
+    return { ...gestao, slug };
+  });
 }
 
-const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v3'], {
+const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v4'], {
   revalidate: SHARED_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });
