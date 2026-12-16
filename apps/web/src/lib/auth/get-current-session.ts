@@ -13,6 +13,16 @@ export interface CurrentSession {
 
 /** Lê e valida o cookie de sessão da requisição atual. `null` se ausente/inválido/expirado. */
 export async function getCurrentSession(): Promise<CurrentSession | null> {
+  try {
+    return await loadCurrentSession();
+  } catch {
+    // Banco indisponível/cota estourada: trata como sem sessão em vez de
+    // derrubar a página com "Algo deu errado".
+    return null;
+  }
+}
+
+async function loadCurrentSession(): Promise<CurrentSession | null> {
   const cookieStore = await cookies();
   const cookie = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!cookie) return null;

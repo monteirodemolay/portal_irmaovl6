@@ -31,7 +31,28 @@ export interface CurrentTenant {
  * sem memoização cada requisição faria a mesma leitura no Firestore várias
  * vezes.
  */
+// Cache curto por host entre requisições + fallback: se o Firestore
+// estourar a cota, o layout raiz não pode derrubar o Portal inteiro com
+// "Algo deu errado" — sem tenant, as páginas usam a marca padrão e a
+// página pública serve o institucional.
+const tenantCache = new Map<string, { at: number; ttl: number; data: CurrentTenant | null }>();
+
 export const getCurrentTenant = cache(async (): Promise<CurrentTenant | null> => {
+  const headerList = await headers();
+  const host = headerList.get(TENANT_HOST_HEADER) ?? headerList.get('host') ?? '';
+  const cached = tenantCache.get(host);
+  if (cached && Date.now() - cached.at < cached.ttl) return cached.data;
+  try {
+    const data = await loadCurrentTenant();
+    tenantCache.set(host, { at: Date.now(), ttl: 5 * 60 * 1000, data });
+    return data;
+  } catch {
+    tenantCache.set(host, { at: Date.now(), ttl: 60 * 1000, data: cached?.data ?? null });
+    return cached?.data ?? null;
+  }
+});
+
+async function loadCurrentTenant(): Promise<CurrentTenant | null> {
   const container = createServerContainer();
   const tenant = await resolveTenant(container);
   if (!tenant) {
@@ -49,7 +70,7 @@ export const getCurrentTenant = cache(async (): Promise<CurrentTenant | null> =>
   const locale = settings && isLocale(settings.idiomaPadrao) ? settings.idiomaPadrao : DEFAULT_LOCALE;
 
   return { tenant, branding, settings, locale };
-});
+}
 
 async function resolveTenant(
   container: ReturnType<typeof createServerContainer>,
