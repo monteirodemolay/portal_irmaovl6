@@ -136,7 +136,7 @@ export const HISTORIA: BlocoInstitucional[] = [
   },
   {
     "tipo": "paragrafo",
-    "texto": "Em 2025, pelos seus 50 anos de Fundação, recebeu o título de Grande Benfeitora, título que conserva até os dias atuais."
+    "texto": "Em 2025, recebeu o título de Grande Benfeitora, título que conserva até os dias atuais. São 79 anos de história desde a fundação em 1947, com o reerguimento como marco próprio dessa trajetória, também contado nesse tempo."
   },
   {
     "tipo": "titulo",
