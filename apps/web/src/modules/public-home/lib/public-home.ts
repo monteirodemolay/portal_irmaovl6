@@ -90,6 +90,8 @@ export interface PublicPalavraPresentation {
   tema: string | null;
   subtitulo: string | null;
   corpoHtml: string;
+  /** Assinatura como estava guardada no texto, só como reserva. */
+  assinaturaGuardada: { veneravelNome: string; gestaoNome: string | null } | null;
 }
 
 interface HtmlParagraph {
@@ -149,8 +151,10 @@ export function palavraPresentation(htmlInput: string): PublicPalavraPresentatio
     }
   }
 
-  // Assinatura: nome em negrito seguido de "Venerável Mestre" perto do
-  // fim. Marca nome e linhas seguintes para respiro próprio no CSS.
+  // Assinatura não mora no texto: quem assina é o cadastro da Gestão
+  // (Venerável e nome da Gestão, sem logo embaixo — Luís, 16/12/2026).
+  // As linhas guardadas no fim do texto saem do corpo e ficam só como
+  // reserva, caso o cadastro não resolva.
   const paragraphs = significativos();
   const assinaturaIndex = paragraphs.findIndex(
     (paragraph, index) =>
@@ -158,16 +162,17 @@ export function palavraPresentation(htmlInput: string): PublicPalavraPresentatio
       onlyWrapped(paragraph.inner, 'strong') &&
       /^vener[aá]vel mestre$/i.test(paragraphs[index + 1]?.texto ?? ''),
   );
+  let assinaturaGuardada: PublicPalavraPresentation['assinaturaGuardada'] = null;
   if (assinaturaIndex >= 0) {
-    const alvo = paragraphs.slice(assinaturaIndex, assinaturaIndex + 5).reverse();
-    alvo.forEach((paragraph, reverseIndex) => {
-      const classe = reverseIndex === alvo.length - 1 ? 'vl6-assinatura-nome' : 'vl6-assinatura';
-      const marcado = paragraph.html.replace(/<p\b([^>]*)>/i, `<p class="${classe}"$1>`);
-      html = html.slice(0, paragraph.index) + marcado + html.slice(paragraph.index + paragraph.html.length);
-    });
+    const linhas = paragraphs.slice(assinaturaIndex, assinaturaIndex + 5);
+    assinaturaGuardada = {
+      veneravelNome: linhas[0]!.texto,
+      gestaoNome: linhas.find((linha) => /^gest[aã]o\b/i.test(linha.texto))?.texto ?? null,
+    };
+    for (const paragraph of [...linhas].reverse()) html = removeParagraph(html, paragraph);
   }
 
-  return { tema, subtitulo, corpoHtml: html.trim() };
+  return { tema, subtitulo, corpoHtml: html.trim(), assinaturaGuardada };
 }
 
 function httpsUrlOrNull(value: string | null | undefined): string | null {

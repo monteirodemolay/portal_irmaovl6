@@ -162,7 +162,5 @@
 
 /* Palavra: apresentação única (16/12/2026). Linhas vazias do HTML
    importado somem — o respiro é só a margem dos parágrafos — e a
-   assinatura fecha uma vez, com nome em destaque e linhas juntas. */
+   assinatura vem do cadastro da Gestão, uma vez ao final, sem logo. */
 .vl6-palavra-texto div[type="empty-line"]{display:none}
-.vl6-palavra-texto p.vl6-assinatura-nome{margin:44px 0 2px;font-family:var(--font-publico-serif),'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:#13234f}
-.vl6-palavra-texto p.vl6-assinatura{margin:0 0 2px;color:#5d4c22}

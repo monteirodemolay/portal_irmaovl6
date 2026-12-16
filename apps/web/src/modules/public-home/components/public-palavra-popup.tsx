@@ -149,9 +149,6 @@ export function PublicPalavraPopup({
                   {apresentacao.subtitulo}
                 </p>
               )}
-              <p style={{ marginTop: 8, color: '#6b5a2a', fontWeight: 700 }}>
-                {veneravelNome} · Venerável Mestre{gestaoNome ? ` · ${gestaoNome}` : ''}
-              </p>
               {apresentacao ? (
                 <div
                   className="vl6-artigo vl6-palavra-texto"
@@ -163,6 +160,22 @@ export function PublicPalavraPopup({
                   <p style={{ marginTop: 20, fontSize: 18, lineHeight: 1.7 }}>{excerpt}</p>
                 )
               )}
+              <footer style={{ marginTop: 44 }}>
+                <p
+                  style={{
+                    margin: 0,
+                    fontFamily: "var(--font-publico-serif), 'Cormorant Garamond', serif",
+                    fontSize: 24,
+                    fontWeight: 700,
+                    color: '#13234f',
+                  }}
+                >
+                  {veneravelNome}
+                </p>
+                <p style={{ margin: '2px 0 0', color: '#5d4c22' }}>
+                  Venerável Mestre{gestaoNome ? ` · ${gestaoNome}` : ''}
+                </p>
+              </footer>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href={href} className="vl6-btn">
                   Ver na página da Palavra

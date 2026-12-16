@@ -92,7 +92,11 @@ describe('página pública pelo Portal — lista branca', () => {
     expect(apresentacao.corpoHtml).toContain('Meus queridos Irmãos,');
     expect(apresentacao.corpoHtml).not.toContain('O QUE LEVAREMOS?');
     expect(apresentacao.corpoHtml).not.toContain('Fonte original');
-    expect(apresentacao.corpoHtml).toContain('vl6-assinatura-nome');
+    expect(apresentacao.corpoHtml).not.toContain('Dino Moraes de Sousa');
+    expect(apresentacao.assinaturaGuardada).toEqual({
+      veneravelNome: 'Dino Moraes de Sousa',
+      gestaoNome: 'Gestão 2026/2027',
+    });
 
     const { palavras } = selectPublicEditorial([
       {

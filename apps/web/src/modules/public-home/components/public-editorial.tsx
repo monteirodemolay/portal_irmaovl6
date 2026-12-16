@@ -166,12 +166,15 @@ export function PublicEditorialDetail({
   voltarHref,
   voltarLabel,
   relacionadas = [],
+  assinatura = null,
 }: {
   item: PublicEditorialItem;
   conteudoHtml: string;
   voltarHref: string;
   voltarLabel: string;
   relacionadas?: PublicEditorialItem[];
+  /** Assinatura do cadastro da Gestão: Venerável e nome da Gestão. */
+  assinatura?: { veneravelNome: string; gestaoNome: string | null } | null;
 }) {
   const ehPalavra = item.categoria === 'Palavra do Venerável';
   const apresentacao = ehPalavra ? palavraPresentation(conteudoHtml) : null;
@@ -243,6 +246,28 @@ export function PublicEditorialDetail({
             }
             dangerouslySetInnerHTML={{ __html: corpoHtml }}
           />
+
+          {ehPalavra && (assinatura ?? apresentacao?.assinaturaGuardada) && (
+            <footer style={{ marginTop: 44 }}>
+              <p
+                style={{
+                  margin: 0,
+                  fontFamily: "var(--font-publico-serif), 'Cormorant Garamond', serif",
+                  fontSize: 24,
+                  fontWeight: 700,
+                  color: '#13234f',
+                }}
+              >
+                {(assinatura ?? apresentacao!.assinaturaGuardada)!.veneravelNome}
+              </p>
+              <p style={{ margin: '2px 0 0', color: '#5d4c22' }}>
+                Venerável Mestre
+                {(assinatura ?? apresentacao!.assinaturaGuardada)!.gestaoNome
+                  ? ` · ${(assinatura ?? apresentacao!.assinaturaGuardada)!.gestaoNome}`
+                  : ''}
+              </p>
+            </footer>
+          )}
 
           {!ehPalavra && (
           <div className="mt-14 border-t border-[#e6dfcf] pt-8 text-center">
