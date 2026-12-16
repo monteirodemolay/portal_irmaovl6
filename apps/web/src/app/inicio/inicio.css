@@ -150,3 +150,12 @@
 .vl6-tl-marco{border-radius:18px;padding:14px 18px;transition:background .25s ease,transform .25s ease}
 .vl6-tl-marco:hover,.vl6-tl-marco:focus{background:#fffaf0;transform:translateY(-2px);outline:1px solid #d8bd7a}
 @media(max-width:760px){.vl6-tl-marco{padding:12px}}
+
+/* Palavra do Venerável: formatação jornalística do padrão existente.
+   Tema em destaque, subtítulo em itálico, parágrafos espaçados e
+   assinatura com respiro — vale no pop-up e na página da Palavra. */
+.vl6-palavra-texto p{margin:0 0 20px}
+.vl6-palavra-texto p:has(>strong:only-child){font-family:var(--font-publico-serif),'Cormorant Garamond',serif;font-size:30px;font-weight:700;line-height:1.2;color:#13234f;margin:0 0 14px;text-wrap:balance}
+.vl6-palavra-texto p:has(>em:only-child){font-family:var(--font-publico-serif),'Cormorant Garamond',serif;font-style:italic;font-size:21px;line-height:1.45;color:#5d4c22;margin:0 0 26px}
+.vl6-palavra-texto p:last-child{margin-bottom:0}
+@media(max-width:760px){.vl6-palavra-texto p:has(>strong:only-child){font-size:26px}.vl6-palavra-texto p:has(>em:only-child){font-size:19px}}

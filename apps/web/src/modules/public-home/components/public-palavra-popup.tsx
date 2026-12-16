@@ -7,10 +7,11 @@ import { useEffect, useState } from 'react';
  * Palavra da semana na página inicial: abre em janela por cima do site
  * (central no computador, tela cheia suave no celular), fecha no X, no
  * Esc ou tocando fora. Foto e dizeres vêm da Gestão vigente, então o
- * padrão permanece quando o Venerável mudar.
+ * padrão permanece quando o Venerável mudar. Foto inteira, sem cortar a cabeça.
  */
 export function PublicPalavraPopup({
   titulo,
+  conteudoHtml,
   excerpt,
   href,
   veneravelNome,
@@ -19,6 +20,7 @@ export function PublicPalavraPopup({
   dataLabel,
 }: {
   titulo: string;
+  conteudoHtml: string | null;
   excerpt: string;
   href: string;
   veneravelNome: string;
@@ -69,6 +71,8 @@ export function PublicPalavraPopup({
               width: 'min(760px,100%)',
               maxHeight: '92dvh',
               overflowY: 'auto',
+              overscrollBehavior: 'contain',
+              WebkitOverflowScrolling: 'touch',
               borderRadius: 28,
               background: 'linear-gradient(180deg,#fffaf0,#f6efe0)',
               color: '#10233f',
@@ -97,13 +101,19 @@ export function PublicPalavraPopup({
               ×
             </button>
             {fotoUrl && (
-              <div style={{ position: 'relative' }}>
+              <div style={{ position: 'relative', background: '#ece6d6' }}>
                 <img
                   src={fotoUrl}
                   alt={`Foto oficial de ${veneravelNome}`}
                   width={1000}
                   height={560}
-                  style={{ width: '100%', height: 300, objectFit: 'cover', display: 'block' }}
+                  style={{
+                    width: '100%',
+                    height: 'min(46dvh, 460px)',
+                    objectFit: 'contain',
+                    objectPosition: '50% 0%',
+                    display: 'block',
+                  }}
                 />
                 <div
                   aria-hidden="true"
@@ -118,18 +128,26 @@ export function PublicPalavraPopup({
             )}
             <div style={{ padding: '28px clamp(22px,5vw,48px) 40px' }}>
               <p className="vl6-eyebrow">Palavra do Venerável · {dataLabel}</p>
-              <h2 className="vl6-h2" style={{ marginTop: 12 }}>
+              <h2 className="vl6-h2" style={{ marginTop: 12, color: '#13234f' }}>
                 {titulo}
               </h2>
               <p style={{ marginTop: 8, color: '#6b5a2a', fontWeight: 700 }}>
                 {veneravelNome} · Venerável Mestre{gestaoNome ? ` · ${gestaoNome}` : ''}
               </p>
-              {excerpt && (
-                <p style={{ marginTop: 20, fontSize: 18, lineHeight: 1.7 }}>{excerpt}</p>
+              {conteudoHtml ? (
+                <div
+                  className="vl6-artigo vl6-palavra-texto"
+                  style={{ marginTop: 24 }}
+                  dangerouslySetInnerHTML={{ __html: conteudoHtml }}
+                />
+              ) : (
+                excerpt && (
+                  <p style={{ marginTop: 20, fontSize: 18, lineHeight: 1.7 }}>{excerpt}</p>
+                )
               )}
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href={href} className="vl6-btn">
-                  Ler a palavra completa
+                  Ver na página da Palavra
                 </Link>
                 <Link href="/inicio/palavra-do-veneravel" className="vl6-btn vl6-btn-ghost">
                   Palavras anteriores

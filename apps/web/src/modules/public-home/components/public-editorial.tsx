@@ -235,7 +235,12 @@ export function PublicEditorialDetail({
               </a>
             </p>
           )}
-          <div className="vl6-artigo" dangerouslySetInnerHTML={{ __html: conteudoHtml }} />
+          <div
+            className={
+              item.categoria === 'Palavra do Venerável' ? 'vl6-artigo vl6-palavra-texto' : 'vl6-artigo'
+            }
+            dangerouslySetInnerHTML={{ __html: conteudoHtml }}
+          />
 
           <div className="mt-14 border-t border-[#e6dfcf] pt-8 text-center">
             <p
