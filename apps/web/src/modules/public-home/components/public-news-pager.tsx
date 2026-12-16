@@ -1,7 +1,138 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import type { PublicAssunto, PublicEditorialItem } from '../lib/public-home';
+import { formatPublicDate } from './public-shell';
+
+const ASSUNTOS: ('Todas' | PublicAssunto)[] = [
+  'Todas',
+  'Sessões',
+  'Eventos',
+  'Ação social',
+  'Juventude',
+  'Estudos',
+  'Patrimônio',
+];
+
+/** Card de notícia do modelo, usado na home, na lista e no leia também. */
+export function PublicNewsCard({ item }: { item: PublicEditorialItem }) {
+  return (
+    <Link href={item.href} className="vl6-card vl6-lift vl6-zoom block h-full">
+      <span className="vl6-news-img">
+        {item.imagemCapaUrl ? (
+          <img src={item.imagemCapaUrl} alt="" loading="lazy" />
+        ) : (
+          <span className="flex h-full items-center justify-center bg-[#13234f] p-8">
+            <img src="/inicio/brasao-loja.webp" alt="" width={90} height={90} style={{ width: 90, height: 'auto' }} />
+          </span>
+        )}
+      </span>
+      <span className="block p-6">
+        <span className="vl6-meta block">
+          {item.assunto} · {formatPublicDate(item.dataPublicacao)}
+        </span>
+        <span className="vl6-h3 mt-2.5 block">{item.titulo}</span>
+        {item.excerpt && (
+          <span className="mt-2.5 line-clamp-3 block text-[15px] leading-relaxed text-[#4a4c5c]">
+            {item.excerpt}
+          </span>
+        )}
+      </span>
+    </Link>
+  );
+}
+
+/**
+ * Notícias com filtros por assunto e carregar mais, no modelo.
+ * O destaque é a matéria mais recente; os filtros só reordenam o que já
+ * veio publicado, sem nova leitura do banco.
+ */
+export function PublicNewsBrowser({ items }: { items: PublicEditorialItem[] }) {
+  const [assunto, setAssunto] = useState<(typeof ASSUNTOS)[number]>('Todas');
+  const [visiveis, setVisiveis] = useState(9);
+  const filtradas = useMemo(
+    () => (assunto === 'Todas' ? items : items.filter((item) => item.assunto === assunto)),
+    [items, assunto],
+  );
+  const destaque = assunto === 'Todas' ? filtradas[0] : undefined;
+  const grade = (destaque ? filtradas.slice(1) : filtradas).slice(0, visiveis);
+
+  return (
+    <div>
+      <div className="mb-10 flex flex-wrap gap-2.5" role="group" aria-label="Filtrar por assunto">
+        {ASSUNTOS.map((opcao) => (
+          <button
+            key={opcao}
+            type="button"
+            className="vl6-chip"
+            aria-pressed={assunto === opcao}
+            onClick={() => {
+              setAssunto(opcao);
+              setVisiveis(9);
+            }}
+          >
+            {opcao}
+          </button>
+        ))}
+      </div>
+
+      {filtradas.length === 0 ? (
+        <p className="vl6-lead">Nenhuma matéria neste assunto por enquanto.</p>
+      ) : (
+        <>
+          {destaque && (
+            <Link
+              href={destaque.href}
+              className="vl6-card vl6-lift vl6-zoom vl6-c2 mb-10"
+              style={{ gap: 0 }}
+            >
+              <span className="vl6-news-img" style={{ height: '100%', minHeight: 320 }}>
+                {destaque.imagemCapaUrl ? (
+                  <img src={destaque.imagemCapaUrl} alt="" loading="lazy" />
+                ) : (
+                  <span className="flex h-full items-center justify-center bg-[#13234f] p-10">
+                    <img src="/inicio/brasao-loja.webp" alt="" width={110} height={110} style={{ width: 110, height: 'auto' }} />
+                  </span>
+                )}
+              </span>
+              <span className="block p-8 sm:p-10">
+                <span className="vl6-meta block">
+                  Destaque · {formatPublicDate(destaque.dataPublicacao)}
+                </span>
+                <span className="vl6-h2 block" style={{ fontSize: 36 }}>
+                  {destaque.titulo}
+                </span>
+                {destaque.excerpt && (
+                  <span className="vl6-lead mt-4 line-clamp-4 block">{destaque.excerpt}</span>
+                )}
+                <span className="mt-6 block font-bold text-[#9a7424]">Ler matéria →</span>
+              </span>
+            </Link>
+          )}
+          <ul className="vl6-c3" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {grade.map((item) => (
+              <li key={item.slug} className="min-w-0">
+                <PublicNewsCard item={item} />
+              </li>
+            ))}
+          </ul>
+          {filtradas.length - (destaque ? 1 : 0) > visiveis && (
+            <div className="mt-12 text-center">
+              <button
+                type="button"
+                className="vl6-btn vl6-btn-ghost"
+                onClick={() => setVisiveis((value) => value + 9)}
+              >
+                Carregar mais notícias
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
 
 export interface PublicNewsPagerItem {
   slug: string;
@@ -11,93 +142,23 @@ export interface PublicNewsPagerItem {
   quando: string;
 }
 
-const POR_PAGINA = 2;
-
-/**
- * "Acontece na Verdadeira Luz": duas notícias por vez, miniatura à
- * esquerda, título truncado e tempo relativo, com a paginação
- * « ‹ 1/13 › » do blog do vl6.com.br.
- */
+/** Compatibilidade: trilho simples de notícias, sem paginação nova. */
 export function PublicNewsPager({ items }: { items: PublicNewsPagerItem[] }) {
-  const [pagina, setPagina] = useState(0);
-  const total = Math.max(1, Math.ceil(items.length / POR_PAGINA));
-  const atual = items.slice(pagina * POR_PAGINA, pagina * POR_PAGINA + POR_PAGINA);
-
-  const botao =
-    'flex h-11 w-11 items-center justify-center text-2xl text-[#303132] disabled:text-[#b9b4ab]';
-
   return (
-    <div>
-      <ul className="mt-8 flex flex-col gap-8">
-        {atual.map((item) => (
-          <li key={item.slug}>
-            <Link href={item.href} className="group grid grid-cols-[minmax(0,44%)_1fr] gap-4">
-              <span className="block aspect-[4/3] overflow-hidden bg-[#0b1f4d]">
-                {item.imagemCapaUrl && (
-                  <img
-                    src={item.imagemCapaUrl}
-                    alt=""
-                    loading="lazy"
-                    className="h-full w-full object-cover transition group-hover:scale-[1.02]"
-                  />
-                )}
-              </span>
-              <span className="flex min-w-0 flex-col justify-between py-0.5">
-                <span className="line-clamp-3 text-lg font-semibold leading-snug text-[#303132] group-hover:underline sm:text-xl">
-                  {item.titulo}
-                </span>
-                <span className="mt-3 text-base text-[#5d5d61]">{item.quando}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {total > 1 && (
-        <nav
-          aria-label="Páginas de notícias"
-          className="mt-8 flex items-center justify-center gap-4 sm:gap-8"
-        >
-          <button
-            type="button"
-            className={botao}
-            aria-label="Primeira página"
-            disabled={pagina === 0}
-            onClick={() => setPagina(0)}
-          >
-            «
-          </button>
-          <button
-            type="button"
-            className={botao}
-            aria-label="Página anterior"
-            disabled={pagina === 0}
-            onClick={() => setPagina(pagina - 1)}
-          >
-            ‹
-          </button>
-          <span className="min-w-[3.5rem] text-center text-lg">
-            {pagina + 1}/{total}
-          </span>
-          <button
-            type="button"
-            className={botao}
-            aria-label="Próxima página"
-            disabled={pagina >= total - 1}
-            onClick={() => setPagina(pagina + 1)}
-          >
-            ›
-          </button>
-          <button
-            type="button"
-            className={botao}
-            aria-label="Última página"
-            disabled={pagina >= total - 1}
-            onClick={() => setPagina(total - 1)}
-          >
-            »
-          </button>
-        </nav>
-      )}
-    </div>
+    <ul className="vl6-c3 vl6-rail" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+      {items.slice(0, 3).map((item) => (
+        <li key={item.slug} className="min-w-0">
+          <Link href={item.href} className="vl6-card vl6-lift vl6-zoom block h-full">
+            <span className="vl6-news-img">
+              {item.imagemCapaUrl && <img src={item.imagemCapaUrl} alt="" loading="lazy" />}
+            </span>
+            <span className="block p-6">
+              <span className="vl6-meta block">{item.quando}</span>
+              <span className="vl6-h3 mt-2.5 block">{item.titulo}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

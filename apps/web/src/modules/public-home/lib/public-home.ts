@@ -14,12 +14,23 @@
  * monta um objeto novo só com os campos nomeados aqui.
  */
 
+export type PublicAssunto =
+  | 'Sessões'
+  | 'Eventos'
+  | 'Ação social'
+  | 'Juventude'
+  | 'Estudos'
+  | 'Patrimônio'
+  | 'Notícias';
+
 export interface PublicEditorialItem {
   titulo: string;
   subtitulo: string | null;
   slug: string;
   categoria: 'Notícias' | 'Palavra do Venerável';
+  assunto: PublicAssunto;
   imagemCapaUrl: string | null;
+  videoUrl: string | null;
   dataPublicacao: string | null;
   excerpt: string;
   href: string;
@@ -83,6 +94,56 @@ function httpsUrlOrNull(value: string | null | undefined): string | null {
   }
 }
 
+/**
+ * Assunto da matéria para os filtros de Notícias, aprovado por Luís em
+ * 16/12/2026. Não há campo de assunto no cadastro, então a classificação
+ * sai só das palavras do título e do resumo já públicos, sem inventar
+ * dado novo; o que não se encaixa fica em Notícias.
+ */
+export function publicAssunto(titulo: string, excerpt: string): PublicAssunto {
+  const texto = normalizeLabel(`${titulo} ${excerpt}`);
+  if (/demolay|filhas de jo|bethel|juventude|capitulo/.test(texto)) return 'Juventude';
+  if (/acao social|benefic|doacao|arrecad|corrente do bem|abas|solidari/.test(texto)) {
+    return 'Ação social';
+  }
+  if (/templo|placa|patrimonio|fachada|reforma|obra/.test(texto)) return 'Patrimônio';
+  if (/palestra|estudo|alquimia|conhecimento|simposio|curso/.test(texto)) return 'Estudos';
+  if (/sessao|filiacao|transferencia|iniciacao|elevacao|exaltacao|instalacao|posse/.test(texto)) {
+    return 'Sessões';
+  }
+  if (/confraternizacao|almoco|pizza|festa|aniversario|evento|encontro|celebra/.test(texto)) {
+    return 'Eventos';
+  }
+  return 'Notícias';
+}
+
+/**
+ * Vídeo público da matéria (Reels do Instagram ou YouTube), só quando o
+ * endereço já está no texto publicado. Sem fonte, nenhum vídeo é
+ * inventado e a página mostra só o texto.
+ */
+export function publicVideoUrl(html: string): string | null {
+  const match = html.match(
+    /https:\/\/(?:www\.)?(?:instagram\.com\/(?:reel|reels|p)\/[A-Za-z0-9_-]+|youtube\.com\/watch\?v=[A-Za-z0-9_-]+|youtu\.be\/[A-Za-z0-9_-]+)/i,
+  );
+  return match ? match[0] : null;
+}
+
+/**
+ * Foto oficial pública: só URL https do CDN do Wix
+ * (static.wixstatic.com), caminho seguro do doc 27. Foto em outro
+ * endereço, pasta restrita ou arquivo interno nunca sai no público.
+ */
+export function publicWixPhotoUrl(value: string | null | undefined): string | null {
+  const url = httpsUrlOrNull(value);
+  if (!url) return null;
+  try {
+    return new URL(url).hostname === 'static.wixstatic.com' ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 export function toPublicEditorialItem(item: EditorialSource): PublicEditorialItem | null {
   if (!item.publicado || item.deletedAt || !item.titulo.trim() || !item.slug.trim()) return null;
   const categoria = publicEditorialCategory(item);
@@ -95,7 +156,9 @@ export function toPublicEditorialItem(item: EditorialSource): PublicEditorialIte
     subtitulo: item.subtitulo?.trim() ? item.subtitulo.trim().slice(0, 500) : null,
     slug,
     categoria,
+    assunto: publicAssunto(item.titulo, excerpt),
     imagemCapaUrl: httpsUrlOrNull(item.imagemCapaUrl),
+    videoUrl: publicVideoUrl(item.conteudoPublicoHtml?.trim() || item.conteudoHtml),
     dataPublicacao: item.dataPublicacao ? item.dataPublicacao.toISOString() : null,
     excerpt: excerpt.slice(0, 500),
     href:
@@ -217,6 +280,7 @@ export interface PublicBoardSeat {
   cargo: string;
   cargoLabel: string;
   nome: string;
+  fotoUrl: string | null;
 }
 
 /**

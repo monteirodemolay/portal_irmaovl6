@@ -102,3 +102,44 @@ A pedido de Luís, o `/inicio` e o menu lateral foram refeitos a partir dos prin
 - História, A Maçonaria, Ex-Veneráveis e Contato com o texto do site atual, em `modules/public-home/lib/institutional-content.ts`, sem leitura do Firestore. Linha do Tempo usa os marcos da própria História, porque a página do Wix está vazia.
 - Endereços antigos `/historia`, `/exveneraveis`, `/linhadotempo` e `/contact-5` redirecionam para as páginas novas.
 - Contato sem formulário: não coleta dado pessoal novo no Portal, por isso `docs/legal/` não muda.
+
+## Modelo do Claude em /inicio (16/12/2026)
+
+A pedido de Luís, `/inicio` e as subpáginas públicas foram refeitos no
+modelo do Claude (creme `#f7f4ec`, azul `#13234f`, dourado `#9a7424`,
+Cormorant Garamond + Manrope, menu de 9 itens, container queries de
+1080px e 760px), adaptados aos dados existentes, sem descaracterizar
+brasões e selo. Escopo estrito: só `apps/web/src/app/inicio/**` e
+`apps/web/src/modules/public-home/**`. Login, painel, administração,
+banco, Blob principal, domínio e Wix atual não foram alterados, e
+nenhuma funcionalidade pública foi excluída: agenda só de eventos
+públicos (Sessão nunca sai), galeria aprovada, Gestões anteriores em
+`/inicio/gestoes` e leitura de Notícias e Palavra continuam.
+
+Novidades dentro do escopo: Gestão singular em `/inicio/gestao` com
+todos os cargos e foto oficial só quando já pública no CDN do Wix
+(doc 27, `static.wixstatic.com`); entidades paramaçônicas com página
+própria em `/inicio/paramaconicas` (DeMolay `@caprioverde350`, Filhas
+de Jó `@bethel08go`, logos originais ainda faltam e não foram
+redesenhados); filtros de Notícias por assunto classificado do título
+e resumo já públicos; vídeo da Palavra só quando o endereço do Reels
+ou YouTube já está no texto publicado; WhatsApp público
+(64) 99284-0747; formulário de contato preparado, mas desativado e
+sem destino, sem coletar nem enviar nada; letreiro do Instagram com
+fotos públicas já existentes, sem feed automático nem API nova.
+
+Mídia segue o doc 27: nenhum arquivo novo foi enviado ao Blob nem ao
+Wix nesta etapa, nenhum binário entrou no repositório e o público só
+referencia arquivos já existentes em `public/inicio`, o proxy
+`/api/public-media` da galeria aprovada e URLs https do CDN do Wix.
+Pasta restrita, `storageKey` e `fileId` de arquivo restrito nunca
+aparecem no HTML público. Cache e limites anti-cota foram mantidos
+(Data Cache de 10 minutos, memória de instância, blocos isolados e
+fallback institucional), com as chaves subindo para `v2` pela foto
+oficial na lista branca.
+
+`docs/legal/` não foi alterado: não há coleta nova de dado pessoal,
+novo compartilhamento nem mudança de retenção ou permissão. O
+formulário não envia, o Instagram é só link e letreiro de fotos já
+públicas, e o compartilhar sai apenas por ação de quem lê, com o
+endereço público da página.

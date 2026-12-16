@@ -80,7 +80,7 @@ export const HISTORIA: BlocoInstitucional[] = [
   },
   {
     "tipo": "paragrafo",
-    "texto": "Entretanto, na Maçonaria, a Luz jamais se extingue. Ela apenas aguarda o momento oportuno para voltar fulminante a iluminar o caminho daqueles que continuam acreditando na força da fraternidade."
+    "texto": "Entretanto, na Maçonaria, a Luz jamais se extingue. Ela apenas aguarda o momento oportuno para voltar a iluminar o caminho daqueles que continuam acreditando na força da fraternidade."
   },
   {
     "tipo": "titulo",
@@ -742,7 +742,8 @@ export const CONTATO = {
   nomeOficial: 'Loja Simbólica Verdadeira Luz 06',
   cnpj: '02.454.130/0001-20',
   endereco: 'Rua Raul Seabra, 71, Centro, Rio Verde, GO 75.901-300',
-  telefone: '(064) 99284-0747',
+  telefone: '(64) 99284-0747',
+  whatsappHref: 'https://wa.me/5564992840747',
   telefoneHref: 'tel:+5564992840747',
   email: 'arls006@gleg.org.br',
   reunioes: 'Segunda-feira, às 20:00',
@@ -801,4 +802,97 @@ export const LINHA_DO_TEMPO: { data: string; texto: string }[] = [
       'Recebe o título de Benfeitora, a mais elevada distinção concedida pela Grande Loja às Oficinas fundadoras da Potência.',
   },
   { data: '2025', texto: 'Recebe o título de Grande Benfeitora.' },
+  {
+    data: '23/11/2026',
+    texto:
+      'O Templo passa a levar o nome de Templo Ivan Damasceno, em homenagem registrada nas notícias da Loja.',
+  },
+];
+
+/**
+ * Complementos do modelo do Claude aprovados por Luís em 16/12/2026.
+ * Conteúdo fixo no código, sem leitura do banco: lema da Gestão,
+ * galeria de ex-Veneráveis com a Gestão de cada um e as entidades
+ * paramaçônicas com página própria. Logos das paramaçônicas ainda
+ * faltam e não são redesenhados: `logoUrl` fica nulo até o arquivo
+ * original chegar, e a página mostra só nome e Instagram.
+ */
+export const GESTAO_LEMA = 'Fortalecendo Laços, Construindo o Futuro';
+
+export const EX_VENERAVEIS_GESTOES: { gestao: string; nome: string; nota?: string }[] = [
+  { gestao: '2025/2026', nome: 'Helton José Chacarosque da Silva' },
+  { gestao: '2024/2025', nome: 'Timóteo David Marcelino de Oliveira' },
+  { gestao: '2023/2024', nome: 'Célio Fernando de Paula' },
+  { gestao: '2022/2023', nome: 'Fernando Veríssimo' },
+  { gestao: '2021/2022', nome: 'Ricardo Abou Rjeili' },
+  { gestao: '2020/2021', nome: 'Dino Moraes de Sousa' },
+  { gestao: '2019/2020', nome: 'João Mário Vieira de Paula e Silva' },
+  { gestao: '2018/2019', nome: 'Irumuara Interaminense Uliana' },
+  { gestao: '2017/2018', nome: 'Bruno Langoni Salgado' },
+  { gestao: '2016/2017', nome: 'Arício Vieira da Silva' },
+  { gestao: '2015/2016', nome: 'Fernando Rodrigues de Sousa' },
+  { gestao: '2014/2015', nome: 'Sebastião Lázaro Pereira' },
+  { gestao: '2013/2014', nome: 'Edivaldo Conceição de Melo' },
+  {
+    gestao: '2012/2013',
+    nome: 'Ricardo Hahimoto de Menezes',
+    nota: 'Substituição no meio do mandato.',
+  },
+  {
+    gestao: '2012/2013',
+    nome: 'Eduardo Rodrigues Lima',
+    nota: 'Substituição no meio do mandato.',
+  },
+  { gestao: '2011/2012', nome: 'Vinícius Bozzolan de Lima' },
+  { gestao: '2010/2011', nome: 'Cícero Otaviano Teixeira' },
+  { gestao: '2009/2010', nome: 'Parisi Mário Vitório' },
+];
+
+export interface ParamaconicaPublica {
+  slug: string;
+  nome: string;
+  chamada: string;
+  texto: string[];
+  instagramHandle: string | null;
+  instagramUrl: string | null;
+  logoUrl: string | null;
+}
+
+export const PARAMACONICAS: ParamaconicaPublica[] = [
+  {
+    slug: 'fraternidade-feminina',
+    nome: 'Fraternidade Feminina',
+    chamada: 'A família Verdadeira Luz, presente nas ações e nas celebrações da Loja.',
+    texto: [
+      'A Fraternidade Feminina reúne as esposas e familiares dos Irmãos da Verdadeira Luz nº 06 e caminha ao lado da Loja nas ações sociais, nas celebrações e no cuidado com a família maçônica.',
+      'É parte viva da Oficina: onde a Loja celebra, acolhe e serve à comunidade de Rio Verde, a Fraternidade está presente.',
+    ],
+    instagramHandle: null,
+    instagramUrl: null,
+    logoUrl: null,
+  },
+  {
+    slug: 'demolay',
+    nome: 'Ordem DeMolay',
+    chamada: 'Juventude, formação e continuidade, com o Capítulo de Rio Verde.',
+    texto: [
+      'A Ordem DeMolay forma jovens nos valores da Maçonaria, com liderança, serviço e fraternidade, sob o patrocínio de Lojas como a Verdadeira Luz nº 06.',
+      'Acompanhe as atividades do Capítulo pelo Instagram @caprioverde350.',
+    ],
+    instagramHandle: '@caprioverde350',
+    instagramUrl: 'https://www.instagram.com/caprioverde350',
+    logoUrl: null,
+  },
+  {
+    slug: 'filhas-de-jo',
+    nome: 'Filhas de Jó',
+    chamada: 'Formação e fraternidade para as jovens da família maçônica.',
+    texto: [
+      'As Filhas de Jó reúnem jovens da família maçônica em um caminho de formação, liderança e serviço, ligado à vida da Verdadeira Luz nº 06.',
+      'Acompanhe as atividades do Bethel pelo Instagram @bethel08go.',
+    ],
+    instagramHandle: '@bethel08go',
+    instagramUrl: 'https://www.instagram.com/bethel08go',
+    logoUrl: null,
+  },
 ];

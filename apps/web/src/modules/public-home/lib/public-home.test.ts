@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   mapLegacyWixPath,
+  publicAssunto,
+  publicVideoUrl,
+  publicWixPhotoUrl,
   sanitizePublicHtml,
   selectPublicAgenda,
   selectPublicEditorial,
@@ -34,7 +37,7 @@ describe('página pública pelo Portal — lista branca', () => {
     expect(palavras).toHaveLength(1);
     expect(palavras[0]?.href).toBe('/inicio/palavra-do-veneravel/palavra-do-veneravel-14-12-2026');
     expect(Object.keys(noticias[0]!).sort()).toEqual(
-      ['categoria', 'dataPublicacao', 'excerpt', 'href', 'imagemCapaUrl', 'legacyWixUrl', 'slug', 'subtitulo', 'titulo'].sort(),
+      ['assunto', 'categoria', 'dataPublicacao', 'excerpt', 'href', 'imagemCapaUrl', 'legacyWixUrl', 'slug', 'subtitulo', 'titulo', 'videoUrl'].sort(),
     );
   });
 
@@ -56,6 +59,21 @@ describe('página pública pelo Portal — lista branca', () => {
       { id: '3', mediaType: 'foto', caption: null, altText: null, accessLevel: 'publico', publicacaoStatus: 'rascunho' },
     ]);
     expect(galeria.map((item) => item.id)).toEqual(['1']);
+  });
+
+  it('assunto, vídeo e foto oficial só de fonte pública', () => {
+    expect(publicAssunto('Pizza DeMolay reúne a família', '')).toBe('Juventude');
+    expect(publicAssunto('Sessão de filiação', '')).toBe('Sessões');
+    expect(publicAssunto('Registro da semana', '')).toBe('Notícias');
+    expect(
+      publicVideoUrl('<p><a href="https://www.instagram.com/reel/ABC123/">Reels</a></p>'),
+    ).toBe('https://www.instagram.com/reel/ABC123');
+    expect(publicVideoUrl('<p>Sem vídeo</p>')).toBeNull();
+    expect(publicWixPhotoUrl('https://static.wixstatic.com/media/foto.jpg')).toBe(
+      'https://static.wixstatic.com/media/foto.jpg',
+    );
+    expect(publicWixPhotoUrl('https://exemplo.com/foto.jpg')).toBeNull();
+    expect(publicWixPhotoUrl(null)).toBeNull();
   });
 
   it('sanitiza HTML e mapeia endereços legados do Wix', () => {

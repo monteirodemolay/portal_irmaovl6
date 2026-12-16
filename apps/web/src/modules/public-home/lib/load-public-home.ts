@@ -5,6 +5,7 @@ import { createServerContainer } from '@vl6/infra';
 import { getBoardPositionHierarchyRank, getBoardPositionLabel } from '@vl6/shared';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import {
+  publicWixPhotoUrl,
   selectPublicAgenda,
   selectPublicEditorial,
   selectPublicGallery,
@@ -82,12 +83,18 @@ async function loadGestao(
       .map(async (assignment) => {
         const member = await safe(container.repositories.member.findById(assignment.memberId), null);
         if (!member || member.deletedAt) return null;
-        // Lista branca: só nome público e cargo. Nada de contato, cadastro
-        // ou qualquer outro dado pessoal interno.
+        // Lista branca: nome público, cargo e, só na Gestão vigente ou
+        // para o Venerável de cada Gestão, a foto oficial já pública no
+        // CDN do Wix (doc 27). Nada de contato, cadastro ou outro dado
+        // pessoal interno, e nenhuma leitura nova: o membro já veio.
         return {
           cargo: assignment.cargo,
           cargoLabel: getBoardPositionLabel(assignment.cargo),
           nome: member.nomeCompleto,
+          fotoUrl:
+            vigente || assignment.cargo === 'veneravel_mestre'
+              ? publicWixPhotoUrl(member.fotoUrl)
+              : null,
           ordem: assignment.ordem,
         };
       }),
@@ -99,7 +106,7 @@ async function loadGestao(
         getBoardPositionHierarchyRank(a.cargo) - getBoardPositionHierarchyRank(b.cargo) ||
         a.ordem - b.ordem,
     )
-    .map(({ cargo, cargoLabel, nome }) => ({ cargo, cargoLabel, nome }));
+    .map(({ cargo, cargoLabel, nome, fotoUrl }) => ({ cargo, cargoLabel, nome, fotoUrl }));
   return {
     id: term.id,
     nome: term.nome,
@@ -135,7 +142,7 @@ async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
   );
 }
 
-const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v1'], {
+const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v2'], {
   revalidate: SHARED_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });
@@ -213,7 +220,7 @@ async function readPublicHomeBlocks(tenantId: string): Promise<PublicHomeBlocks>
   return blocks;
 }
 
-const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v1'], {
+const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v2'], {
   revalidate: SHARED_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });
@@ -249,6 +256,6 @@ async function readPublicEditorialDetail(tenantId: string, slug: string) {
 
 const readPublicEditorialDetailShared = unstable_cache(
   readPublicEditorialDetail,
-  ['public-home-detail-v1'],
+  ['public-home-detail-v2'],
   { revalidate: SHARED_REVALIDATE_SECONDS, tags: ['public-home'] },
 );
