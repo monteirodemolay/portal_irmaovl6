@@ -271,7 +271,7 @@ function fallbackGestoesFromExVeneraveis(): PublicGestao[] {
     } satisfies PublicGestao;
   });
   // Gestão vigente conhecida e conferida em produção (16/12/2026),
-  // para a reserva não esconder quem conduz a Oficina hoje.
+  // para a reserva não esconder quem conduz a Oficina hoje, com selinho Vigente.
   const vigente: PublicGestao = {
     id: 'galeria-2026/2027-Dino Moraes de Sousa',
     slug: '2026-2027',
