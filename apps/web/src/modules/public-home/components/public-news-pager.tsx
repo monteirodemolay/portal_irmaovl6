@@ -24,7 +24,7 @@ export function PublicNewsCard({ item }: { item: PublicEditorialItem }) {
           <img src={item.imagemCapaUrl} alt="" loading="lazy" />
         ) : (
           <span className="flex h-full items-center justify-center bg-[#13234f] p-8">
-            <img src="/inicio/brasao-loja.webp" alt="" width={90} height={90} style={{ width: 90, height: 'auto' }} />
+            <img src="https://static.wixstatic.com/media/fda302_08d44230f87140dc8b23357c83be47aa~mv2.png/v1/crop/x_329,y_143,w_1338,h_1342/fill/w_480,h_481,al_c,q_90,enc_avif,quality_auto/fda302_08d44230f87140dc8b23357c83be47aa~mv2.png" alt="" width={90} height={90} style={{ width: 90, height: 'auto' }} />
           </span>
         )}
       </span>
@@ -92,7 +92,7 @@ export function PublicNewsBrowser({ items }: { items: PublicEditorialItem[] }) {
                   <img src={destaque.imagemCapaUrl} alt="" loading="lazy" />
                 ) : (
                   <span className="flex h-full items-center justify-center bg-[#13234f] p-10">
-                    <img src="/inicio/brasao-loja.webp" alt="" width={110} height={110} style={{ width: 110, height: 'auto' }} />
+                    <img src="https://static.wixstatic.com/media/fda302_08d44230f87140dc8b23357c83be47aa~mv2.png/v1/crop/x_329,y_143,w_1338,h_1342/fill/w_480,h_481,al_c,q_90,enc_avif,quality_auto/fda302_08d44230f87140dc8b23357c83be47aa~mv2.png" alt="" width={110} height={110} style={{ width: 110, height: 'auto' }} />
                   </span>
                 )}
               </span>
