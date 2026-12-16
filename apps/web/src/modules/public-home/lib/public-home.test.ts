@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import {
+  mapLegacyWixPath,
+  sanitizePublicHtml,
+  selectPublicAgenda,
+  selectPublicEditorial,
+  selectPublicGallery,
+} from './public-home';
+
+const base = {
+  titulo: 'Matéria',
+  subtitulo: null,
+  slug: 'materia',
+  imagemCapaUrl: 'https://exemplo.com/capa.jpg',
+  conteudoHtml: '<p>Texto</p>',
+  conteudoPublicoHtml: null,
+  categoria: 'Notícias',
+  publicado: true,
+  dataPublicacao: new Date('2026-12-15T12:00:00Z'),
+  deletedAt: null,
+  wixPostUrl: null,
+};
+
+describe('página pública pelo Portal — lista branca', () => {
+  it('separa Notícias e Palavra e inclui importadas do Wix', () => {
+    const { noticias, palavras } = selectPublicEditorial([
+      base,
+      { ...base, slug: 'importada', categoria: 'Notícias VL6' },
+      { ...base, slug: 'palavra-do-veneravel-14-12-2026', titulo: 'Palavra do Venerável - 14/12/2026', categoria: '' },
+      { ...base, slug: 'interna', categoria: 'Avisos internos' },
+      { ...base, slug: 'rascunho', publicado: false },
+    ]);
+    expect(noticias.map((item) => item.slug)).toEqual(['materia', 'importada']);
+    expect(palavras).toHaveLength(1);
+    expect(palavras[0]?.href).toBe('/inicio/palavra-do-veneravel/palavra-do-veneravel-14-12-2026');
+    expect(Object.keys(noticias[0]!).sort()).toEqual(
+      ['categoria', 'dataPublicacao', 'excerpt', 'href', 'imagemCapaUrl', 'legacyWixUrl', 'slug', 'subtitulo', 'titulo'].sort(),
+    );
+  });
+
+  it('agenda só pública e sem Sessão; galeria só pública e publicada', () => {
+    const now = new Date('2026-12-15T12:00:00Z');
+    const agenda = selectPublicAgenda(
+      [
+        { titulo: 'Aberto', descricao: null, local: 'Templo', dataInicio: new Date('2026-12-20T12:00:00Z'), nivelAcesso: 'publico', tipo: 'evento' },
+        { titulo: 'Sessão', descricao: null, local: 'Templo', dataInicio: new Date('2026-12-21T12:00:00Z'), nivelAcesso: 'publico', tipo: 'sessao' },
+        { titulo: 'Interno', descricao: null, local: 'Templo', dataInicio: new Date('2026-12-22T12:00:00Z'), nivelAcesso: 'irmaos', tipo: 'evento' },
+      ],
+      now,
+    );
+    expect(agenda.map((item) => item.titulo)).toEqual(['Aberto']);
+
+    const galeria = selectPublicGallery([
+      { id: '1', mediaType: 'foto', caption: null, altText: null, accessLevel: 'publico', publicacaoStatus: 'publicado' },
+      { id: '2', mediaType: 'foto', caption: null, altText: null, accessLevel: 'irmaos', publicacaoStatus: 'publicado' },
+      { id: '3', mediaType: 'foto', caption: null, altText: null, accessLevel: 'publico', publicacaoStatus: 'rascunho' },
+    ]);
+    expect(galeria.map((item) => item.id)).toEqual(['1']);
+  });
+
+  it('sanitiza HTML e mapeia endereços legados do Wix', () => {
+    expect(sanitizePublicHtml('<p onclick="x()">Oi</p><script>alert(1)</script>')).toBe('<p>Oi</p>');
+    expect(mapLegacyWixPath('/')).toBe('/inicio');
+    expect(mapLegacyWixPath('/amaconaria')).toBe('/inicio/a-maconaria');
+    expect(mapLegacyWixPath('/blog/categories/notícias')).toBe('/inicio/noticias');
+    expect(mapLegacyWixPath('/post/palavra-do-venerável-14-12-2026')).toBe(
+      '/inicio/palavra-do-veneravel/palavra-do-venerável-14-12-2026',
+    );
+    expect(mapLegacyWixPath('/post/confraternização-2026')).toBe('/inicio/noticias/confraternização-2026');
+    expect(mapLegacyWixPath('/pagina-desconhecida')).toBeNull();
+  });
+});

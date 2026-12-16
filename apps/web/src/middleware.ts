@@ -9,12 +9,10 @@ export const PATHNAME_HEADER = 'x-pathname';
 // pelo host (ver PLATFORM_ROUTE_PREFIX em app/layout.tsx).
 export const PLATFORM_ROUTE_PREFIX = '/plataforma';
 
-// Toda a plataforma exige login — só /login, a recuperação de senha e
-// /offline (fallback do Service Worker, precisa funcionar sem sessão)
-// ficam de fora. Não existe mais site institucional dentro do Portal
-// (docs/architecture/07 §7.0) — isso é papel do www.vl6.com.br. `/`
-// sozinho não entra num prefixo de string (bateria com tudo), por isso é
-// comparado à parte logo abaixo.
+// A área do Irmão exige login. Fora dela ficam /login, a recuperação de
+// senha, /offline e a página pública nova em /inicio (docs/architecture/26),
+// alimentada só por campos públicos do banco do Portal. `/` decide na
+// própria página: com sessão vai ao painel, sem sessão vai a /inicio.
 const PROTECTED_PREFIXES = [
   '/dashboard',
   '/acervo',
@@ -48,9 +46,9 @@ export function middleware(request: NextRequest) {
   requestHeaders.set(TENANT_HOST_HEADER, host);
   requestHeaders.set(PATHNAME_HEADER, request.nextUrl.pathname);
 
-  const isProtected =
-    request.nextUrl.pathname === '/' ||
-    PROTECTED_PREFIXES.some((prefix) => request.nextUrl.pathname.startsWith(prefix));
+  const isProtected = PROTECTED_PREFIXES.some((prefix) =>
+    request.nextUrl.pathname.startsWith(prefix),
+  );
   const hasSessionCookie = request.cookies.has(SESSION_COOKIE_NAME);
 
   if (isProtected && !hasSessionCookie) {
