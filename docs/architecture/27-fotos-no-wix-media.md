@@ -43,3 +43,14 @@ O Portal procura a pasta pelo nome antes de criar (sem diferenciar maiúsculas),
 ## Reorganização do que já está no Wix
 
 As 28 pastas e os 107 arquivos soltos na raiz foram levantados em 16/12/2026. A prévia da mudança fica em `/mnt/project-files/wix-media-organizacao/previa-reorganizacao.md` (fora do repositório) e só é executada com aprovação de Luís. Mover não muda o endereço de nenhum arquivo, então o site não quebra. As pastas da Cripta (`Cripta — Temporário`, `cripta-ensaio`) e `Mobile Uploads` (do próprio Wix) não são mexidas.
+
+## Religação dos arquivos do Blob suspenso (16/12/2026)
+
+Os arquivos do Acervo e as fotos dos ex-Veneráveis tinham sido enviados primeiro ao Wix e depois importados no Portal, então já existem no Wix Media. A conferência foi feita assim:
+
+- Acervo (`mediaAssets`): SHA-256 gravado no Portal comparado com o original no Wix. 246 de 272 arquivos são idênticos.
+- Fotos de ex-Veneráveis (`members.fotoUrl` em `historico-nominata`): 12 casadas pelo nome do arquivo na pasta `Institucional / Ex-Veneráveis`. Moisés Vieira Clemente e Waldenir Ferreira Pinto têm duas fotos no Wix; usou-se a do primeiro veneralato.
+
+O mapa fica em `apps/web/src/lib/media/blob-to-wix-map.json` e a rotina `relinkBlobFilesToWix` roda dentro do cron `reconcile-news-archive`, sem cron novo. Ela é idempotente e só troca o apontamento (`provider: wix_media`, `storageKey: wix:<id>` ou `fotoUrl` do wixstatic); nada é copiado.
+
+Ficam no Blob, para copiar quando ele voltar (~14/01/2027): 26 arquivos do Acervo (17 fotos da Independência 07/09, 5 da Iniciação 29/08, 2 da Elevação e os 2 convites em PDF da Iniciação e da Elevação), 37 fotos de perfil de Irmãos, capas de 3 eventos, 10 imagens de cabeçalho do Portal e algumas artes de comunicação.
