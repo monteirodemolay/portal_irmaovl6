@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { VercelBlobStorageAdapter } from '@vl6/infra';
+import { createMediaStorage } from '@vl6/infra';
 
 /**
  * Anexos da Situação Maçônica (prancha, ofício, digitalização de
@@ -31,7 +31,7 @@ export async function uploadMemberSituationAttachment(
 ): Promise<string> {
   const buffer = Buffer.from(await file.arrayBuffer());
   const ext = ALLOWED_SITUATION_ATTACHMENT_TYPES[file.type] ?? 'pdf';
-  const storage = new VercelBlobStorageAdapter();
+  const storage = createMediaStorage();
   const upload = await storage.upload({
     path: `tenants/${tenantId}/members/${memberId}/situacao/${randomUUID()}.${ext}`,
     buffer,

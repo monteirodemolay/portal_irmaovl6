@@ -3,6 +3,7 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import type { News } from '@vl6/domain';
 import type { createServerContainer } from '@vl6/infra';
+import { WixMediaStorageAdapter, wixFileIdFromStaticUrl } from '@vl6/infra';
 import {
   evaluatePublicGate,
   extractPublicImageUrls,
@@ -156,13 +157,18 @@ async function importImage(
   fetchFn: FetchFn,
   url: string,
   displayName: string,
+  parentFolderId: string | null,
 ): Promise<RicosImageRef> {
+  // Foto que já está no Wix Media: usa a mesma, sem importar cópia.
+  const existingId = wixFileIdFromStaticUrl(url);
+  if (existingId) return { id: existingId };
+  const folderId = parentFolderId ?? config.mediaFolderId;
   const result = await wixRequest(config, fetchFn, 'POST', '/site-media/v1/files/import', {
     url,
     mediaType: 'IMAGE',
     displayName,
     ...(mimeTypeFor(url) ? { mimeType: mimeTypeFor(url) } : {}),
-    ...(config.mediaFolderId ? { parentFolderId: config.mediaFolderId } : {}),
+    ...(folderId ? { parentFolderId: folderId } : {}),
   });
   const file = result.file as
     | { id?: string; media?: { image?: { width?: number; height?: number } } }
@@ -439,9 +445,35 @@ export async function syncNewsToPublicPortal(
       ...extractPublicImageUrls(payload.conteudoHtml),
     ].filter((url, index, all) => all.indexOf(url) === index);
     const imported = new Map<string, RicosImageRef>();
+    // Imagens novas vão para a pasta da publicação no Wix Media
+    // (ano > mês > data e título), regra de docs/architecture/27.
+    let publicationFolderId: string | null = null;
+    if (!config.mediaFolderId && imageUrls.some((url) => !wixFileIdFromStaticUrl(url))) {
+      try {
+        publicationFolderId = await new WixMediaStorageAdapter(
+          { apiKey: config.apiKey, siteId: config.siteId },
+          fetchFn,
+        ).folderIdFor({
+          tipo: 'evento',
+          data: payload.dataPublicacao ? new Date(payload.dataPublicacao) : new Date(),
+          titulo: payload.titulo,
+        });
+      } catch {
+        publicationFolderId = null;
+      }
+    }
     for (const [index, url] of imageUrls.entries()) {
       try {
-        imported.set(url, await importImage(config, fetchFn, url, displayNameFor(payload.slug, index, url)));
+        imported.set(
+          url,
+          await importImage(
+            config,
+            fetchFn,
+            url,
+            displayNameFor(payload.slug, index, url),
+            publicationFolderId,
+          ),
+        );
       } catch {
         warnings.push('Uma imagem não pôde ser importada para o Wix e ficou de fora da matéria pública.');
       }

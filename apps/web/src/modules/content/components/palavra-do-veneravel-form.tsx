@@ -1,7 +1,6 @@
 'use client';
 
 import { useActionState, useRef, useState } from 'react';
-import { upload } from '@vercel/blob/client';
 import { Button, Card, Input, Label, Textarea } from '@vl6/ui';
 import {
   deletePalavraDoVeneravelAction,
@@ -9,6 +8,7 @@ import {
   type PalavraDoVeneravelActionState,
 } from '../actions/palavra-do-veneravel-actions';
 import { DeleteButton } from '@/components/admin/delete-button';
+import { uploadPhotoFromBrowser } from '@/lib/media/upload-photo-from-browser';
 
 export interface PalavraDoVeneravelFormInitial {
   id: string | null;
@@ -62,10 +62,10 @@ export function PalavraDoVeneravelForm({
   assinantes: PalavraAssinanteOption[];
   gestaoNome: string | null;
 }) {
-  const [state, formAction, pending] = useActionState<
-    PalavraDoVeneravelActionState,
-    FormData
-  >(publishPalavraDoVeneravelAction, { error: null });
+  const [state, formAction, pending] = useActionState<PalavraDoVeneravelActionState, FormData>(
+    publishPalavraDoVeneravelAction,
+    { error: null },
+  );
   const [tema, setTema] = useState(initial.tema);
   const [subtitulo, setSubtitulo] = useState(initial.subtitulo);
   const [texto, setTexto] = useState(initial.texto);
@@ -76,12 +76,9 @@ export function PalavraDoVeneravelForm({
   const [assinanteMemberId, setAssinanteMemberId] = useState(
     initial.assinanteMemberId || veneravel?.memberId || '',
   );
-  const assinante =
-    assinantes.find((item) => item.memberId === assinanteMemberId) ?? veneravel;
+  const assinante = assinantes.find((item) => item.memberId === assinanteMemberId) ?? veneravel;
   const [dataPalavra, setDataPalavra] = useState(initial.dataPalavra || hojeLocal());
-  const [horaAgendamento, setHoraAgendamento] = useState(
-    horaLocal(initial.agendadoParaIso),
-  );
+  const [horaAgendamento, setHoraAgendamento] = useState(horaLocal(initial.agendadoParaIso));
   // A intenção vai num campo escondido gravado no clique: depender do
   // name/value do botão de envio fazia "Publicar" chegar como rascunho.
   const intentRef = useRef<HTMLInputElement>(null);
@@ -104,17 +101,14 @@ export function PalavraDoVeneravelForm({
     setErroFoto(null);
     setEnviandoFoto(true);
     try {
-      const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg';
-      const result = await upload(
-        `palavra-do-veneravel/${crypto.randomUUID()}.${extension}`,
-        file,
-        {
-          access: 'public',
-          handleUploadUrl: '/api/conteudo/blob-upload',
-          contentType: file.type,
-        },
-      );
-      setImagemCapaUrl(result.url);
+      // Wix Media, pasta ano > mês > "AAAA-MM-DD Palavra do Venerável - tema".
+      const url = await uploadPhotoFromBrowser(file, {
+        titulo: tema.trim() ? `Palavra do Venerável - ${tema.trim()}` : 'Palavra do Venerável',
+        data: dataPalavra,
+        categoria: 'Palavra do Venerável',
+        blobPrefix: 'palavra-do-veneravel',
+      });
+      setImagemCapaUrl(url);
     } catch {
       setErroFoto('Não foi possível enviar a foto. Tente de novo.');
     } finally {
@@ -128,12 +122,16 @@ export function PalavraDoVeneravelForm({
     .filter(Boolean)
     .filter(
       (paragrafo, index) =>
-        index !== 0 || !/^meus (queridos|estimados|queridos e estimados) irm[aã]os,?$/i.test(paragrafo),
+        index !== 0 ||
+        !/^meus (queridos|estimados|queridos e estimados) irm[aã]os,?$/i.test(paragrafo),
     );
 
   return (
     <div className="grid w-full min-w-0 max-w-full grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
-      <form action={formAction} className="flex w-full min-w-0 max-w-full flex-col gap-4 [&>*]:min-w-0">
+      <form
+        action={formAction}
+        className="flex w-full min-w-0 max-w-full flex-col gap-4 [&>*]:min-w-0"
+      >
         <input type="hidden" name="id" value={initial.id ?? ''} />
         <input type="hidden" name="imagemCapaUrl" value={imagemCapaUrl} />
         <input type="hidden" name="intent" defaultValue="rascunho" ref={intentRef} />
@@ -174,8 +172,7 @@ export function PalavraDoVeneravelForm({
             placeholder="Escreva com calma, um parágrafo de cada vez. A saudação e a assinatura entram sozinhas, no padrão de sempre."
           />
           <p className="text-muted min-w-0 break-words text-xs [overflow-wrap:anywhere]">
-            Separe os parágrafos com uma linha em branco. A formatação é automática e
-            sempre igual.
+            Separe os parágrafos com uma linha em branco. A formatação é automática e sempre igual.
           </p>
         </div>
 
@@ -196,8 +193,8 @@ export function PalavraDoVeneravelForm({
             ))}
           </select>
           <p className="text-muted min-w-0 break-words text-xs [overflow-wrap:anywhere]">
-            A assinatura vem da Gestão vigente{gestaoNome ? ` (${gestaoNome})` : ''}: o
-            Venerável Mestre ou o substituto escolhido aqui. Nada é digitado à mão.
+            A assinatura vem da Gestão vigente{gestaoNome ? ` (${gestaoNome})` : ''}: o Venerável
+            Mestre ou o substituto escolhido aqui. Nada é digitado à mão.
           </p>
         </div>
 
@@ -214,9 +211,7 @@ export function PalavraDoVeneravelForm({
             />
             <p className="text-muted min-w-0 break-words text-xs [overflow-wrap:anywhere]">
               É a data que aparece no título: “Palavra do Venerável -{' '}
-              {dataPalavra
-                ? dataPalavra.split('-').reverse().join('/')
-                : 'DD/MM/AAAA'}
+              {dataPalavra ? dataPalavra.split('-').reverse().join('/') : 'DD/MM/AAAA'}
               ”. O tema, acima, é o assunto.
             </p>
           </div>
@@ -229,8 +224,8 @@ export function PalavraDoVeneravelForm({
               onChange={(event) => setHoraAgendamento(event.target.value)}
             />
             <p className="text-muted min-w-0 break-words text-xs [overflow-wrap:anywhere]">
-              Para agendar, vale a data ao lado nesta hora. Para sair na hora, use
-              “Publicar a palavra” — a data do título continua a escolhida.
+              Para agendar, vale a data ao lado nesta hora. Para sair na hora, use “Publicar a
+              palavra” — a data do título continua a escolhida.
             </p>
           </div>
         </div>
@@ -244,9 +239,15 @@ export function PalavraDoVeneravelForm({
             onChange={handleFoto}
             disabled={enviandoFoto}
           />
-          {enviandoFoto && <p className="text-muted min-w-0 break-words text-xs [overflow-wrap:anywhere]">Enviando a foto…</p>}
+          {enviandoFoto && (
+            <p className="text-muted min-w-0 break-words text-xs [overflow-wrap:anywhere]">
+              Enviando a foto…
+            </p>
+          )}
           {imagemCapaUrl && !enviandoFoto && (
-            <p className="text-muted min-w-0 break-words text-xs [overflow-wrap:anywhere]">Foto pronta. Ela aparece na prévia ao lado.</p>
+            <p className="text-muted min-w-0 break-words text-xs [overflow-wrap:anywhere]">
+              Foto pronta. Ela aparece na prévia ao lado.
+            </p>
           )}
           {erroFoto && <p className="text-sm text-red-700">{erroFoto}</p>}
         </div>
@@ -264,8 +265,8 @@ export function PalavraDoVeneravelForm({
 
         <p className="text-muted text-sm">
           Ao publicar, a palavra aparece no Portal do Irmão e na página pública da Loja
-          (vl6.com.br), sempre nos dois lugares. O rascunho e a agendada ficam só aqui,
-          até entrar no ar. Não precisa de evento.
+          (vl6.com.br), sempre nos dois lugares. O rascunho e a agendada ficam só aqui, até entrar
+          no ar. Não precisa de evento.
         </p>
 
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -301,8 +302,8 @@ export function PalavraDoVeneravelForm({
           <div className="min-w-0 rounded-2xl border border-red-200 p-4">
             <p className="font-semibold">Palavra errada?</p>
             <p className="text-muted mt-1 break-words text-sm leading-6">
-              Excluir apaga do Portal do Irmão e do site público (vl6.com.br),
-              nos dois lugares, com confirmação antes.
+              Excluir apaga do Portal do Irmão e do site público (vl6.com.br), nos dois lugares, com
+              confirmação antes.
             </p>
             <DeleteButton
               action={deletePalavraDoVeneravelAction.bind(null, initial.id)}
@@ -316,7 +317,10 @@ export function PalavraDoVeneravelForm({
         )}
       </form>
 
-      <Card className="h-fit w-full min-w-0 max-w-full break-words p-4 shadow-sm [overflow-wrap:anywhere] sm:p-6" aria-label="Prévia da palavra">
+      <Card
+        className="h-fit w-full min-w-0 max-w-full break-words p-4 shadow-sm [overflow-wrap:anywhere] sm:p-6"
+        aria-label="Prévia da palavra"
+      >
         <p className="vl6-eyebrow">Prévia, no padrão de sempre</p>
         {imagemCapaUrl && (
           <img

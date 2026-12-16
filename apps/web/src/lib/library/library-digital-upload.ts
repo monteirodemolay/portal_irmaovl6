@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { FileKind } from '@vl6/shared';
-import { VercelBlobStorageAdapter } from '@vl6/infra';
+import { createMediaStorage } from '@vl6/infra';
 
 const MAX_DIGITAL_FILE_SIZE = 12 * 1024 * 1024;
 const SUPPORTED_TYPES: Record<string, { extension: string; kind: FileKind }> = {
@@ -23,16 +23,17 @@ export async function uploadLibraryDigitalFile(file: File, tenantId: string) {
   if (!descriptor) throw new Error('unsupported_file_type');
 
   const path = `tenants/${tenantId}/biblioteca/arquivos/${randomUUID()}.${descriptor.extension}`;
-  const storage = new VercelBlobStorageAdapter();
+  const storage = createMediaStorage();
   const result = await storage.upload({
     path,
     buffer: Buffer.from(await file.arrayBuffer()),
     contentType: file.type,
   });
 
-  return { ...result, path, kind: descriptor.kind };
+  // `path` devolvido é a chave estável (`wix:<id>` no Wix Media), usada depois em `deleteLibraryDigitalFile`.
+  return { ...result, path: result.storageKey, kind: descriptor.kind };
 }
 
 export async function deleteLibraryDigitalFile(path: string): Promise<void> {
-  await new VercelBlobStorageAdapter().delete(path);
+  await createMediaStorage().delete(path);
 }

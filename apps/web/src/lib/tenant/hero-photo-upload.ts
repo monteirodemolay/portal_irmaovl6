@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { VercelBlobStorageAdapter } from '@vl6/infra';
+import { createMediaStorage } from '@vl6/infra';
 
 /**
  * Foto de fundo do `PageHero` padronizado de uma página, enviada pelo
@@ -27,7 +27,7 @@ export function validateHeroPhotoFile(file: File): string | null {
 export async function uploadHeroPhoto(file: File, tenantId: string, pageKey: string): Promise<string> {
   const buffer = Buffer.from(await file.arrayBuffer());
   const ext = ALLOWED_HERO_PHOTO_TYPES[file.type] ?? 'jpg';
-  const storage = new VercelBlobStorageAdapter();
+  const storage = createMediaStorage();
   const upload = await storage.upload({
     path: `tenants/${tenantId}/hero/${pageKey}/hero-${randomUUID()}.${ext}`,
     buffer,

@@ -9,7 +9,8 @@ import {
   logger,
   type ArchiveContributionTypeKey,
 } from '@vl6/shared';
-import { createServerContainer, VercelBlobStorageAdapter } from '@vl6/infra';
+import { createServerContainer, createMediaStorage } from '@vl6/infra';
+import type { WixMediaDestino } from '@vl6/shared';
 import { requireSession } from '@/lib/auth/require-session';
 import { readPhotoMetadata } from '../lib/photo-metadata';
 
@@ -111,14 +112,17 @@ export async function submitArchiveContributionAction(
   }
 
   const container = createServerContainer();
+  let destino: WixMediaDestino | undefined;
   if (eventId) {
     const event = await container.repositories.event.findById(eventId);
     if (!event || event.tenantId !== session.authContext.tenantId || event.deletedAt) {
       return { ...EMPTY_STATE, error: 'Evento não encontrado. Volte e tente pelo evento.' };
     }
+    // Fotos do Irmão vão para a pasta do evento no Wix Media (ano > mês > evento).
+    destino = { tipo: 'evento', data: event.dataInicio, titulo: event.titulo };
   }
 
-  const storage = new VercelBlobStorageAdapter();
+  const storage = createMediaStorage();
   const uploadedPaths: string[] = [];
   const rollback = async () => {
     for (const path of uploadedPaths) {
@@ -160,7 +164,10 @@ export async function submitArchiveContributionAction(
           path: arquivoPath,
           buffer,
           contentType: file.type || 'application/octet-stream',
+          destino,
         });
+        // Chave estável do arquivo (\`wix:<id>\` no Wix Media), gravada na contribuição.
+        arquivoPath = upload.storageKey;
         arquivoUrl = upload.url;
         tamanhoBytes = upload.sizeBytes;
         uploadedPaths.push(arquivoPath);
@@ -178,20 +185,17 @@ export async function submitArchiveContributionAction(
       }
     }
 
-    const result = await container.useCases.submitArchiveContribution.execute(
-      session.authContext,
-      {
-        ...fields,
-        arquivoUrl,
-        tamanhoBytes,
-        eventId,
-        arquivoNome: file?.name ?? null,
-        arquivoTipo: file?.type || null,
-        arquivoPath,
-        arquivoSha256,
-        ...metadata,
-      },
-    );
+    const result = await container.useCases.submitArchiveContribution.execute(session.authContext, {
+      ...fields,
+      arquivoUrl,
+      tamanhoBytes,
+      eventId,
+      arquivoNome: file?.name ?? null,
+      arquivoTipo: file?.type || null,
+      arquivoPath,
+      arquivoSha256,
+      ...metadata,
+    });
     if (!result.ok) {
       await rollback();
       const friendlyError =

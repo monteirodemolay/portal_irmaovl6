@@ -20,12 +20,16 @@ export const MEDIA_ASSET_PROCESSING_STATUS_LABELS: Record<MediaAssetProcessingSt
   erro: 'Erro',
 };
 
-/** Provedor de armazenamento do binário — hoje só Vercel Blob (`packages/infra/src/vercel`). */
-export const MEDIA_ASSET_PROVIDER_KEYS = ['vercel_blob'] as const;
+/**
+ * Provedor de armazenamento do binário: Vercel Blob (`packages/infra/src/vercel`,
+ * arquivos antigos) ou Wix Media (`packages/infra/src/wix`, envios novos).
+ */
+export const MEDIA_ASSET_PROVIDER_KEYS = ['vercel_blob', 'wix_media'] as const;
 export type MediaAssetProvider = (typeof MEDIA_ASSET_PROVIDER_KEYS)[number];
 
 export const MEDIA_ASSET_PROVIDER_LABELS: Record<MediaAssetProvider, string> = {
   vercel_blob: 'Vercel Blob',
+  wix_media: 'Wix Media',
 };
 
 /** Tipo técnico da mídia anexada a um `ArchiveItem` (distinto de `ArchiveItemTypeKey`, a classificação editorial do item). */

@@ -62,7 +62,8 @@ export class ModerateArchiveContributionUseCase {
     }
 
     const now = this.deps.clock.now();
-    const eventId = options.eventId !== undefined ? options.eventId : (contribution.eventId ?? null);
+    const eventId =
+      options.eventId !== undefined ? options.eventId : (contribution.eventId ?? null);
 
     let archiveMediaId = contribution.archiveMediaId ?? null;
     if (aprovar && eventId && contribution.arquivoUrl && !archiveMediaId) {
@@ -117,9 +118,7 @@ export class ModerateArchiveContributionUseCase {
     const event = await eventRepository.findById(eventId);
     if (!event || event.tenantId !== ctx.tenantId || event.deletedAt) return null;
 
-    const member = memberRepository
-      ? await memberRepository.findById(contribution.memberId)
-      : null;
+    const member = memberRepository ? await memberRepository.findById(contribution.memberId) : null;
 
     // Reaproveita um item publicado do evento quando já existe, para a
     // foto entrar no mesmo álbum; senão cria o item do evento publicado.
@@ -167,7 +166,8 @@ export class ModerateArchiveContributionUseCase {
       extension,
       size: contribution.tamanhoBytes ?? 0,
       sha256: contribution.arquivoSha256 ?? '',
-      provider: 'vercel_blob',
+      // Envios novos ficam no Wix Media (chave `wix:<id>`); os antigos, no Vercel Blob.
+      provider: contribution.arquivoPath?.startsWith('wix:') ? 'wix_media' : 'vercel_blob',
       storageKey: contribution.arquivoPath ?? contribution.arquivoUrl ?? '',
       processingStatus: 'concluido',
       width: contribution.largura ?? null,

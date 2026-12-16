@@ -3,7 +3,12 @@ import 'server-only';
 import { createHash, randomUUID } from 'node:crypto';
 import type { ArchiveItem, ArchiveMedia, AuthContext, News } from '@vl6/domain';
 import type { ServerContainer } from '@vl6/infra';
-import { VercelBlobStorageAdapter } from '@vl6/infra';
+import {
+  createMediaStorage,
+  WIX_STORAGE_KEY_PREFIX,
+  wixFileIdFromStaticUrl,
+  type UploadFileResult,
+} from '@vl6/infra';
 import { logger, type ArchiveMediaTypeKey } from '@vl6/shared';
 import { scrapeNewsMetadata, type ScrapedNewsMedia } from './scrape-news-metadata';
 
@@ -327,7 +332,7 @@ export async function syncNewsMediaToArchive(input: {
         .map((asset) => asset.sha256),
     );
 
-    const storage = new VercelBlobStorageAdapter();
+    const storage = createMediaStorage();
     let nextOrder = existingMedia.length;
     let firstNewPhotoId: string | null = null;
 
@@ -349,13 +354,33 @@ export async function syncNewsMediaToArchive(input: {
       );
 
       if (!mediaAsset) {
-        const storageKey =
-          `tenants/${authContext.tenantId}/archive/news/${news.id}/${randomUUID()}-${originalName}`;
-        const upload = await storage.upload({
-          path: storageKey,
-          buffer: downloaded.buffer,
-          contentType: downloaded.mimeType,
-        });
+        // Foto que já está no Wix Media (notícias vindas do vl6.com.br):
+        // só registra a referência, sem enviar cópia.
+        const existingWixId = wixFileIdFromStaticUrl(candidate.url);
+        let upload: UploadFileResult;
+        if (existingWixId) {
+          upload = {
+            url: candidate.url,
+            sizeBytes: downloaded.buffer.byteLength,
+            storageKey: `${WIX_STORAGE_KEY_PREFIX}${existingWixId}`,
+            provider: 'wix_media',
+          };
+        } else {
+          const path =
+            `tenants/${authContext.tenantId}/archive/news/${news.id}/${randomUUID()}-${originalName}`;
+          upload = await storage.upload({
+            path,
+            buffer: downloaded.buffer,
+            contentType: downloaded.mimeType,
+            // Pasta da publicação no Wix Media (ano > mês > data e título da notícia).
+            destino: {
+              tipo: 'evento',
+              data: news.dataPublicacao ?? news.createdAt,
+              titulo: news.titulo,
+            },
+          });
+        }
+        const storageKey = upload.storageKey;
         const registered = await container.useCases.registerMediaAsset.execute(authContext, {
           originalName,
           normalizedName: originalName,
@@ -363,14 +388,14 @@ export async function syncNewsMediaToArchive(input: {
           extension,
           size: upload.sizeBytes,
           sha256,
-          provider: 'vercel_blob',
+          provider: upload.provider,
           storageKey,
           width: null,
           height: null,
           duration: null,
         });
         if (!registered.ok) {
-          await storage.delete(storageKey).catch(() => {});
+          if (!existingWixId) await storage.delete(storageKey).catch(() => {});
           result.errors.push(registered.error.message);
           continue;
         }

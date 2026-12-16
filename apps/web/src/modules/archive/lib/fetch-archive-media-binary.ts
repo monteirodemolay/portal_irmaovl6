@@ -1,6 +1,6 @@
 import 'server-only';
 import type { ServerContainer } from '@vl6/infra';
-import { VercelBlobStorageAdapter } from '@vl6/infra';
+import { createMediaStorage } from '@vl6/infra';
 
 export interface ArchiveMediaBinaryOk {
   ok: true;
@@ -46,7 +46,7 @@ export async function fetchArchiveMediaBinary(
     return { ok: false, status: 404 };
   }
 
-  const storage = new VercelBlobStorageAdapter();
+  const storage = createMediaStorage();
   let downloadUrl: string;
   try {
     downloadUrl = await storage.getDownloadUrl(asset.storageKey);

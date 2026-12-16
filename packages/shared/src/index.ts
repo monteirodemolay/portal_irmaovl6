@@ -44,3 +44,4 @@ export * from './observability/logger';
 export * from './agenda/normalize-event-location';
 export * from './schemas/knowledge.schema';
 export * from './text/normalize-for-search';
+export * from './storage/wix-media-folders';

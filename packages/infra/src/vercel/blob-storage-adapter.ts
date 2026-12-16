@@ -21,7 +21,12 @@ export class VercelBlobStorageAdapter {
       contentType: input.contentType,
       addRandomSuffix: false,
     });
-    return { url: blob.url, sizeBytes: input.buffer.byteLength };
+    return {
+      url: blob.url,
+      sizeBytes: input.buffer.byteLength,
+      storageKey: input.path,
+      provider: 'vercel_blob',
+    };
   }
 
   async getDownloadUrl(path: string): Promise<string> {

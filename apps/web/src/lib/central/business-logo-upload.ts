@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { VercelBlobStorageAdapter } from '@vl6/infra';
+import { createMediaStorage } from '@vl6/infra';
 
 /**
  * Logo do negócio (Comunidade VL6 § Negócios & Serviços) — ao contrário da
@@ -35,7 +35,7 @@ export async function uploadBusinessLogo(
 ): Promise<string> {
   const buffer = Buffer.from(await file.arrayBuffer());
   const ext = ALLOWED_LOGO_TYPES[file.type] ?? 'jpg';
-  const storage = new VercelBlobStorageAdapter();
+  const storage = createMediaStorage();
   const upload = await storage.upload({
     path: `tenants/${tenantId}/members/${memberId}/negocios/${businessId}/logo-${randomUUID()}.${ext}`,
     buffer,
@@ -53,7 +53,7 @@ export async function uploadAffiliationLogo(
 ): Promise<string> {
   const buffer = Buffer.from(await file.arrayBuffer());
   const ext = ALLOWED_LOGO_TYPES[file.type] ?? 'jpg';
-  const storage = new VercelBlobStorageAdapter();
+  const storage = createMediaStorage();
   const upload = await storage.upload({
     path: `tenants/${tenantId}/members/${memberId}/afiliacoes/${affiliationId}/logo-${randomUUID()}.${ext}`,
     buffer,
