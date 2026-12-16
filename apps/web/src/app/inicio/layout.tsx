@@ -1,21 +1,24 @@
-import { EB_Garamond, Raleway } from 'next/font/google';
+import { Cormorant_Garamond, Manrope } from 'next/font/google';
 import type { ReactNode } from 'react';
+import './inicio.css';
 
-// Mesmas famílias do vl6.com.br atual (Wix): Raleway nos títulos, menu e
-// textos; EB Garamond nos trechos serifados. Só a página pública carrega.
-const raleway = Raleway({
+// Modelo do Claude para o site público: Cormorant Garamond nos títulos e
+// Manrope no texto e na interface. Fontes e CSS só de /inicio, sem tocar
+// o Portal principal.
+const manrope = Manrope({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '700', '800'],
   variable: '--font-publico-sans',
   display: 'swap',
 });
-const garamond = EB_Garamond({
+const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
   variable: '--font-publico-serif',
   display: 'swap',
 });
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
-  return <div className={`${raleway.variable} ${garamond.variable}`}>{children}</div>;
+  return <div className={`${manrope.variable} ${cormorant.variable}`}>{children}</div>;
 }

@@ -1,34 +1,51 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LINHA_DO_TEMPO } from '@/modules/public-home/lib/institutional-content';
-import { PublicPageTitle, PublicShell } from '@/modules/public-home/components/public-shell';
+import { PublicShare } from '@/modules/public-home/components/public-share';
+import { PublicPageHeader, PublicShell } from '@/modules/public-home/components/public-shell';
 
-export const metadata: Metadata = { title: 'Linha do Tempo · Portal VL6' };
+export const metadata: Metadata = { title: 'Linha do Tempo · Verdadeira Luz nº 06' };
 
-/** Marcos da História da Loja, em ordem, sem leitura do banco. */
+/** Linha do Tempo no modelo, com os marcos da História já existentes. */
 export default function PublicLinhaDoTempoPage() {
   return (
     <PublicShell>
-      <PublicPageTitle>Linha do Tempo</PublicPageTitle>
-      <ol className="mx-auto mt-10 max-w-2xl border-l-2 border-[#c9a54a]">
-        {LINHA_DO_TEMPO.map((marco) => (
-          <li key={marco.data} className="relative pb-8 pl-6 last:pb-0">
-            <span
-              aria-hidden="true"
-              className="absolute -left-[7px] top-1.5 h-3 w-3 rounded-full bg-[#c9a54a]"
-            />
-            <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#8a6d1f]">
-              {marco.data}
-            </p>
-            <p className="mt-1 text-[17px] leading-relaxed">{marco.texto}</p>
-          </li>
-        ))}
-      </ol>
-      <p className="mt-10 text-center">
-        <Link href="/inicio/historia" className="font-semibold underline underline-offset-4">
-          Ler a História completa
-        </Link>
-      </p>
+      <PublicPageHeader
+        crumb="Linha do Tempo"
+        eyebrow="De 1947 até hoje"
+        titulo="Os marcos da Verdadeira Luz nº 06"
+        resumo="Da fundação ao Templo Ivan Damasceno, os momentos que construíram a Oficina."
+      />
+      <section className="vl6-sec" style={{ paddingTop: 56 }}>
+        <div className="vl6-wrap">
+          <ol className="vl6-tl" style={{ margin: '0 auto', paddingTop: 0 }}>
+            {LINHA_DO_TEMPO.map((marco) => (
+              <li key={`${marco.data}-${marco.texto.slice(0, 24)}`}>
+                <p className="vl6-tl-data">{marco.data}</p>
+                <p className="vl6-lead" style={{ marginTop: 10, maxWidth: 760 }}>
+                  {marco.texto}
+                </p>
+                {marco.data === '23/11/2026' && (
+                  <Link href="/inicio/noticias" className="mt-3 inline-block font-bold text-[#9a7424]">
+                    Ler a notícia →
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ol>
+          <div className="mx-auto mt-8" style={{ maxWidth: 900 }}>
+            <PublicShare path="/inicio/linha-do-tempo" titulo="Linha do Tempo · Verdadeira Luz nº 06" />
+            <div className="vl6-stackM mt-10 flex flex-wrap gap-3">
+              <Link href="/inicio/historia" className="vl6-btn">
+                Ler a História completa
+              </Link>
+              <Link href="/inicio/ex-veneraveis" className="vl6-btn vl6-btn-ghost">
+                Ex-Veneráveis
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
     </PublicShell>
   );
 }

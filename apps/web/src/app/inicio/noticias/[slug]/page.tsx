@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { loadPublicEditorialDetail } from '@/modules/public-home/lib/load-public-home';
-import { PublicShell } from '@/modules/public-home/components/public-shell';
 import { PublicEditorialDetail } from '@/modules/public-home/components/public-editorial';
+import { PublicShell } from '@/modules/public-home/components/public-shell';
 
-export const metadata: Metadata = { title: 'Notícia · Portal VL6' };
+export const metadata: Metadata = { title: 'Notícia · Verdadeira Luz nº 06' };
 
 export default async function PublicNewsDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -15,8 +15,14 @@ export default async function PublicNewsDetailPage({ params }: { params: Promise
   const result = await loadPublicEditorialDetail(decoded, 'Notícias');
   if (!result) notFound();
   return (
-    <PublicShell tenantNome={result.data.tenantNome} brasaoUrl={result.data.brasaoUrl} gestaoNome={result.data.gestaoVigente?.nome ?? null}>
-      <PublicEditorialDetail item={result.item} conteudoHtml={result.conteudoHtml} voltarHref="/inicio/noticias" voltarLabel="Mais notícias" />
+    <PublicShell>
+      <PublicEditorialDetail
+        item={result.item}
+        conteudoHtml={result.conteudoHtml}
+        voltarHref="/inicio/noticias"
+        voltarLabel="Notícias"
+        relacionadas={result.data.noticias.filter((item) => item.slug !== result.item.slug)}
+      />
     </PublicShell>
   );
 }

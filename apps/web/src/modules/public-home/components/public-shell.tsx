@@ -4,21 +4,17 @@ import { CONTATO } from '../lib/institutional-content';
 import { PublicMenu } from './public-menu';
 
 /**
- * Casca da página pública servida pelo Portal, copiada do vl6.com.br
- * atual (prints de Luís, 15/12/2026): topo escuro com menu hambúrguer à
- * esquerda, logo Portal VL6 ao centro e brasões da Loja e da GLEG à
- * direita; rodapé cinza-escuro "Fique conectado" com redes, CNPJ,
- * endereço e e-mail. Logos e brasões são os arquivos originais do site,
- * sem redesenho. O Wix continua no ar como reserva até o corte aprovado.
+ * Casca pública no modelo do Claude (16/12/2026): faixa azul de aviso,
+ * topo creme com brasão original, menu de 9 itens e botão Portal do
+ * Irmão, e rodapé azul escuro em 4 colunas. Brasões e selo são os
+ * arquivos já existentes em public/inicio, sem redesenho. O Wix atual
+ * continua no ar como reserva; domínio e Portal principal intocados.
  *
- * `tenantNome`, `brasaoUrl` e `gestaoNome` seguem aceitos para as páginas
- * que já usavam a casca; `bleed` deixa a página ocupar a largura toda
- * (início), sem a coluna central.
+ * `tenantNome`, `brasaoUrl`, `gestaoNome` e `bleed` seguem aceitos para
+ * as páginas que já usavam a casca; o miolo agora é sempre o contêiner
+ * de 1240px do modelo, com as seções cuidando do próprio ritmo.
  */
-export function PublicShell({
-  children,
-  bleed = false,
-}: {
+export function PublicShell({ children }: {
   tenantNome?: string;
   brasaoUrl?: string | null;
   gestaoNome?: string | null;
@@ -26,107 +22,159 @@ export function PublicShell({
   children: ReactNode;
 }) {
   return (
-    <div
-      className="min-h-screen w-full min-w-0 max-w-full overflow-x-clip bg-white text-[#303132]"
-      style={{ fontFamily: 'var(--font-publico-sans), Raleway, sans-serif' }}
-    >
-      <header className="sticky top-0 z-40 bg-[#303132] text-white shadow-md">
-        <div className="mx-auto grid h-[76px] w-full max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-2 px-3 sm:h-[88px] sm:px-6">
-          <PublicMenu />
-          <Link href="/inicio" aria-label="Portal VL6, início" className="flex justify-center">
-            <img
-              src="/inicio/logo-portal-vl6.webp"
-              alt="Portal VL6"
-              width={520}
-              height={153}
-              className="h-10 w-auto sm:h-12"
-            />
+    <div className="vl6pub">
+      <div className="vl6-faixa">
+        <span className="vl6-pulse" aria-hidden="true" />
+        <span>
+          Reuniões às <strong style={{ color: '#e3c57a' }}>segundas-feiras, às 20h</strong>, no
+          Templo Ivan Damasceno, em Rio Verde.
+        </span>
+      </div>
+      <header className="vl6-header">
+        <div className="vl6-header-in">
+          <Link href="/inicio" aria-label="Verdadeira Luz nº 06, início" className="vl6-marca">
+            <img src="/inicio/brasao-loja.webp" alt="" width={46} height={46} />
+            <span>
+              <span className="vl6-marca-nome">Verdadeira Luz nº 06</span>
+              <span className="vl6-marca-sub">Loja Maçônica · Rio Verde</span>
+            </span>
           </Link>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <img
-              src="/inicio/brasao-gleg.webp"
-              alt="Brasão da Grande Loja Maçônica do Estado de Goiás"
-              width={200}
-              height={203}
-              className="h-11 w-11 object-contain sm:h-14 sm:w-14"
-            />
-            <img
-              src="/inicio/brasao-loja.webp"
-              alt="Brasão da Loja Maçônica Verdadeira Luz nº 6"
-              width={200}
-              height={201}
-              className="h-11 w-11 object-contain sm:h-14 sm:w-14"
-            />
-          </div>
+          <PublicMenu />
+          <Link href="/login" className="vl6-portal-btn vl6-hideM">
+            Portal do Irmão
+          </Link>
         </div>
       </header>
-
-      {bleed ? (
-        <main>{children}</main>
-      ) : (
-        <main className="mx-auto w-full min-w-0 max-w-4xl px-5 py-10 sm:px-8 sm:py-14">
-          {children}
-        </main>
-      )}
-
+      <main>{children}</main>
       <PublicFooter />
     </div>
   );
 }
 
 function PublicFooter() {
+  const ano = new Date().getFullYear();
   return (
-    <footer className="bg-[#303132] px-5 py-12 text-center text-[#dcdcdc]">
-      <p className="text-lg uppercase tracking-[0.18em]">Fique conectado</p>
-      <div className="mt-6 flex items-center justify-center gap-7">
-        <a href={CONTATO.youtube} target="_blank" rel="noreferrer" aria-label="YouTube">
-          <svg viewBox="0 0 24 24" className="h-7 w-7 fill-white" aria-hidden="true">
-            <path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.8 15.1V8.9l5.4 3.1-5.4 3.1Z" />
-          </svg>
-        </a>
-        <a href={CONTATO.facebook} target="_blank" rel="noreferrer" aria-label="Facebook">
-          <svg viewBox="0 0 24 24" className="h-7 w-7 fill-white" aria-hidden="true">
-            <path d="M14 8V6.2c0-.8.2-1.2 1.4-1.2H17V2h-2.6C11.3 2 10 3.5 10 6v2H8v3h2v11h4V11h2.7l.4-3H14Z" />
-          </svg>
-        </a>
-        <a href={CONTATO.instagram} target="_blank" rel="noreferrer" aria-label="Instagram">
-          <svg viewBox="0 0 24 24" className="h-7 w-7 fill-none stroke-white" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="5" strokeWidth="2" />
-            <circle cx="12" cy="12" r="4" strokeWidth="2" />
-            <circle cx="17.5" cy="6.5" r="1" className="fill-white" stroke="none" />
-          </svg>
-        </a>
+    <footer className="vl6-footer">
+      <div className="vl6-wrap vl6-foot">
+        <div className="vl6-foot-col">
+          <div className="flex items-center gap-2.5">
+            <img src="/inicio/selo-gestao-2026-2027.webp" alt="Gestão 2026/2027" width={52} height={52} style={{ width: 52, height: 'auto' }} />
+            <img src="/inicio/brasao-loja.webp" alt="Brasão da Loja" width={76} height={76} style={{ width: 76, height: 'auto' }} />
+            <img src="/inicio/brasao-gleg.webp" alt="Brasão da Grande Loja Maçônica do Estado de Goiás" width={52} height={52} style={{ width: 52, height: 'auto' }} />
+          </div>
+          <span>
+            Loja Maçônica Verdadeira Luz nº 06, jurisdicionada à Grande Loja Maçônica do Estado de
+            Goiás.
+          </span>
+        </div>
+        <nav className="vl6-foot-col" aria-label="A Loja">
+          <h3>A LOJA</h3>
+          <Link href="/inicio/gestao">Gestão 2026/2027</Link>
+          <Link href="/inicio/gestoes">Gestões anteriores</Link>
+          <Link href="/inicio/historia">História</Link>
+          <Link href="/inicio/ex-veneraveis">Ex-Veneráveis</Link>
+          <Link href="/inicio/linha-do-tempo">Linha do Tempo</Link>
+          <Link href="/inicio/a-maconaria">A Maçonaria</Link>
+          <Link href="/inicio/paramaconicas">Entidades paramaçônicas</Link>
+        </nav>
+        <nav className="vl6-foot-col" aria-label="Acompanhe">
+          <h3>ACOMPANHE</h3>
+          <Link href="/inicio/noticias">Notícias</Link>
+          <Link href="/inicio/palavra-do-veneravel">Palavra do Venerável</Link>
+          <a href={CONTATO.instagram} target="_blank" rel="noreferrer">Instagram @lojavl6</a>
+          <a href={CONTATO.facebook} target="_blank" rel="noreferrer">Facebook</a>
+          <a href={CONTATO.youtube} target="_blank" rel="noreferrer">YouTube</a>
+        </nav>
+        <div className="vl6-foot-col">
+          <h3>CONTATO</h3>
+          <span>
+            Rua Raul Seabra, 71, Centro
+            <br />
+            Rio Verde, GO · 75.901-300
+          </span>
+          <a href={CONTATO.whatsappHref} target="_blank" rel="noreferrer">{CONTATO.telefone}</a>
+          <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>
+          <Link href="/inicio/contato" style={{ color: '#e3c57a', fontWeight: 700 }}>
+            Fale conosco →
+          </Link>
+        </div>
       </div>
-      <p className="mt-6 text-base uppercase leading-snug">
-        © {new Date().getFullYear()} por Loja Maçônica Verdadeira Luz Nº 06
-      </p>
-      <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed">
-        Loja Simbolica Verdadeira Luz 06. - CNPJ: {CONTATO.cnpj} - {CONTATO.endereco}
-        <br />
-        <a href={`mailto:${CONTATO.email}`} className="hover:underline">
-          {CONTATO.email}
-        </a>
-      </p>
+      <div style={{ borderTop: '1px solid rgba(255,255,255,.12)' }}>
+        <div className="vl6-wrap flex flex-wrap justify-between gap-3 py-5 text-[12.5px]">
+          <span>© {ano} Loja Maçônica Verdadeira Luz nº 06 · CNPJ {CONTATO.cnpj}</span>
+          <span>
+            <Link href="/inicio/contato">Fale conosco</Link>
+            {' · '}
+            <Link href="/login">Portal do Irmão</Link>
+          </span>
+        </div>
+      </div>
     </footer>
   );
 }
 
-/** Título de seção no estilo do site: caixa alta, espaçado, sublinhado. */
-export function PublicSectionTitle({ children }: { children: ReactNode }) {
+/** Cabeçalho padrão de página interna do modelo. */
+export function PublicPageHeader({
+  crumb,
+  eyebrow,
+  titulo,
+  resumo,
+}: {
+  crumb: string;
+  eyebrow: string;
+  titulo: string;
+  resumo?: string;
+}) {
   return (
-    <h2 className="text-center text-[22px] font-semibold uppercase leading-snug tracking-[0.2em] underline decoration-1 underline-offset-[6px] sm:text-3xl">
-      {children}
-    </h2>
+    <section className="vl6-head">
+      <div className="vl6-wrap">
+        <p className="vl6-crumb">
+          <Link href="/inicio">Início</Link> › {crumb}
+        </p>
+        <p className="vl6-eyebrow">{eyebrow}</p>
+        <h1 className="vl6-h1">{titulo}</h1>
+        <div className="vl6-filete" aria-hidden="true" />
+        {resumo && (
+          <p className="vl6-lead" style={{ maxWidth: 720, marginTop: 22 }}>
+            {resumo}
+          </p>
+        )}
+      </div>
+    </section>
   );
 }
 
-/** Título de página interna (História, Contato…), no padrão do site. */
-export function PublicPageTitle({ children }: { children: ReactNode }) {
+/** Cabeçalho de seção da home: eyebrow, título e link à direita. */
+export function PublicSectionHead({
+  eyebrow,
+  titulo,
+  href,
+  hrefLabel,
+}: {
+  eyebrow: string;
+  titulo: string;
+  href?: string;
+  hrefLabel?: string;
+}) {
   return (
-    <h1 className="text-center text-3xl font-semibold uppercase tracking-[0.18em] sm:text-4xl">
-      {children}
-    </h1>
+    <div className="vl6-sec-head">
+      <div>
+        <p className="vl6-eyebrow">{eyebrow}</p>
+        <h2 className="vl6-h2">{titulo}</h2>
+      </div>
+      {href && hrefLabel && <Link href={href}>{hrefLabel} →</Link>}
+    </div>
   );
+}
+
+/** Título de seção, mantido para compatibilidade das páginas públicas. */
+export function PublicSectionTitle({ children }: { children: ReactNode }) {
+  return <h2 className="vl6-h2">{children}</h2>;
+}
+
+/** Título de página interna, mantido para compatibilidade. */
+export function PublicPageTitle({ children }: { children: ReactNode }) {
+  return <h1 className="vl6-h1">{children}</h1>;
 }
 
 export function formatPublicDate(iso: string | null): string {
