@@ -18,7 +18,7 @@ function SeatCard({ seat, destaque = false }: { seat: PublicBoardSeat; destaque?
         <img src={seat.fotoUrl} alt={`Foto oficial de ${seat.nome}`} loading="lazy" className="vl6-retrato" />
       ) : (
         <span className="flex aspect-[3/4] items-center justify-center bg-[#ece6d6] p-10">
-          <img src="/inicio/brasao-loja.webp" alt="" width={120} height={120} style={{ width: 120, height: 'auto' }} />
+          <img src="https://static.wixstatic.com/media/fda302_08d44230f87140dc8b23357c83be47aa~mv2.png/v1/crop/x_329,y_143,w_1338,h_1342/fill/w_480,h_481,al_c,q_90,enc_avif,quality_auto/fda302_08d44230f87140dc8b23357c83be47aa~mv2.png" alt="" width={120} height={120} style={{ width: 120, height: 'auto' }} />
         </span>
       )}
       <span className="block p-6 text-center">
@@ -59,7 +59,7 @@ export default async function PublicGestaoPage() {
         <div className="vl6-wrap vl6-c2" style={{ alignItems: 'center' }}>
           <div className="text-center">
             <img
-              src="/inicio/selo-gestao-2026-2027.webp"
+              src="https://static.wixstatic.com/media/fda302_15544acbec2b47c19f56ef7d91d738db~mv2.png/v1/fill/w_760,h_760,al_c,q_90,enc_avif,quality_auto/fda302_15544acbec2b47c19f56ef7d91d738db~mv2.png"
               alt="Selo da Gestão 2026/2027, Fortalecendo Laços, Construindo o Futuro"
               width={440}
               height={447}

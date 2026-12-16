@@ -331,7 +331,7 @@ export default async function PublicHomePage() {
       )}
 
       <section className="vl6-sec" style={{ background: '#ece6d6' }}>
-        <div className="vl6-wrap vl6-c2" style={{ alignItems: 'center' }}>
+        <div className="vl6-wrap">
           <div>
             <p className="vl6-eyebrow">Gestão 2026/2027</p>
             <h2 className="vl6-h2">“{GESTAO_LEMA}”</h2>
@@ -349,11 +349,6 @@ export default async function PublicHomePage() {
             <Link href="/inicio/gestao" className="vl6-btn" style={{ marginTop: 28 }}>
               Conheça a Gestão →
             </Link>
-          </div>
-          <div className="flex items-center justify-center gap-6">
-            <img src="/inicio/selo-gestao-2026-2027.webp" alt="Selo da Gestão 2026/2027" width={180} height={180} style={{ width: '38%', maxWidth: 200, height: 'auto' }} />
-            <img src="/inicio/brasao-loja.webp" alt="Brasão da Loja" width={220} height={220} style={{ width: '46%', maxWidth: 240, height: 'auto' }} />
-            <img src="/inicio/brasao-gleg.webp" alt="Brasão da Grande Loja Maçônica do Estado de Goiás" width={150} height={150} style={{ width: '30%', maxWidth: 160, height: 'auto' }} />
           </div>
         </div>
       </section>

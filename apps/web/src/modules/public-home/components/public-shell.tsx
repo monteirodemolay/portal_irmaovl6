@@ -35,7 +35,7 @@ export function PublicShell({ children }: {
       <header className="vl6-header">
         <div className="vl6-header-in">
           <Link href="/inicio" aria-label="Verdadeira Luz nº 06, início" className="vl6-marca">
-            <img src="/inicio/brasao-loja.webp" alt="" width={46} height={46} />
+            <img src="https://static.wixstatic.com/media/fda302_08d44230f87140dc8b23357c83be47aa~mv2.png/v1/crop/x_329,y_143,w_1338,h_1342/fill/w_480,h_481,al_c,q_90,enc_avif,quality_auto/fda302_08d44230f87140dc8b23357c83be47aa~mv2.png" alt="" width={46} height={46} />
             <span>
               <span className="vl6-marca-nome">Verdadeira Luz nº 06</span>
               <span className="vl6-marca-sub">Loja Maçônica · Rio Verde</span>
@@ -60,9 +60,9 @@ function PublicFooter() {
       <div className="vl6-wrap vl6-foot">
         <div className="vl6-foot-col">
           <div className="flex items-center gap-2.5">
-            <img src="/inicio/selo-gestao-2026-2027.webp" alt="Gestão 2026/2027" width={52} height={52} style={{ width: 52, height: 'auto' }} />
-            <img src="/inicio/brasao-loja.webp" alt="Brasão da Loja" width={76} height={76} style={{ width: 76, height: 'auto' }} />
-            <img src="/inicio/brasao-gleg.webp" alt="Brasão da Grande Loja Maçônica do Estado de Goiás" width={52} height={52} style={{ width: 52, height: 'auto' }} />
+            <img src="https://static.wixstatic.com/media/fda302_15544acbec2b47c19f56ef7d91d738db~mv2.png/v1/fill/w_760,h_760,al_c,q_90,enc_avif,quality_auto/fda302_15544acbec2b47c19f56ef7d91d738db~mv2.png" alt="Gestão 2026/2027" width={52} height={52} style={{ width: 52, height: 'auto' }} />
+            <img src="https://static.wixstatic.com/media/fda302_08d44230f87140dc8b23357c83be47aa~mv2.png/v1/crop/x_329,y_143,w_1338,h_1342/fill/w_480,h_481,al_c,q_90,enc_avif,quality_auto/fda302_08d44230f87140dc8b23357c83be47aa~mv2.png" alt="Brasão da Loja" width={76} height={76} style={{ width: 76, height: 'auto' }} />
+            <img src="https://static.wixstatic.com/media/fda302_005c542648a7432e8130d79028e8fa9a~mv2.png/v1/crop/x_151,y_0,w_294,h_300/fill/w_294,h_300,al_c,q_90,enc_avif,quality_auto/fda302_005c542648a7432e8130d79028e8fa9a~mv2.png" alt="Brasão da Grande Loja Maçônica do Estado de Goiás" width={52} height={52} style={{ width: 52, height: 'auto' }} />
           </div>
           <span>
             Loja Maçônica Verdadeira Luz nº 06, jurisdicionada à Grande Loja Maçônica do Estado de
