@@ -40,7 +40,9 @@ export async function GET(
     headers: {
       'Content-Type': binary.mimeType,
       'Content-Disposition': 'inline',
-      'Cache-Control': 'public, max-age=3600',
+      // s-maxage: a CDN da Vercel guarda a foto pública e não relê o
+      // Firestore a cada visita.
+      'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
     },
   });
 }

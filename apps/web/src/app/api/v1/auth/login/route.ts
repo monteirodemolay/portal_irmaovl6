@@ -17,6 +17,18 @@ import { loginBodySchema } from './schema';
 
 const ROUTE = 'POST /api/v1/auth/login';
 
+// Firestore com a cota diária estourada responde gRPC 8 RESOURCE_EXHAUSTED.
+// Sem isto o login caía no 500 genérico e a tela dizia só "Não foi
+// possível entrar", sem explicar que o problema é do banco, não da senha.
+function isFirestoreQuotaError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const { code, message } = error as { code?: unknown; message?: unknown };
+  return code === 8 || (typeof message === 'string' && message.includes('RESOURCE_EXHAUSTED'));
+}
+
+const QUOTA_MESSAGE =
+  'O banco de dados do Portal atingiu o limite diário de leituras. Sua senha está correta; tente novamente mais tarde (o limite renova de madrugada).';
+
 // Alvo clássico de força bruta — o limite mais apertado da API. Por IP (não
 // por e-mail): o ID Token já provou posse da conta no Firebase Auth antes
 // de chegar aqui, então o risco real é tentativa repetida contra tenants
@@ -57,10 +69,23 @@ export const POST = withApiLogging(ROUTE, async (request: NextRequest) => {
   }
 
   const container = createServerContainer();
-  const result = await container.useCases.authenticateUser.execute({
-    uid: decoded.uid,
-    tenantId: hostTenantId,
-  });
+  let result: Awaited<ReturnType<typeof container.useCases.authenticateUser.execute>>;
+  try {
+    result = await container.useCases.authenticateUser.execute({
+      uid: decoded.uid,
+      tenantId: hostTenantId,
+    });
+  } catch (error) {
+    if (!isFirestoreQuotaError(error)) throw error;
+    logger.error('Login indisponível: cota do Firestore estourada', {
+      route: ROUTE,
+      uid: decoded.uid,
+    });
+    return NextResponse.json(
+      { error: 'database_quota_exceeded', message: QUOTA_MESSAGE },
+      { status: 503 },
+    );
+  }
 
   if (!result.ok) {
     logger.warn('Login negado', {

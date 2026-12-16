@@ -1,4 +1,5 @@
 import 'server-only';
+import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
 import { createServerContainer } from '@vl6/infra';
 import { getBoardPositionHierarchyRank, getBoardPositionLabel } from '@vl6/shared';
@@ -49,6 +50,13 @@ const FALLBACK_HOME: PublicHomeData = {
 // precisa reler centenas de documentos do Firestore a cada visita. Isso
 // também evita martelar o banco quando a cota diária estoura — nesse caso
 // servimos o institucional honesto em vez da tela "Algo deu errado".
+//
+// Duas camadas: o Data Cache do Next (`unstable_cache`), compartilhado
+// entre todas as instâncias da Vercel, e a memória da instância como
+// reserva. Só a memória não bastava: cada instância fria relia tudo.
+// A leitura do banco vai para dentro do cache só com o tenantId (sem
+// headers()/cookies(), que o Data Cache não aceita).
+const SHARED_REVALIDATE_SECONDS = 10 * 60;
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const FALLBACK_TTL_MS = 60 * 1000;
 let homeCache: { at: number; ttl: number; data: PublicHomeData } | null = null;
@@ -103,33 +111,42 @@ async function loadGestao(
   };
 }
 
+async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
+  const container = createServerContainer();
+  const [terms, active] = await Promise.all([
+    container.repositories.boardTerm.listByTenant(tenantId),
+    container.repositories.boardTerm.findActive(tenantId),
+  ]);
+  const sorted = terms
+    .filter((term) => !term.deletedAt)
+    .sort((a, b) => b.periodoInicio.getTime() - a.periodoInicio.getTime());
+  return Promise.all(
+    sorted.map((term) =>
+      safe(loadGestao(container, term, term.id === active?.id), {
+        id: term.id,
+        nome: term.nome,
+        periodoInicio: term.periodoInicio.toISOString(),
+        periodoFim: term.periodoFim.toISOString(),
+        vigente: term.id === active?.id,
+        veneravelNome: null,
+        diretoria: [],
+      }),
+    ),
+  );
+}
+
+const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v1'], {
+  revalidate: SHARED_REVALIDATE_SECONDS,
+  tags: ['public-home'],
+});
+
 /** Todas as Gestões cadastradas, vigente primeiro — página pública de Gestões. */
 export const loadPublicGestoes = cache(async (): Promise<PublicGestao[]> => {
   if (gestoesCache && Date.now() - gestoesCache.at < gestoesCache.ttl) return gestoesCache.data;
   try {
     const current = await getCurrentTenant();
     if (!current) return [];
-    const container = createServerContainer();
-    const [terms, active] = await Promise.all([
-      container.repositories.boardTerm.listByTenant(current.tenant.id),
-      container.repositories.boardTerm.findActive(current.tenant.id),
-    ]);
-    const sorted = terms
-      .filter((term) => !term.deletedAt)
-      .sort((a, b) => b.periodoInicio.getTime() - a.periodoInicio.getTime());
-    const data = await Promise.all(
-      sorted.map((term) =>
-        safe(loadGestao(container, term, term.id === active?.id), {
-          id: term.id,
-          nome: term.nome,
-          periodoInicio: term.periodoInicio.toISOString(),
-          periodoFim: term.periodoFim.toISOString(),
-          vigente: term.id === active?.id,
-          veneravelNome: null,
-          diretoria: [],
-        }),
-      ),
-    );
+    const data = await readPublicGestoesShared(current.tenant.id);
     gestoesCache = { at: Date.now(), ttl: CACHE_TTL_MS, data };
     return data;
   } catch {
@@ -150,26 +167,12 @@ export const loadPublicHome = cache(async (): Promise<PublicHomeData> => {
   try {
     const current = await getCurrentTenant();
     if (!current) return FALLBACK_HOME;
-    const container = createServerContainer();
-    const tenantId = current.tenant.id;
-    // Limites enxutos e cada bloco isolado: se uma consulta falhar (ex.:
-    // cota do Firestore), os demais blocos e a página continuam de pé.
-    const [activeTerm, newsPage, eventsPage, mediaPage] = await Promise.all([
-      safe(container.repositories.boardTerm.findActive(tenantId), null),
-      safe(container.useCases.listPublishedNews.execute(tenantId, { limit: 80 }), { items: [], nextCursor: null, hasMore: false }),
-      safe(container.repositories.event.listUpcoming(tenantId, new Date(), { limit: 30 }), { items: [], nextCursor: null, hasMore: false }),
-      safe(container.repositories.archiveMedia.findByTenant(tenantId, { limit: 48 }), { items: [], nextCursor: null, hasMore: false }),
-    ]);
-    const { noticias, palavras } = selectPublicEditorial(newsPage.items as never[]);
+    const blocks = await readPublicHomeBlocksShared(current.tenant.id);
     const data: PublicHomeData = {
       tenantNome: current.tenant.nome,
       brasaoUrl: current.branding.brasaoUrl ?? '/branding/brasao.png',
       heroPhotoUrl: current.tenant.heroPhotos?.dashboard?.url ?? null,
-      gestaoVigente: activeTerm ? await safe(loadGestao(container, activeTerm, true), null) : null,
-      noticias,
-      palavras,
-      agenda: selectPublicAgenda(eventsPage.items as never[]),
-      galeria: selectPublicGallery(mediaPage.items as never[]),
+      ...blocks,
     };
     homeCache = { at: Date.now(), ttl: CACHE_TTL_MS, data };
     return data;
@@ -179,6 +182,42 @@ export const loadPublicHome = cache(async (): Promise<PublicHomeData> => {
   }
 });
 
+type PublicHomeBlocks = Pick<
+  PublicHomeData,
+  'gestaoVigente' | 'noticias' | 'palavras' | 'agenda' | 'galeria'
+>;
+
+async function readPublicHomeBlocks(tenantId: string): Promise<PublicHomeBlocks> {
+  const container = createServerContainer();
+  // Limites enxutos e cada bloco isolado: se uma consulta falhar (ex.:
+  // cota do Firestore), os demais blocos e a página continuam de pé.
+  const [activeTerm, newsPage, eventsPage, mediaPage] = await Promise.all([
+    safe(container.repositories.boardTerm.findActive(tenantId), null),
+    safe(container.useCases.listPublishedNews.execute(tenantId, { limit: 80 }), { items: [], nextCursor: null, hasMore: false }),
+    safe(container.repositories.event.listUpcoming(tenantId, new Date(), { limit: 30 }), { items: [], nextCursor: null, hasMore: false }),
+    safe(container.repositories.archiveMedia.findByTenant(tenantId, { limit: 48 }), { items: [], nextCursor: null, hasMore: false }),
+  ]);
+  const { noticias, palavras } = selectPublicEditorial(newsPage.items as never[]);
+  const blocks: PublicHomeBlocks = {
+    gestaoVigente: activeTerm ? await safe(loadGestao(container, activeTerm, true), null) : null,
+    noticias,
+    palavras,
+    agenda: selectPublicAgenda(eventsPage.items as never[]),
+    galeria: selectPublicGallery(mediaPage.items as never[]),
+  };
+  // Tudo vazio quase sempre é banco indisponível (cota): lançar impede o
+  // Data Cache de guardar a página vazia por 10 minutos.
+  if (!blocks.gestaoVigente && !noticias.length && !palavras.length) {
+    throw new Error('Página pública sem dados do banco — não guardar no cache.');
+  }
+  return blocks;
+}
+
+const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v1'], {
+  revalidate: SHARED_REVALIDATE_SECONDS,
+  tags: ['public-home'],
+});
+
 /** Leitura pública de uma matéria pelo slug, na editoria certa. */
 export async function loadPublicEditorialDetail(
   slug: string,
@@ -186,15 +225,30 @@ export async function loadPublicEditorialDetail(
 ) {
   const current = await safe(getCurrentTenant(), null);
   if (!current) return null;
+  const detail = await safe(readPublicEditorialDetailShared(current.tenant.id, slug), null);
+  if (!detail || detail.item.categoria !== categoria) return null;
+  return {
+    data: await loadPublicHome(),
+    item: detail.item,
+    conteudoHtml: detail.conteudoHtml,
+  };
+}
+
+async function readPublicEditorialDetail(tenantId: string, slug: string) {
   const container = createServerContainer();
-  const news = await safe(container.repositories.news.findPublishedBySlug(current.tenant.id, slug), null);
+  const news = await container.repositories.news.findPublishedBySlug(tenantId, slug);
   if (!news) return null;
   const { toPublicEditorialItem, sanitizePublicHtml } = await import('./public-home');
   const item = toPublicEditorialItem(news);
-  if (!item || item.categoria !== categoria) return null;
+  if (!item) return null;
   return {
-    data: await loadPublicHome(),
     item,
     conteudoHtml: sanitizePublicHtml(news.conteudoPublicoHtml?.trim() || news.conteudoHtml),
   };
 }
+
+const readPublicEditorialDetailShared = unstable_cache(
+  readPublicEditorialDetail,
+  ['public-home-detail-v1'],
+  { revalidate: SHARED_REVALIDATE_SECONDS, tags: ['public-home'] },
+);
