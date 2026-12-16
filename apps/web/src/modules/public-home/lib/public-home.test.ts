@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   mapLegacyWixPath,
+  palavraPresentation,
   publicAssunto,
   publicVideoUrl,
   publicWixPhotoUrl,
@@ -74,6 +75,38 @@ describe('página pública pelo Portal — lista branca', () => {
     );
     expect(publicWixPhotoUrl('https://exemplo.com/foto.jpg')).toBeNull();
     expect(publicWixPhotoUrl(null)).toBeNull();
+  });
+
+  it('Palavra: apresentação única, sem resumo colado nem repetições', () => {
+    const html =
+      '<div><p><span><strong><span>O QUE LEVAREMOS?</span></strong></span></p></div>' +
+      '<div><p><span><em><span>Uma reflexão sobre o ano</span></em></span></p></div>' +
+      '<div type="empty-line"></div><p>Meus queridos Irmãos,</p><p>Texto inteiro.</p>' +
+      '<p><strong>Dino Moraes de Sousa</strong></p><p>Venerável Mestre</p>' +
+      '<p>Loja Maçônica Verdadeira Luz nº 06</p><p>Gestão 2026/2027</p>' +
+      '<div data-news-gallery="true"><figure><img src="https://static.wixstatic.com/capa.jpg" /></figure></div>' +
+      '<p><em>Fonte original: <a href="https://www.vl6.com.br/post/x">x</a>.</em></p>';
+    const apresentacao = palavraPresentation(html);
+    expect(apresentacao.tema).toBe('O QUE LEVAREMOS?');
+    expect(apresentacao.subtitulo).toBe('Uma reflexão sobre o ano');
+    expect(apresentacao.corpoHtml).toContain('Meus queridos Irmãos,');
+    expect(apresentacao.corpoHtml).not.toContain('O QUE LEVAREMOS?');
+    expect(apresentacao.corpoHtml).not.toContain('Fonte original');
+    expect(apresentacao.corpoHtml).toContain('vl6-assinatura-nome');
+
+    const { palavras } = selectPublicEditorial([
+      {
+        ...base,
+        slug: 'palavra-do-veneravel-14-12-2026',
+        titulo: 'Palavra do Venerável - 14/12/2026',
+        categoria: 'Palavra do Venerável',
+        subtitulo: 'O QUE LEVAREMOS?Uma reflexão colada sem espaços que continua por muitas linhas repetindo o começo inteiro do texto guardado sem necessidade nenhuma para quem lê a página pública da Loja',
+        conteudoHtml: html,
+      },
+    ]);
+    expect(palavras[0]?.titulo).toBe('O QUE LEVAREMOS?');
+    expect(palavras[0]?.subtitulo).toBe('Uma reflexão sobre o ano');
+    expect(palavras[0]?.excerpt).toBe('Uma reflexão sobre o ano');
   });
 
   it('sanitiza HTML e mapeia endereços legados do Wix', () => {

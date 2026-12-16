@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { GESTAO_LEMA } from '../lib/institutional-content';
-import type { PublicEditorialItem } from '../lib/public-home';
+import { palavraPresentation, type PublicEditorialItem } from '../lib/public-home';
 import { PublicNewsBrowser, PublicNewsCard } from './public-news-pager';
 import { PublicShare } from './public-share';
 import { PublicPalavraArchive } from './public-palavra-archive';
@@ -80,11 +80,7 @@ export function PublicPalavraList({
         crumb="Palavra do Venerável"
         eyebrow="Toda semana"
         titulo="Palavra do Venerável"
-        resumo={
-          veneravelNome
-            ? `Reflexão, orientação e fraternidade do Venerável Mestre ${veneravelNome}, toda semana, com as mensagens anteriores em arquivo próprio, sem misturar com Notícias.`
-            : 'Reflexão, orientação e fraternidade do Venerável Mestre, toda semana, com as mensagens anteriores em arquivo próprio, sem misturar com Notícias.'
-        }
+resumo="Reflexão, orientação e fraternidade, toda semana, com as mensagens anteriores guardadas em arquivo próprio, sem misturar com Notícias."
       />
       <section className="vl6-sec" style={{ paddingTop: 56 }}>
         <div className="vl6-wrap">
@@ -104,8 +100,8 @@ export function PublicPalavraList({
                   alt="Palavra do Venerável"
                   width={1000}
                   height={580}
-                  className="h-full w-full object-cover"
-                  style={{ minHeight: 300 }}
+                  className="h-full w-full object-contain"
+                  style={{ minHeight: 300, background: '#0e1a3c' }}
                 />
                 <div className="p-8 sm:p-12">
                   <p className="vl6-eyebrow">
@@ -177,6 +173,9 @@ export function PublicEditorialDetail({
   voltarLabel: string;
   relacionadas?: PublicEditorialItem[];
 }) {
+  const ehPalavra = item.categoria === 'Palavra do Venerável';
+  const apresentacao = ehPalavra ? palavraPresentation(conteudoHtml) : null;
+  const corpoHtml = apresentacao?.corpoHtml ?? conteudoHtml;
   const galeria = Array.from(
     new Set(
       Array.from(conteudoHtml.matchAll(/<img\b[^>]*\bsrc=["'](https:\/\/[^"']+)["']/gi)).map(
@@ -192,24 +191,26 @@ export function PublicEditorialDetail({
             <Link href="/inicio">Início</Link> › <Link href={voltarHref}>{voltarLabel}</Link>
           </p>
           <p className="vl6-eyebrow">
-            {item.categoria === 'Palavra do Venerável' ? 'Palavra do Venerável' : item.assunto} ·{' '}
+            {ehPalavra ? 'Palavra do Venerável' : item.assunto} ·{' '}
             {formatPublicDate(item.dataPublicacao)} · {tempoLeitura(conteudoHtml)} min de leitura
           </p>
           <h1 className="vl6-h1" style={{ fontSize: 'clamp(36px, 5vw, 54px)' }}>
             {item.titulo}
           </h1>
-          {item.subtitulo && (
+          {(apresentacao?.subtitulo ?? item.subtitulo) && (
             <p
               className="mt-6 text-[23px] italic leading-relaxed text-[#4a4c5c]"
               style={{ fontFamily: "var(--font-publico-serif), 'Cormorant Garamond', serif" }}
             >
-              {item.subtitulo}
+              {apresentacao?.subtitulo ?? item.subtitulo}
             </p>
           )}
           <div className="mt-8 flex flex-wrap items-center justify-between gap-5 border-y border-[#ddd5c2] py-5">
-            <span className="text-[15px] text-[#4a4c5c]">
-              Por <strong className="text-[#13234f]">Redação</strong>
-            </span>
+            {!ehPalavra && (
+              <span className="text-[15px] text-[#4a4c5c]">
+                Por <strong className="text-[#13234f]">Redação</strong>
+              </span>
+            )}
             <PublicShare path={item.href} titulo={item.titulo} />
           </div>
         </div>
@@ -224,7 +225,8 @@ export function PublicEditorialDetail({
                 alt=""
                 width={1200}
                 height={800}
-                className="w-full rounded-2xl object-cover"
+                className="w-full rounded-2xl object-contain"
+                style={ehPalavra ? { background: '#ece6d6', maxHeight: 560 } : undefined}
               />
             </figure>
           )}
@@ -237,11 +239,12 @@ export function PublicEditorialDetail({
           )}
           <div
             className={
-              item.categoria === 'Palavra do Venerável' ? 'vl6-artigo vl6-palavra-texto' : 'vl6-artigo'
+              ehPalavra ? 'vl6-artigo vl6-palavra-texto' : 'vl6-artigo'
             }
-            dangerouslySetInnerHTML={{ __html: conteudoHtml }}
+            dangerouslySetInnerHTML={{ __html: corpoHtml }}
           />
 
+          {!ehPalavra && (
           <div className="mt-14 border-t border-[#e6dfcf] pt-8 text-center">
             <p
               className="text-[22px] font-semibold text-[#13234f]"
@@ -253,8 +256,9 @@ export function PublicEditorialDetail({
               Gestão 2026/2027 · “{GESTAO_LEMA}”
             </p>
           </div>
+          )}
 
-          {galeria.length > 1 && (
+          {!ehPalavra && galeria.length > 1 && (
             <div className="mt-14">
               <p className="vl6-eyebrow">Galeria</p>
               <h2 className="vl6-h2" style={{ fontSize: 32 }}>
@@ -281,7 +285,7 @@ export function PublicEditorialDetail({
           <div
             className="mt-14 flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-[#e6dfcf] bg-white p-7"
           >
-            <p className="vl6-h3">Gostou? Envie esta matéria para quem estava lá.</p>
+            <p className="vl6-h3">{ehPalavra ? 'Compartilhe esta Palavra com um Irmão.' : 'Gostou? Envie esta matéria para quem estava lá.'}</p>
             <PublicShare path={item.href} titulo={item.titulo} />
           </div>
 
@@ -295,18 +299,24 @@ export function PublicEditorialDetail({
 
       {relacionadas.length > 0 && (
         <section className="vl6-sec" style={{ background: '#ece6d6', paddingTop: 64 }}>
-          <div className="vl6-wrap">
-            <p className="vl6-eyebrow">Leia também</p>
-            <h2 className="vl6-h2" style={{ marginBottom: 36 }}>
-              Mais notícias
-            </h2>
-            <ul className="vl6-c3 vl6-rail" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-              {relacionadas.slice(0, 3).map((relacionada) => (
-                <li key={relacionada.slug} className="min-w-0">
-                  <PublicNewsCard item={relacionada} />
-                </li>
-              ))}
-            </ul>
+          <div className="vl6-wrap" style={{ maxWidth: 980 }}>
+            {ehPalavra ? (
+              <PublicPalavraArchive items={relacionadas} veneravelNome={null} titulo="Palavras anteriores" />
+            ) : (
+              <>
+                <p className="vl6-eyebrow">Leia também</p>
+                <h2 className="vl6-h2" style={{ marginBottom: 36 }}>
+                  Mais notícias
+                </h2>
+                <ul className="vl6-c3 vl6-rail" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                  {relacionadas.slice(0, 3).map((relacionada) => (
+                    <li key={relacionada.slug} className="min-w-0">
+                      <PublicNewsCard item={relacionada} />
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
         </section>
       )}

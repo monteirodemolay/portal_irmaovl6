@@ -79,9 +79,95 @@ export function stripHtml(value: string): string {
   return value
     .replace(/<[^>]*>/g, ' ')
     .replace(/&nbsp;/g, ' ')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;/g, "'")
     .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+export interface PublicPalavraPresentation {
+  tema: string | null;
+  subtitulo: string | null;
+  corpoHtml: string;
+}
+
+interface HtmlParagraph {
+  html: string;
+  inner: string;
+  texto: string;
+  index: number;
+}
+
+function htmlParagraphs(html: string): HtmlParagraph[] {
+  return Array.from(html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)).map((match) => ({
+    html: match[0],
+    inner: match[1] ?? '',
+    texto: stripHtml(match[1] ?? ''),
+    index: match.index ?? 0,
+  }));
+}
+
+function onlyWrapped(inner: string, tag: 'strong' | 'em'): boolean {
+  const semSpans = inner.replace(/<\/?span\b[^>]*>/gi, '').trim();
+  return new RegExp(`^<${tag}\\b[^>]*>[\\s\\S]*</${tag}>$`, 'i').test(semSpans);
+}
+
+function removeParagraph(html: string, paragraph: HtmlParagraph): string {
+  return html.slice(0, paragraph.index) + html.slice(paragraph.index + paragraph.html.length);
+}
+
+/**
+ * Apresentação única da Palavra (crítica de Luís, 16/12/2026): o tema e
+ * o subtítulo que abrem o texto guardado sobem para o cabeçalho uma só
+ * vez e saem do corpo, que começa na saudação. Sem resumo colado no
+ * topo, sem "Por Redação", sem galeria/fonte repetindo a capa e com a
+ * assinatura marcada uma vez ao final. Vale na página e no pop-up, para
+ * qualquer Venerável/Gestão, sem alterar o conteúdo guardado.
+ */
+export function palavraPresentation(htmlInput: string): PublicPalavraPresentation {
+  let html = sanitizePublicHtml(htmlInput)
+    .replace(/<div\b[^>]*data-news-gallery[^>]*>[\s\S]*?<\/div>/gi, '')
+    .trim();
+
+  // "Fonte original: <url>" é registro de importação, não leitura.
+  for (const paragraph of htmlParagraphs(html).reverse()) {
+    if (/^fonte original:/i.test(paragraph.texto)) html = removeParagraph(html, paragraph);
+  }
+
+  let tema: string | null = null;
+  let subtitulo: string | null = null;
+  const significativos = () => htmlParagraphs(html).filter((paragraph) => paragraph.texto);
+  const primeiro = significativos()[0];
+  if (primeiro && onlyWrapped(primeiro.inner, 'strong') && primeiro.texto.length <= 160) {
+    tema = primeiro.texto;
+    html = removeParagraph(html, primeiro);
+    const segundo = significativos()[0];
+    if (segundo && onlyWrapped(segundo.inner, 'em') && segundo.texto.length <= 240) {
+      subtitulo = segundo.texto;
+      html = removeParagraph(html, segundo);
+    }
+  }
+
+  // Assinatura: nome em negrito seguido de "Venerável Mestre" perto do
+  // fim. Marca nome e linhas seguintes para respiro próprio no CSS.
+  const paragraphs = significativos();
+  const assinaturaIndex = paragraphs.findIndex(
+    (paragraph, index) =>
+      index >= paragraphs.length - 6 &&
+      onlyWrapped(paragraph.inner, 'strong') &&
+      /^vener[aá]vel mestre$/i.test(paragraphs[index + 1]?.texto ?? ''),
+  );
+  if (assinaturaIndex >= 0) {
+    const alvo = paragraphs.slice(assinaturaIndex, assinaturaIndex + 5).reverse();
+    alvo.forEach((paragraph, reverseIndex) => {
+      const classe = reverseIndex === alvo.length - 1 ? 'vl6-assinatura-nome' : 'vl6-assinatura';
+      const marcado = paragraph.html.replace(/<p\b([^>]*)>/i, `<p class="${classe}"$1>`);
+      html = html.slice(0, paragraph.index) + marcado + html.slice(paragraph.index + paragraph.html.length);
+    });
+  }
+
+  return { tema, subtitulo, corpoHtml: html.trim() };
 }
 
 function httpsUrlOrNull(value: string | null | undefined): string | null {
@@ -148,17 +234,39 @@ export function toPublicEditorialItem(item: EditorialSource): PublicEditorialIte
   if (!item.publicado || item.deletedAt || !item.titulo.trim() || !item.slug.trim()) return null;
   const categoria = publicEditorialCategory(item);
   if (!categoria) return null;
-  const texto = stripHtml(item.conteudoPublicoHtml?.trim() || item.conteudoHtml);
-  const excerpt = item.subtitulo?.trim() || (texto.length > 180 ? `${texto.slice(0, 180).trim()}…` : texto);
+  const rawHtml = item.conteudoPublicoHtml?.trim() || item.conteudoHtml;
+  const apresentacao = categoria === 'Palavra do Venerável' ? palavraPresentation(rawHtml) : null;
+  // Subtítulo guardado longo é o começo do texto colado (importação do
+  // Wix): não sobe para o cabeçalho nem vira resumo. O resumo nasce dos
+  // parágrafos reais, com espaços, pulando tema, subtítulo e saudação.
+  const subtituloGuardado = item.subtitulo?.trim();
+  const subtitulo =
+    apresentacao?.subtitulo ??
+    (subtituloGuardado && subtituloGuardado.length <= 200 ? subtituloGuardado : null);
+  const primeiroParagrafo = htmlParagraphs(rawHtml)
+    .map((paragraph) => paragraph.texto)
+    .find(
+      (texto) =>
+        texto &&
+        texto !== apresentacao?.tema &&
+        texto !== apresentacao?.subtitulo &&
+        !/^meus queridos irm[aã]os,?$/i.test(texto) &&
+        !/^fonte original:/i.test(texto),
+    );
+  const excerpt =
+    subtitulo ||
+    (primeiroParagrafo && primeiroParagrafo.length > 180
+      ? `${primeiroParagrafo.slice(0, 180).trim()}…`
+      : (primeiroParagrafo ?? ''));
   const slug = item.slug.trim();
   return {
-    titulo: item.titulo.trim().slice(0, 200),
-    subtitulo: item.subtitulo?.trim() ? item.subtitulo.trim().slice(0, 500) : null,
+    titulo: (apresentacao?.tema ?? item.titulo.trim()).slice(0, 200),
+    subtitulo: subtitulo ? subtitulo.slice(0, 500) : null,
     slug,
     categoria,
-    assunto: publicAssunto(item.titulo, excerpt),
+    assunto: publicAssunto(apresentacao?.tema ?? item.titulo, excerpt),
     imagemCapaUrl: httpsUrlOrNull(item.imagemCapaUrl),
-    videoUrl: publicVideoUrl(item.conteudoPublicoHtml?.trim() || item.conteudoHtml),
+    videoUrl: publicVideoUrl(rawHtml),
     dataPublicacao: item.dataPublicacao ? item.dataPublicacao.toISOString() : null,
     excerpt: excerpt.slice(0, 500),
     href:

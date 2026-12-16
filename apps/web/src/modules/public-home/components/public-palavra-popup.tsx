@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { palavraPresentation } from '../lib/public-home';
 
 /**
  * Palavra da semana na página inicial: abre em janela por cima do site
@@ -29,6 +30,9 @@ export function PublicPalavraPopup({
   dataLabel: string;
 }) {
   const [aberto, setAberto] = useState(false);
+  // Mesma apresentação única da página: tema e subtítulo no cabeçalho,
+  // corpo a partir da saudação, autor uma vez e assinatura ao final.
+  const apresentacao = conteudoHtml ? palavraPresentation(conteudoHtml) : null;
   useEffect(() => {
     if (!aberto) return;
     const onKey = (event: KeyboardEvent) => {
@@ -129,16 +133,30 @@ export function PublicPalavraPopup({
             <div style={{ padding: '28px clamp(22px,5vw,48px) 40px' }}>
               <p className="vl6-eyebrow">Palavra do Venerável · {dataLabel}</p>
               <h2 className="vl6-h2" style={{ marginTop: 12, color: '#13234f' }}>
-                {titulo}
+                {apresentacao?.tema ?? titulo}
               </h2>
+              {apresentacao?.subtitulo && (
+                <p
+                  style={{
+                    marginTop: 10,
+                    fontFamily: "var(--font-publico-serif), 'Cormorant Garamond', serif",
+                    fontStyle: 'italic',
+                    fontSize: 21,
+                    lineHeight: 1.45,
+                    color: '#5d4c22',
+                  }}
+                >
+                  {apresentacao.subtitulo}
+                </p>
+              )}
               <p style={{ marginTop: 8, color: '#6b5a2a', fontWeight: 700 }}>
                 {veneravelNome} · Venerável Mestre{gestaoNome ? ` · ${gestaoNome}` : ''}
               </p>
-              {conteudoHtml ? (
+              {apresentacao ? (
                 <div
                   className="vl6-artigo vl6-palavra-texto"
                   style={{ marginTop: 24 }}
-                  dangerouslySetInnerHTML={{ __html: conteudoHtml }}
+                  dangerouslySetInnerHTML={{ __html: apresentacao.corpoHtml }}
                 />
               ) : (
                 excerpt && (
