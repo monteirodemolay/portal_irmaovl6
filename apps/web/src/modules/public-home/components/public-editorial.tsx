@@ -94,15 +94,9 @@ resumo="Reflexão, orientação e fraternidade, toda semana, com as mensagens an
             </p>
           ) : (
             <>
-              <article className="vl6-azul vl6-c2 overflow-hidden rounded-2xl" style={{ gap: 0 }}>
-                <img
-                  src={destaque.imagemCapaUrl ?? '/inicio/banner-palavra-do-veneravel.webp'}
-                  alt="Palavra do Venerável"
-                  width={1000}
-                  height={580}
-                  className="h-full w-full object-contain"
-                  style={{ minHeight: 300, background: '#0e1a3c' }}
-                />
+              {/* Sem a arte nesta página (Luís, 16/12/2026): ela fica só
+                  na página inicial, do jeito que está, sem repetir aqui. */}
+              <article className="vl6-azul overflow-hidden rounded-2xl">
                 <div className="p-8 sm:p-12">
                   <p className="vl6-eyebrow">
                     Mais recente · {formatPublicDate(destaque.dataPublicacao)}
