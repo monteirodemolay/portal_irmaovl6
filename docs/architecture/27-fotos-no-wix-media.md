@@ -49,8 +49,8 @@ As 28 pastas e os 107 arquivos soltos na raiz foram levantados em 16/12/2026. A 
 Os arquivos do Acervo e as fotos dos ex-Veneráveis tinham sido enviados primeiro ao Wix e depois importados no Portal, então já existem no Wix Media. A conferência foi feita assim:
 
 - Acervo (`mediaAssets`): SHA-256 gravado no Portal comparado com o original no Wix. 246 de 272 arquivos são idênticos.
-- Fotos de ex-Veneráveis (`members.fotoUrl` em `historico-nominata`): 12 casadas pelo nome do arquivo na pasta `Institucional / Ex-Veneráveis`. Moisés Vieira Clemente e Waldenir Ferreira Pinto têm duas fotos no Wix; usou-se a do primeiro veneralato.
+- Fotos de ex-Veneráveis (`members.fotoUrl`): 49 casadas pelo nome do arquivo na pasta `Institucional / Ex-Veneráveis` (12 do histórico da nominata e 37 do cadastro de Irmãos). Quem tem duas fotos no Wix (Moisés Vieira Clemente, Waldenir Ferreira Pinto, Ivan Damasceno, Deoclides Almeida da Silva, Orlando Bernardes da Silveira) recebeu a do primeiro veneralato; Evando e Gilson, a versão mais recente.
 
 O mapa fica em `apps/web/src/lib/media/blob-to-wix-map.json` e a rotina `relinkBlobFilesToWix` roda dentro do cron `reconcile-news-archive`, sem cron novo. Ela é idempotente e só troca o apontamento (`provider: wix_media`, `storageKey: wix:<id>` ou `fotoUrl` do wixstatic); nada é copiado.
 
-Ficam no Blob, para copiar quando ele voltar (~14/01/2027): 26 arquivos do Acervo (17 fotos da Independência 07/09, 5 da Iniciação 29/08, 2 da Elevação e os 2 convites em PDF da Iniciação e da Elevação), 37 fotos de perfil de Irmãos, capas de 3 eventos, 10 imagens de cabeçalho do Portal e algumas artes de comunicação.
+Ficam no Blob, para copiar quando ele voltar (~14/01/2027): 26 arquivos do Acervo (17 fotos da Independência 07/09, 5 da Iniciação 29/08, 2 da Elevação e os 2 convites em PDF da Iniciação e da Elevação), 2 fotos de perfil de Irmãos (Bruno Cesar Silva Pereira e Luís Eduardo Monteiro Lima), capas de 3 eventos, 10 imagens de cabeçalho do Portal e algumas artes de comunicação.
