@@ -437,6 +437,16 @@ export interface PublicBoardSeat {
   cargoLabel: string;
   nome: string;
   fotoUrl: string | null;
+  /** Instagram público do perfil do Irmão, quando cadastrado. */
+  instagram?: string | null;
+}
+
+/** Autor público de uma Palavra, resolvido pelo perfil do Irmão e pela Gestão da época. */
+export interface PublicPalavraAutor {
+  nome: string | null;
+  fotoUrl: string | null;
+  gestaoNome: string | null;
+  instagram: string | null;
 }
 
 /**

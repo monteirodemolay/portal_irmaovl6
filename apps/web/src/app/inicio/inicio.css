@@ -210,3 +210,43 @@
 .vl6-gestao-capa-foto{width:100%;max-width:380px;aspect-ratio:3/4;object-fit:contain;object-position:center top;display:block;margin:0 auto;background:#ece6d6;border-radius:18px}
 .vl6-retrato-inteiro{object-fit:contain;object-position:center top}
 @media(max-width:760px){.vl6-gestao-card{grid-template-columns:minmax(0,1fr)}.vl6-gestao-capa{margin:12px 12px 0}}
+
+/* Palavra do Venerável, memória e fraternidade (aprovado em 17/12/2026):
+   medalhão do Venerável vigente, Palavra atual em destaque e anteriores
+   em linha do tempo. O autor fica dentro do mesmo cartão, sem linha
+   entre a Palavra e a assinatura. */
+.vl6-palavra-pagina{background:#f3ead7;padding-block:28px 72px}
+.vl6-palavra-wrap{max-width:920px}
+.vl6-palavra-hero{background:#0d1b2a;color:#fff;border-radius:30px;padding:34px 22px;text-align:center;box-shadow:0 22px 55px rgba(13,27,42,.2);margin-top:18px}
+.vl6-palavra-medalhao{width:168px;height:168px;margin:auto;border-radius:50%;padding:5px;background:linear-gradient(145deg,#f0d47a,#9a7b2d)}
+.vl6-palavra-medalhao img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 10%;display:block;background:#fffdf8}
+.vl6-palavra-medalhao img.vl6-palavra-medalhao-brasao{object-fit:contain;padding:14px}
+.vl6-palavra-kicker{margin:22px 0 0;color:#e7c766;letter-spacing:.2em;text-transform:uppercase;font-size:11px;font-weight:800}
+.vl6-palavra-hero h1{font-family:var(--font-publico-serif),'Cormorant Garamond',serif;font-size:clamp(42px,11vw,72px);line-height:1;margin:12px 0;color:#fff;text-wrap:balance}
+.vl6-palavra-hero-texto{max-width:650px;margin:auto;line-height:1.7;color:#e8edf5;font-size:17px}
+.vl6-palavra-vigente-nome{margin:22px 0 0;font-family:var(--font-publico-serif),'Cormorant Garamond',serif;font-size:26px;line-height:1.15;color:#fff}
+.vl6-palavra-vigente-cargo{color:#e7c766;margin:4px 0 0;font-size:14px;font-weight:700}
+.vl6-palavra-atual{margin-top:24px;background:#fffdf8;border-radius:26px;padding:30px 24px;border:1px solid #ddc98f}
+.vl6-palavra-label{color:#8a6d1f;text-transform:uppercase;letter-spacing:.18em;font-size:11px;font-weight:800;margin:0}
+.vl6-palavra-atual h2{font-family:var(--font-publico-serif),'Cormorant Garamond',serif;font-size:clamp(35px,9vw,56px);line-height:1.04;margin:12px 0;color:#10233f;text-wrap:balance}
+.vl6-palavra-resumo{font-family:var(--font-publico-serif),'Cormorant Garamond',serif;font-size:21px;line-height:1.6;color:#435064;margin:0}
+.vl6-palavra-autor{display:flex;gap:12px;align-items:center;margin-top:18px;padding:12px 14px;background:rgba(201,162,39,.10);border-radius:16px;text-align:left}
+.vl6-palavra-autor img,.vl6-palavra-autor-sem-foto{flex:none;width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:50% 12%;border:2px solid #c9a227;background:#fffdf8}
+.vl6-palavra-autor img.vl6-palavra-autor-brasao{object-fit:contain;padding:6px}
+.vl6-palavra-autor-sem-foto{display:flex;align-items:center;justify-content:center;color:#8a6d1f;font-size:12px;font-weight:800;letter-spacing:.08em}
+.vl6-palavra-autor small{display:block;text-transform:uppercase;letter-spacing:.14em;font-size:10px;font-weight:800;color:#8a6d1f}
+.vl6-palavra-autor strong{display:block;margin:2px 0;color:#10233f;line-height:1.25}
+.vl6-palavra-autor span{display:block;font-size:13px;color:#5b6575;line-height:1.35}
+.vl6-palavra-autor a{font-weight:700;color:#8a6d1f}
+.vl6-palavra-acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.vl6-palavra-anteriores-texto{line-height:1.65;color:#5b6575;margin:8px 0 0;max-width:620px}
+.vl6-palavra-linha-tempo{margin-top:28px;border-left:2px solid #c9a227;padding-left:22px}
+.vl6-palavra-card{position:relative;background:#fffdf8;border:1px solid #e2d3aa;border-radius:20px;padding:24px;margin-bottom:18px}
+.vl6-palavra-card:before{content:"";position:absolute;left:-31px;top:30px;width:16px;height:16px;border-radius:50%;background:#c9a227;border:4px solid #f3ead7}
+.vl6-palavra-card time{color:#8a6d1f;font-size:12px;text-transform:uppercase;letter-spacing:.13em;font-weight:800}
+.vl6-palavra-card h3{font-family:var(--font-publico-serif),'Cormorant Garamond',serif;font-size:28px;line-height:1.15;margin:8px 0;color:#10233f;text-wrap:balance}
+.vl6-palavra-card>p{line-height:1.65;color:#435064;margin:0}
+.vl6-palavra-card-acoes{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px}
+.vl6-palavra-card-acoes a{font-weight:800;color:#0d1b2a}
+@media(min-width:760px){.vl6-palavra-hero{padding:52px}.vl6-palavra-atual{padding:44px}.vl6-palavra-linha-tempo{margin-left:28px;padding-left:38px}.vl6-palavra-card:before{left:-48px}}
+@media(max-width:760px){.vl6-palavra-pagina{padding-block:20px 52px}.vl6-palavra-medalhao{width:148px;height:148px}.vl6-palavra-acoes>*{flex:1 1 100%;text-align:center}.vl6-palavra-card{padding:20px}}

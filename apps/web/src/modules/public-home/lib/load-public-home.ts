@@ -35,6 +35,8 @@ export interface PublicGestao {
   veneravelNome: string | null;
   /** Capa da Gestão: foto oficial do Venerável que a representa. */
   veneravelFotoUrl: string | null;
+  /** Instagram do perfil do Venerável, quando cadastrado. */
+  veneravelInstagram: string | null;
   /** Nota da galeria aprovada (ex.: substituição no meio do mandato). */
   nota: string | null;
   diretoria: PublicBoardSeat[];
@@ -102,7 +104,15 @@ async function safe<T>(promise: Promise<T>, fallback: T): Promise<T> {
   }
 }
 
-type MemberCache = Map<string, Promise<{ nomeCompleto: string; fotoUrl: string | null; deletedAt: Date | null } | null>>;
+type MemberCache = Map<
+  string,
+  Promise<{
+    nomeCompleto: string;
+    fotoUrl: string | null;
+    redesSociais?: { instagram?: string | null } | null;
+    deletedAt: Date | null;
+  } | null>
+>;
 
 /** Um membro aparece em várias Gestões: uma leitura só por membro na
  * varredura inteira, para não multiplicar leituras do banco (cota). */
@@ -117,6 +127,14 @@ function findMemberCached(
     cache.set(memberId, pending);
   }
   return pending;
+}
+
+function publicInstagramHandle(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const texto = value.trim();
+  const daUrl = texto.match(/instagram\.com\/([A-Za-z0-9._]+)/i)?.[1];
+  const handle = (daUrl ?? texto.replace(/^@/, '')).replace(/\/$/, '');
+  return /^[A-Za-z0-9._]{1,30}$/.test(handle) ? handle : null;
 }
 
 async function loadGestao(
@@ -148,6 +166,10 @@ async function loadGestao(
             vigente || assignment.cargo === 'veneravel_mestre'
               ? publicWixPhotoUrl(member.fotoUrl)
               : null,
+          instagram:
+            assignment.cargo === 'veneravel_mestre'
+              ? publicInstagramHandle(member.redesSociais?.instagram)
+              : null,
           ordem: assignment.ordem,
         };
       }),
@@ -166,10 +188,10 @@ async function loadGestao(
     );
   // Diácono/Experto admitem múltiplos: 1º, 2º... na ordem do cadastro.
   const posicaoPorCargo = new Map<string, number>();
-  const diretoria = ordenados.map(({ cargo, nome, fotoUrl }) => {
+  const diretoria = ordenados.map(({ cargo, nome, fotoUrl, instagram }) => {
     const posicao = (posicaoPorCargo.get(cargo) ?? 0) + 1;
     posicaoPorCargo.set(cargo, posicao);
-    return { cargo, cargoLabel: getBoardPositionOrdinalLabel(cargo, posicao), nome, fotoUrl };
+    return { cargo, cargoLabel: getBoardPositionOrdinalLabel(cargo, posicao), nome, fotoUrl, instagram };
   });
   // Só comissão cadastrada e com membro resolvido aparece; nome e
   // descrição do cadastro e nome dos membros, nada além disso.
@@ -210,6 +232,8 @@ async function loadGestao(
     veneravelNome: diretoria.find((seat) => seat.cargo === 'veneravel_mestre')?.nome ?? null,
     veneravelFotoUrl:
       diretoria.find((seat) => seat.cargo === 'veneravel_mestre')?.fotoUrl ?? null,
+    veneravelInstagram:
+      diretoria.find((seat) => seat.cargo === 'veneravel_mestre')?.instagram ?? null,
     nota: null,
     diretoria,
     comissoes,
@@ -295,6 +319,7 @@ function historicalPublicGestoes(): PublicGestao[] {
         vigente: false,
         veneravelNome: veneravel.nomeCompleto,
         veneravelFotoUrl: diretoria.find((seat) => seat.cargo === 'veneravel_mestre')?.fotoUrl ?? null,
+        veneravelInstagram: null,
         // Só quem assumiu depois do início recebe a nota; quem abriu
         // o mandato não é substituição (correção de Luís, 16/12/2026).
         nota:
@@ -382,6 +407,7 @@ function mergePublicGestoes(doBanco: PublicGestao[]): PublicGestao[] {
     alvo.vigente = gestao.vigente;
     alvo.veneravelNome = gestao.veneravelNome ?? alvo.veneravelNome;
     alvo.veneravelFotoUrl = gestao.veneravelFotoUrl ?? alvo.veneravelFotoUrl;
+    alvo.veneravelInstagram = gestao.veneravelInstagram ?? alvo.veneravelInstagram;
     // A nota precisa é a da nominata (só quem assumiu no meio).
     alvo.diretoria = seats.map((seat) =>
       seat.cargo === 'veneravel_mestre' && !seat.fotoUrl
@@ -434,6 +460,7 @@ function vigenteFallbackGestao(): PublicGestao {
     vigente: true,
     veneravelNome: 'Dino Moraes de Sousa',
     veneravelFotoUrl: null,
+    veneravelInstagram: null,
     nota: null,
     diretoria: [
       { cargo: 'veneravel_mestre', cargoLabel: getBoardPositionLabel('veneravel_mestre'), nome: 'Dino Moraes de Sousa', fotoUrl: null },
@@ -475,6 +502,7 @@ async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
         vigente: term.id === active?.id,
         veneravelNome: null,
         veneravelFotoUrl: null,
+        veneravelInstagram: null,
         nota: null,
         diretoria: [],
         comissoes: [],
@@ -484,7 +512,7 @@ async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
   return mergePublicGestoes(gestoes);
 }
 
-const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v7'], {
+const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v8'], {
   revalidate: GESTOES_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });
@@ -587,7 +615,7 @@ async function readPublicHomeBlocks(tenantId: string): Promise<PublicHomeBlocks>
   return blocks;
 }
 
-const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v6'], {
+const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v7'], {
   revalidate: HOME_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });

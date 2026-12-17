@@ -1,9 +1,14 @@
 import Link from 'next/link';
 import { GESTAO_LEMA } from '../lib/institutional-content';
-import { palavraPresentation, type PublicEditorialItem } from '../lib/public-home';
+import {
+  palavraPresentation,
+  type PublicEditorialItem,
+  type PublicPalavraAutor,
+} from '../lib/public-home';
+import type { PublicGestao } from '../lib/load-public-home';
 import { PublicNewsBrowser, PublicNewsCard } from './public-news-pager';
 import { PublicShare } from './public-share';
-import { PublicPalavraArchive } from './public-palavra-archive';
+import { PublicPalavraArchive, PublicPalavraAutorProfile } from './public-palavra-archive';
 import { formatPublicDate, PublicPageHeader } from './public-shell';
 
 function seloData(iso: string | null): { dia: string; mes: string } {
@@ -63,29 +68,102 @@ export function PublicEditorialList({
   );
 }
 
-/** Palavra do Venerável no modelo: destaque azul e arquivo com selo de data. */
+function autorDaPalavra(
+  item: PublicEditorialItem,
+  gestoes: PublicGestao[],
+): PublicPalavraAutor | null {
+  const publicadaEm = item.dataPublicacao ? new Date(item.dataPublicacao).getTime() : null;
+  const gestao =
+    publicadaEm === null
+      ? null
+      : (gestoes.find(
+          (candidata) =>
+            new Date(candidata.periodoInicio).getTime() <= publicadaEm &&
+            publicadaEm <= new Date(candidata.periodoFim).getTime(),
+        ) ?? null);
+  const resolvida = gestao;
+  if (!resolvida?.veneravelNome) return null;
+  return {
+    nome: resolvida.veneravelNome,
+    fotoUrl: resolvida.veneravelFotoUrl,
+    gestaoNome: resolvida.nome,
+    instagram: resolvida.veneravelInstagram ?? null,
+  };
+}
+
+function dataLongaPalavra(iso: string | null): string {
+  if (!iso) return '';
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'America/Sao_Paulo',
+  }).format(new Date(iso));
+}
+
+/** Palavra do Venerável: memória e fraternidade, aprovada por Luís em 17/12/2026. */
 export function PublicPalavraList({
   items,
   veneravelNome,
+  gestaoVigente = null,
+  gestoes = [],
+  brasaoUrl = null,
   legacyUrl,
 }: {
   items: PublicEditorialItem[];
   veneravelNome: string | null;
+  gestaoVigente?: PublicGestao | null;
+  gestoes?: PublicGestao[];
+  brasaoUrl?: string | null;
   legacyUrl: string;
 }) {
   const [destaque, ...anteriores] = items;
+  const autores = Object.fromEntries(
+    items.map((item) => [item.slug, autorDaPalavra(item, gestoes)]),
+  );
+  const autorAtual = destaque ? autores[destaque.slug] : null;
+  const fotoVigente = gestaoVigente?.veneravelFotoUrl ?? brasaoUrl;
+  const nomeVigente = gestaoVigente?.veneravelNome ?? veneravelNome;
   return (
     <>
-      <PublicPageHeader
-        crumb="Palavra do Venerável"
-        eyebrow="Toda semana"
-        titulo="Palavra do Venerável"
-resumo="Reflexão, orientação e fraternidade, toda semana, com as mensagens anteriores guardadas em arquivo próprio, sem misturar com Notícias."
-      />
-      <section className="vl6-sec" style={{ paddingTop: 56 }}>
-        <div className="vl6-wrap">
+      <section className="vl6-palavra-pagina">
+        <div className="vl6-wrap vl6-palavra-wrap">
+          <p className="vl6-crumb">
+            <Link href="/inicio">Início</Link> › Palavra do Venerável
+          </p>
+
+          <header className="vl6-palavra-hero">
+            {fotoVigente && (
+              <div className="vl6-palavra-medalhao">
+                <img
+                  src={fotoVigente}
+                  alt={
+                    gestaoVigente?.veneravelFotoUrl && nomeVigente
+                      ? `Foto de ${nomeVigente}, Venerável Mestre`
+                      : 'Brasão da Verdadeira Luz nº 06'
+                  }
+                  className={gestaoVigente?.veneravelFotoUrl ? undefined : 'vl6-palavra-medalhao-brasao'}
+                />
+              </div>
+            )}
+            <p className="vl6-palavra-kicker">Memória e fraternidade</p>
+            <h1>Palavra do Venerável</h1>
+            <p className="vl6-palavra-hero-texto">
+              Uma palavra para cada semana e um arquivo para guardar o pensamento de quem conduz a
+              Verdadeira Luz nº 06.
+            </p>
+            {nomeVigente && (
+              <>
+                <p className="vl6-palavra-vigente-nome">{nomeVigente}</p>
+                <p className="vl6-palavra-vigente-cargo">
+                  Venerável Mestre{gestaoVigente?.nome ? ` · Gestão ${gestaoVigente.nome}` : ''}
+                </p>
+              </>
+            )}
+          </header>
+
           {!destaque ? (
-            <p className="vl6-lead">
+            <p className="vl6-lead" style={{ marginTop: 32 }}>
               Nada para mostrar neste momento. O arquivo continua no{' '}
               <a href={legacyUrl} target="_blank" rel="noreferrer" className="font-bold underline">
                 site atual
@@ -94,39 +172,40 @@ resumo="Reflexão, orientação e fraternidade, toda semana, com as mensagens an
             </p>
           ) : (
             <>
-              {/* Sem a arte nesta página (Luís, 16/12/2026): ela fica só
-                  na página inicial, do jeito que está, sem repetir aqui. */}
-              <article className="vl6-azul overflow-hidden rounded-2xl">
-                <div className="p-8 sm:p-12">
-                  <p className="vl6-eyebrow">
-                    Mais recente · {formatPublicDate(destaque.dataPublicacao)}
-                  </p>
-                  <h2 className="vl6-h2">{destaque.titulo}</h2>
-                  {destaque.excerpt && (
-                    <p className="mt-5 line-clamp-4 text-[17px] leading-relaxed text-[#e8e2d2]">
-                      {destaque.excerpt}
-                    </p>
+              <article className="vl6-palavra-atual">
+                <p className="vl6-palavra-label">
+                  Palavra atual · {dataLongaPalavra(destaque.dataPublicacao)}
+                </p>
+                <h2>{destaque.titulo}</h2>
+                {(destaque.subtitulo || destaque.excerpt) && (
+                  <p className="vl6-palavra-resumo">{destaque.subtitulo ?? destaque.excerpt}</p>
+                )}
+                <PublicPalavraAutorProfile autor={autorAtual ?? null} brasaoUrl={brasaoUrl} />
+                <div className="vl6-palavra-acoes">
+                  <Link href={destaque.href} className="vl6-btn">
+                    Ler a Palavra completa
+                  </Link>
+                  {destaque.videoUrl && (
+                    <a
+                      href={destaque.videoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="vl6-btn vl6-btn-ghost"
+                    >
+                      Ver o vídeo
+                    </a>
                   )}
-                  <div className="vl6-stackM mt-8 flex flex-wrap gap-3">
-                    <Link href={destaque.href} className="vl6-btn vl6-btn-gold">
-                      Ler a mensagem
-                    </Link>
-                    {destaque.videoUrl && (
-                      <a
-                        href={destaque.videoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="vl6-btn"
-                        style={{ background: 'transparent', borderColor: '#e3c57a', color: '#e3c57a' }}
-                      >
-                        Ver o vídeo
-                      </a>
-                    )}
-                  </div>
                 </div>
               </article>
 
-              <PublicPalavraArchive items={anteriores} veneravelNome={veneravelNome} />
+              <PublicPalavraArchive
+                items={anteriores}
+                veneravelNome={veneravelNome}
+                titulo="Semana a semana"
+                autores={autores}
+                brasaoUrl={brasaoUrl}
+                linhaDoTempo
+              />
 
               <div
                 className="mt-16 flex flex-wrap items-center justify-between gap-5 rounded-2xl p-8"
