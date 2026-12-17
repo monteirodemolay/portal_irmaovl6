@@ -168,7 +168,6 @@ export const ADMIN_TOOLS: AdminTool[] = [
     permissions: ['announcement:update'],
     area: 'publicar',
     tier: 'rotina',
-    tab: true,
   },
   {
     href: '/admin/conteudo/noticias',
@@ -761,7 +760,7 @@ export const ADMIN_REDIRECT_ROUTES: string[] = [
 ];
 
 /** Páginas de navegação da própria Central (menu lateral). */
-export const ADMIN_HUB_ROUTES: string[] = ['/admin', '/admin/publicar', '/admin/avancado'];
+export const ADMIN_HUB_ROUTES: string[] = ['/admin', '/admin/novo', '/admin/publicar', '/admin/avancado'];
 
 export const ADMIN_ADVANCED_SECTIONS: AdminAdvancedSection[] = [
   'Migrações e reconciliações',

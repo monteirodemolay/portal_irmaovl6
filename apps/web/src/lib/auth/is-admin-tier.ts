@@ -40,7 +40,7 @@ export function isAdminTier(role: Role | null): boolean {
 const RESTRICTED_ADMIN_SUBTREES: Partial<Record<string, string[]>> = {
   // `/admin/enviar` e `/admin/avancado` são só portas de navegação: listam
   // destinos já filtrados por permissão e por este mesmo gate de caminho.
-  bibliotecario: ['/admin/acervo', '/admin/configuracoes', '/admin/enviar', '/admin/avancado'],
+  bibliotecario: ['/admin/novo', '/admin/acervo', '/admin/configuracoes', '/admin/enviar', '/admin/avancado'],
 };
 
 export function isAdminPathAllowed(role: Role | null, pathname: string): boolean {
