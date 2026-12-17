@@ -2,7 +2,11 @@ import { Cormorant_Garamond, Manrope } from 'next/font/google';
 import { headers } from 'next/headers';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { createServerContainer } from '@vl6/infra';
 import { PATHNAME_HEADER } from '@/middleware';
+import { requireSession } from '@/lib/auth/require-session';
+import { isAdminTier } from '@/lib/auth/is-admin-tier';
+import { FotoIrmao } from './teste-irmao/foto-irmao';
 import '../../inicio/inicio.css';
 
 // Gestão VL6 em rota paralela no padrão do Site Novo (www.vl6.com.br):
@@ -50,6 +54,17 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
   // Irmão comum: menu suprimido. Topo fino padrão Site Novo, conteúdo
   // ocupando a tela. Navegação secundária só ao tocar busca ou foto.
   if (pathname === '/admin/novo/teste-irmao') {
+    const session = await requireSession();
+    const container = createServerContainer();
+    const member =
+      (await container.repositories.member
+        .findByUserId(session.authContext.tenantId, session.user.id)
+        .catch(() => null)) ??
+      (await container.repositories.member
+        .findByUserId(session.authContext.tenantId, session.authContext.uid)
+        .catch(() => null));
+    const nomeIrmao = member?.nomeCompleto ?? 'Irmão';
+    const ehAdmin = isAdminTier(session.role);
     return (
       <div className={`vl6pub gestao-novo ${manrope.variable} ${cormorant.variable}`}>
         <style>{`.gestao-novo .font-display{font-family:var(--font-publico-serif),'Cormorant Garamond',serif}.gestao-novo{font-family:var(--font-publico-sans),Manrope,system-ui,sans-serif}.gestao-novo .vl6-wrap{padding-inline:max(16px,5%)}.irmao-topo details>summary{list-style:none;cursor:pointer}.irmao-topo details>summary::-webkit-details-marker{display:none}`}</style>
@@ -76,17 +91,22 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
               </nav>
             </details>
             <details className="relative">
-              <summary aria-label="Foto e conta do Ir. Rafael Teste" className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#c9a227] bg-[#0b1f3a] font-display text-base font-bold text-[#f3d98b]">
-                RT
+              <summary aria-label={`Foto e conta de ${nomeIrmao}`} className="flex items-center justify-center rounded-full">
+                <FotoIrmao fotoUrl={member?.fotoUrl ?? null} nome={nomeIrmao} tamanho="pequena" />
               </summary>
               <nav aria-label="Conta do Irmão" className="absolute right-0 top-[calc(100%+8px)] w-72 max-w-[86vw] rounded-3xl border border-[#e7dfca] bg-white p-3 shadow-[0_24px_60px_rgba(11,31,58,0.22)]">
-                <p className="m-0 px-2 text-base font-extrabold text-[#0b1f3a]">Ir. Rafael Teste</p>
-                <p className="m-0 px-2 pb-2 text-sm text-[#43536b]">Usuário teste · dados fictícios</p>
+                <p className="m-0 px-2 text-base font-extrabold text-[#0b1f3a]">Ir. {nomeIrmao}</p>
+                <p className="m-0 px-2 pb-2 text-sm text-[#43536b]">Portal do Irmão · dados reais</p>
                 {IRMAO_NAV.map((item) => (
                   <Link key={item.href} href={item.href} className="flex min-h-11 items-center rounded-2xl px-3 font-bold text-[#43536b] hover:bg-[#f7f1df] hover:text-[#0b1f3a]">
                     {item.titulo}
                   </Link>
                 ))}
+                {ehAdmin ? (
+                  <Link href="/admin/novo" className="flex min-h-11 items-center rounded-2xl bg-[#0b1f3a] px-3 font-bold text-[#f3d98b]">
+                    Administração VL6 · editar
+                  </Link>
+                ) : null}
                 <a href="https://www.vl6.com.br/" target="_blank" rel="noreferrer" className="flex min-h-11 items-center rounded-2xl px-3 font-bold text-[#43536b] hover:bg-[#f7f1df] hover:text-[#0b1f3a]">
                   Visitar Site VL6
                 </a>

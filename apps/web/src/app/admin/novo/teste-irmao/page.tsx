@@ -1,13 +1,22 @@
 import Link from 'next/link';
+import { canReadKnowledge, hasPermission } from '@vl6/domain';
+import { createServerContainer, FirestoreKnowledgeRepository } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
+import { isAdminTier } from '@/lib/auth/is-admin-tier';
+import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
+import { getUpcomingEventsForPortal } from '@/lib/agenda/get-upcoming-events';
+import { splitPalavraENoticias } from '@/modules/content/lib/palavra-do-veneravel';
+import { FotoIrmao } from './foto-irmao';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Visão teste do Irmão · Verdadeira Luz nº 06' };
+export const metadata = { title: 'Portal do Irmão · Verdadeira Luz nº 06' };
 
-// Rota teste temporária, autorizada por Luís em 17/12/2026.
-// Usuário fictício completo, somente para conferir o que o Irmão vê.
-// Nenhum dado é gravado no banco, ninguém é notificado e nada é
-// publicado. Apagar esta rota quando Luís mandar.
+// Clone em rota paralela com dados reais do Banco de Dados atual.
+// Visão do Irmão igual para Luís e para os demais, menu suprimido, sem
+// Administração misturada. Editar fica na Administração paralela
+// (/admin/novo), com permissão existente. Nada é gravado aqui, ninguém
+// é notificado e nada é publicado. Dado que faltar aparece vazio e
+// honesto, com caminho de edição.
 
 const card =
   'rounded-3xl border border-[#e7dfca] bg-white/90 p-5 shadow-[0_18px_45px_rgba(11,31,58,0.08)]';
@@ -15,57 +24,139 @@ const selo =
   'inline-flex items-center rounded-full bg-[#0b1f3a] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#f3d98b]';
 const titulo = 'font-display text-2xl font-bold leading-tight text-[#0b1f3a]';
 const texto = 'mt-2 text-[15px] leading-relaxed text-[#43536b]';
+const vazio = 'mt-2 rounded-2xl bg-[#f7f1df] p-4 text-[15px] leading-relaxed text-[#43536b]';
 
-const AGENDA = [
-  ['Segunda, 25 de janeiro de 2027', 'Sessão de retorno dos trabalhos', 'Presença confirmada'],
-  ['Segunda, 1º de fevereiro de 2027', 'Sessão ordinária', 'Confirmar presença'],
-] as const;
+function dataBr(data: Date | null | undefined): string | null {
+  if (!data) return null;
+  const d = data instanceof Date ? data : new Date(data);
+  if (Number.isNaN(d.getTime())) return null;
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'America/Sao_Paulo',
+  }).format(d);
+}
 
-const HONRARIAS = [
-  'Certificado de frequência exemplar, Gestão 2025/2026',
-  'Reconhecimento por apoio à Biblioteca da Loja',
-  'Participação na Confraternização da família Verdadeira Luz',
-] as const;
+function dataHoraBr(data: Date | null | undefined): string | null {
+  if (!data) return null;
+  const d = data instanceof Date ? data : new Date(data);
+  if (Number.isNaN(d.getTime())) return null;
+  return new Intl.DateTimeFormat('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'America/Sao_Paulo',
+  }).format(d);
+}
 
-const CAMINHO = [
-  ['Iniciação', 'Evento vinculado, presença e fotografias guardadas'],
-  ['Elevação a Companheiro', 'Gestão da época, cargos e Irmãos presentes vinculados'],
-  ['Biblioteca', 'Dois livros em leitura, devolução acompanhada'],
-  ['Conhecimento', 'Materiais do grau de Companheiro, conforme permissão'],
-] as const;
+async function safe<T>(load: () => Promise<T>): Promise<T | null> {
+  try {
+    return await load();
+  } catch {
+    return null;
+  }
+}
 
-export default async function VisaoTesteIrmaoPage() {
-  await requireSession();
+export default async function PortalIrmaoRealPage() {
+  const session = await requireSession();
+  const ctx = session.authContext;
+  const tenantId = ctx.tenantId;
+  const container = createServerContainer();
+  const pode = (permissao: Parameters<typeof hasPermission>[1]) =>
+    hasPermission(ctx, permissao);
+  const ehAdmin = isAdminTier(session.role);
+
+  const member =
+    (await safe(() => container.repositories.member.findByUserId(tenantId, session.user.id))) ??
+    (await safe(() => container.repositories.member.findByUserId(tenantId, ctx.uid)));
+
+  const [profileResult, board, events, announcements, newsPage, notifications] =
+    await Promise.all([
+      member && pode('memberDirectory:read')
+        ? safe(() => container.useCases.getPublicMemberProfile.execute(ctx, member.id))
+        : Promise.resolve(null),
+      pode('boardTerm:read')
+        ? safe(() => container.useCases.getActiveBoard.execute(ctx))
+        : Promise.resolve(null),
+      safe(() => getUpcomingEventsForPortal()),
+      pode('announcement:read')
+        ? safe(() => container.useCases.listActiveAnnouncements.execute(tenantId))
+        : Promise.resolve(null),
+      safe(() => container.useCases.listPublishedNews.execute(tenantId, { limit: 30 })),
+      safe(() => container.repositories.notification.countUnreadByRecipient(tenantId, ctx.uid)),
+    ]);
+
+  const profile = profileResult?.ok ? profileResult.value : null;
+  const nome = profile?.nomeCompleto ?? member?.nomeCompleto ?? 'Irmão';
+  const fotoUrl = profile?.fotoUrl ?? member?.fotoUrl ?? null;
+  const grau = member ? MEMBER_DEGREE_LABELS[member.grau] : null;
+  const veneravel = board?.seats.find((seat) => seat.assignment.cargo === 'veneravel_mestre');
+  const { palavra, noticias } = splitPalavraENoticias(newsPage?.items ?? []);
+  const palavraAtual = palavra[0] ?? null;
+
+  const [honors, titles, loans, libraryCount, courses, falecidos] = await Promise.all([
+    member ? safe(() => container.useCases.listHonors.execute(ctx, member.id)) : null,
+    member ? safe(() => container.useCases.listMemberTitles.execute(ctx, member.id)) : null,
+    pode('libraryItem:read')
+      ? safe(() => container.repositories.libraryCirculation.listLoansByUser(tenantId, ctx.uid))
+      : null,
+    pode('libraryItem:read')
+      ? safe(() => container.repositories.libraryItem.countByTenant(tenantId))
+      : null,
+    member
+      ? safe(async () => {
+          const repo = new FirestoreKnowledgeRepository(container.db);
+          const all = await repo.listCourses(tenantId);
+          return all.filter((course) => canReadKnowledge(member, course, tenantId, ctx.uid));
+        })
+      : null,
+    pode('member:read')
+      ? safe(() =>
+          container.repositories.member.search({ tenantId, situacao: 'falecido' }, { limit: 24 }),
+        )
+      : null,
+  ]);
+
+  const emprestimosAtivos = (loans ?? []).filter(
+    (loan) => !['devolvido', 'recusado', 'cancelado'].includes(loan.statusEmprestimo),
+  );
+  const familiaItens = profile?.familia
+    ? Object.values(profile.familia).flatMap((grupo) => grupo ?? [])
+    : [];
+  const negocios = profile?.negocios ?? [];
+  const trajetoria = profile?.trajetoria ?? null;
+  const avisos = announcements ?? [];
+  const naoLidas = notifications ?? 0;
 
   return (
     <div className="grid gap-6">
       <section className="overflow-hidden rounded-[2rem] bg-[#0b1f3a] p-6 text-white shadow-[0_24px_60px_rgba(11,31,58,0.28)] sm:p-10">
-        <span className={selo}>Usuário teste · dados fictícios</span>
+        <span className={selo}>Portal do Irmão · dados reais</span>
         <div className="mt-6 flex flex-wrap items-center gap-5">
-          <div
-            aria-hidden="true"
-            className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-4 border-[#c9a227] bg-[#f7f1df] font-display text-4xl font-bold text-[#0b1f3a]"
-          >
-            RT
-          </div>
+          <FotoIrmao fotoUrl={fotoUrl} nome={nome} />
           <div className="min-w-[220px] flex-1">
             <p className="m-0 text-sm font-bold uppercase tracking-[0.18em] text-[#f3d98b]">
-              Portal do Irmão
+              {grau ?? 'Irmão da Verdadeira Luz'}
+              {board ? ` · Gestão ${board.term.nome}` : ''}
             </p>
             <h1 className="font-display m-0 mt-1 text-4xl font-bold leading-tight sm:text-5xl">
-              Ir. Rafael Teste
+              Ir. {nome}
             </h1>
             <p className="m-0 mt-2 text-base text-[#dbe4f2]">
-              Companheiro Maçom · Gestão 2026/2027 · Fortalecendo Laços,
-              Construindo o Futuro
+              {veneravel
+                ? `Venerável Mestre: ${veneravel.member.nomeCompleto} · Fortalecendo Laços, Construindo o Futuro`
+                : 'Fortalecendo Laços, Construindo o Futuro'}
             </p>
           </div>
         </div>
-        <p className="mt-6 max-w-3xl text-base leading-relaxed text-[#dbe4f2]">
-          Assim o Irmão vê o Portal: perfil vivo, agenda, avisos importantes,
-          Palavra do Venerável, Biblioteca, Conhecimento do seu grau, empresa,
-          família, legado e memória, tudo vinculado e fácil no celular.
-        </p>
+        {profile?.apresentacao?.texto ? (
+          <p className="mt-6 max-w-3xl text-base leading-relaxed text-[#dbe4f2]">
+            {profile.apresentacao.texto}
+          </p>
+        ) : null}
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href="/palavra-do-veneravel/publicar"
@@ -77,65 +168,160 @@ export default async function VisaoTesteIrmaoPage() {
             href="#agenda"
             className="inline-flex min-h-12 items-center rounded-full border border-white/40 px-5 font-extrabold text-white"
           >
-            Ver agenda e avisos
+            Agenda e avisos
           </Link>
+          {ehAdmin ? (
+            <Link
+              href="/admin/novo"
+              className="inline-flex min-h-12 items-center rounded-full border border-[#c9a227] px-5 font-extrabold text-[#f3d98b]"
+            >
+              Administração VL6 · editar
+            </Link>
+          ) : null}
         </div>
+        {!member ? (
+          <p className="mt-6 rounded-2xl bg-white/10 p-4 text-[15px] leading-relaxed text-[#dbe4f2]">
+            Seu login ainda não está vinculado a um cadastro de Irmão. A
+            Administração pode vincular no cadastro, sem apagar nada.
+          </p>
+        ) : null}
       </section>
 
       <section id="agenda" className="grid scroll-mt-20 gap-4 md:grid-cols-2">
         <article className={card}>
           <span className={selo}>Agenda</span>
-          <h2 className={`${titulo} mt-3`}>Próximas sessões</h2>
-          {AGENDA.map(([data, nome, estado]) => (
-            <div key={data} className="mt-4 rounded-2xl bg-[#f7f1df] p-4">
-              <strong className="text-[#0b1f3a]">{nome}</strong>
-              <p className={texto}>{data}</p>
-              <p className="mt-1 font-bold text-[#8a6d12]">{estado}</p>
-            </div>
-          ))}
+          <h2 className={`${titulo} mt-3`}>Próximas sessões e eventos</h2>
+          {(events ?? []).length === 0 ? (
+            <p className={vazio}>
+              Nenhuma sessão ou evento futuro cadastrado. Registrar na
+              Administração VL6, pelo Evento.
+            </p>
+          ) : (
+            (events ?? []).slice(0, 4).map((event) => (
+              <div key={event.id} className="mt-4 rounded-2xl bg-[#f7f1df] p-4">
+                <strong className="text-[#0b1f3a]">{event.titulo}</strong>
+                <p className={texto}>
+                  {dataHoraBr(event.dataInicio)}
+                  {event.local ? ` · ${event.local}` : ''}
+                </p>
+              </div>
+            ))
+          )}
         </article>
 
         <article className={card}>
           <span className={selo}>Avisos importantes</span>
           <h2 className={`${titulo} mt-3`}>Só o que importa</h2>
+          {avisos.length === 0 ? (
+            <p className={vazio}>Nenhum aviso importante ativo no momento.</p>
+          ) : (
+            avisos.slice(0, 4).map((aviso) => (
+              <div key={aviso.id} className="mt-4 rounded-2xl bg-[#f7f1df] p-4">
+                <strong className="text-[#0b1f3a]">{aviso.titulo}</strong>
+                <p className={texto}>{aviso.descricao}</p>
+              </div>
+            ))
+          )}
           <p className={texto}>
-            Retorno dos trabalhos em janeiro, livro da Biblioteca com devolução
-            próxima e Palavra nova do Venerável. Informativo comum fica
-            silencioso, sem notificação repetida.
+            {naoLidas > 0
+              ? `Você tem ${naoLidas} notificação(ões) não lida(s).`
+              : 'Nenhuma notificação pendente.'}
           </p>
-          <p className={texto}>
-            Cada Irmão configura o que quer receber. Pendência chama,
-            informativo espera na caixa.
-          </p>
+        </article>
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-2">
+        <article className={card}>
+          <span className={selo}>Palavra do Venerável</span>
+          <h2 className={`${titulo} mt-3`}>
+            {palavraAtual ? palavraAtual.titulo : 'Nenhuma Palavra publicada'}
+          </h2>
+          {palavraAtual ? (
+            <p className={texto}>
+              {palavraAtual.subtitulo ?? dataBr(palavraAtual.dataPublicacao) ?? ''}
+            </p>
+          ) : (
+            <p className={vazio}>
+              Quando o Venerável publicar pelo link próprio, aparece aqui e no
+              Site.
+            </p>
+          )}
+          <Link
+            href="/palavra-do-veneravel/publicar"
+            className="mt-4 inline-flex min-h-12 items-center rounded-full bg-[#0b1f3a] px-5 font-extrabold text-[#f3d98b]"
+          >
+            Abrir a Palavra
+          </Link>
+        </article>
+
+        <article className={card}>
+          <span className={selo}>Notícias da Loja</span>
+          <h2 className={`${titulo} mt-3`}>Últimas notícias</h2>
+          {noticias.length === 0 ? (
+            <p className={vazio}>Nenhuma notícia publicada ainda.</p>
+          ) : (
+            noticias.slice(0, 3).map((noticia) => (
+              <div key={noticia.id} className="mt-4 rounded-2xl bg-[#f7f1df] p-4">
+                <strong className="text-[#0b1f3a]">{noticia.titulo}</strong>
+                <p className={texto}>{dataBr(noticia.dataPublicacao)}</p>
+              </div>
+            ))
+          )}
         </article>
       </section>
 
       <section id="perfil" className="grid scroll-mt-20 gap-4 md:grid-cols-3">
         <article className={card}>
           <span className={selo}>Meu perfil</span>
-          <h2 className={`${titulo} mt-3`}>Apresentação</h2>
+          <h2 className={`${titulo} mt-3`}>Dados do cadastro</h2>
           <p className={texto}>
-            Irmão fictício criado para conferência visual. Apresentação, dados
-            cadastrais, contato e redes aparecem conforme a privacidade que o
-            próprio Irmão escolheu.
+            {[
+              grau,
+              profile?.profissional?.profissao ?? member?.profissao,
+              profile?.profissional?.empresa ?? member?.empresa,
+              profile?.informacoesPessoais?.cidadeExibicao,
+            ]
+              .filter(Boolean)
+              .join(' · ') || 'Perfil ainda sem apresentação cadastrada.'}
+          </p>
+          <p className={texto}>
+            Contato e redes aparecem conforme a privacidade escolhida pelo
+            próprio Irmão.
           </p>
         </article>
         <article className={card}>
           <span className={selo}>Honrarias</span>
           <h2 className={`${titulo} mt-3`}>Galeria de Honra</h2>
-          <ul className="mt-3 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
-            {HONRARIAS.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+          {(honors ?? []).length === 0 && (titles ?? []).length === 0 ? (
+            <p className={vazio}>Nenhuma honraria cadastrada para este Irmão ainda.</p>
+          ) : (
+            <ul className="mt-3 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
+              {(honors ?? []).slice(0, 5).map((honor) => (
+                <li key={honor.id}>
+                  {honor.nomeOficial}
+                  {honor.data ? ` · ${dataBr(honor.data)}` : ''}
+                </li>
+              ))}
+              {(titles ?? []).slice(0, 3).map((title) => (
+                <li key={title.id}>{title.tituloOutro ?? title.titulo}</li>
+              ))}
+            </ul>
+          )}
         </article>
         <article className={card}>
-          <span className={selo}>Privacidade</span>
-          <h2 className={`${titulo} mt-3`}>Visibilidade</h2>
-          <p className={texto}>
-            Contato fora da permissão não aparece, não entra na busca e não
-            aparece em vínculo de empresa.
-          </p>
+          <span className={selo}>Gestão vigente</span>
+          <h2 className={`${titulo} mt-3`}>{board ? board.term.nome : 'Sem Gestão ativa'}</h2>
+          {board ? (
+            <ul className="mt-3 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
+              {board.seats.slice(0, 5).map((seat) => (
+                <li key={`${seat.assignment.cargo}-${seat.member.id}`}>
+                  {seat.member.nomeCompleto}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={vazio}>Gestão vigente não encontrada no cadastro.</p>
+          )}
         </article>
       </section>
 
@@ -143,44 +329,85 @@ export default async function VisaoTesteIrmaoPage() {
         <span className={selo}>Caminho na Loja</span>
         <h2 className={`${titulo} mt-3`}>Tudo vinculado ao perfil</h2>
         <div className="mt-5 grid gap-3 md:grid-cols-2">
-          {CAMINHO.map(([nome, detalhe]) => (
-            <div key={nome} className="rounded-2xl border border-[#e7dfca] p-4">
-              <strong className="text-[#0b1f3a]">{nome}</strong>
-              <p className={texto}>{detalhe}</p>
+          {[
+            ['Iniciação', dataBr(trajetoria?.dataIniciacao ?? profile?.dataIniciacao)],
+            ['Elevação', dataBr(trajetoria?.dataElevacao)],
+            ['Exaltação', dataBr(trajetoria?.dataExaltacao)],
+            [
+              'Cargos e comissões',
+              trajetoria && trajetoria.cargos.length + trajetoria.comissoes.length > 0
+                ? `${trajetoria.cargos.length} cargo(s) e ${trajetoria.comissoes.length} comissão(ões) no histórico`
+                : null,
+            ],
+          ].map(([nomeEtapa, detalhe]) => (
+            <div key={nomeEtapa} className="rounded-2xl border border-[#e7dfca] p-4">
+              <strong className="text-[#0b1f3a]">{nomeEtapa}</strong>
+              <p className={texto}>{detalhe ?? 'Ainda não cadastrado no Banco de Dados.'}</p>
             </div>
           ))}
         </div>
+        {(profile?.irmaosGemeos ?? []).length > 0 ? (
+          <p className={texto}>
+            Irmãos Gêmeos vinculados às mesmas cerimônias, conforme o cadastro
+            do Acervo.
+          </p>
+        ) : null}
       </section>
 
       <section id="negocios" className="grid scroll-mt-20 gap-4 md:grid-cols-2">
         <article className={card}>
           <span className={selo}>Meus Negócios</span>
-          <h2 className={`${titulo} mt-3`}>Empresa do Irmão</h2>
-          <p className={texto}>
-            Rafael Teste Soluções, empresa fictícia. Mostra o que faz, o que
-            vende e possibilidades de negócio entre Irmãos.
-          </p>
-          <p className={texto}>
-            Vínculo em grande corporação também pode ser cadastrado e removido
-            quando o Irmão dela sair, sem apagar a história anterior.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <span className="rounded-full bg-[#f7f1df] px-4 py-2 font-bold text-[#0b1f3a]">Editar</span>
-            <span className="rounded-full bg-[#f7f1df] px-4 py-2 font-bold text-[#0b1f3a]">Remover vínculo</span>
-          </div>
+          <h2 className={`${titulo} mt-3`}>Empresa e vínculo profissional</h2>
+          {negocios.length === 0 ? (
+            <p className={vazio}>
+              Nenhuma empresa publicada no perfil. Cadastrar, editar e remover
+              em Meus Negócios, sem apagar a história.
+            </p>
+          ) : (
+            negocios.map((negocio) => (
+              <div key={negocio.id} className="mt-4 rounded-2xl bg-[#f7f1df] p-4">
+                <strong className="text-[#0b1f3a]">{negocio.nomeEmpresa}</strong>
+                <p className={texto}>
+                  {[negocio.segmento, negocio.cargo, negocio.cidade]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+                {negocio.descricao ? <p className={texto}>{negocio.descricao}</p> : null}
+                {negocio.produtosServicos.length > 0 ? (
+                  <p className={texto}>{negocio.produtosServicos.join(' · ')}</p>
+                ) : null}
+              </div>
+            ))
+          )}
         </article>
 
         <article id="biblioteca" className={`${card} scroll-mt-20`}>
           <span className={selo}>Biblioteca e Conhecimento</span>
           <h2 className={`${titulo} mt-3`}>Livros e formação</h2>
           <p className={texto}>
-            Biblioteca física e virtual visível, empréstimos e prazos do
-            próprio Irmão, busca por título e autor.
+            {libraryCount !== null
+              ? `Biblioteca com ${libraryCount} título(s) cadastrado(s). `
+              : ''}
+            {emprestimosAtivos.length > 0
+              ? `Você tem ${emprestimosAtivos.length} empréstimo(s) ativo(s), devolução mais próxima em ${dataBr(
+                  emprestimosAtivos
+                    .map((loan) => loan.dueAt)
+                    .sort((a, b) => +new Date(a) - +new Date(b))[0],
+                )}.`
+              : 'Nenhum empréstimo ativo no seu nome.'}
           </p>
-          <p className={texto}>
-            Conhecimento somente do grau do Irmão, com download quando
-            autorizado. Cartas pessoais guardadas na área fechada.
-          </p>
+          {(courses ?? []).length === 0 ? (
+            <p className={vazio}>
+              Nenhum curso do Conhecimento liberado para o seu grau ainda.
+            </p>
+          ) : (
+            <ul className="mt-3 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
+              {(courses ?? []).slice(0, 5).map((course) => (
+                <li key={course.id}>{course.content.title}</li>
+              ))}
+            </ul>
+          )}
+          <p className={texto}>Cartas pessoais ficam guardadas na área fechada da Cripta.</p>
         </article>
       </section>
 
@@ -188,48 +415,71 @@ export default async function VisaoTesteIrmaoPage() {
         <article className={card}>
           <span className={selo}>Família e legado</span>
           <h2 className={`${titulo} mt-3`}>Vínculos que contam a história</h2>
+          {familiaItens.length === 0 && !profile?.conjuge && (profile?.filhos ?? []).length === 0 ? (
+            <p className={vazio}>
+              Nenhum vínculo de família visível cadastrado. Vincular na
+              Administração ou em Família e Legado, só o que estiver confirmado.
+            </p>
+          ) : (
+            <ul className="mt-3 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
+              {profile?.conjuge?.nome ? <li>Cônjuge: {profile.conjuge.nome}</li> : null}
+              {(profile?.filhos ?? []).map((filho) => (
+                <li key={filho.nome}>Filho(a): {filho.nome}</li>
+              ))}
+              {familiaItens.slice(0, 8).map((item) => (
+                <li key={item.key}>
+                  {item.parentesco}: {item.nomeCompleto}
+                  {item.lifeStatus === 'falecido' ? ' · In Memoriam' : ''}
+                </li>
+              ))}
+            </ul>
+          )}
           <p className={texto}>
-            Família, Irmãos Gêmeos fictícios, padrinho, Gestão, cargo, empresa,
-            eventos e fotografias ligados somente quando o vínculo estiver
-            cadastrado e confirmado.
-          </p>
-          <p className={texto}>
-            Constelação de Memórias reúne pessoas, fotos e acontecimentos sem
-            transformar lembrança em cadastro frio.
+            Constelação de Memórias reúne pessoas, fotos e acontecimentos
+            vinculados no Acervo.
           </p>
         </article>
 
         <article className="rounded-3xl border border-[#c9a227]/50 bg-[#0b1f3a] p-5 text-white shadow-[0_18px_45px_rgba(11,31,58,0.18)]">
-          <span className={selo}>In Memoriam · fictício</span>
+          <span className={selo}>In Memoriam</span>
           <h2 className="font-display mt-3 text-2xl font-bold leading-tight">
-            Ir. Joaquim Teste, memória preservada
+            Memória preservada, sem acesso
           </h2>
+          {(falecidos?.items ?? []).length === 0 ? (
+            <p className="mt-2 text-[15px] leading-relaxed text-[#dbe4f2]">
+              Nenhum Irmão falecido cadastrado com essa situação no Banco de
+              Dados.
+            </p>
+          ) : (
+            <ul className="mt-3 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#dbe4f2]">
+              {(falecidos?.items ?? []).slice(0, 8).map((falecido) => (
+                <li key={falecido.id}>
+                  {falecido.nomeCompleto}
+                  {falecido.dataFalecimento
+                    ? ` · falecimento em ${dataBr(falecido.dataFalecimento)}`
+                    : ''}
+                  {falecido.empresa
+                    ? ` · empresa histórica: ${falecido.empresa}`
+                    : ''}
+                </li>
+              ))}
+            </ul>
+          )}
           <p className="mt-2 text-[15px] leading-relaxed text-[#dbe4f2]">
-            Se um Irmão falecer, o acesso dele é convertido em In Memoriam:
-            login desativado, sem área logada e sem notificação. O perfil vira
-            memória respeitosa, com história, honrarias, Gestão, família,
-            legado, fotos e vínculos.
-          </p>
-          <p className="mt-2 text-[15px] leading-relaxed text-[#dbe4f2]">
-            A empresa dele permanece ativa somente como registro histórico
-            vinculado, para verificação do passado, com selo histórico quando
-            aplicável. Sem login dele, sem contato ativo presumido e sem
-            notificação.
-          </p>
-          <p className="mt-2 text-[15px] leading-relaxed text-[#dbe4f2]">
-            Conversão reversível somente por Administração autorizada, com
-            auditoria de quem converteu, quando e por qual registro.
+            Irmão falecido tem o acesso convertido em In Memoriam: login
+            desativado, sem área logada e sem notificação. A empresa permanece
+            somente como registro histórico, para verificação do passado.
           </p>
         </article>
       </section>
 
       <section className={card}>
         <span className={selo}>Conferência</span>
-        <h2 className={`${titulo} mt-3`}>Rota teste temporária</h2>
+        <h2 className={`${titulo} mt-3`}>Clone com dados reais, sem gravar nada</h2>
         <p className={texto}>
-          Nenhum dado desta página foi gravado no banco, ninguém foi notificado
-          e nada foi publicado. Quando Luís mandar, apagamos a rota teste e o
-          arquivo de conferência.
+          Esta tela só lê o Banco de Dados atual. Nada foi gravado, ninguém foi
+          notificado e nada foi publicado. Editar fica na Administração
+          paralela, separada, com permissão existente, rascunho e confirmação.
         </p>
       </section>
     </div>
