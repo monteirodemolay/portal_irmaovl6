@@ -50,11 +50,76 @@ const IRMAO_NAV = [
   { href: '/palavra-do-veneravel/publicar', titulo: 'Palavra do Venerável', icone: '§' },
 ] as const;
 
+// Celular primeiro: nada pode empurrar a página para fora da tela. Cartões,
+// grades e textos longos encolhem e quebram dentro da margem segura.
+const CSS_IRMAO = `
+.gestao-novo .font-display{font-family:var(--font-publico-serif),'Cormorant Garamond',serif}
+.gestao-novo{font-family:var(--font-publico-sans),Manrope,system-ui,sans-serif;overflow-x:clip;max-width:100vw}
+.gestao-novo .vl6-wrap{padding-inline:max(16px,5%)}
+.irmao-topo details>summary{list-style:none;cursor:pointer}
+.irmao-topo details>summary::-webkit-details-marker{display:none}
+.gestao-novo main,.gestao-novo main>*,.gestao-novo main section,.gestao-novo main article{min-width:0;max-width:100%}
+.gestao-novo main h1,.gestao-novo main h2,.gestao-novo main p,.gestao-novo main li,.gestao-novo main strong,.gestao-novo main a{overflow-wrap:anywhere}
+.gestao-novo main img{max-width:100%}
+.gestao-novo main [class*="min-w-"]{min-width:0!important}
+@media (max-width:640px){
+  .irmao-topo>div{gap:8px;padding-inline:12px}
+  .irmao-topo summary{width:40px;height:40px}
+  .gestao-novo main{padding-inline:12px}
+  .gestao-novo main>div{gap:16px}
+  .gestao-novo main section:first-child{padding:20px 16px;border-radius:24px}
+  .gestao-novo main h1{font-size:30px;line-height:1.12}
+  .gestao-novo main h2{font-size:22px}
+}
+`;
+
+function MenuIrmao({
+  rotulo,
+  titulo,
+  children,
+}: {
+  rotulo: string;
+  titulo: string;
+  children: ReactNode;
+}) {
+  return (
+    <details className="relative shrink-0">
+      <summary
+        aria-label={rotulo}
+        className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e7dfca] bg-white text-[#0b1f3a] sm:h-11 sm:w-11"
+      >
+        {children}
+      </summary>
+      <nav
+        aria-label={titulo}
+        className="absolute right-0 top-[calc(100%+8px)] w-80 max-w-[calc(100vw-24px)] rounded-3xl border border-[#e7dfca] bg-white p-3 shadow-[0_24px_60px_rgba(11,31,58,0.22)]"
+      >
+        <p className="m-0 px-2 pb-2 text-sm font-extrabold text-[#0b1f3a]">{titulo}</p>
+        {IRMAO_NAV.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="flex min-h-11 items-center rounded-2xl px-3 font-bold text-[#43536b] hover:bg-[#f7f1df] hover:text-[#0b1f3a]"
+          >
+            <span
+              aria-hidden="true"
+              className="mr-2 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f7f1df] text-sm font-extrabold text-[#8a6d12]"
+            >
+              {item.icone}
+            </span>
+            {item.titulo}
+          </Link>
+        ))}
+      </nav>
+    </details>
+  );
+}
+
 export default async function GestaoNovoLayout({ children }: { children: ReactNode }) {
   const pathname = (await headers()).get(PATHNAME_HEADER) ?? '';
 
   // Irmão comum: menu suprimido. Topo fino padrão Site Novo, conteúdo
-  // ocupando a tela. Navegação secundária só ao tocar busca ou foto.
+  // ocupando a tela. Navegação secundária só ao tocar menu, busca ou foto.
   if (pathname === '/admin/novo/teste-irmao') {
     const session = await requireSession();
     const container = createServerContainer();
@@ -69,68 +134,81 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
     const ehAdmin = isAdminTier(session.role);
     return (
       <div className={`vl6pub gestao-novo ${manrope.variable} ${cormorant.variable}`}>
-        <style>{`.gestao-novo .font-display{font-family:var(--font-publico-serif),'Cormorant Garamond',serif}.gestao-novo{font-family:var(--font-publico-sans),Manrope,system-ui,sans-serif}.gestao-novo .vl6-wrap{padding-inline:max(16px,5%)}.irmao-topo details>summary{list-style:none;cursor:pointer}.irmao-topo details>summary::-webkit-details-marker{display:none}`}</style>
+        <style>{CSS_IRMAO}</style>
         <header className="irmao-topo sticky top-0 z-40 border-b border-[#ece6d6] bg-[#fffdf7]/95 backdrop-blur">
-          <div className="mx-auto flex min-h-14 w-full max-w-6xl items-center gap-3 px-[max(16px,5%)] py-2">
-            <Link href="#topo" className="flex min-w-0 flex-1 items-center gap-3" aria-label="Portal do Irmão, início">
-              <img src={BRASAO_URL} alt="Brasão da Verdadeira Luz nº 06" className="h-10 w-10 shrink-0 object-contain" />
+          <div className="mx-auto flex min-h-14 w-full max-w-6xl items-center gap-2 px-3 py-2 sm:gap-3 sm:px-[max(16px,5%)]">
+            <Link
+              href="#topo"
+              className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3"
+              aria-label="Portal do Irmão, início"
+            >
+              <img
+                src={BRASAO_URL}
+                alt="Brasão da Verdadeira Luz nº 06"
+                className="h-9 w-9 shrink-0 object-contain sm:h-10 sm:w-10"
+              />
               <span className="min-w-0 leading-tight">
-                <span className="font-display block truncate text-lg font-bold text-[#0b1f3a]">Verdadeira Luz nº 06</span>
-                <span className="block text-xs font-bold uppercase tracking-wide text-[#8a6d12]">Portal do Irmão</span>
+                <span className="font-display block whitespace-nowrap text-[15px] font-bold text-[#0b1f3a] min-[420px]:text-lg">
+                  Verdadeira Luz nº 06
+                </span>
+                <span className="block whitespace-nowrap text-[11px] font-bold uppercase tracking-wide text-[#8a6d12] sm:text-xs">
+                  Portal do Irmão
+                </span>
               </span>
             </Link>
-            <details className="relative">
-              <summary aria-label="Menu do Portal do Irmão" className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e7dfca] bg-white text-[#0b1f3a]">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-              </summary>
-              <nav aria-label="Menu" className="absolute right-0 top-[calc(100%+8px)] w-80 max-w-[86vw] rounded-3xl border border-[#e7dfca] bg-white p-3 shadow-[0_24px_60px_rgba(11,31,58,0.22)]">
-                <p className="m-0 px-2 pb-2 text-sm font-extrabold text-[#0b1f3a]">Portal do Irmão</p>
-                {IRMAO_NAV.map((item) => (
-                  <Link key={item.href} href={item.href} className="flex min-h-11 items-center rounded-2xl px-3 font-bold text-[#43536b] hover:bg-[#f7f1df] hover:text-[#0b1f3a]">
-                    <span aria-hidden="true" className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f7f1df] text-sm font-extrabold text-[#8a6d12]">{item.icone}</span>
-                    {item.titulo}
-                  </Link>
-                ))}
-                {ehAdmin ? (
-                  <Link href="/admin/novo" className="flex min-h-11 items-center rounded-2xl bg-[#0b1f3a] px-3 font-bold text-[#f3d98b]">
-                    Administração VL6 · editar
-                  </Link>
-                ) : null}
-              </nav>
-            </details>
-            <details className="relative">
-              <summary aria-label="Buscar no Portal do Irmão" className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e7dfca] bg-white text-[#0b1f3a]">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg>
-              </summary>
-              <nav aria-label="Buscar" className="absolute right-0 top-[calc(100%+8px)] w-72 max-w-[86vw] rounded-3xl border border-[#e7dfca] bg-white p-3 shadow-[0_24px_60px_rgba(11,31,58,0.22)]">
-                <p className="m-0 px-2 pb-2 text-sm font-extrabold text-[#0b1f3a]">O que você quer ver?</p>
-                {IRMAO_NAV.map((item) => (
-                  <Link key={item.href} href={item.href} className="flex min-h-11 items-center rounded-2xl px-3 font-bold text-[#43536b] hover:bg-[#f7f1df] hover:text-[#0b1f3a]">
-                    <span aria-hidden="true" className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f7f1df] text-sm font-extrabold text-[#8a6d12]">{item.icone}</span>
-                    {item.titulo}
-                  </Link>
-                ))}
-              </nav>
-            </details>
-            <details className="relative">
-              <summary aria-label={`Foto e conta de ${nomeIrmao}`} className="flex items-center justify-center rounded-full">
+            <MenuIrmao rotulo="Menu do Portal do Irmão" titulo="Portal do Irmão">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </MenuIrmao>
+            <MenuIrmao rotulo="Buscar no Portal do Irmão" titulo="O que você quer ver?">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.8-3.8" />
+              </svg>
+            </MenuIrmao>
+            <details className="relative shrink-0">
+              <summary
+                aria-label={`Foto e conta de ${nomeIrmao}`}
+                className="flex items-center justify-center rounded-full"
+              >
                 <FotoIrmao fotoUrl={member?.fotoUrl ?? null} nome={nomeIrmao} tamanho="pequena" />
               </summary>
-              <nav aria-label="Conta do Irmão" className="absolute right-0 top-[calc(100%+8px)] w-72 max-w-[86vw] rounded-3xl border border-[#e7dfca] bg-white p-3 shadow-[0_24px_60px_rgba(11,31,58,0.22)]">
+              <nav
+                aria-label="Conta do Irmão"
+                className="absolute right-0 top-[calc(100%+8px)] w-72 max-w-[calc(100vw-24px)] rounded-3xl border border-[#e7dfca] bg-white p-3 shadow-[0_24px_60px_rgba(11,31,58,0.22)]"
+              >
                 <p className="m-0 px-2 text-base font-extrabold text-[#0b1f3a]">Ir. {nomeIrmao}</p>
                 <p className="m-0 px-2 pb-2 text-sm text-[#43536b]">Portal do Irmão · dados reais</p>
                 {IRMAO_NAV.map((item) => (
-                  <Link key={item.href} href={item.href} className="flex min-h-11 items-center rounded-2xl px-3 font-bold text-[#43536b] hover:bg-[#f7f1df] hover:text-[#0b1f3a]">
-                    <span aria-hidden="true" className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f7f1df] text-sm font-extrabold text-[#8a6d12]">{item.icone}</span>
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="flex min-h-11 items-center rounded-2xl px-3 font-bold text-[#43536b] hover:bg-[#f7f1df] hover:text-[#0b1f3a]"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mr-2 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f7f1df] text-sm font-extrabold text-[#8a6d12]"
+                    >
+                      {item.icone}
+                    </span>
                     {item.titulo}
                   </Link>
                 ))}
                 {ehAdmin ? (
-                  <Link href="/admin/novo" className="flex min-h-11 items-center rounded-2xl bg-[#0b1f3a] px-3 font-bold text-[#f3d98b]">
+                  <Link
+                    href="/admin/novo"
+                    className="flex min-h-11 items-center rounded-2xl bg-[#0b1f3a] px-3 font-bold text-[#f3d98b]"
+                  >
                     Administração VL6 · editar
                   </Link>
                 ) : null}
-                <a href="https://www.vl6.com.br/" target="_blank" rel="noreferrer" className="flex min-h-11 items-center rounded-2xl px-3 font-bold text-[#43536b] hover:bg-[#f7f1df] hover:text-[#0b1f3a]">
+                <a
+                  href="https://www.vl6.com.br/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex min-h-11 items-center rounded-2xl px-3 font-bold text-[#43536b] hover:bg-[#f7f1df] hover:text-[#0b1f3a]"
+                >
                   Visitar Site VL6
                 </a>
               </nav>
@@ -143,7 +221,9 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
         <footer className="vl6-footer">
           <div className="vl6-wrap mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 py-8">
             <p className="m-0">Loja Maçônica Verdadeira Luz nº 06 · Rio Verde, Goiás</p>
-            <Link href="#topo" className="font-bold">Voltar ao topo</Link>
+            <Link href="#topo" className="font-bold">
+              Voltar ao topo
+            </Link>
           </div>
         </footer>
       </div>
@@ -162,12 +242,7 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
               <span className="vl6-marca-sub">Portal do Irmão · Gestão VL6</span>
             </span>
           </Link>
-          <a
-            href="https://www.vl6.com.br/"
-            target="_blank"
-            rel="noreferrer"
-            className="vl6-portal-btn"
-          >
+          <a href="https://www.vl6.com.br/" target="_blank" rel="noreferrer" className="vl6-portal-btn">
             Site VL6
           </a>
           <nav
@@ -193,9 +268,7 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
       </main>
       <footer className="vl6-footer">
         <div className="vl6-wrap flex flex-wrap items-center justify-between gap-3 py-8">
-          <p className="m-0">
-            Loja Maçônica Verdadeira Luz nº 06 · Rio Verde, Goiás
-          </p>
+          <p className="m-0">Loja Maçônica Verdadeira Luz nº 06 · Rio Verde, Goiás</p>
           <Link href="#topo" className="font-bold">
             Voltar ao topo
           </Link>
