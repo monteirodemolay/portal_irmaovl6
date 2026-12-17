@@ -250,3 +250,20 @@
 .vl6-palavra-card-acoes a{font-weight:800;color:#0d1b2a}
 @media(min-width:760px){.vl6-palavra-hero{padding:52px}.vl6-palavra-atual{padding:44px}.vl6-palavra-linha-tempo{margin-left:28px;padding-left:38px}.vl6-palavra-card:before{left:-48px}}
 @media(max-width:760px){.vl6-palavra-pagina{padding-block:20px 52px}.vl6-palavra-medalhao{width:148px;height:148px}.vl6-palavra-acoes>*{flex:1 1 100%;text-align:center}.vl6-palavra-card{padding:20px}}
+
+/* Figura institucional padrão (opção 3 aprovada por Luís em 17/12/2026):
+   véu dourado com cartão de legenda sobreposto. Usar nas páginas
+   institucionais ao incluir imagens, com retrato opcional na legenda. */
+.vl6-figura-institucional{position:relative;margin:0 0 64px}
+.vl6-figura-institucional-foto{position:relative;overflow:hidden;border-radius:28px;background:#f7f2e7}
+.vl6-figura-institucional-foto>img{display:block;width:100%;height:clamp(380px,62vw,680px);object-fit:cover}
+.vl6-figura-institucional-veu{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(247,242,231,0) 58%,rgba(201,162,39,.28) 84%,rgba(247,242,231,.96) 100%)}
+.vl6-figura-institucional-cartao{position:relative;display:flex;gap:clamp(18px,4vw,36px);align-items:center;justify-content:space-between;margin:-64px clamp(16px,5vw,56px) 0;background:rgba(255,252,244,.96);border:1px solid rgba(201,162,39,.45);border-top:4px solid #c9a227;border-radius:20px;padding:clamp(20px,4vw,34px);box-shadow:0 24px 60px rgba(19,35,79,.18)}
+.vl6-figura-institucional-texto{min-width:0}
+.vl6-figura-institucional-eyebrow{display:block;color:#9a7424;font-weight:800;letter-spacing:.16em;font-size:12px;text-transform:uppercase}
+.vl6-figura-institucional-titulo{display:block;font-family:var(--font-publico-serif),'Cormorant Garamond',serif;color:#13234f;font-size:clamp(34px,6vw,54px);line-height:1;margin-top:6px;text-wrap:balance}
+.vl6-figura-institucional-descricao{display:block;color:#4b5568;margin-top:8px;font-size:17px;line-height:1.5;text-wrap:pretty}
+.vl6-figura-institucional-retrato{flex:none;width:clamp(104px,18vw,148px);text-align:center}
+.vl6-figura-institucional-retrato img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;object-position:center top;background:#ece6d6;border:2px solid rgba(201,162,39,.65);border-radius:16px}
+.vl6-figura-institucional-retrato span{display:block;margin-top:8px;color:#6b6656;font-size:12px;font-weight:700;line-height:1.35}
+@media(max-width:640px){.vl6-figura-institucional{margin-bottom:52px}.vl6-figura-institucional-foto{border-radius:22px}.vl6-figura-institucional-foto>img{height:clamp(330px,92vw,520px)}.vl6-figura-institucional-cartao{align-items:flex-start;margin:-48px 12px 0;padding:20px}.vl6-figura-institucional-retrato{width:92px}.vl6-figura-institucional-descricao{font-size:15px}}

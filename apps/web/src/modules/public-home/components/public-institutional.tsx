@@ -79,3 +79,57 @@ export function PublicInstitutionalText({
     </div>
   );
 }
+
+/**
+ * Figura institucional padrão das páginas da Loja, aprovada por Luís em
+ * 17/12/2026 (opção 3): véu dourado curto sobre a parte inferior da foto
+ * e cartão de legenda sobreposto, com filete dourado. Reutilizar neste
+ * tipo de página ao incluir novas imagens, sem esconder o assunto da foto.
+ * O retrato opcional compõe a legenda quando a imagem homenageia uma
+ * pessoa, usando somente foto já existente no cadastro ou na galeria.
+ */
+export function PublicInstitutionalFigure({
+  src,
+  alt,
+  width,
+  height,
+  eyebrow,
+  titulo,
+  texto,
+  retratoSrc,
+  retratoAlt,
+  retratoLegenda,
+}: {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  eyebrow: string;
+  titulo: string;
+  texto: string;
+  retratoSrc?: string | null;
+  retratoAlt?: string;
+  retratoLegenda?: string;
+}) {
+  return (
+    <figure className="vl6-figura-institucional">
+      <div className="vl6-figura-institucional-foto">
+        <img src={src} alt={alt} width={width} height={height} loading="lazy" />
+        <div aria-hidden className="vl6-figura-institucional-veu" />
+      </div>
+      <figcaption className="vl6-figura-institucional-cartao">
+        <div className="vl6-figura-institucional-texto">
+          <span className="vl6-figura-institucional-eyebrow">{eyebrow}</span>
+          <span className="vl6-figura-institucional-titulo">{titulo}</span>
+          <span className="vl6-figura-institucional-descricao">{texto}</span>
+        </div>
+        {retratoSrc && (
+          <span className="vl6-figura-institucional-retrato">
+            <img src={retratoSrc} alt={retratoAlt ?? ''} loading="lazy" />
+            {retratoLegenda && <span>{retratoLegenda}</span>}
+          </span>
+        )}
+      </figcaption>
+    </figure>
+  );
+}
