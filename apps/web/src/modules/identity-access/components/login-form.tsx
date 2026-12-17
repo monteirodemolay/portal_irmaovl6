@@ -15,6 +15,7 @@ import {
 } from 'firebase/auth';
 import { loginSchema, type LoginInput } from '@vl6/shared';
 import { Button, Eye, EyeOff, Input, Lock, Mail } from '@vl6/ui';
+import { safeInternalRedirect } from '@/lib/auth/login-redirect';
 import { firebaseAuth } from '@/lib/firebase/client';
 import { useDictionary } from '@/lib/i18n/dictionary-context';
 
@@ -97,7 +98,7 @@ export function LoginForm() {
     }
 
     const body = (await response.json()) as { redirectTo: string };
-    router.replace(searchParams.get('redirect') ?? body.redirectTo);
+    router.replace(safeInternalRedirect(searchParams.get('redirect')) ?? body.redirectTo);
     router.refresh();
   }
 
