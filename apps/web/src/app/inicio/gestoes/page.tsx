@@ -166,8 +166,7 @@ export default async function PublicGestoesPage({
           </p>
           {gestoes.length === 0 ? (
             <p className="vl6-lead">
-              As Gestões cadastradas aparecem aqui assim que o cadastro estiver disponível neste
-              endereço. Enquanto isso, conheça os{' '}
+              As Gestões aparecem aqui em breve. Enquanto isso, conheça os{' '}
               <Link href="/inicio/ex-veneraveis" className="font-bold underline">
                 ex-Veneráveis
               </Link>
@@ -188,7 +187,7 @@ export default async function PublicGestoesPage({
                 </div>
               ) : (
                 <p className="vl6-lead" style={{ marginTop: 24 }}>
-                  As Gestões anteriores aparecem aqui conforme o cadastro do Portal.
+                  As Gestões anteriores aparecem aqui em breve.
                 </p>
               )}
             </>
@@ -197,7 +196,7 @@ export default async function PublicGestoesPage({
             <p className="vl6-h3">Primeiro Venerável Mestre: Olinto Pereira de Castro (1947)</p>
             <p className="vl6-lead mx-auto" style={{ marginTop: 12, maxWidth: 680 }}>
               Da primeira Gestão, em 1947, à vigente: cada Venerável e seus Vigilantes
-              guardados nesta memória, conforme o cadastro e a nominata histórica da Loja.
+              guardados nesta memória.
             </p>
             <div className="vl6-stackM mt-7 flex flex-wrap justify-center gap-3">
               <Link href="/inicio/ex-veneraveis" className="vl6-btn vl6-btn-ghost">

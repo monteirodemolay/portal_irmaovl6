@@ -59,7 +59,7 @@ export default async function PublicGestaoDetailPage({
         resumo={
           gestao.vigente
             ? `${GESTAO_LEMA}. De ${formatPublicDate(gestao.periodoInicio)} a ${formatPublicDate(gestao.periodoFim)}.`
-            : `De ${formatPublicDate(gestao.periodoInicio)} a ${formatPublicDate(gestao.periodoFim)}, conforme o Cadastro de Gestões da Loja.`
+            : `De ${formatPublicDate(gestao.periodoInicio)} a ${formatPublicDate(gestao.periodoFim)}.`
         }
       />
 
@@ -111,11 +111,12 @@ export default async function PublicGestaoDetailPage({
             {gestao.nota && (
               <p className="mt-2 text-[15px] text-[#6b6656]">{gestao.nota}</p>
             )}
-            <p className="vl6-lead" style={{ marginTop: 20 }}>
-              {gestao.vigente
-                ? 'A Gestão vigente conduz a Oficina com fraternidade, presença da família e compromisso com a comunidade de Rio Verde.'
-                : 'Esta página guarda a composição e os registros desta Gestão, como constam no cadastro da Loja.'}
-            </p>
+            {gestao.vigente && (
+              <p className="vl6-lead" style={{ marginTop: 20 }}>
+                A Gestão vigente conduz a Oficina com fraternidade, presença da família e
+                compromisso com a comunidade de Rio Verde.
+              </p>
+            )}
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/inicio/gestoes" className="vl6-btn vl6-btn-ghost">
                 Todas as Gestões
@@ -154,7 +155,7 @@ export default async function PublicGestaoDetailPage({
                   Demais cargos da administração
                 </h2>
                 <p className="vl6-lead" style={{ marginBottom: 32 }}>
-                  Todos os cargos cadastrados desta Gestão, como constam no cadastro da Loja.
+                  Os demais cargos da administração nesta Gestão.
                 </p>
                 <ul className="vl6-c4" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                   {demais.map((seat) => (

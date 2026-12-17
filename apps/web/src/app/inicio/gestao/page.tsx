@@ -95,8 +95,7 @@ export default async function PublicGestaoPage() {
             </ul>
           ) : (
             <p className="vl6-lead">
-              A diretoria da Gestão vigente aparece aqui assim que o cadastro estiver disponível
-              neste endereço.
+              A diretoria da Gestão vigente aparece aqui em breve.
             </p>
           )}
 
@@ -106,7 +105,7 @@ export default async function PublicGestaoPage() {
                 Demais cargos da administração
               </h2>
               <p className="vl6-lead" style={{ marginBottom: 32 }}>
-                Todos os cargos da Gestão 2026/2027, como constam no cadastro da Loja.
+                Todos os cargos da Gestão 2026/2027.
               </p>
               <ul className="vl6-c4" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                 {demais.map((seat) => (
@@ -128,7 +127,7 @@ export default async function PublicGestaoPage() {
           <ul className="vl6-c3" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {[
               { href: '/inicio/ex-veneraveis', titulo: 'Ex-Veneráveis', texto: 'Quem conduziu a Oficina nas Gestões anteriores.' },
-              { href: '/inicio/gestoes', titulo: 'Gestões anteriores', texto: 'Cada Gestão cadastrada, com sua diretoria.' },
+              { href: '/inicio/gestoes', titulo: 'Gestões anteriores', texto: 'Cada Gestão, com sua diretoria.' },
               { href: '/inicio/noticias', titulo: 'Notícias da Gestão', texto: 'Acontecimentos e registros da Oficina.' },
             ].map((item) => (
               <li key={item.href} className="min-w-0">
