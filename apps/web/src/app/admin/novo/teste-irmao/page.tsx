@@ -154,6 +154,36 @@ export default async function PortalIrmaoRealPage() {
       ? `${member.aniversarioDia}/${String(member.aniversarioMes).padStart(2, '0')}`
       : dataBr(member?.dataNascimento);
 
+  const comemoracoes = [
+    ...(profile?.conjuge?.diaNascimento && profile?.conjuge?.mesNascimento
+      ? [{ rotulo: `Aniversário de ${profile.conjuge.nome ?? 'cônjuge'}`, dia: profile.conjuge.diaNascimento, mes: profile.conjuge.mesNascimento }]
+      : []),
+    ...(profile?.filhos ?? []).map((filho) => ({
+      rotulo: `Aniversário de ${filho.nome}`,
+      dia: filho.diaNascimento,
+      mes: filho.mesNascimento,
+    })),
+    ...(profile?.trajetoria?.dataIniciacao
+      ? [{ rotulo: 'Aniversário de Iniciação', dia: profile.trajetoria.dataIniciacao.getDate(), mes: profile.trajetoria.dataIniciacao.getMonth() + 1 }]
+      : []),
+  ]
+    .map((item) => {
+      let data = new Date(hoje.getFullYear(), item.mes - 1, item.dia);
+      if (data < hoje) data = new Date(hoje.getFullYear() + 1, item.mes - 1, item.dia);
+      const dias = Math.round((data.getTime() - hoje.getTime()) / 86400000);
+      return dias <= 30 ? { ...item, dias } : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => (a?.dias ?? 0) - (b?.dias ?? 0))
+    .slice(0, 6);
+  const contatoVisivel = [
+    profile?.contatos?.whatsapp ? `WhatsApp: ${profile.contatos.whatsapp}` : null,
+    profile?.contatos?.telefone ? `Telefone: ${profile.contatos.telefone}` : null,
+    profile?.contatos?.email ? `E-mail: ${profile.contatos.email}` : null,
+    profile?.redes?.instagram ? `Instagram: ${profile.redes.instagram}` : null,
+    profile?.redes?.linkedin ? `LinkedIn: ${profile.redes.linkedin}` : null,
+  ].filter(Boolean);
+
   const emprestimosAtivos = (loans ?? []).filter(
     (loan) => !['devolvido', 'recusado', 'cancelado'].includes(loan.statusEmprestimo),
   );
@@ -223,7 +253,7 @@ export default async function PortalIrmaoRealPage() {
 
       <section id="agenda" className="grid scroll-mt-20 gap-4 md:grid-cols-2">
         <article className={card}>
-          <span className={selo}>Agenda</span>
+          <span className={selo}><Icone>◷</Icone>Agenda</span>
           <h2 className={`${titulo} mt-3`}>Próximas sessões e eventos</h2>
           {(events ?? []).length === 0 ? (
             <p className={vazio}>
@@ -244,7 +274,7 @@ export default async function PortalIrmaoRealPage() {
         </article>
 
         <article className={card}>
-          <span className={selo}>Avisos importantes</span>
+          <span className={selo}><Icone>♪</Icone>Avisos importantes</span>
           <h2 className={`${titulo} mt-3`}>Só o que importa</h2>
           {avisos.length === 0 ? (
             <p className={vazio}>Nenhum aviso importante ativo no momento.</p>
@@ -284,19 +314,31 @@ export default async function PortalIrmaoRealPage() {
           )}
         </article>
         <article className={card}>
-          <span className={selo}><Icone>✦</Icone>Boas-vindas</span>
-          <h2 className={`${titulo} mt-3`}>O que merece atenção</h2>
-          <p className={texto}>
-            Próxima sessão, Palavra, avisos importantes, aniversariantes,
-            comemorações, Biblioteca, Conhecimento do grau e memória da Loja,
-            reunidos sem menu ocupando a tela.
-          </p>
+          <span className={selo}><Icone>♡</Icone>Comemorações</span>
+          <h2 className={`${titulo} mt-3`}>Família e Caminho na Loja</h2>
+          {comemoracoes.length === 0 ? (
+            <p className={vazio}>
+              Nenhuma comemoração de família ou de Iniciação cadastrada para os
+              próximos trinta dias.
+            </p>
+          ) : (
+            <ul className="mt-3 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
+              {comemoracoes.map((item) =>
+                item ? (
+                  <li key={`${item.rotulo}-${item.dia}-${item.mes}`}>
+                    {item.rotulo} · {item.dia}/{String(item.mes).padStart(2, '0')}
+                    {item.dias === 0 ? ' · hoje' : ` · em ${item.dias} dia(s)`}
+                  </li>
+                ) : null,
+              )}
+            </ul>
+          )}
         </article>
       </section>
 
       <section className="grid gap-4 md:grid-cols-2">
         <article className={card}>
-          <span className={selo}>Palavra do Venerável</span>
+          <span className={selo}><Icone>§</Icone>Palavra do Venerável</span>
           <h2 className={`${titulo} mt-3`}>
             {palavraAtual ? palavraAtual.titulo : 'Nenhuma Palavra publicada'}
           </h2>
@@ -319,7 +361,7 @@ export default async function PortalIrmaoRealPage() {
         </article>
 
         <article className={card}>
-          <span className={selo}>Notícias da Loja</span>
+          <span className={selo}><Icone>✎</Icone>Notícias da Loja</span>
           <h2 className={`${titulo} mt-3`}>Últimas notícias</h2>
           {noticias.length === 0 ? (
             <p className={vazio}>Nenhuma notícia publicada ainda.</p>
@@ -336,7 +378,7 @@ export default async function PortalIrmaoRealPage() {
 
       <section id="perfil" className="grid scroll-mt-20 gap-4 md:grid-cols-3">
         <article className={card}>
-          <span className={selo}>Meu perfil</span>
+          <span className={selo}><Icone>◎</Icone>Meu perfil</span>
           <h2 className={`${titulo} mt-3`}>Dados do cadastro</h2>
           <p className={texto}>
             {[
@@ -354,13 +396,26 @@ export default async function PortalIrmaoRealPage() {
               ? `Aniversário cadastrado: ${meuAniversario}.`
               : 'Aniversário ainda não cadastrado no Banco de Dados.'}
           </p>
+          {contatoVisivel.length > 0 ? (
+            <ul className="mt-3 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
+              {contatoVisivel.map((linha) => (
+                <li key={linha}>{linha}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className={texto}>
+              Contato e redes ocultos pela privacidade escolhida pelo próprio
+              Irmão. Ano de nascimento nunca aparece para outro Irmão.
+            </p>
+          )}
           <p className={texto}>
-            Contato e redes aparecem conforme a privacidade escolhida pelo
-            próprio Irmão.
+            <Icone>⚿</Icone>
+            Privacidade por campo: o que estiver oculto não aparece aqui nem
+            na busca.
           </p>
         </article>
         <article className={card}>
-          <span className={selo}>Honrarias</span>
+          <span className={selo}><Icone>★</Icone>Honrarias</span>
           <h2 className={`${titulo} mt-3`}>Galeria de Honra</h2>
           {(honors ?? []).length === 0 && (titles ?? []).length === 0 ? (
             <p className={vazio}>Nenhuma honraria cadastrada para este Irmão ainda.</p>
@@ -379,7 +434,7 @@ export default async function PortalIrmaoRealPage() {
           )}
         </article>
         <article className={card}>
-          <span className={selo}>Gestão vigente</span>
+          <span className={selo}><Icone>△</Icone>Gestão vigente</span>
           <h2 className={`${titulo} mt-3`}>{board ? board.term.nome : 'Sem Gestão ativa'}</h2>
           {board ? (
             <ul className="mt-3 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
@@ -396,7 +451,7 @@ export default async function PortalIrmaoRealPage() {
       </section>
 
       <section id="caminho" className={`${card} scroll-mt-20`}>
-        <span className={selo}>Caminho na Loja</span>
+        <span className={selo}><Icone>➤</Icone>Caminho na Loja</span>
         <h2 className={`${titulo} mt-3`}>Tudo vinculado ao perfil</h2>
         <div className="mt-5 grid gap-3 md:grid-cols-2">
           {[
@@ -417,16 +472,29 @@ export default async function PortalIrmaoRealPage() {
           ))}
         </div>
         {(profile?.irmaosGemeos ?? []).length > 0 ? (
+          <div className="mt-5 rounded-2xl bg-[#f7f1df] p-4">
+            <strong className="text-[#0b1f3a]"><Icone>∞</Icone>Irmãos Gêmeos</strong>
+            <ul className="mt-2 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
+              {(profile?.irmaosGemeos ?? []).map((grupo) => (
+                <li key={`${grupo.tipo}-${grupo.data.toISOString()}`}>
+                  {grupo.colegas.map((colega) => colega.nomeCompleto).join(', ')}
+                  {` · mesma cerimônia em ${dataBr(grupo.data)}`}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {(profile?.memoriaFotografica ?? []).length > 0 ? (
           <p className={texto}>
-            Irmãos Gêmeos vinculados às mesmas cerimônias, conforme o cadastro
-            do Acervo.
+            <Icone>▦</Icone>
+            {`${profile?.memoriaFotografica?.length} fotografia(s) do Acervo com este Irmão identificado, vinculadas ao perfil.`}
           </p>
         ) : null}
       </section>
 
       <section id="negocios" className="grid scroll-mt-20 gap-4 md:grid-cols-2">
         <article className={card}>
-          <span className={selo}>Meus Negócios</span>
+          <span className={selo}><Icone>▣</Icone>Meus Negócios</span>
           <h2 className={`${titulo} mt-3`}>Empresa e vínculo profissional</h2>
           {negocios.length === 0 ? (
             <p className={vazio}>
@@ -452,7 +520,7 @@ export default async function PortalIrmaoRealPage() {
         </article>
 
         <article id="biblioteca" className={`${card} scroll-mt-20`}>
-          <span className={selo}>Biblioteca e Conhecimento</span>
+          <span className={selo}><Icone>▤</Icone>Biblioteca e Conhecimento</span>
           <h2 className={`${titulo} mt-3`}>Livros e formação</h2>
           <p className={texto}>
             {libraryCount !== null
@@ -477,13 +545,19 @@ export default async function PortalIrmaoRealPage() {
               ))}
             </ul>
           )}
-          <p className={texto}>Cartas pessoais ficam guardadas na área fechada da Cripta.</p>
+          <Link
+            href="/cripta/minhas-cartas"
+            className="mt-4 inline-flex min-h-12 items-center rounded-full border border-[#0b1f3a] px-5 font-extrabold text-[#0b1f3a]"
+          >
+            <Icone>✉</Icone>Minhas cartas
+          </Link>
+          <p className={texto}>Cartas pessoais ficam guardadas na área fechada da Cripta, só o autor vê.</p>
         </article>
       </section>
 
       <section id="familia" className="grid scroll-mt-20 gap-4 md:grid-cols-2">
         <article className={card}>
-          <span className={selo}>Família e legado</span>
+          <span className={selo}><Icone>♡</Icone>Família e legado</span>
           <h2 className={`${titulo} mt-3`}>Vínculos que contam a história</h2>
           {familiaItens.length === 0 && !profile?.conjuge && (profile?.filhos ?? []).length === 0 ? (
             <p className={vazio}>
@@ -511,7 +585,7 @@ export default async function PortalIrmaoRealPage() {
         </article>
 
         <article className="rounded-3xl border border-[#c9a227]/50 bg-[#0b1f3a] p-5 text-white shadow-[0_18px_45px_rgba(11,31,58,0.18)]">
-          <span className={selo}>In Memoriam</span>
+          <span className={selo}><Icone>✦</Icone>In Memoriam</span>
           <h2 className="font-display mt-3 text-2xl font-bold leading-tight">
             Memória preservada, sem acesso
           </h2>
@@ -544,7 +618,7 @@ export default async function PortalIrmaoRealPage() {
       </section>
 
       <section className={card}>
-        <span className={selo}>Conferência</span>
+        <span className={selo}><Icone>✓</Icone>Conferência</span>
         <h2 className={`${titulo} mt-3`}>Clone com dados reais, sem gravar nada</h2>
         <p className={texto}>
           Esta tela só lê o Banco de Dados atual. Nada foi gravado, ninguém foi

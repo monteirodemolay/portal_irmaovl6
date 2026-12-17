@@ -39,13 +39,15 @@ const NAV = [
 ] as const;
 
 const IRMAO_NAV = [
-  { href: '#agenda', titulo: 'Agenda e avisos' },
-  { href: '#perfil', titulo: 'Meu perfil e honrarias' },
-  { href: '#caminho', titulo: 'Caminho na Loja' },
-  { href: '#negocios', titulo: 'Meus negócios' },
-  { href: '#biblioteca', titulo: 'Biblioteca e Conhecimento' },
-  { href: '#familia', titulo: 'Família, legado e memória' },
-  { href: '/palavra-do-veneravel/publicar', titulo: 'Palavra do Venerável' },
+  { href: '#agenda', titulo: 'Agenda e avisos', icone: '◷' },
+  { href: '#aniversariantes', titulo: 'Aniversariantes e comemorações', icone: '✦' },
+  { href: '#perfil', titulo: 'Meu perfil e honrarias', icone: '◎' },
+  { href: '#caminho', titulo: 'Caminho na Loja', icone: '➤' },
+  { href: '#negocios', titulo: 'Meus negócios', icone: '▣' },
+  { href: '#biblioteca', titulo: 'Biblioteca e Conhecimento', icone: '▤' },
+  { href: '#familia', titulo: 'Família, legado e memória', icone: '♡' },
+  { href: '/cripta/minhas-cartas', titulo: 'Minhas cartas', icone: '✉' },
+  { href: '/palavra-do-veneravel/publicar', titulo: 'Palavra do Venerável', icone: '§' },
 ] as const;
 
 export default async function GestaoNovoLayout({ children }: { children: ReactNode }) {
@@ -78,6 +80,25 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
               </span>
             </Link>
             <details className="relative">
+              <summary aria-label="Menu do Portal do Irmão" className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e7dfca] bg-white text-[#0b1f3a]">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+              </summary>
+              <nav aria-label="Menu" className="absolute right-0 top-[calc(100%+8px)] w-80 max-w-[86vw] rounded-3xl border border-[#e7dfca] bg-white p-3 shadow-[0_24px_60px_rgba(11,31,58,0.22)]">
+                <p className="m-0 px-2 pb-2 text-sm font-extrabold text-[#0b1f3a]">Portal do Irmão</p>
+                {IRMAO_NAV.map((item) => (
+                  <Link key={item.href} href={item.href} className="flex min-h-11 items-center rounded-2xl px-3 font-bold text-[#43536b] hover:bg-[#f7f1df] hover:text-[#0b1f3a]">
+                    <span aria-hidden="true" className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f7f1df] text-sm font-extrabold text-[#8a6d12]">{item.icone}</span>
+                    {item.titulo}
+                  </Link>
+                ))}
+                {ehAdmin ? (
+                  <Link href="/admin/novo" className="flex min-h-11 items-center rounded-2xl bg-[#0b1f3a] px-3 font-bold text-[#f3d98b]">
+                    Administração VL6 · editar
+                  </Link>
+                ) : null}
+              </nav>
+            </details>
+            <details className="relative">
               <summary aria-label="Buscar no Portal do Irmão" className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e7dfca] bg-white text-[#0b1f3a]">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg>
               </summary>
@@ -85,6 +106,7 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
                 <p className="m-0 px-2 pb-2 text-sm font-extrabold text-[#0b1f3a]">O que você quer ver?</p>
                 {IRMAO_NAV.map((item) => (
                   <Link key={item.href} href={item.href} className="flex min-h-11 items-center rounded-2xl px-3 font-bold text-[#43536b] hover:bg-[#f7f1df] hover:text-[#0b1f3a]">
+                    <span aria-hidden="true" className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f7f1df] text-sm font-extrabold text-[#8a6d12]">{item.icone}</span>
                     {item.titulo}
                   </Link>
                 ))}
@@ -99,6 +121,7 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
                 <p className="m-0 px-2 pb-2 text-sm text-[#43536b]">Portal do Irmão · dados reais</p>
                 {IRMAO_NAV.map((item) => (
                   <Link key={item.href} href={item.href} className="flex min-h-11 items-center rounded-2xl px-3 font-bold text-[#43536b] hover:bg-[#f7f1df] hover:text-[#0b1f3a]">
+                    <span aria-hidden="true" className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f7f1df] text-sm font-extrabold text-[#8a6d12]">{item.icone}</span>
                     {item.titulo}
                   </Link>
                 ))}
