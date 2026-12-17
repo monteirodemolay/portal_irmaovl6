@@ -10,6 +10,7 @@ import { SidebarInstitutionalLink } from '@/components/layout/sidebar-institutio
 import { ServerTopbarUser } from '@/components/layout/server-topbar-user';
 import { getUpcomingEventsForPortal } from '@/lib/agenda/get-upcoming-events';
 import { getCurrentSession } from '@/lib/auth/get-current-session';
+import { loginUrlWithRedirect } from '@/lib/auth/login-redirect';
 import { roleDisplayLabel } from '@/lib/auth/role-display-label';
 import { getDictionary } from '@/lib/i18n/get-dictionary';
 import { resolveMemberDisplayName } from '@/lib/membership/resolve-display-name';
@@ -28,7 +29,10 @@ const TERMOS_E_PRIVACIDADE_PATH = '/irmaos/configuracoes/termos-e-privacidade';
 export default async function MemberLayout({ children }: { children: React.ReactNode }) {
   const session = await getCurrentSession();
   if (!session) {
-    redirect('/login');
+    // Preserva o destino (ex.: link direto de publicar a Palavra): sem isto,
+    // depois do login a pessoa cai na tela inicial e perde o link.
+    const headerList = await headers();
+    redirect(loginUrlWithRedirect(headerList.get(PATHNAME_HEADER)));
   }
 
   const container = createServerContainer();
