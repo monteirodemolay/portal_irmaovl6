@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { DEFAULT_LOCALE } from '@vl6/shared';
 import { brandingToCssVariables, cssVariablesToStyleString } from '@vl6/ui';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
@@ -9,16 +9,23 @@ import { WebVitalsReporter } from '@/lib/observability/web-vitals-reporter';
 import { Providers } from './providers';
 import './globals.css';
 
+// O aplicativo instalável é do Portal do Irmão. No domínio público o
+// manifesto não entra: lá /manifest.webmanifest volta para o Portal e o
+// navegador bloqueia a leitura.
+const PUBLIC_HOSTS = new Set(['www.vl6.com.br', 'vl6.com.br']);
+
 export async function generateMetadata(): Promise<Metadata> {
   const current = await getCurrentTenant();
   const branding = current?.branding;
+  const host =
+    (await headers()).get('host')?.split(':')[0]?.trim().toLowerCase() ?? '';
 
   return {
     title: current ? current.tenant.nome : 'Portal do Irmão',
     description: current
       ? `Portal oficial da ${current.tenant.nome}`
       : 'Plataforma multi-tenant para Lojas Maçônicas.',
-    manifest: '/manifest.webmanifest',
+    manifest: PUBLIC_HOSTS.has(host) ? undefined : '/manifest.webmanifest',
     icons: branding?.faviconUrl
       ? { icon: branding.faviconUrl, apple: branding.faviconUrl }
       : {
