@@ -31,6 +31,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     notFound();
   }
 
+  // Rota paralela da Gestão VL6: sem a casca antiga da Central de
+  // Administração. Autenticação e permissão acima continuam valendo;
+  // o topo no padrão do Site Novo mora em admin/novo/layout.tsx.
+  if (pathname === '/admin/novo') {
+    return <>{children}</>;
+  }
+
   const container = createServerContainer();
   const [unreadCount, current, member] = await Promise.all([
     container.repositories.notification.countUnreadByRecipient(

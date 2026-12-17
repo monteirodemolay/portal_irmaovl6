@@ -212,7 +212,7 @@ export function NewBackendHome({
   });
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 max-w-full space-y-6 overflow-x-clip">
       <header className="border-primary/15 bg-primary relative overflow-hidden rounded-[2rem] border text-white shadow-lg">
         <div className="bg-accent/20 pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full blur-3xl" />
         <div className="relative grid gap-6 p-5 sm:p-8 xl:grid-cols-[1.15fr_.85fr] xl:items-stretch">
@@ -239,16 +239,16 @@ export function NewBackendHome({
                 e as tarefas da Loja em cards claros, sem emaranhado.
               </p>
             </div>
-            <div className="grid grid-cols-3 gap-3 text-center">
-              <div className="rounded-2xl bg-white/10 px-3 py-4 ring-1 ring-white/10">
+            <div className="grid grid-cols-3 gap-2 text-center sm:gap-3">
+              <div className="rounded-2xl bg-white/10 px-2 py-4 sm:px-3 ring-1 ring-white/10">
                 <strong className="font-display block text-3xl">{number(pending)}</strong>
                 <span className="text-xs text-white/75">na fila de atenção</span>
               </div>
-              <div className="rounded-2xl bg-white/10 px-3 py-4 ring-1 ring-white/10">
+              <div className="rounded-2xl bg-white/10 px-2 py-4 sm:px-3 ring-1 ring-white/10">
                 <strong className="font-display block text-3xl">{unreadNotifications}</strong>
                 <span className="text-xs text-white/75">avisos não lidos</span>
               </div>
-              <div className="rounded-2xl bg-white/10 px-3 py-4 ring-1 ring-white/10">
+              <div className="rounded-2xl bg-white/10 px-2 py-4 sm:px-3 ring-1 ring-white/10">
                 <strong className="font-display block text-3xl">{tools.length}</strong>
                 <span className="text-xs text-white/75">tarefas ao alcance</span>
               </div>
@@ -572,7 +572,9 @@ export function NewBackendHome({
         </div>
       </section>
 
-      <PublishEventTest canCreate={canCreateEvent} />
+      <div id="evento" className="scroll-mt-36">
+        <PublishEventTest canCreate={canCreateEvent} />
+      </div>
       <nav aria-label="Verbos da Gestão VL6" className="flex gap-2 overflow-x-auto pb-1">
         {NEW_BACKEND_INTENTIONS.map((item) => (
           <button
