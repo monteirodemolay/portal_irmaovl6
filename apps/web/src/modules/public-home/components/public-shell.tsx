@@ -58,12 +58,12 @@ function PublicFooter() {
     <footer className="vl6-footer">
       <div className="vl6-wrap vl6-foot">
         <div className="vl6-foot-col">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center justify-center gap-3">
             <img src="https://static.wixstatic.com/media/fda302_6d1ff9698e0440dbb7c06407e899c271~mv2.webp" alt="Gestão 2026/2027" width={64} height={64} style={{ width: 64, height: 'auto' }} />
             <img src="https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp" alt="Brasão da Loja" width={88} height={88} style={{ width: 88, height: 'auto' }} />
             <img src="https://static.wixstatic.com/media/fda302_3d2178dcc1524ee59b6328559c5cc35e~mv2.webp" alt="Brasão da Grande Loja Maçônica do Estado de Goiás" width={64} height={64} style={{ width: 64, height: 'auto' }} />
           </div>
-          <span>
+          <span className="text-center">
             Loja Maçônica Verdadeira Luz nº 06, jurisdicionada à Grande Loja Maçônica do Estado de
             Goiás.
           </span>

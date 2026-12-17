@@ -7,7 +7,7 @@ import { requireSession } from '@/lib/auth/require-session';
 import { createServerContainer } from '@vl6/infra';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Novo back-end · Administração VL6' };
+export const metadata = { title: 'Gestão VL6 · Publicar Evento' };
 
 export default async function NewBackendPage() {
   const [session, data] = await Promise.all([requireSession(), loadDashboardOverview()]);
@@ -31,6 +31,10 @@ export default async function NewBackendPage() {
       permissions={session.authContext.permissions}
       unreadNotifications={unreadNotifications}
       isActiveMember={member?.situacao === 'ativo' && !!member.userId}
+      canCreateEvent={
+        hasPermission(session.authContext, 'event:create') &&
+        hasPermission(session.authContext, 'event:read')
+      }
     />
   );
 }

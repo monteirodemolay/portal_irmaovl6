@@ -12,6 +12,7 @@ import {
 } from '../lib/new-backend-intentions';
 import type { AdminTool } from '../lib/admin-tool-directory';
 import { MEMBER_PORTAL_MODULES } from '../lib/member-portal-modules';
+import { PublishEventTest } from './publish-event-test';
 import type { PermissionKey } from '@vl6/shared';
 
 type ToolCard = Pick<AdminTool, 'href' | 'label' | 'description' | 'area' | 'tier'>;
@@ -38,6 +39,7 @@ export function NewBackendHome({
   permissions,
   unreadNotifications,
   isActiveMember,
+  canCreateEvent,
 }: {
   data: DashboardOverviewData;
   tools: ToolCard[];
@@ -45,6 +47,7 @@ export function NewBackendHome({
   permissions: readonly PermissionKey[];
   unreadNotifications: number;
   isActiveMember: boolean;
+  canCreateEvent: boolean;
 }) {
   const [intention, setIntention] = useState<NewBackendIntention>('hoje');
   const [query, setQuery] = useState('');
@@ -56,7 +59,10 @@ export function NewBackendHome({
         const matchesIntention =
           intention === 'hoje' || intentionForAdminTool(tool as AdminTool) === intention;
         const matchesQuery =
-          !term || normalize(`${tool.label} ${tool.description ?? ''}`).includes(term);
+          !term ||
+          normalize(
+            `${tool.label === 'Moderação de comentários' ? 'Comentários livres · apagar depois' : tool.label} ${tool.description ?? ''}`,
+          ).includes(term);
         return matchesIntention && matchesQuery;
       }),
     [intention, term, tools],
@@ -69,7 +75,9 @@ export function NewBackendHome({
   );
   const pending = data.tasks.reduce((sum, task) => sum + (task.count ?? 0), 0);
   const allowed = new Set(tools.map((tool) => tool.href));
-  const memberModules = MEMBER_PORTAL_MODULES.filter((item) => {
+  const memberModules = MEMBER_PORTAL_MODULES.filter(
+    (item) => item.label !== 'Paramaçônicas',
+  ).filter((item) => {
     if (item.activeMemberOnly && !isActiveMember) return false;
     if (item.permission && !permissions.includes(item.permission)) return false;
     if (item.anyPermissions && !item.anyPermissions.some((p) => permissions.includes(p)))
@@ -86,14 +94,14 @@ export function NewBackendHome({
         <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
             <p className="text-accent text-xs font-semibold uppercase tracking-[0.22em]">
-              Novo back-end · em teste
+              Gestão VL6 · balcão de tarefas em teste
             </p>
             <h1 className="font-display mt-2 text-3xl font-semibold sm:text-4xl">
-              O que a Loja precisa fazer hoje?
+              O que você quer fazer?
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/80">
-              Mesmas tarefas do Portal atual, organizadas pela intenção. Cada cartão abre a tela
-              existente, com as permissões de sempre. Nada foi retirado.
+              Busque, publique pelo Evento ou escolha um verbo. Portal do Irmão vira Mesa do Irmão
+              por importância, sem menu lateral. Nada foi retirado.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-3 text-center">
@@ -121,7 +129,8 @@ export function NewBackendHome({
         </div>
       </header>
 
-      <nav aria-label="Intenções do novo back-end" className="flex gap-2 overflow-x-auto pb-1">
+      <PublishEventTest canCreate={canCreateEvent} />
+      <nav aria-label="Verbos da Gestão VL6" className="flex gap-2 overflow-x-auto pb-1">
         {NEW_BACKEND_INTENTIONS.map((item) => (
           <button
             key={item.key}
@@ -280,14 +289,15 @@ export function NewBackendHome({
 
       <section aria-labelledby="portal-fechado">
         <p className="text-accent text-xs font-semibold uppercase tracking-widest">
-          Portal fechado do Irmão
+          Portal do Irmão · Mesa do Irmão
         </p>
         <h2 id="portal-fechado" className="font-display mt-1 text-xl font-semibold">
-          Módulos que o Irmão usa
+          Por importância, sem menu lateral
         </h2>
         <p className="text-muted mt-1 text-sm">
-          Menu completo conferido item por item. Cada cartão abre a tela atual, com permissão e grau
-          preservados.
+          Próxima sessão, pendências importantes, Palavra, Biblioteca e Memória e Formação primeiro.
+          Paramaçônicas fora desta organização, sem apagar dados. Notificações só importantes e
+          configuráveis no desenho.
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {memberModules.map((item) => {
@@ -366,7 +376,11 @@ export function NewBackendHome({
               className={`${panel} hover:border-accent group block p-5`}
             >
               <span className="flex items-start justify-between gap-3">
-                <strong>{tool.label}</strong>
+                <strong>
+                  {tool.label === 'Moderação de comentários'
+                    ? 'Comentários livres · apagar depois'
+                    : tool.label}
+                </strong>
                 <ArrowUpRight size={16} aria-hidden="true" className="text-muted shrink-0" />
               </span>
               <span className="text-muted mt-2 block text-sm leading-relaxed">
