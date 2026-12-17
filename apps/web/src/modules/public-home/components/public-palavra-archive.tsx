@@ -111,7 +111,7 @@ export function PublicPalavraArchive({
           <h2 className="vl6-h2">{titulo}</h2>
           {linhaDoTempo && (
             <p className="vl6-palavra-anteriores-texto">
-              As mensagens anteriores ficam em ordem de data, sempre com foto, nome e Gestão de
+              As Palavras anteriores ficam em ordem de data, sempre com foto, nome e Gestão de
               quem as assinou.
             </p>
           )}

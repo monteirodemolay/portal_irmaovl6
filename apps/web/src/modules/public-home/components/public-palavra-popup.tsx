@@ -51,7 +51,7 @@ export function PublicPalavraPopup({
   return (
     <>
       <button type="button" className="vl6-btn vl6-btn-gold" onClick={() => setAberto(true)}>
-        Ler a mensagem mais recente
+        Abrir a Palavra
       </button>
       {aberto && (
         <div

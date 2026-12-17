@@ -189,7 +189,7 @@ export default async function PublicHomePage() {
                 />
               ) : (
                 <Link href="/inicio/palavra-do-veneravel" className="vl6-btn vl6-btn-gold">
-                  Ler a Palavra
+                  Abrir a Palavra
                 </Link>
               )}
               <Link
@@ -197,7 +197,7 @@ export default async function PublicHomePage() {
                 className="vl6-btn"
                 style={{ background: 'transparent', borderColor: '#e3c57a', color: '#e3c57a' }}
               >
-                Todas as mensagens
+                Consultar o arquivo
               </Link>
               {palavra?.videoUrl && (
                 <a
