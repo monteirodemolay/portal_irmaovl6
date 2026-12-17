@@ -25,7 +25,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description: current
       ? `Portal oficial da ${current.tenant.nome}`
       : 'Plataforma multi-tenant para Lojas Maçônicas.',
-    manifest: PUBLIC_HOSTS.has(host) ? undefined : '/manifest.webmanifest',
+    // null retira também o link que o Next injeta sozinho por causa do
+    // app/manifest.ts; undefined manteria o manifesto do Portal no www.
+    manifest: PUBLIC_HOSTS.has(host) ? null : '/manifest.webmanifest',
     icons: branding?.faviconUrl
       ? { icon: branding.faviconUrl, apple: branding.faviconUrl }
       : {
