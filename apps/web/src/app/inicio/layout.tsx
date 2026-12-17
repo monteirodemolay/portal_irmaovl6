@@ -25,6 +25,9 @@ const cormorant = Cormorant_Garamond({
 const PUBLIC_SITE_URL = 'https://www.vl6.com.br';
 const PUBLIC_DESCRIPTION =
   'Loja Maçônica Verdadeira Luz nº 06, em Rio Verde, jurisdicionada à Grande Loja Maçônica do Estado de Goiás.';
+// Brasão oficial em 1200 x 630 para a prévia do WhatsApp e das redes.
+// A versão na URL evita a prévia antiga guardada sem imagem.
+const SHARE_IMAGE_URL = `${PUBLIC_SITE_URL}/compartilhar-verdadeira-luz?v=20261217`;
 
 /**
  * Canonical e Open Graph sempre no domínio público final, mesmo durante
@@ -48,11 +51,21 @@ export async function generateMetadata(): Promise<Metadata> {
       title: 'Verdadeira Luz nº 06 · Loja Maçônica em Rio Verde',
       description: PUBLIC_DESCRIPTION,
       url: canonical,
+      images: [
+        {
+          url: SHARE_IMAGE_URL,
+          width: 1200,
+          height: 630,
+          alt: 'Brasão da Loja Maçônica Verdadeira Luz nº 06',
+          type: 'image/jpeg',
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title: 'Verdadeira Luz nº 06 · Loja Maçônica em Rio Verde',
       description: PUBLIC_DESCRIPTION,
+      images: [SHARE_IMAGE_URL],
     },
   };
 }

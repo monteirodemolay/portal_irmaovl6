@@ -157,6 +157,12 @@ export function middleware(request: NextRequest) {
       return NextResponse.redirect(url, 308);
     }
 
+    // Imagem oficial de compartilhamento, pública no domínio principal
+    // para a prévia do WhatsApp mostrar o brasão da Loja.
+    if (pathname === '/compartilhar-verdadeira-luz') {
+      return NextResponse.next({ request: { headers: requestHeaders } });
+    }
+
     if (pathname === '/sitemap.xml' || pathname === '/robots.txt') {
       return NextResponse.next({ request: { headers: requestHeaders } });
     }
