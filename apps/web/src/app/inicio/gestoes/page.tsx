@@ -106,8 +106,28 @@ function GestaoCard({ gestao }: { gestao: PublicGestao }) {
  * uma delas, com página própria pelo ano. A Gestão vigente tem
  * página própria em /inicio/gestao.
  */
-export default async function PublicGestoesPage() {
-  const gestoes = await loadPublicGestoes();
+export default async function PublicGestoesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q } = await searchParams;
+  const busca = (q ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+  const todas = await loadPublicGestoes();
+  const gestoes = busca
+    ? todas.filter((gestao) =>
+        [gestao.nome, gestao.veneravelNome ?? '', ...gestao.diretoria.map((seat) => seat.nome)]
+          .join(' ')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .includes(busca),
+      )
+    : todas;
   const vigente = gestoes.find((gestao) => gestao.vigente) ?? null;
   const anteriores = gestoes.filter((gestao) => !gestao.vigente);
 
@@ -121,6 +141,29 @@ export default async function PublicGestoesPage() {
       />
       <section className="vl6-sec" style={{ paddingTop: 56 }}>
         <div className="vl6-wrap" style={{ maxWidth: 980 }}>
+          <form method="get" className="mb-10 flex flex-wrap gap-3" role="search">
+            <input
+              type="search"
+              name="q"
+              defaultValue={q ?? ''}
+              placeholder="Buscar por ano, Venerável ou Vigilante"
+              aria-label="Buscar Gestão"
+              className="min-w-[260px] flex-1 rounded-full border border-[#d8c9a3] bg-white px-5 py-3 text-[15px]"
+            />
+            <button type="submit" className="vl6-btn">
+              Buscar
+            </button>
+            {busca && (
+              <Link href="/inicio/gestoes" className="vl6-btn vl6-btn-ghost">
+                Limpar
+              </Link>
+            )}
+          </form>
+          <p className="vl6-lead" style={{ marginBottom: 28 }}>
+            {busca
+              ? `${gestoes.length} Gestão(ões) encontrada(s), da mais recente para a mais antiga.`
+              : `${todas.length} Gestões guardadas, da vigente à primeira, em ordem cronológica.`}
+          </p>
           {gestoes.length === 0 ? (
             <p className="vl6-lead">
               As Gestões cadastradas aparecem aqui assim que o cadastro estiver disponível neste
@@ -153,8 +196,8 @@ export default async function PublicGestoesPage() {
           <div className="mt-14 rounded-2xl p-8 text-center" style={{ background: '#ece6d6' }}>
             <p className="vl6-h3">Primeiro Venerável Mestre: Olinto Pereira de Castro (1947)</p>
             <p className="vl6-lead mx-auto" style={{ marginTop: 12, maxWidth: 680 }}>
-              As Gestões de 1947 a 2009 serão completadas com o arquivo da Loja. Até lá, a
-              memória fica como está, sem nomes inventados.
+              Da primeira Gestão, em 1947, à vigente: cada Venerável e seus Vigilantes
+              guardados nesta memória, conforme o cadastro e a nominata histórica da Loja.
             </p>
             <div className="vl6-stackM mt-7 flex flex-wrap justify-center gap-3">
               <Link href="/inicio/ex-veneraveis" className="vl6-btn vl6-btn-ghost">
