@@ -1,6 +1,6 @@
 import type { PermissionKey } from '@vl6/shared';
 import { hasPermission, type AuthContext, type Role } from '@vl6/domain';
-import { Compass, Globe, LayoutDashboard, Megaphone, Plus, Users, Wrench } from '@vl6/ui';
+import { BookOpen, Compass, Globe, LayoutDashboard, Megaphone, Plus, Users, Wrench } from '@vl6/ui';
 import { buildAdvancedGroups, buildAreaNavigation } from '@/modules/admin/lib/admin-workspace';
 import type { AdminWorkspaceArea } from '@/modules/admin/lib/admin-tool-directory';
 import { PUBLISH_TYPES } from '@/modules/admin/lib/publish-types';
@@ -16,6 +16,7 @@ export function buildAdminNavSections(ctx: AuthContext, role: Role | null): AppS
   if (!isAdminTier(role)) return [];
   const any = (permissions: PermissionKey[]) => permissions.some((p) => hasPermission(ctx, p));
   const canPublishSomething = any(PUBLISH_TYPES.map((type) => type.permission));
+  const canPublishPalavra = hasPermission(ctx, 'news:create');
   const areas = [
     { href: '/admin', label: 'Início', icon: LayoutDashboard, allowed: true },
     {
@@ -104,6 +105,19 @@ export function buildAdminNavSections(ctx: AuthContext, role: Role | null): AppS
             </span>
           ),
         },
+        ...(canPublishPalavra
+          ? [
+              {
+                href: '/palavra-do-veneravel/publicar',
+                content: (
+                  <>
+                    <BookOpen size={18} strokeWidth={1.75} />
+                    <span className="flex-1">Publicar a Palavra do Venerável</span>
+                  </>
+                ),
+              },
+            ]
+          : []),
       ],
     });
   sections.push({
