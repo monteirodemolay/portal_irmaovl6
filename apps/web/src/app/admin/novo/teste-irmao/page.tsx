@@ -429,7 +429,7 @@ export default async function PortalIrmaoRealPage() {
               {familiaItens.slice(0, 8).map((item) => (
                 <li key={item.key}>
                   {item.parentesco}: {item.nomeCompleto}
-                  {item.lifeStatus === 'falecido' ? ' · In Memoriam' : ''}
+                  {item.lifeStatus === 'deceased' ? ' · In Memoriam' : ''}
                 </li>
               ))}
             </ul>
