@@ -63,28 +63,6 @@ const nextConfig: NextConfig = {
   // estrutura estabiliza — promover pra 308 depois (ver plano).
   async redirects() {
     return [
-      // Endereços públicos atuais do Wix (vl6.com.br), vinculados à página
-      // pública nova do Portal para não quebrar links no corte futuro de
-      // domínio (docs/architecture/26). O Wix continua no ar como reserva;
-      // estes redirecionamentos só valem neste app. Posts antigos caem na
-      // leitura pública, que separa Notícia e Palavra pelo slug.
-      { source: '/post/:slug', destination: '/inicio/noticias/:slug', permanent: false },
-      { source: '/blog', destination: '/inicio/noticias', permanent: false },
-      {
-        source: '/blog/categories/palavra-do-veneravel',
-        destination: '/inicio/palavra-do-veneravel',
-        permanent: false,
-      },
-      {
-        source: '/blog/categories/notícias',
-        destination: '/inicio/noticias',
-        permanent: false,
-      },
-      { source: '/amaconaria', destination: '/inicio/a-maconaria', permanent: false },
-      { source: '/historia', destination: '/inicio/historia', permanent: false },
-      { source: '/exveneraveis', destination: '/inicio/ex-veneraveis', permanent: false },
-      { source: '/linhadotempo', destination: '/inicio/linha-do-tempo', permanent: false },
-      { source: '/contact-5', destination: '/inicio/contato', permanent: false },
       { source: '/admin/arquivos', destination: '/admin/acervo/arquivos', permanent: false },
       {
         source: '/admin/arquivos/novo',

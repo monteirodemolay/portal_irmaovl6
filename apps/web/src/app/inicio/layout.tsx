@@ -1,5 +1,8 @@
+import type { Metadata } from 'next';
 import { Cormorant_Garamond, Manrope } from 'next/font/google';
+import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
+import { PATHNAME_HEADER } from '@/middleware';
 import './inicio.css';
 
 // Modelo do Claude para o site público: Cormorant Garamond nos títulos e
@@ -18,6 +21,41 @@ const cormorant = Cormorant_Garamond({
   variable: '--font-publico-serif',
   display: 'swap',
 });
+
+const PUBLIC_SITE_URL = 'https://www.vl6.com.br';
+const PUBLIC_DESCRIPTION =
+  'Loja Maçônica Verdadeira Luz nº 06, em Rio Verde, jurisdicionada à Grande Loja Maçônica do Estado de Goiás.';
+
+/**
+ * Canonical e Open Graph sempre no domínio público final, mesmo durante
+ * a transição em portal.vl6.com.br/inicio. A rota interna perde o
+ * prefixo /inicio para virar o endereço que o visitante verá no www.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const headerList = await headers();
+  const pathname = headerList.get(PATHNAME_HEADER) ?? '/inicio';
+  const publicPath = pathname.replace(/^\/inicio(?=\/|$)/, '') || '/';
+  const canonical = `${PUBLIC_SITE_URL}${publicPath === '/' ? '' : publicPath}`;
+
+  return {
+    metadataBase: new URL(PUBLIC_SITE_URL),
+    description: PUBLIC_DESCRIPTION,
+    alternates: { canonical },
+    openGraph: {
+      type: 'website',
+      locale: 'pt_BR',
+      siteName: 'Verdadeira Luz nº 06',
+      title: 'Verdadeira Luz nº 06 · Loja Maçônica em Rio Verde',
+      description: PUBLIC_DESCRIPTION,
+      url: canonical,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'Verdadeira Luz nº 06 · Loja Maçônica em Rio Verde',
+      description: PUBLIC_DESCRIPTION,
+    },
+  };
+}
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return <div className={`${manrope.variable} ${cormorant.variable}`}>{children}</div>;

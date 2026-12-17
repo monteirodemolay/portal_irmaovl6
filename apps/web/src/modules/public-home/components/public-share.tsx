@@ -10,7 +10,8 @@ import { useEffect, useState } from 'react';
  */
 export function PublicShare({ path, titulo }: { path: string; titulo: string }) {
   const [copiado, setCopiado] = useState(false);
-  const url = `https://portal.vl6.com.br${path.startsWith('/') ? path : `/${path}`}`;
+  const caminhoPublico = (path.startsWith('/') ? path : `/${path}`).replace(/^\/inicio(?=\/|$)/, '') || '/';
+  const url = `https://www.vl6.com.br${caminhoPublico}`;
   const texto = `${titulo} ${url}`;
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(texto)}`;
   const facebook = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
