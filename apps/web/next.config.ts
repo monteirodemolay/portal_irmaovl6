@@ -165,7 +165,11 @@ const nextConfig: NextConfig = {
  * A instrumentação de erro em si (`src/instrumentation*.ts`) não depende
  * disso, só do DSN.
  */
-export default withSentryConfig(nextConfig, {
+// Sem token, o plugin do Sentry não entra no build. Ele só serviria
+// para enviar sourcemaps e pesava na memória do build de produção,
+// que estourou em 17/12/2026. Com token, o comportamento é o mesmo.
+export default process.env.SENTRY_AUTH_TOKEN
+  ? withSentryConfig(nextConfig, {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
   authToken: process.env.SENTRY_AUTH_TOKEN,
@@ -176,5 +180,6 @@ export default withSentryConfig(nextConfig, {
   release: { name: process.env.VERCEL_GIT_COMMIT_SHA },
   silent: true,
   widenClientFileUpload: false,
-  webpack: { treeshake: { removeDebugLogging: true } },
-});
+      webpack: { treeshake: { removeDebugLogging: true } },
+    })
+  : nextConfig;

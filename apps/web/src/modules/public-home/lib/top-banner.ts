@@ -1,7 +1,5 @@
 import 'server-only';
 import { unstable_cache } from 'next/cache';
-import { createServerContainer } from '@vl6/infra';
-import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 
 export const TOP_BANNER_CACHE_TAG = 'public-top-banner';
 
@@ -39,6 +37,10 @@ export function isTopBannerVisible(banner: TopBanner, now = new Date()): boolean
 }
 
 async function readTopBanner(tenantId: string): Promise<TopBanner> {
+  // Importação dinâmica: a casca pública entra em todas as páginas do
+  // site e não deve puxar a infraestrutura inteira para o pacote de
+  // cada uma delas no build.
+  const { createServerContainer } = await import('@vl6/infra');
   const container = createServerContainer();
   const settings = await container.repositories.tenantSettings.findByTenantId(tenantId);
   return topBannerFromTexts(settings?.textosInstitucionais);
@@ -52,6 +54,7 @@ const readTopBannerShared = unstable_cache(readTopBanner, ['public-top-banner-v1
 /** Uma leitura pequena em cache. Salvar ou retirar invalida a etiqueta. */
 export async function loadTopBanner(): Promise<TopBanner> {
   try {
+    const { getCurrentTenant } = await import('@/lib/tenant/get-current-tenant');
     const current = await getCurrentTenant();
     if (!current) return DEFAULT_TOP_BANNER;
     return await readTopBannerShared(current.tenant.id);
