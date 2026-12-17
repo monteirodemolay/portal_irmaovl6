@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Archive,
   ArrowUpRight,
@@ -147,6 +147,33 @@ export function NewBackendHome({
 }) {
   const [intention, setIntention] = useState<NewBackendIntention>('hoje');
   const [query, setQuery] = useState('');
+  const [hits, setHits] = useState<
+    { id: string; kind: string; title: string; detail?: string; href: string }[]
+  >([]);
+  const [searching, setSearching] = useState(false);
+  const [viewAs, setViewAs] = useState<'visitante' | 'irmao'>('irmao');
+  // Entrada única: busca real no cadastro atual, com permissão e grau no servidor.
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) {
+      setHits([]);
+      setSearching(false);
+      return;
+    }
+    setSearching(true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(`/api/admin/search?q=${encodeURIComponent(q)}`, { signal: controller.signal })
+        .then((res) => (res.ok ? res.json() : { hits: [] }))
+        .then((json) => setHits(Array.isArray(json.hits) ? json.hits : []))
+        .catch(() => {})
+        .finally(() => setSearching(false));
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query]);
   const term = normalize(query.trim());
 
   const visibleTools = useMemo(
@@ -364,10 +391,64 @@ export function NewBackendHome({
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Buscar Irmão, empresa, livro, tarefa ou acontecimento"
+              placeholder="O que você quer fazer? Irmão, Evento, livro, documento, curso ou tarefa"
               className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-slate-500"
             />
           </label>
+          {query.trim().length >= 2 && (
+            <div className="mt-3 rounded-2xl bg-white p-3 text-slate-900 shadow-sm" role="status">
+              {searching && <p className="px-2 py-1 text-sm text-slate-500">Buscando…</p>}
+              {!searching && hits.length === 0 && (
+                <p className="px-2 py-1 text-sm text-slate-500">
+                  Nada encontrado no cadastro. Tente outro nome ou use os cartões abaixo.
+                </p>
+              )}
+              <ul className="divide-y divide-slate-100">
+                {hits.map((hit) => (
+                  <li key={hit.id}>
+                    <Link
+                      href={hit.href}
+                      className="flex min-h-12 items-center gap-3 rounded-xl px-2 py-2 hover:bg-[#f7f4ec]"
+                    >
+                      <span className="shrink-0 rounded-full bg-[#13234f] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-[#d8b45a]">
+                        {hit.kind}
+                      </span>
+                      <span className="min-w-0">
+                        <strong className="block truncate text-sm">{hit.title}</strong>
+                        {hit.detail && (
+                          <span className="block truncate text-xs text-slate-500">{hit.detail}</span>
+                        )}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-bold">
+            <span className="text-white/70">Como fica no Site VL6:</span>
+            {(
+              [
+                ['visitante', 'Visitante vê o público'],
+                ['irmao', 'Irmão logado vê a camada fechada'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setViewAs(key)}
+                aria-pressed={viewAs === key}
+                className={`min-h-10 rounded-full px-3 ${viewAs === key ? 'bg-accent text-primary-dark' : 'bg-white/10 text-white ring-1 ring-white/20'}`}
+              >
+                {label}
+              </button>
+            ))}
+            <span className="font-medium text-white/70">
+              {viewAs === 'visitante'
+                ? 'Palavra, Notícias, Gestão, História e Contato. Nada sensível sem login.'
+                : 'Mesmo visual do Site, com perfil, agenda, avisos, Biblioteca, Conhecimento por grau, cartas e Gestão por permissão.'}
+            </span>
+          </div>
         </div>
       </header>
 
@@ -439,6 +520,36 @@ export function NewBackendHome({
               icon: BookOpen,
               title: 'Memória e Formação',
               text: 'Acervo e Conhecimento por grau, com entradas claras e busca única.',
+            },
+            {
+              href: '/agenda',
+              icon: CalendarDays,
+              title: 'Minha Agenda',
+              text: 'Sessões e Eventos vinculados, presença e próximos compromissos.',
+            },
+            {
+              href: '/avisos',
+              icon: Bell,
+              title: 'Avisos importantes',
+              text: 'Só o importante chama. O restante fica silencioso, sem repetição.',
+            },
+            {
+              href: '/biblioteca',
+              icon: Library,
+              title: 'Meus empréstimos',
+              text: 'Livro por título ou autor, prazo, devolução e pedido em um caminho.',
+            },
+            {
+              href: '/cripta',
+              icon: Mail,
+              title: 'Minhas cartas',
+              text: 'Cartas e Cripta no seu perfil, dentro da permissão de cada Irmão.',
+            },
+            {
+              href: '/configuracoes',
+              icon: Settings,
+              title: 'Notificações do meu jeito',
+              text: 'Escolha o que é importante para você. Sem aviso repetido.',
             },
           ].map((item) => (
             <Link

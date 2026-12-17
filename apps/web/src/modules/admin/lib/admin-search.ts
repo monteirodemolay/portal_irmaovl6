@@ -3,7 +3,16 @@ import { normalizeForSearch } from '@vl6/shared';
 export interface AdminSearchHit {
   /** Identidade estável para a lista (tipo + destino). */
   id: string;
-  kind: 'Ferramenta' | 'Seção do Portal' | 'Irmão' | 'Acontecimento' | 'Notícia';
+  kind:
+    | 'Ferramenta'
+    | 'Seção do Portal'
+    | 'Irmão'
+    | 'Acontecimento'
+    | 'Notícia'
+    | 'Livro'
+    | 'Documento'
+    | 'Curso'
+    | 'Tarefa';
   title: string;
   detail?: string;
   href: string;
@@ -69,4 +78,18 @@ export function filterByTitle<T>(
   const needle = normalizeForSearch(query.trim());
   if (!needle) return [];
   return items.filter((item) => normalizeForSearch(title(item)).includes(needle)).slice(0, limit);
+}
+
+/** Filtra por qualquer texto do registro (título, autor, descrição), sem acento. */
+export function filterByText<T>(
+  items: T[],
+  query: string,
+  text: (item: T) => string,
+  limit = 5,
+): T[] {
+  const needle = normalizeForSearch(query.trim());
+  if (!needle) return [];
+  return items
+    .filter((item) => normalizeForSearch(text(item)).includes(needle))
+    .slice(0, limit);
 }

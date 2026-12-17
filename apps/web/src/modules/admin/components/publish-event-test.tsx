@@ -11,6 +11,7 @@ type Draft = {
   site: boolean;
   portal: boolean;
   whatsapp: boolean;
+  rascunho: boolean;
 };
 const empty: Draft = {
   tipo: 'sessao',
@@ -21,6 +22,7 @@ const empty: Draft = {
   site: true,
   portal: true,
   whatsapp: false,
+  rascunho: true,
 };
 export function PublishEventTest({ canCreate }: { canCreate: boolean }) {
   const [draft, setDraft] = useState<Draft>(empty);
@@ -84,6 +86,7 @@ export function PublishEventTest({ canCreate }: { canCreate: boolean }) {
       </div>
       <form action={action} className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.1fr_.9fr]">
         <input type="hidden" name="sessionType" value="ordinaria" />
+        {draft.rascunho && <input type="hidden" name="rascunho" value="1" />}
         <input type="hidden" name="sessionNature" value="regular" />
         <div className="space-y-4">
           <label className="block text-sm font-semibold">
@@ -168,12 +171,35 @@ export function PublishEventTest({ canCreate }: { canCreate: boolean }) {
               ficha existente, sem publicar por acidente.
             </p>
           </fieldset>
+          <label className="border-border flex min-h-12 items-center gap-3 rounded-xl border px-4 text-sm font-semibold">
+            <input
+              type="checkbox"
+              checked={draft.rascunho}
+              onChange={(e) => set({ rascunho: e.target.checked })}
+              className="h-5 w-5"
+            />
+            Salvar como rascunho, sem avisar ninguém. Complemento fotos e notícia depois, na
+            ficha do Evento.
+          </label>
           <div className="flex flex-wrap gap-2">
             <button
               disabled={pending}
+              onClick={(e) => {
+                if (
+                  !draft.rascunho &&
+                  !window.confirm(
+                    'Registrar e avisar os Irmãos agora? Para complementar antes, marque rascunho.',
+                  )
+                )
+                  e.preventDefault();
+              }}
               className="bg-accent text-primary-dark min-h-12 rounded-xl px-5 font-bold disabled:opacity-60"
             >
-              {pending ? 'Salvando…' : 'Registrar Evento e complementar'}
+              {pending
+                ? 'Salvando…'
+                : draft.rascunho
+                  ? 'Salvar rascunho e complementar'
+                  : 'Registrar Evento e avisar'}
             </button>
             <button
               type="button"

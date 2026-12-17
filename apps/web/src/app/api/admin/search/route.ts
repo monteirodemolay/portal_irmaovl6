@@ -1,10 +1,11 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import { hasPermission, type Event, type News } from '@vl6/domain';
-import { createServerContainer } from '@vl6/infra';
+import { canReadKnowledge, hasPermission, type Event, type News } from '@vl6/domain';
+import { createServerContainer, FirestoreKnowledgeRepository } from '@vl6/infra';
 import { createTtlCache, loadPagesUpTo } from '@/modules/admin/lib/record-index';
 import { getCurrentSession } from '@/lib/auth/get-current-session';
 import { isAdminPathAllowed, isAdminTier } from '@/lib/auth/is-admin-tier';
 import {
+  filterByText,
   filterByTitle,
   MIN_RECORD_QUERY,
   type AdminSearchHit,
@@ -52,7 +53,7 @@ export async function GET(request: NextRequest) {
     }
   };
 
-  const [members, events, news] = await Promise.all([
+  const [members, events, news, books, documents, courses, member] = await Promise.all([
     allowed('member:read', '/admin/pessoas/irmaos')
       ? safe('Irmãos', () =>
           container.repositories.member.search({ tenantId, nome: query }, { limit: 5 }),
@@ -78,6 +79,21 @@ export async function GET(request: NextRequest) {
           ),
         )
       : null,
+    // Livro por título ou autor, só com leitura da Biblioteca.
+    hasPermission(ctx, 'libraryItem:read')
+      ? safe('Livros', () => container.repositories.libraryItem.listByTenant(tenantId))
+      : null,
+    // Documento do Acervo, só com gestão do Acervo e caminho liberado.
+    allowed('archiveItem:manage', '/admin/acervo')
+      ? safe('Documentos', () =>
+          container.repositories.archiveItem.findByTenant(tenantId, { limit: 200 }),
+        )
+      : null,
+    // Curso só entra depois do filtro por grau, abaixo.
+    hasPermission(ctx, 'knowledge:read') || hasPermission(ctx, 'knowledge:manage')
+      ? safe('Cursos', () => new FirestoreKnowledgeRepository(container.db).listCourses(tenantId))
+      : null,
+    safe('Perfil', () => container.repositories.member.findByUserId(tenantId, session.user.id)),
   ]);
 
   const hits: AdminSearchHit[] = [
@@ -106,6 +122,41 @@ export async function GET(request: NextRequest) {
       href: item.eventId
         ? `/admin/publicacoes/${item.eventId}`
         : `/admin/conteudo/noticias/${item.id}`,
+    })),
+    ...filterByText(books ?? [], query, (book) => `${book.titulo ?? ''} ${book.autor ?? ''}`).map(
+      (book) => ({
+        id: `livro:${book.id}`,
+        kind: 'Livro' as const,
+        title: book.titulo || 'Livro sem título',
+        detail: book.autor ? `Autor: ${book.autor}` : 'Biblioteca da Loja',
+        href: '/biblioteca',
+      }),
+    ),
+    ...filterByText(
+      documents?.items ?? [],
+      query,
+      (doc) => `${doc.titulo} ${doc.descricao ?? ''}`,
+    ).map((doc) => ({
+      id: `documento:${doc.id}`,
+      kind: 'Documento' as const,
+      title: doc.titulo,
+      detail: 'Acervo da Loja',
+      href: '/admin/acervo/documentos',
+    })),
+    ...filterByText(
+      (courses ?? []).filter(
+        (course) =>
+          hasPermission(ctx, 'knowledge:manage') ||
+          canReadKnowledge(member, course, tenantId, session.user.id),
+      ),
+      query,
+      (course) => `${course.content.title} ${course.content.category ?? ''}`,
+    ).map((course) => ({
+      id: `curso:${course.id}`,
+      kind: 'Curso' as const,
+      title: course.content.title,
+      detail: 'Conhecimento por grau',
+      href: '/conhecimento',
     })),
   ];
 

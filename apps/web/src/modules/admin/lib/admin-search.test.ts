@@ -59,3 +59,16 @@ describe('filterByTitle', () => {
     ]);
   });
 });
+
+describe('filterByText', () => {
+  it('acha livro por autor, sem acento', async () => {
+    const { filterByText } = await import('./admin-search');
+    const books = [
+      { titulo: 'Ritualística', autor: 'José Castellani' },
+      { titulo: 'História da Loja', autor: null },
+    ];
+    expect(
+      filterByText(books, 'castellani', (b) => `${b.titulo} ${b.autor ?? ''}`).map((b) => b.titulo),
+    ).toEqual(['Ritualística']);
+  });
+});

@@ -290,9 +290,18 @@ async function saveNewEvent(
   const result = await container.useCases.createEvent.execute(session.authContext, input);
   if (!result.ok) return { error: result.error.message };
 
-  await syncEventToConnectedGoogleCalendars(container, session.authContext.tenantId, result.value);
-  await notifyConnectedUsersOfNewEvent(container, session.authContext.tenantId, result.value);
-  await notifyEventCreated(container, session.authContext.tenantId, result.value);
+  // Rascunho da Gestão VL6 (rota paralela): registra sem avisar ninguém e
+  // sem sincronizar agenda externa. Complementar e publicar depois, na ficha.
+  const rascunho = formData.get('rascunho') === '1';
+  if (!rascunho) {
+    await syncEventToConnectedGoogleCalendars(
+      container,
+      session.authContext.tenantId,
+      result.value,
+    );
+    await notifyConnectedUsersOfNewEvent(container, session.authContext.tenantId, result.value);
+    await notifyEventCreated(container, session.authContext.tenantId, result.value);
+  }
 
   revalidatePath('/admin/conteudo/agenda');
   if (workspace) redirect(`/admin/publicacoes/${result.value.id}`);
