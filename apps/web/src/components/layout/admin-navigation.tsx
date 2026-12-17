@@ -27,6 +27,7 @@ export function buildAdminNavSections(ctx: AuthContext, role: Role | null): AppS
       activePaths: [
         '/admin/publicar',
         '/admin/conteudo/avisos',
+        '/admin/conteudo/aviso-topo',
         '/admin/conteudo/noticias',
         '/admin/comunicacao/central',
       ],

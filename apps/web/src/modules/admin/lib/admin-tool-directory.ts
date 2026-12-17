@@ -161,6 +161,16 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tab: true,
   },
   {
+    href: '/admin/conteudo/aviso-topo',
+    label: 'Aviso do topo',
+    description: 'Faixa temporária no topo do site público.',
+    group: 'Publicações e Agenda',
+    permissions: ['announcement:update'],
+    area: 'publicar',
+    tier: 'rotina',
+    tab: true,
+  },
+  {
     href: '/admin/conteudo/noticias',
     label: 'Notícias',
     description: 'Textos editoriais vinculados ao acontecimento.',

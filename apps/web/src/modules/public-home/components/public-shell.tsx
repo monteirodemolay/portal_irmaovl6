@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CONTATO } from '../lib/institutional-content';
+import { isTopBannerVisible, loadTopBanner } from '../lib/top-banner';
 import { PublicMenu } from './public-menu';
 
 /**
@@ -14,22 +15,20 @@ import { PublicMenu } from './public-menu';
  * as páginas que já usavam a casca; o miolo agora é sempre o contêiner
  * de 1240px do modelo, com as seções cuidando do próprio ritmo.
  */
-export function PublicShell({ children }: {
+export async function PublicShell({ children }: {
   tenantNome?: string;
   brasaoUrl?: string | null;
   gestaoNome?: string | null;
   bleed?: boolean;
   children: ReactNode;
 }) {
+  const banner = await loadTopBanner();
   return (
     <div className="vl6pub">
-      {new Date() < new Date('2027-01-24T00:00:00-03:00') && (
+      {isTopBannerVisible(banner) && (
         <div className="vl6-faixa">
           <span className="vl6-pulse" aria-hidden="true" />
-          <span>
-            Estamos em <strong style={{ color: '#e3c57a' }}>recesso</strong>. As atividades
-            retornam em janeiro de 2027.
-          </span>
+          <span>{banner.texto}</span>
         </div>
       )}
       <header className="vl6-header">
