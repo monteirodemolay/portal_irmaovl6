@@ -7,6 +7,7 @@ import {
   getBoardPositionLabel,
   getBoardPositionOrdinalLabel,
 } from '@vl6/shared';
+import { HISTORICAL_BOARD_TERMS_VL6 } from '@vl6/domain';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import { EX_VENERAVEIS_GESTOES } from './institutional-content';
 import {
@@ -216,93 +217,173 @@ async function loadGestao(
 }
 
 /**
- * Unificação Gestões Anteriores + Galeria de Ex-Veneráveis (Luís,
- * 16/12/2026): a lista aprovada da galeria completa o cadastro quando
- * uma leitura falha (cota) ou o cargo ainda não foi lançado. Nome do
- * Venerável e nota vêm da galeria; 1º/2º Vigilantes e demais cargos
- * só aparecem quando cadastrados — sem cadastro, sem cargo inventado.
+ * Fotos oficiais já públicas na galeria de Ex-Veneráveis do site atual
+ * (vl6.com.br/exveneraveis, conferido em 16/12/2026). Só preenchem a
+ * capa quando o cadastro do Portal não traz foto pública do Venerável.
  */
-function enrichGestoesWithExVeneraveis(gestoes: PublicGestao[]): PublicGestao[] {
-  const usados = new Set<string>();
-  return gestoes.map((gestao) => {
-    const daGaleria = EX_VENERAVEIS_GESTOES.filter((item) => item.gestao === gestao.nome);
-    if (daGaleria.length === 0) return gestao;
-    const porNome = gestao.veneravelNome
-      ? daGaleria.find((item) => item.nome === gestao.veneravelNome)
-      : undefined;
-    const escolhido =
-      porNome ?? daGaleria.find((item) => !usados.has(`${item.gestao}-${item.nome}`));
-    if (!escolhido) return gestao;
-    usados.add(`${escolhido.gestao}-${escolhido.nome}`);
-    if (gestao.veneravelNome) return { ...gestao, nota: escolhido.nota ?? gestao.nota };
-    return {
-      ...gestao,
-      veneravelNome: escolhido.nome,
-      nota: escolhido.nota ?? null,
-      diretoria: [
-        {
-          cargo: 'veneravel_mestre',
-          cargoLabel: getBoardPositionLabel('veneravel_mestre'),
-          nome: escolhido.nome,
-          fotoUrl: gestao.veneravelFotoUrl,
-        },
-        ...gestao.diretoria,
-      ],
-    };
-  });
+const EX_VENERAVEL_PHOTO_BY_GESTAO_NOME: Record<string, string> = {
+  '2025/2026-Helton José Chacarosque da Silva': 'https://static.wixstatic.com/media/fda302_bb02f8e1374248999bfdc4960ec33727~mv2.png',
+  '2024/2025-Timóteo David Marcelino de Oliveira': 'https://static.wixstatic.com/media/fda302_a2e4e5241047437e850ab0db28af08a7~mv2.png',
+  '2023/2024-Célio Fernando de Paula': 'https://static.wixstatic.com/media/fda302_471cd8894da5415a925a9d9f1441f798~mv2.png',
+  '2022/2023-Fernando Veríssimo': 'https://static.wixstatic.com/media/fda302_cfac21b584e14cd886ced8a1c83f9992~mv2.png',
+  '2021/2022-Ricardo Abou Rjeili': 'https://static.wixstatic.com/media/fda302_9210f1eb361e4f8fa65602dc9cbaec37~mv2.png',
+  '2020/2021-Dino Moraes de Sousa': 'https://static.wixstatic.com/media/fda302_885761ba167543dbb69ce7d23a4b9858~mv2.png',
+  '2019/2020-João Mário Vieira de Paula e Silva': 'https://static.wixstatic.com/media/fda302_ef05c8218a9f420f80d28015baf0786c~mv2.png',
+  '2018/2019-Irumuara Interaminense Uliana': 'https://static.wixstatic.com/media/fda302_4204af8649304d2091a9d0892d4e606e~mv2.png',
+  '2017/2018-Bruno Langoni Salgado': 'https://static.wixstatic.com/media/fda302_b5b35576052045c2a156f01925db0abd~mv2.png',
+  '2016/2017-Arício Vieira da Silva': 'https://static.wixstatic.com/media/fda302_66a395f88d604dea956743e6f3f1b33b~mv2.png',
+  '2015/2016-Fernando Rodrigues de Sousa': 'https://static.wixstatic.com/media/fda302_d319fe80a15d4ff79202e1bac82bf7d2~mv2.png',
+  '2014/2015-Sebastião Lázaro Pereira': 'https://static.wixstatic.com/media/fda302_942666c813474f7ab5528286495436ed~mv2.png',
+  '2013/2014-Edivaldo Conceição de Melo': 'https://static.wixstatic.com/media/fda302_e3e724c3b7624bf19c10ce04df556b73~mv2.png',
+  '2012/2013-Ricardo Hahimoto de Menezes': 'https://static.wixstatic.com/media/fda302_c7190edb7ec24bdf8a4bd2fc7815417c~mv2.png',
+  '2012/2013-Eduardo Rodrigues Lima': 'https://static.wixstatic.com/media/fda302_723c1f7eb4664de28befbe763d3c157b~mv2.png',
+  '2011/2012-Vinícius Bozzolan de Lima': 'https://static.wixstatic.com/media/fda302_95b9799c053d4a9996bb66d88642c6eb~mv2.png',
+  '2010/2011-Cícero Otaviano Teixeira': 'https://static.wixstatic.com/media/fda302_9e1f2e8e7d0b44ce828cc85bdd296db8~mv2.png',
+  '2009/2010-Parisi Mário Vittorio': 'https://static.wixstatic.com/media/fda302_6714f1c315334c118bf3dd3fe229a6ff~mv2.png',
+};
+
+function normalizePublicName(nome: string): string {
+  return nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
 /**
- * Reserva honesta quando o cadastro não responde (cota do banco): a
- * galeria aprovada sustenta a página de Gestões em vez de tela vazia.
- * Período segue o padrão do Cadastro de Gestões (31/05 a 30/05) só
- * para recortar Palavra/Notícias; cargos além do Venerável não são
- * inventados e voltam do cadastro assim que ele responder.
+ * Nominata histórica completa da Loja (1947–2026), já cadastrada no
+ * sistema para importação ao banco (`HISTORICAL_BOARD_TERMS_VL6`, fonte:
+ * documento da Secretaria): 48 Gestões, com Venerável, 1º e 2º
+ * Vigilantes de cada uma. Substituição no meio do mandato vira página
+ * própria de cada Venerável (1991/1992, 2007/2008 e 2012/2013), com os
+ * Vigilantes do seu trecho — memória virtual sem apagar ninguém.
  */
-function fallbackGestoesFromExVeneraveis(): PublicGestao[] {
-  const gestoes = EX_VENERAVEIS_GESTOES.map((item) => {
-    const [inicio, fim] = item.gestao.split('/').map(Number);
-    return {
-      id: `galeria-${item.gestao}-${item.nome}`,
-      slug: gestaoSlug(item.gestao),
-      nome: item.gestao,
-      periodoInicio: new Date(Date.UTC((inicio ?? 2009), 4, 31, 12)).toISOString(),
-      periodoFim: new Date(Date.UTC((fim ?? 2010), 4, 30, 12)).toISOString(),
-      vigente: false,
-      veneravelNome: item.nome,
-      veneravelFotoUrl: null,
-      nota: item.nota ?? null,
-      diretoria: [
-        {
-          cargo: 'veneravel_mestre',
-          cargoLabel: getBoardPositionLabel('veneravel_mestre'),
-          nome: item.nome,
-          fotoUrl: null,
-        },
-      ],
-      comissoes: [],
-    } satisfies PublicGestao;
-  });
-  // Gestão vigente conhecida e conferida em produção (16/12/2026),
-  // para a reserva não esconder quem conduz a Oficina hoje, com selinho Vigente.
-  const vigente: PublicGestao = {
-    id: 'galeria-2026/2027-Dino Moraes de Sousa',
-    slug: '2026-2027',
-    nome: '2026/2027',
-    periodoInicio: new Date(Date.UTC(2026, 5, 12, 12)).toISOString(),
-    periodoFim: new Date(Date.UTC(2027, 5, 11, 12)).toISOString(),
-    vigente: true,
-    veneravelNome: 'Dino Moraes de Sousa',
-    veneravelFotoUrl: null,
-    nota: null,
-    diretoria: [
-      { cargo: 'veneravel_mestre', cargoLabel: getBoardPositionLabel('veneravel_mestre'), nome: 'Dino Moraes de Sousa', fotoUrl: null },
-      { cargo: 'primeiro_vigilante', cargoLabel: getBoardPositionLabel('primeiro_vigilante'), nome: 'Evando Carmo Peres', fotoUrl: null },
-      { cargo: 'segundo_vigilante', cargoLabel: getBoardPositionLabel('segundo_vigilante'), nome: 'Gilson Borges Mendonça', fotoUrl: null },
-    ],
-    comissoes: [],
-  };
-  return dedupeGestaoSlugs([vigente, ...gestoes]);
+function historicalPublicGestoes(): PublicGestao[] {
+  const gestoes: PublicGestao[] = [];
+  for (const term of HISTORICAL_BOARD_TERMS_VL6) {
+    const veneraveis = term.segments.filter((segment) => segment.cargo === 'veneravel_mestre');
+    for (const veneravel of veneraveis) {
+      const inicio = new Date(`${veneravel.dataInicio}T12:00:00.000Z`);
+      const fim = new Date(`${veneravel.dataFim}T12:00:00.000Z`);
+      const diretoria = (['veneravel_mestre', 'primeiro_vigilante', 'segundo_vigilante'] as const)
+        .map((cargo) => {
+          const segment = term.segments.find(
+            (item) =>
+              item.cargo === cargo &&
+              new Date(`${item.dataInicio}T12:00:00.000Z`) <= fim &&
+              new Date(`${item.dataFim}T12:00:00.000Z`) >= inicio &&
+              (cargo !== 'veneravel_mestre' || item.nomeCompleto === veneravel.nomeCompleto),
+          );
+          if (!segment) return null;
+          return {
+            cargo,
+            cargoLabel: getBoardPositionLabel(cargo),
+            nome: segment.nomeCompleto,
+            fotoUrl:
+              cargo === 'veneravel_mestre'
+                ? (EX_VENERAVEL_PHOTO_BY_GESTAO_NOME[`${term.nome}-${segment.nomeCompleto}`] ?? null)
+                : null,
+          };
+        })
+        .filter((seat): seat is NonNullable<typeof seat> => seat !== null);
+      gestoes.push({
+        id: `nominata-${term.nome}-${veneravel.nomeCompleto}`,
+        slug: gestaoSlug(term.nome),
+        nome: term.nome,
+        periodoInicio: inicio.toISOString(),
+        periodoFim: fim.toISOString(),
+        vigente: false,
+        veneravelNome: veneravel.nomeCompleto,
+        veneravelFotoUrl: diretoria.find((seat) => seat.cargo === 'veneravel_mestre')?.fotoUrl ?? null,
+        nota: veneraveis.length > 1 ? 'Substituição no meio do mandato.' : null,
+        diretoria,
+        comissoes: [],
+      });
+    }
+  }
+  return gestoes;
+}
+
+/**
+ * Interligação completa (Luís, 16/12/2026): o banco do Portal manda —
+ * diretoria, comissões, fotos e datas cadastradas têm prioridade. A
+ * nominata histórica e a galeria pública só completam o que faltar:
+ * Gestões antigas que ainda não vieram do cadastro, Vigilantes sem
+ * lançamento e capas já públicas. Nada é retirado nem duplicado.
+ */
+function mergePublicGestoes(doBanco: PublicGestao[]): PublicGestao[] {
+  const merged = historicalPublicGestoes();
+  const byNome = new Map<string, PublicGestao[]>();
+  for (const gestao of merged) {
+    const list = byNome.get(gestao.nome) ?? [];
+    list.push(gestao);
+    byNome.set(gestao.nome, list);
+  }
+  for (const gestao of doBanco) {
+    const candidatas = byNome.get(gestao.nome) ?? [];
+    const alvo =
+      candidatas.find(
+        (item) =>
+          gestao.veneravelNome &&
+          normalizePublicName(item.veneravelNome ?? '') === normalizePublicName(gestao.veneravelNome),
+      ) ?? (candidatas.length === 1 ? candidatas[0] : undefined);
+    if (!alvo && candidatas.length > 1) {
+      // Cadastro sem Venerável resolvido numa Gestão com substituição:
+      // cargos/comissões vão para o trecho oficial (último), sem duplicar.
+      const oficial = candidatas[candidatas.length - 1]!;
+      oficial.diretoria = [
+        ...gestao.diretoria,
+        ...oficial.diretoria.filter(
+          (seat) => !gestao.diretoria.some((item) => item.cargo === seat.cargo),
+        ),
+      ];
+      oficial.comissoes = gestao.comissoes;
+      continue;
+    }
+    if (!alvo) {
+      // Gestão do banco fora da nominata (ex.: a vigente): entra inteira,
+      // completando as Luzes pela galeria quando o cadastro falhar.
+      const daGaleria = EX_VENERAVEIS_GESTOES.find((item) => item.gestao === gestao.nome);
+      merged.push({
+        ...gestao,
+        veneravelNome: gestao.veneravelNome ?? daGaleria?.nome ?? null,
+        nota: gestao.nota ?? daGaleria?.nota ?? null,
+      });
+      continue;
+    }
+    const seats = [...gestao.diretoria];
+    for (const seat of alvo.diretoria) {
+      const jaTem = seats.some(
+        (item) =>
+          item.cargo === seat.cargo &&
+          normalizePublicName(item.nome) === normalizePublicName(seat.nome),
+      );
+      const cargoJaTem = seats.some((item) => item.cargo === seat.cargo);
+      // Vigilante/Venerável da nominata só entra se o banco não tiver
+      // esse cargo nesta Gestão; demais cargos do banco ficam todos.
+      if (!jaTem && !cargoJaTem) seats.push(seat);
+    }
+    alvo.id = gestao.id;
+    // Em substituição, cada trecho mantém suas datas da nominata; nas
+    // demais, início/fim do Cadastro de Gestões mandam.
+    if (candidatas.length === 1) {
+      alvo.periodoInicio = gestao.periodoInicio;
+      alvo.periodoFim = gestao.periodoFim;
+    }
+    alvo.vigente = gestao.vigente;
+    alvo.veneravelNome = gestao.veneravelNome ?? alvo.veneravelNome;
+    alvo.veneravelFotoUrl = gestao.veneravelFotoUrl ?? alvo.veneravelFotoUrl;
+    alvo.nota = gestao.nota ?? alvo.nota;
+    alvo.diretoria = seats.map((seat) =>
+      seat.cargo === 'veneravel_mestre' && !seat.fotoUrl
+        ? { ...seat, fotoUrl: alvo.veneravelFotoUrl }
+        : seat,
+    );
+    alvo.comissoes = gestao.comissoes;
+  }
+  return dedupeGestaoSlugs(
+    merged.sort(
+      (a, b) =>
+        Number(b.vigente) - Number(a.vigente) ||
+        new Date(b.periodoInicio).getTime() - new Date(a.periodoInicio).getTime(),
+    ),
+  );
 }
 
 /** Duas Gestões no mesmo ano ganham endereço próprio cada uma. */
@@ -328,6 +409,36 @@ function dedupeGestaoSlugs(gestoes: PublicGestao[]): PublicGestao[] {
     usados.add(slug);
     return { ...gestao, slug };
   });
+}
+
+function vigenteFallbackGestao(): PublicGestao {
+  return {
+    id: 'galeria-2026/2027-Dino Moraes de Sousa',
+    slug: '2026-2027',
+    nome: '2026/2027',
+    periodoInicio: new Date(Date.UTC(2026, 5, 12, 12)).toISOString(),
+    periodoFim: new Date(Date.UTC(2027, 5, 11, 12)).toISOString(),
+    vigente: true,
+    veneravelNome: 'Dino Moraes de Sousa',
+    veneravelFotoUrl: null,
+    nota: null,
+    diretoria: [
+      { cargo: 'veneravel_mestre', cargoLabel: getBoardPositionLabel('veneravel_mestre'), nome: 'Dino Moraes de Sousa', fotoUrl: null },
+      { cargo: 'primeiro_vigilante', cargoLabel: getBoardPositionLabel('primeiro_vigilante'), nome: 'Evando Carmo Peres', fotoUrl: null },
+      { cargo: 'segundo_vigilante', cargoLabel: getBoardPositionLabel('segundo_vigilante'), nome: 'Gilson Borges Mendonça', fotoUrl: null },
+    ],
+    comissoes: [],
+  };
+}
+
+/**
+ * Reserva honesta quando o cadastro não responde: nominata histórica
+ * completa + vigente conhecida, em vez de tela vazia ou galeria curta.
+ * Cargos além das Luzes não são inventados e voltam do cadastro assim
+ * que ele responder.
+ */
+function fallbackGestoesFromExVeneraveis(): PublicGestao[] {
+  return mergePublicGestoes([vigenteFallbackGestao()]);
 }
 
 async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
@@ -357,10 +468,10 @@ async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
       }),
     ),
   );
-  return dedupeGestaoSlugs(enrichGestoesWithExVeneraveis(gestoes));
+  return mergePublicGestoes(gestoes);
 }
 
-const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v5'], {
+const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v6'], {
   revalidate: GESTOES_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });
@@ -444,7 +555,9 @@ async function readPublicHomeBlocks(tenantId: string): Promise<PublicHomeBlocks>
       )
     : undefined;
   const blocks: PublicHomeBlocks = {
-    gestaoVigente: activeTerm ? await safe(loadGestao(container, activeTerm, true), null) : null,
+    gestaoVigente: activeTerm
+      ? ((await safe(loadGestao(container, activeTerm, true), null)) ?? vigenteFallbackGestao())
+      : vigenteFallbackGestao(),
     noticias,
     palavras,
     palavraAtualHtml: palavraAtual
@@ -461,7 +574,7 @@ async function readPublicHomeBlocks(tenantId: string): Promise<PublicHomeBlocks>
   return blocks;
 }
 
-const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v5'], {
+const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v6'], {
   revalidate: HOME_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });
