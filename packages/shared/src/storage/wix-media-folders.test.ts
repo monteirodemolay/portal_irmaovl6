@@ -42,6 +42,9 @@ describe('buildWixMediaFolderPath', () => {
       'Portal do Irmão - Restrito',
       'Fotos de Irmãos',
     ]);
+    expect(
+      buildWixMediaFolderPath({ tipo: 'perfil', nomeIrmao: 'Luís Eduardo Monteiro Lima' }),
+    ).toEqual(['Fotos de perfil', 'Luís Eduardo Monteiro Lima']);
   });
 });
 

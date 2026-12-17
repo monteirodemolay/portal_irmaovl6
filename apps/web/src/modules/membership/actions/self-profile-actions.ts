@@ -11,7 +11,11 @@ import {
 } from '@vl6/shared';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
-import { uploadMemberPhoto, validatePhotoFile } from '@/lib/membership/member-photo-upload';
+import {
+  apagarFotoPerfilAnterior,
+  uploadMemberPhoto,
+  validatePhotoFile,
+} from '@/lib/membership/member-photo-upload';
 import { resolveProfissaoFromFormData } from '@/lib/membership/professions';
 import type { ProfileFieldActionState } from '@/modules/membership/components/profile-fields/action-state';
 
@@ -155,7 +159,7 @@ export async function updateMyPhotoAction(
 
   let fotoUrl: string;
   try {
-    fotoUrl = await uploadMemberPhoto(file, session.authContext.tenantId, member.id);
+    fotoUrl = await uploadMemberPhoto(file, session.authContext.tenantId, member.id, member.nomeCompleto);
   } catch (error) {
     logger.error('Falha ao enviar foto do Irmão (autoatendimento) para o storage', {
       route: 'updateMyPhotoAction',
@@ -170,6 +174,10 @@ export async function updateMyPhotoAction(
   if (!result.ok) {
     return { error: result.error.message };
   }
+
+  // Cadastro já aponta para a nova: só agora a foto de perfil anterior
+  // vai para a lixeira do Wix. Acervo histórico não é tocado.
+  await apagarFotoPerfilAnterior(member.fotoUrl, fotoUrl);
 
   revalidatePath('/irmaos', 'layout');
   return { error: null, success: 'Alterações salvas com sucesso.' };

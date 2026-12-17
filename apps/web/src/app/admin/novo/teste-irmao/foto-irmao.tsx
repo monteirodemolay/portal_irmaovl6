@@ -20,10 +20,13 @@ export function FotoIrmao({
   fotoUrl,
   nome,
   tamanho = 'grande',
+  esmaecida = false,
 }: {
   fotoUrl: string | null;
   nome: string;
-  tamanho?: 'grande' | 'pequena';
+  tamanho?: 'grande' | 'pequena' | 'hero';
+  /** Hero de boas-vindas: bordas esmaecidas, rosto limpo (mock-up aprovado). */
+  esmaecida?: boolean;
 }) {
   const src = normalizarFotoUrl(fotoUrl);
   const [falhou, setFalhou] = useState(false);
@@ -50,12 +53,56 @@ export function FotoIrmao({
       ? 'h-20 w-20 border-4 text-3xl sm:h-24 sm:w-24 sm:text-4xl'
       : 'h-10 w-10 border-2 text-sm';
   if (!src || falhou) {
+    if (tamanho === 'hero') {
+      return (
+        <span
+          aria-hidden="true"
+          className="font-display flex h-[220px] items-center justify-center bg-[#f7f1df] text-6xl font-bold text-[#0b1f3a]"
+        >
+          {iniciais || 'VL'}
+        </span>
+      );
+    }
     return (
       <span
         aria-hidden="true"
         className={`font-display flex shrink-0 items-center justify-center rounded-full border-[#c9a227] bg-[#f7f1df] font-bold text-[#0b1f3a] ${classe}`}
       >
         {iniciais || 'VL'}
+      </span>
+    );
+  }
+  if (tamanho === 'hero') {
+    return (
+      <span className="relative block h-[370px] overflow-hidden bg-[#0b1f3a] sm:h-[430px]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-2xl"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          ref={imgRef}
+          src={src}
+          alt=""
+          referrerPolicy="no-referrer"
+          onError={() => setFalhou(true)}
+          style={{
+            objectPosition: 'center 12%',
+            WebkitMaskImage:
+              'linear-gradient(to bottom, #000 62%, rgba(0,0,0,.72) 82%, transparent 100%)',
+            maskImage:
+              'linear-gradient(to bottom, #000 62%, rgba(0,0,0,.72) 82%, transparent 100%)',
+          }}
+          className="relative mx-auto h-full w-full max-w-[560px] object-cover"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-b from-transparent to-[#0b1f3a]"
+        />
       </span>
     );
   }
@@ -67,6 +114,17 @@ export function FotoIrmao({
       alt=""
       referrerPolicy="no-referrer"
       onError={() => setFalhou(true)}
+      style={
+        esmaecida
+          ? {
+              objectPosition: 'center 18%',
+              WebkitMaskImage:
+                'radial-gradient(circle at 50% 42%, #000 68%, rgba(0,0,0,.88) 82%, transparent 100%)',
+              maskImage:
+                'radial-gradient(circle at 50% 42%, #000 68%, rgba(0,0,0,.88) 82%, transparent 100%)',
+            }
+          : undefined
+      }
       className={`shrink-0 rounded-full border-[#c9a227] object-cover ${classe}`}
     />
   );

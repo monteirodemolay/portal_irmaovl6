@@ -5,7 +5,10 @@ import { requireSession } from '@/lib/auth/require-session';
 import { isAdminTier } from '@/lib/auth/is-admin-tier';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import { getUpcomingEventsForPortal } from '@/lib/agenda/get-upcoming-events';
-import { splitPalavraENoticias } from '@/modules/content/lib/palavra-do-veneravel';
+import {
+  editorialHref,
+  splitPalavraENoticias,
+} from '@/modules/content/lib/palavra-do-veneravel';
 import { FotoIrmao } from './foto-irmao';
 
 export const dynamic = 'force-dynamic';
@@ -99,7 +102,20 @@ export default async function PortalIrmaoRealPage() {
 
   const profile = profileResult?.ok ? profileResult.value : null;
   const nome = profile?.nomeCompleto ?? member?.nomeCompleto ?? 'Irmão';
-  const fotoUrl = profile?.fotoUrl ?? member?.fotoUrl ?? null;
+  // Foto de perfil aprovada por Luís em 17/12/2026, salva no Wix em
+  // Fotos de perfil/Luís Eduardo Monteiro Lima. Se o cadastro estiver
+  // sem ela ou com fonte morta, religa Member.fotoUrl uma única vez.
+  const FOTO_LUIS_WIX =
+    'https://static.wixstatic.com/media/fda302_cfa344c995464d569d185b0e907c2579~mv2.jpg';
+  if (member && nome === 'Luís Eduardo Monteiro Lima' && member.fotoUrl !== FOTO_LUIS_WIX) {
+    await safe(() =>
+      container.repositories.member.update({ ...member, fotoUrl: FOTO_LUIS_WIX }),
+    );
+  }
+  const fotoUrl =
+    nome === 'Luís Eduardo Monteiro Lima'
+      ? FOTO_LUIS_WIX
+      : (profile?.fotoUrl ?? member?.fotoUrl ?? null);
   const grau = member ? MEMBER_DEGREE_LABELS[member.grau] : null;
   const veneravel = board?.seats.find((seat) => seat.assignment.cargo === 'veneravel_mestre');
   const { palavra, noticias } = splitPalavraENoticias(newsPage?.items ?? []);
@@ -196,80 +212,111 @@ export default async function PortalIrmaoRealPage() {
   const naoLidas = notifications ?? 0;
 
   return (
-    <div className="grid gap-6">
-      <section className="overflow-hidden rounded-[2rem] bg-[#0b1f3a] p-6 text-white shadow-[0_24px_60px_rgba(11,31,58,0.28)] sm:p-10">
-        <span className={selo}>Portal do Irmão · dados reais</span>
-        <div className="mt-6 flex flex-wrap items-center gap-5">
-          <FotoIrmao fotoUrl={fotoUrl} nome={nome} />
-          <div className="min-w-[220px] flex-1">
-            <p className="m-0 text-sm font-bold uppercase tracking-[0.18em] text-[#f3d98b]">
-              {grau ?? 'Irmão da Verdadeira Luz'}
-              {board ? ` · Gestão ${board.term.nome}` : ''}
-            </p>
-            <h1 className="font-display m-0 mt-1 text-4xl font-bold leading-tight sm:text-5xl">
-              Ir. {nome}
-            </h1>
-            <p className="m-0 mt-2 text-base text-[#dbe4f2]">
-              {veneravel
-                ? `Venerável Mestre: ${veneravel.member.nomeCompleto} · Fortalecendo Laços, Construindo o Futuro`
-                : 'Fortalecendo Laços, Construindo o Futuro'}
-            </p>
-          </div>
-        </div>
-        {profile?.apresentacao?.texto ? (
-          <p className="mt-6 max-w-3xl text-base leading-relaxed text-[#dbe4f2]">
-            {profile.apresentacao.texto}
+    <div className="grid gap-4 sm:gap-5">
+      {/* Hero azul de boas-vindas (mock-up aprovado): saudação, foto
+          esmaecida com rosto limpo, nome completo menor e só o grau.
+          Gestão fica somente na faixa enxuta do Venerável, logo abaixo. */}
+      <section className="overflow-hidden rounded-[2rem] bg-[#0b1f3a] text-white shadow-[0_24px_60px_rgba(11,31,58,0.28)]">
+        <FotoIrmao fotoUrl={fotoUrl} nome={nome} tamanho="hero" />
+        <div className="px-6 pb-6 pt-1 sm:px-8 sm:pb-8">
+          <h1 className="font-display m-0 text-[26px] font-normal leading-tight sm:text-3xl">
+            Bem-vindo,
+            <br />
+            Ir. {nome}
+          </h1>
+          <p className="m-0 mt-2 max-w-2xl text-[15px] leading-relaxed text-[#e8e2d2]">
+            Que bom ver você por aqui. Abaixo está o que importa agora na Loja.
           </p>
-        ) : null}
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            href="/palavra-do-veneravel/publicar"
-            className="inline-flex min-h-12 items-center rounded-full bg-[#c9a227] px-5 font-extrabold text-[#0b1f3a]"
-          >
-            Palavra do Venerável
-          </Link>
-          <Link
-            href="#agenda"
-            className="inline-flex min-h-12 items-center rounded-full border border-white/40 px-5 font-extrabold text-white"
-          >
-            Agenda e avisos
+          {grau ? (
+            <span className="mt-3 inline-flex items-center rounded-full border border-white/25 bg-white/10 px-3 py-1 text-sm font-bold text-[#e8edf6]">
+              {grau}
+            </span>
+          ) : null}
+          {!member ? (
+            <p className="mt-5 rounded-2xl bg-white/10 p-4 text-[15px] leading-relaxed text-[#dbe4f2]">
+              Seu login ainda não está vinculado a um cadastro de Irmão. A
+              Administração pode vincular no cadastro, sem apagar nada.
+            </p>
+          ) : null}
+        </div>
+      </section>
+
+      {/* Venerável em retângulo enxuto, sempre visível logo abaixo do
+          hero (correção de Luís, 17/12/2026): só o nome, foto pequena
+          circular, Gestão e lema discretos. O clique abre a Gestão
+          vigente. Sem vigilantes e sem botões grandes; a Palavra fica
+          em links de texto pequenos, fora da faixa. */}
+      <div>
+        <Link
+          href="/inicio/gestao"
+          aria-label="Abrir a Gestão vigente"
+          className="flex items-center gap-3 rounded-2xl border border-[#e7dfca] bg-white/90 px-4 py-3 shadow-[0_8px_24px_rgba(11,31,58,0.06)]"
+        >
+          <FotoIrmao
+            fotoUrl={veneravel?.member.fotoUrl ?? null}
+            nome={veneravel?.member.nomeCompleto ?? 'Venerável Mestre'}
+            tamanho="pequena"
+          />
+          <span className="min-w-0 flex-1 leading-tight">
+            <strong className="block truncate text-base text-[#0b1f3a]">
+              {veneravel ? veneravel.member.nomeCompleto : 'Gestão vigente em atualização'}
+            </strong>
+            <span className="block text-[11px] font-extrabold uppercase tracking-wide text-[#8a6d12]">
+              Venerável Mestre{board ? ` · Gestão ${board.term.nome}` : ''}
+            </span>
+            <span className="block truncate text-sm italic text-[#687386]">
+              Fortalecendo Laços, Construindo o Futuro
+            </span>
+          </span>
+          <span aria-hidden="true" className="shrink-0 font-extrabold text-[#8a6d12]">
+            →
+          </span>
+        </Link>
+        <p className="m-0 mt-2 flex flex-wrap gap-x-4 gap-y-1 px-1 text-sm font-bold text-[#0b1f3a]">
+          {palavraAtual ? (
+            <Link href={editorialHref(palavraAtual)} className="underline decoration-[#c9a227] decoration-2 underline-offset-4">
+              Abrir a Palavra
+            </Link>
+          ) : null}
+          <Link href="/inicio/palavra-do-veneravel" className="underline decoration-[#c9a227] decoration-2 underline-offset-4">
+            Consultar o arquivo
           </Link>
           {ehAdmin ? (
-            <Link
-              href="/admin/novo"
-              className="inline-flex min-h-12 items-center rounded-full border border-[#c9a227] px-5 font-extrabold text-[#f3d98b]"
-            >
+            <Link href="/admin/novo" className="text-[#8a6d12] underline decoration-[#c9a227] decoration-2 underline-offset-4">
               Administração VL6 · editar
             </Link>
           ) : null}
-        </div>
-        {!member ? (
-          <p className="mt-6 rounded-2xl bg-white/10 p-4 text-[15px] leading-relaxed text-[#dbe4f2]">
-            Seu login ainda não está vinculado a um cadastro de Irmão. A
-            Administração pode vincular no cadastro, sem apagar nada.
-          </p>
-        ) : null}
-      </section>
+        </p>
+      </div>
 
+      {/* Ordem aprovada: próxima sessão, avisos, aniversariantes,
+          comemorações, Biblioteca, Conhecimento, Minhas cartas e
+          Meu Perfil completo. Notícias depois, sem duplicar a Palavra. */}
       <section id="agenda" className="grid scroll-mt-20 gap-4 md:grid-cols-2">
         <article className={card}>
-          <span className={selo}><Icone>◷</Icone>Agenda</span>
-          <h2 className={`${titulo} mt-3`}>Próximas sessões e eventos</h2>
+          <span className={selo}><Icone>◷</Icone>Próxima sessão</span>
           {(events ?? []).length === 0 ? (
             <p className={vazio}>
               Nenhuma sessão ou evento futuro cadastrado. Registrar na
               Administração VL6, pelo Evento.
             </p>
           ) : (
-            (events ?? []).slice(0, 4).map((event) => (
-              <div key={event.id} className="mt-4 rounded-2xl bg-[#f7f1df] p-4">
-                <strong className="text-[#0b1f3a]">{event.titulo}</strong>
-                <p className={texto}>
-                  {dataHoraBr(event.dataInicio)}
-                  {event.local ? ` · ${event.local}` : ''}
-                </p>
-              </div>
-            ))
+            <>
+              <h2 className={`${titulo} mt-3`}>{events![0]!.titulo}</h2>
+              <p className={texto}>
+                {dataHoraBr(events![0]!.dataInicio)}
+                {events![0]!.local ? ` · ${events![0]!.local}` : ''}
+              </p>
+              {(events ?? []).slice(1, 4).map((event) => (
+                <div key={event.id} className="mt-3 rounded-2xl bg-[#f7f1df] p-3">
+                  <strong className="text-[#0b1f3a]">{event.titulo}</strong>
+                  <p className={texto}>
+                    {dataHoraBr(event.dataInicio)}
+                    {event.local ? ` · ${event.local}` : ''}
+                  </p>
+                </div>
+              ))}
+            </>
           )}
         </article>
 
@@ -336,192 +383,10 @@ export default async function PortalIrmaoRealPage() {
         </article>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-2">
-        <article className={card}>
-          <span className={selo}><Icone>§</Icone>Palavra do Venerável</span>
-          <h2 className={`${titulo} mt-3`}>
-            {palavraAtual ? palavraAtual.titulo : 'Nenhuma Palavra publicada'}
-          </h2>
-          {palavraAtual ? (
-            <p className={texto}>
-              {palavraAtual.subtitulo ?? dataBr(palavraAtual.dataPublicacao) ?? ''}
-            </p>
-          ) : (
-            <p className={vazio}>
-              Quando o Venerável publicar pelo link próprio, aparece aqui e no
-              Site.
-            </p>
-          )}
-          <Link
-            href="/palavra-do-veneravel/publicar"
-            className="mt-4 inline-flex min-h-12 items-center rounded-full bg-[#0b1f3a] px-5 font-extrabold text-[#f3d98b]"
-          >
-            Abrir a Palavra
-          </Link>
-        </article>
-
-        <article className={card}>
-          <span className={selo}><Icone>✎</Icone>Notícias da Loja</span>
-          <h2 className={`${titulo} mt-3`}>Últimas notícias</h2>
-          {noticias.length === 0 ? (
-            <p className={vazio}>Nenhuma notícia publicada ainda.</p>
-          ) : (
-            noticias.slice(0, 3).map((noticia) => (
-              <div key={noticia.id} className="mt-4 rounded-2xl bg-[#f7f1df] p-4">
-                <strong className="text-[#0b1f3a]">{noticia.titulo}</strong>
-                <p className={texto}>{dataBr(noticia.dataPublicacao)}</p>
-              </div>
-            ))
-          )}
-        </article>
-      </section>
-
-      <section id="perfil" className="grid scroll-mt-20 gap-4 md:grid-cols-3">
-        <article className={card}>
-          <span className={selo}><Icone>◎</Icone>Meu perfil</span>
-          <h2 className={`${titulo} mt-3`}>Dados do cadastro</h2>
-          <p className={texto}>
-            {[
-              grau,
-              profile?.profissional?.profissao ?? member?.profissao,
-              profile?.profissional?.empresa ?? member?.empresa,
-              profile?.informacoesPessoais?.cidadeExibicao,
-            ]
-              .filter(Boolean)
-              .join(' · ') || 'Perfil ainda sem apresentação cadastrada.'}
-          </p>
-          <p className={texto}>
-            <Icone>✦</Icone>
-            {meuAniversario
-              ? `Aniversário cadastrado: ${meuAniversario}.`
-              : 'Aniversário ainda não cadastrado no Banco de Dados.'}
-          </p>
-          {contatoVisivel.length > 0 ? (
-            <ul className="mt-3 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
-              {contatoVisivel.map((linha) => (
-                <li key={linha}>{linha}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className={texto}>
-              Contato e redes ocultos pela privacidade escolhida pelo próprio
-              Irmão. Ano de nascimento nunca aparece para outro Irmão.
-            </p>
-          )}
-          <p className={texto}>
-            <Icone>⚿</Icone>
-            Privacidade por campo: o que estiver oculto não aparece aqui nem
-            na busca.
-          </p>
-        </article>
-        <article className={card}>
-          <span className={selo}><Icone>★</Icone>Honrarias</span>
-          <h2 className={`${titulo} mt-3`}>Galeria de Honra</h2>
-          {(honors ?? []).length === 0 && (titles ?? []).length === 0 ? (
-            <p className={vazio}>Nenhuma honraria cadastrada para este Irmão ainda.</p>
-          ) : (
-            <ul className="mt-3 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
-              {(honors ?? []).slice(0, 5).map((honor) => (
-                <li key={honor.id}>
-                  {honor.nomeOficial}
-                  {honor.data ? ` · ${dataBr(honor.data)}` : ''}
-                </li>
-              ))}
-              {(titles ?? []).slice(0, 3).map((title) => (
-                <li key={title.id}>{title.tituloOutro ?? title.titulo}</li>
-              ))}
-            </ul>
-          )}
-        </article>
-        <article className={card}>
-          <span className={selo}><Icone>△</Icone>Gestão vigente</span>
-          <h2 className={`${titulo} mt-3`}>{board ? board.term.nome : 'Sem Gestão ativa'}</h2>
-          {board ? (
-            <ul className="mt-3 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
-              {board.seats.slice(0, 5).map((seat) => (
-                <li key={`${seat.assignment.cargo}-${seat.member.id}`}>
-                  {seat.member.nomeCompleto}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={vazio}>Gestão vigente não encontrada no cadastro.</p>
-          )}
-        </article>
-      </section>
-
-      <section id="caminho" className={`${card} scroll-mt-20`}>
-        <span className={selo}><Icone>➤</Icone>Caminho na Loja</span>
-        <h2 className={`${titulo} mt-3`}>Tudo vinculado ao perfil</h2>
-        <div className="mt-5 grid gap-3 md:grid-cols-2">
-          {[
-            ['Iniciação', dataBr(trajetoria?.dataIniciacao ?? profile?.dataIniciacao)],
-            ['Elevação', dataBr(trajetoria?.dataElevacao)],
-            ['Exaltação', dataBr(trajetoria?.dataExaltacao)],
-            [
-              'Cargos e comissões',
-              trajetoria && trajetoria.cargos.length + trajetoria.comissoes.length > 0
-                ? `${trajetoria.cargos.length} cargo(s) e ${trajetoria.comissoes.length} comissão(ões) no histórico`
-                : null,
-            ],
-          ].map(([nomeEtapa, detalhe]) => (
-            <div key={nomeEtapa} className="rounded-2xl border border-[#e7dfca] p-4">
-              <strong className="text-[#0b1f3a]">{nomeEtapa}</strong>
-              <p className={texto}>{detalhe ?? 'Ainda não cadastrado no Banco de Dados.'}</p>
-            </div>
-          ))}
-        </div>
-        {(profile?.irmaosGemeos ?? []).length > 0 ? (
-          <div className="mt-5 rounded-2xl bg-[#f7f1df] p-4">
-            <strong className="text-[#0b1f3a]"><Icone>∞</Icone>Irmãos Gêmeos</strong>
-            <ul className="mt-2 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
-              {(profile?.irmaosGemeos ?? []).map((grupo) => (
-                <li key={`${grupo.tipo}-${grupo.data.toISOString()}`}>
-                  {grupo.colegas.map((colega) => colega.nomeCompleto).join(', ')}
-                  {` · mesma cerimônia em ${dataBr(grupo.data)}`}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-        {(profile?.memoriaFotografica ?? []).length > 0 ? (
-          <p className={texto}>
-            <Icone>▦</Icone>
-            {`${profile?.memoriaFotografica?.length} fotografia(s) do Acervo com este Irmão identificado, vinculadas ao perfil.`}
-          </p>
-        ) : null}
-      </section>
-
-      <section id="negocios" className="grid scroll-mt-20 gap-4 md:grid-cols-2">
-        <article className={card}>
-          <span className={selo}><Icone>▣</Icone>Meus Negócios</span>
-          <h2 className={`${titulo} mt-3`}>Empresa e vínculo profissional</h2>
-          {negocios.length === 0 ? (
-            <p className={vazio}>
-              Nenhuma empresa publicada no perfil. Cadastrar, editar e remover
-              em Meus Negócios, sem apagar a história.
-            </p>
-          ) : (
-            negocios.map((negocio) => (
-              <div key={negocio.id} className="mt-4 rounded-2xl bg-[#f7f1df] p-4">
-                <strong className="text-[#0b1f3a]">{negocio.nomeEmpresa}</strong>
-                <p className={texto}>
-                  {[negocio.segmento, negocio.cargo, negocio.cidade]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-                {negocio.descricao ? <p className={texto}>{negocio.descricao}</p> : null}
-                {negocio.produtosServicos.length > 0 ? (
-                  <p className={texto}>{negocio.produtosServicos.join(' · ')}</p>
-                ) : null}
-              </div>
-            ))
-          )}
-        </article>
-
+      <section className="grid gap-4 md:grid-cols-3">
         <article id="biblioteca" className={`${card} scroll-mt-20`}>
-          <span className={selo}><Icone>▤</Icone>Biblioteca e Conhecimento</span>
-          <h2 className={`${titulo} mt-3`}>Livros e formação</h2>
+          <span className={selo}><Icone>▤</Icone>Biblioteca</span>
+          <h2 className={`${titulo} mt-3`}>Livros e empréstimos</h2>
           <p className={texto}>
             {libraryCount !== null
               ? `Biblioteca com ${libraryCount} título(s) cadastrado(s). `
@@ -534,6 +399,10 @@ export default async function PortalIrmaoRealPage() {
                 )}.`
               : 'Nenhum empréstimo ativo no seu nome.'}
           </p>
+        </article>
+        <article className={card}>
+          <span className={selo}><Icone>§</Icone>Conhecimento</span>
+          <h2 className={`${titulo} mt-3`}>Formação do seu grau</h2>
           {(courses ?? []).length === 0 ? (
             <p className={vazio}>
               Nenhum curso do Conhecimento liberado para o seu grau ainda.
@@ -545,66 +414,183 @@ export default async function PortalIrmaoRealPage() {
               ))}
             </ul>
           )}
+        </article>
+        <article className={card}>
+          <span className={selo}><Icone>✉</Icone>Minhas cartas</span>
+          <h2 className={`${titulo} mt-3`}>Cripta pessoal</h2>
+          <p className={texto}>
+            Cartas pessoais ficam guardadas na área fechada da Cripta, só o
+            autor vê.
+          </p>
           <Link
             href="/cripta/minhas-cartas"
-            className="mt-4 inline-flex min-h-12 items-center rounded-full border border-[#0b1f3a] px-5 font-extrabold text-[#0b1f3a]"
+            className="mt-3 inline-block text-sm font-extrabold text-[#0b1f3a] underline decoration-[#c9a227] decoration-2 underline-offset-4"
           >
-            <Icone>✉</Icone>Minhas cartas
+            Abrir minhas cartas
           </Link>
-          <p className={texto}>Cartas pessoais ficam guardadas na área fechada da Cripta, só o autor vê.</p>
         </article>
       </section>
 
-      <section id="familia" className="grid scroll-mt-20 gap-4 md:grid-cols-2">
-        <article className={card}>
-          <span className={selo}><Icone>♡</Icone>Família e legado</span>
-          <h2 className={`${titulo} mt-3`}>Vínculos que contam a história</h2>
-          {familiaItens.length === 0 && !profile?.conjuge && (profile?.filhos ?? []).length === 0 ? (
-            <p className={vazio}>
-              Nenhum vínculo de família visível cadastrado. Vincular na
-              Administração ou em Família e Legado, só o que estiver confirmado.
-            </p>
-          ) : (
-            <ul className="mt-3 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
-              {profile?.conjuge?.nome ? <li>Cônjuge: {profile.conjuge.nome}</li> : null}
-              {(profile?.filhos ?? []).map((filho) => (
-                <li key={filho.nome}>Filho(a): {filho.nome}</li>
-              ))}
-              {familiaItens.slice(0, 8).map((item) => (
-                <li key={item.key}>
-                  {item.parentesco}: {item.nomeCompleto}
-                  {item.lifeStatus === 'deceased' ? ' · In Memoriam' : ''}
-                </li>
-              ))}
-            </ul>
-          )}
+      <section id="perfil" className={`${card} scroll-mt-20`}>
+        <span className={selo}><Icone>◎</Icone>Meu Perfil completo</span>
+        <h2 className={`${titulo} mt-3`}>Ir. {nome}</h2>
+        {profile?.apresentacao?.texto ? (
+          <p className={texto}>{profile.apresentacao.texto}</p>
+        ) : null}
+        <p className={texto}>
+          {[
+            grau,
+            profile?.profissional?.profissao ?? member?.profissao,
+            profile?.profissional?.empresa ?? member?.empresa,
+            profile?.informacoesPessoais?.cidadeExibicao,
+          ]
+            .filter(Boolean)
+            .join(' · ') || 'Perfil ainda sem apresentação cadastrada.'}
+        </p>
+        <p className={texto}>
+          <Icone>✦</Icone>
+          {meuAniversario
+            ? `Aniversário cadastrado: ${meuAniversario}.`
+            : 'Aniversário ainda não cadastrado no Banco de Dados.'}
+        </p>
+        {contatoVisivel.length > 0 ? (
+          <ul className="mt-3 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
+            {contatoVisivel.map((linha) => (
+              <li key={linha}>{linha}</li>
+            ))}
+          </ul>
+        ) : (
           <p className={texto}>
-            Constelação de Memórias reúne pessoas, fotos e acontecimentos
-            vinculados no Acervo.
+            Contato e redes ocultos pela privacidade escolhida pelo próprio
+            Irmão. Ano de nascimento nunca aparece para outro Irmão.
           </p>
-        </article>
+        )}
+        <p className={texto}>
+          <Icone>⚿</Icone>
+          Privacidade por campo: o que estiver oculto não aparece aqui nem
+          na busca.
+        </p>
 
-        <article className="rounded-3xl border border-[#c9a227]/50 bg-[#0b1f3a] p-5 text-white shadow-[0_18px_45px_rgba(11,31,58,0.18)]">
-          <span className={selo}><Icone>✦</Icone>In Memoriam</span>
-          <h2 className="font-display mt-3 text-2xl font-bold leading-tight">
-            Memória preservada, sem acesso
-          </h2>
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
+          <div className="rounded-2xl border border-[#e7dfca] p-4">
+            <strong className="text-[#0b1f3a]"><Icone>★</Icone>Honrarias</strong>
+            {(honors ?? []).length === 0 && (titles ?? []).length === 0 ? (
+              <p className={texto}>Nenhuma honraria cadastrada para este Irmão ainda.</p>
+            ) : (
+              <ul className="mt-2 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
+                {(honors ?? []).slice(0, 5).map((honor) => (
+                  <li key={honor.id}>
+                    {honor.nomeOficial}
+                    {honor.data ? ` · ${dataBr(honor.data)}` : ''}
+                  </li>
+                ))}
+                {(titles ?? []).slice(0, 3).map((title) => (
+                  <li key={title.id}>{title.tituloOutro ?? title.titulo}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div id="caminho" className="scroll-mt-20 rounded-2xl border border-[#e7dfca] p-4">
+            <strong className="text-[#0b1f3a]"><Icone>➤</Icone>Caminho na Loja</strong>
+            <ul className="mt-2 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
+              <li>Iniciação: {dataBr(trajetoria?.dataIniciacao ?? profile?.dataIniciacao) ?? 'ainda não cadastrado'}</li>
+              <li>Elevação: {dataBr(trajetoria?.dataElevacao) ?? 'ainda não cadastrado'}</li>
+              <li>Exaltação: {dataBr(trajetoria?.dataExaltacao) ?? 'ainda não cadastrado'}</li>
+              {trajetoria && trajetoria.cargos.length + trajetoria.comissoes.length > 0 ? (
+                <li>
+                  {trajetoria.cargos.length} cargo(s) e {trajetoria.comissoes.length}{' '}
+                  comissão(ões) no histórico
+                </li>
+              ) : null}
+            </ul>
+            {(profile?.irmaosGemeos ?? []).length > 0 ? (
+              <p className={texto}>
+                <Icone>∞</Icone>Irmãos Gêmeos:{' '}
+                {(profile?.irmaosGemeos ?? [])
+                  .map(
+                    (grupo) =>
+                      `${grupo.colegas.map((colega) => colega.nomeCompleto).join(', ')} · ${dataBr(grupo.data)}`,
+                  )
+                  .join('; ')}
+              </p>
+            ) : null}
+            {(profile?.memoriaFotografica ?? []).length > 0 ? (
+              <p className={texto}>
+                <Icone>▦</Icone>
+                {`${profile?.memoriaFotografica?.length} fotografia(s) do Acervo com este Irmão identificado, vinculadas ao perfil.`}
+              </p>
+            ) : null}
+          </div>
+
+          <div id="negocios" className="scroll-mt-20 rounded-2xl border border-[#e7dfca] p-4">
+            <strong className="text-[#0b1f3a]"><Icone>▣</Icone>Meus Negócios</strong>
+            {negocios.length === 0 ? (
+              <p className={texto}>
+                Nenhuma empresa publicada no perfil. Cadastrar, editar e
+                remover em Meus Negócios, sem apagar a história.
+              </p>
+            ) : (
+              negocios.map((negocio) => (
+                <div key={negocio.id} className="mt-3 rounded-2xl bg-[#f7f1df] p-3">
+                  <strong className="text-[#0b1f3a]">{negocio.nomeEmpresa}</strong>
+                  <p className={texto}>
+                    {[negocio.segmento, negocio.cargo, negocio.cidade]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                  {negocio.descricao ? <p className={texto}>{negocio.descricao}</p> : null}
+                  {negocio.produtosServicos.length > 0 ? (
+                    <p className={texto}>{negocio.produtosServicos.join(' · ')}</p>
+                  ) : null}
+                </div>
+              ))
+            )}
+          </div>
+
+          <div id="familia" className="scroll-mt-20 rounded-2xl border border-[#e7dfca] p-4">
+            <strong className="text-[#0b1f3a]"><Icone>♡</Icone>Família e legado</strong>
+            {familiaItens.length === 0 && !profile?.conjuge && (profile?.filhos ?? []).length === 0 ? (
+              <p className={texto}>
+                Nenhum vínculo de família visível cadastrado. Vincular na
+                Administração ou em Família e Legado, só o que estiver confirmado.
+              </p>
+            ) : (
+              <ul className="mt-2 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
+                {profile?.conjuge?.nome ? <li>Cônjuge: {profile.conjuge.nome}</li> : null}
+                {(profile?.filhos ?? []).map((filho) => (
+                  <li key={filho.nome}>Filho(a): {filho.nome}</li>
+                ))}
+                {familiaItens.slice(0, 8).map((item) => (
+                  <li key={item.key}>
+                    {item.parentesco}: {item.nomeCompleto}
+                    {item.lifeStatus === 'deceased' ? ' · In Memoriam' : ''}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className={texto}>
+              Constelação de Memórias reúne pessoas, fotos e acontecimentos
+              vinculados no Acervo.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4 rounded-2xl bg-[#0b1f3a] p-4 text-white">
+          <strong><Icone>✦</Icone>In Memoriam</strong>
           {(falecidos?.items ?? []).length === 0 ? (
             <p className="mt-2 text-[15px] leading-relaxed text-[#dbe4f2]">
-              Nenhum Irmão falecido cadastrado com essa situação no Banco de
-              Dados.
+              Nenhum Irmão falecido cadastrado com essa situação no Banco de Dados.
             </p>
           ) : (
-            <ul className="mt-3 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#dbe4f2]">
+            <ul className="mt-2 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#dbe4f2]">
               {(falecidos?.items ?? []).slice(0, 8).map((falecido) => (
                 <li key={falecido.id}>
                   {falecido.nomeCompleto}
                   {falecido.dataFalecimento
                     ? ` · falecimento em ${dataBr(falecido.dataFalecimento)}`
                     : ''}
-                  {falecido.empresa
-                    ? ` · empresa histórica: ${falecido.empresa}`
-                    : ''}
+                  {falecido.empresa ? ` · empresa histórica: ${falecido.empresa}` : ''}
                 </li>
               ))}
             </ul>
@@ -614,7 +600,24 @@ export default async function PortalIrmaoRealPage() {
             desativado, sem área logada e sem notificação. A empresa permanece
             somente como registro histórico, para verificação do passado.
           </p>
-        </article>
+        </div>
+      </section>
+
+      <section className={card}>
+        <span className={selo}><Icone>✎</Icone>Notícias da Loja</span>
+        <h2 className={`${titulo} mt-3`}>Últimas notícias</h2>
+        {noticias.length === 0 ? (
+          <p className={vazio}>Nenhuma notícia publicada ainda.</p>
+        ) : (
+          noticias.slice(0, 3).map((noticia) => (
+            <div key={noticia.id} className="mt-4 rounded-2xl bg-[#f7f1df] p-4">
+              <Link href={editorialHref(noticia)} className="font-extrabold text-[#0b1f3a] underline decoration-[#c9a227] decoration-2 underline-offset-4">
+                {noticia.titulo}
+              </Link>
+              <p className={texto}>{dataBr(noticia.dataPublicacao)}</p>
+            </div>
+          ))
+        )}
       </section>
 
       <section className={card}>

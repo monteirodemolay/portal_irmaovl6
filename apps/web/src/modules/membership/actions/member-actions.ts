@@ -34,7 +34,11 @@ import { requireSession } from '@/lib/auth/require-session';
 import type { CurrentSession } from '@/lib/auth/get-current-session';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import { ensureNodePdfDomPolyfills } from '@/lib/pdf/ensure-node-dom-polyfills';
-import { uploadMemberPhoto, validatePhotoFile } from '@/lib/membership/member-photo-upload';
+import {
+  apagarFotoPerfilAnterior,
+  uploadMemberPhoto,
+  validatePhotoFile,
+} from '@/lib/membership/member-photo-upload';
 import { resolveProfissaoFromFormData } from '@/lib/membership/professions';
 import type { ProfileFieldActionState } from '@/modules/membership/components/profile-fields/action-state';
 import {
@@ -221,7 +225,7 @@ export async function createMemberAction(
   let fotoError: string | null = null;
   if (fotoFile instanceof File && fotoFile.size > 0) {
     try {
-      fotoUrl = await uploadMemberPhoto(fotoFile, session.authContext.tenantId, member.id);
+      fotoUrl = await uploadMemberPhoto(fotoFile, session.authContext.tenantId, member.id, member.nomeCompleto);
     } catch (error) {
       logger.error('Falha ao enviar foto do Irmão para o storage', {
         route: 'createMemberAction',
@@ -522,6 +526,10 @@ export async function updateMemberProfileAction(
     return { error: result.error.message };
   }
 
+  // Troca de foto já gravada: a foto de perfil anterior vai para a
+  // lixeira do Wix (mesma URL, sem troca, não apaga nada).
+  await apagarFotoPerfilAnterior(current.fotoUrl, fotoUrl);
+
   revalidatePath('/admin/pessoas/irmaos');
   revalidatePath(`/admin/pessoas/irmaos/${memberId}`);
   revalidatePath('/irmaos', 'layout');
@@ -555,7 +563,12 @@ export async function updateMemberIdentityAction(
     const photoError = validatePhotoFile(fotoFile);
     if (photoError) return { error: photoError };
     try {
-      fotoUrl = await uploadMemberPhoto(fotoFile, session.authContext.tenantId, memberId);
+      fotoUrl = await uploadMemberPhoto(
+        fotoFile,
+        session.authContext.tenantId,
+        memberId,
+        String(formData.get('nomeCompleto') ?? '').trim() || current.nomeCompleto,
+      );
     } catch (error) {
       logger.error('Falha ao enviar foto do Irmão para o storage', {
         route: 'updateMemberIdentityAction',
