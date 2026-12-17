@@ -253,8 +253,8 @@ function fallbackGestoesFromExVeneraveis(): PublicGestao[] {
       id: `galeria-${item.gestao}-${item.nome}`,
       slug: gestaoSlug(item.gestao),
       nome: item.gestao,
-      periodoInicio: new Date(Date.UTC((inicio ?? 2009), 4, 31)).toISOString(),
-      periodoFim: new Date(Date.UTC((fim ?? 2010), 4, 30)).toISOString(),
+      periodoInicio: new Date(Date.UTC((inicio ?? 2009), 4, 31, 12)).toISOString(),
+      periodoFim: new Date(Date.UTC((fim ?? 2010), 4, 30, 12)).toISOString(),
       vigente: false,
       veneravelNome: item.nome,
       veneravelFotoUrl: null,
@@ -270,7 +270,26 @@ function fallbackGestoesFromExVeneraveis(): PublicGestao[] {
       comissoes: [],
     } satisfies PublicGestao;
   });
-  return dedupeGestaoSlugs(gestoes);
+  // Gestão vigente conhecida e conferida em produção (16/12/2026),
+  // para a reserva não esconder quem conduz a Oficina hoje, com selinho Vigente.
+  const vigente: PublicGestao = {
+    id: 'galeria-2026/2027-Dino Moraes de Sousa',
+    slug: '2026-2027',
+    nome: '2026/2027',
+    periodoInicio: new Date(Date.UTC(2026, 5, 12, 12)).toISOString(),
+    periodoFim: new Date(Date.UTC(2027, 5, 11, 12)).toISOString(),
+    vigente: true,
+    veneravelNome: 'Dino Moraes de Sousa',
+    veneravelFotoUrl: null,
+    nota: null,
+    diretoria: [
+      { cargo: 'veneravel_mestre', cargoLabel: getBoardPositionLabel('veneravel_mestre'), nome: 'Dino Moraes de Sousa', fotoUrl: null },
+      { cargo: 'primeiro_vigilante', cargoLabel: getBoardPositionLabel('primeiro_vigilante'), nome: 'Evando Carmo Peres', fotoUrl: null },
+      { cargo: 'segundo_vigilante', cargoLabel: getBoardPositionLabel('segundo_vigilante'), nome: 'Gilson Borges Mendonça', fotoUrl: null },
+    ],
+    comissoes: [],
+  };
+  return dedupeGestaoSlugs([vigente, ...gestoes]);
 }
 
 /** Duas Gestões no mesmo ano ganham endereço próprio cada uma. */
