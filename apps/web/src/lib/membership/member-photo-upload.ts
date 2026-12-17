@@ -62,13 +62,13 @@ export async function uploadMemberPhoto(
  */
 export async function apagarFotoPerfilAnterior(
   fotoAnteriorUrl: string | null | undefined,
-  fotoNovaUrl: string,
+  fotoNovaUrl: string | null | undefined,
 ): Promise<void> {
   const anterior = fotoAnteriorUrl?.trim();
   if (!anterior || anterior === fotoNovaUrl) return;
   const fileId = wixFileIdFromStaticUrl(anterior);
   if (!fileId) return;
-  const novoFileId = wixFileIdFromStaticUrl(fotoNovaUrl);
+  const novoFileId = fotoNovaUrl ? wixFileIdFromStaticUrl(fotoNovaUrl) : null;
   if (novoFileId && novoFileId === fileId) return;
   try {
     await createMediaStorage().delete(`wix:${fileId}`);
