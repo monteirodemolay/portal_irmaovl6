@@ -878,6 +878,33 @@ export function NewBackendHome({
         )}
       </section>
 
+      <section className={`${panel} p-5 sm:p-6`} aria-labelledby="conversao-telas">
+        <p className="text-accent text-xs font-semibold uppercase tracking-widest">
+          Conversão tela por tela
+        </p>
+        <h2 id="conversao-telas" className="font-display mt-1 text-xl font-semibold">
+          Do Portal atual para a versão nova, sem perder nada
+        </h2>
+        <p className="text-muted mt-2 text-sm leading-relaxed">
+          Ajuda curta: comece pela busca, registre o Evento como rascunho sem avisar ninguém,
+          confira a prévia e só publique quando estiver certo. O banco atual continua o mesmo,
+          só vinculando Irmão, Gestão, fotos, história e publicação.
+        </p>
+        <ol className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            ['1 · Irmão', 'Início, perfil vivo, agenda, avisos importantes, Biblioteca, Conhecimento por grau e cartas.'],
+            ['2 · Publicar', 'Evento único, notícia, fotos e WhatsApp dentro dele. Palavra no link próprio.'],
+            ['3 · Cuidar e guardar', 'Irmãos, Gestões, honrarias, negócios, Memória, documentos e fotografias vinculados.'],
+            ['4 · Site logado', 'Visitante vê o público. Irmão logado vê a camada fechada no mesmo visual do Site Novo.'],
+          ].map(([titulo, texto]) => (
+            <li key={titulo} className="border-border rounded-2xl border bg-[#f7f4ec] p-4">
+              <strong className="font-display block text-lg">{titulo}</strong>
+              <span className="text-muted mt-1 block text-sm leading-relaxed">{texto}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       <section className={`${panel} p-5 sm:p-6`} aria-labelledby="movimentacao">
         <p className="text-accent flex items-center gap-2 text-xs font-semibold uppercase tracking-widest">
           <LayoutDashboard size={15} aria-hidden="true" /> Auditoria existente
