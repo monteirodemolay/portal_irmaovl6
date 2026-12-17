@@ -6,13 +6,12 @@ import { useEffect, useState } from 'react';
 
 // Menu unificado do site público: cada item com título e subtítulo,
 // cobrindo todas as telas públicas existentes, sem faltar nenhuma.
-// Gestão leva à vigente e Gestões anteriores tem item próprio;
+// Gestões reúne a vigente e as anteriores em um só item;
 // Palavra reúne a atual e as passadas; História vem acompanhada da
 // Linha do Tempo e dos ex-Veneráveis.
 export const PUBLIC_MENU = [
   { href: '/inicio', label: 'Início', sub: 'A Verdadeira Luz' },
-  { href: '/inicio/gestao', label: 'Gestão', sub: 'Atual e vigente' },
-  { href: '/inicio/gestoes', label: 'Gestões anteriores', sub: 'Memória das diretorias' },
+  { href: '/inicio/gestoes', label: 'Gestões', sub: 'Atual e anteriores' },
   { href: '/inicio/palavra-do-veneravel', label: 'Palavra do Venerável', sub: 'Atual e passadas' },
   { href: '/inicio/historia', label: 'História', sub: 'Desde 1947' },
   { href: '/inicio/linha-do-tempo', label: 'Linha do Tempo', sub: 'Marcos da Oficina' },
@@ -25,7 +24,7 @@ export const PUBLIC_MENU = [
 
 function isActive(pathname: string, href: string): boolean {
   if (href === '/inicio') return pathname === '/inicio';
-  if (href === '/inicio/gestao') return pathname === '/inicio/gestao';
+  if (href === '/inicio/gestoes') return pathname.startsWith('/inicio/gestao');
   return pathname.startsWith(href);
 }
 

@@ -124,7 +124,7 @@ export default async function PublicGestoesPage({
         crumb="Gestões"
         eyebrow="História da Oficina"
         titulo="Gestões e diretorias"
-        resumo="A Gestão vigente e as anteriores da Verdadeira Luz nº 06, unificadas com a Galeria de Ex-Veneráveis: capa com o Venerável de cada Gestão e página própria com cargos, comissões e o que ocorreu no seu tempo."
+        resumo="A Loja se mantém pelo trabalho de seus Irmãos. Conheça a diretoria vigente e aqueles que, em cada Gestão, responderam pela condução da Verdadeira Luz nº 06."
       />
       <section className="vl6-sec" style={{ paddingTop: 56 }}>
         <div className="vl6-wrap" style={{ maxWidth: 980 }}>
@@ -149,7 +149,7 @@ export default async function PublicGestoesPage({
           <p className="vl6-lead" style={{ marginBottom: 28 }}>
             {busca
               ? `${gestoes.length} Gestão(ões) encontrada(s), da mais recente para a mais antiga.`
-              : `${todas.length} Gestões guardadas, da vigente à primeira, em ordem cronológica.`}
+              : `${todas.length} Gestões, da vigente à primeira.`}
           </p>
           {gestoes.length === 0 ? (
             <p className="vl6-lead">
@@ -182,8 +182,7 @@ export default async function PublicGestoesPage({
           <div className="mt-14 rounded-2xl p-8 text-center" style={{ background: '#ece6d6' }}>
             <p className="vl6-h3">Primeiro Venerável Mestre: Olinto Pereira de Castro (1947)</p>
             <p className="vl6-lead mx-auto" style={{ marginTop: 12, maxWidth: 680 }}>
-              Da primeira Gestão, em 1947, à vigente: cada Venerável e seus Vigilantes
-              guardados nesta memória.
+              Da primeira Gestão, em 1947, à vigente, a Loja honra os Irmãos que a conduziram.
             </p>
             <div className="vl6-stackM mt-7 flex flex-wrap justify-center gap-3">
               <Link href="/inicio/ex-veneraveis" className="vl6-btn vl6-btn-ghost">
