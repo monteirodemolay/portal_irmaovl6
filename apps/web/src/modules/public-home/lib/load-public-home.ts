@@ -381,11 +381,11 @@ function mergePublicGestoes(doBanco: PublicGestao[]): PublicGestao[] {
       // Gestão do banco fora da nominata (ex.: a vigente): entra inteira,
       // completando as Luzes pela galeria quando o cadastro falhar.
       const daGaleria = EX_VENERAVEIS_GESTOES.find((item) => item.gestao === gestao.nome);
-      merged.push({
+      merged.push(completeVigenteLuzes({
         ...gestao,
         veneravelNome: gestao.veneravelNome ?? daGaleria?.nome ?? null,
         nota: null,
-      });
+      }));
       continue;
     }
     const seats = [...gestao.diretoria];
@@ -477,6 +477,26 @@ function vigenteFallbackGestao(): PublicGestao {
 }
 
 /**
+ * A Gestão vigente conhecida completa as Luzes quando o cadastro de
+ * cargos ainda não trouxe os lançamentos. Nome e cargo vêm da Gestão
+ * atual já pública; foto só entra pelo perfil do Irmão quando houver.
+ */
+function completeVigenteLuzes(gestao: PublicGestao): PublicGestao {
+  if (!gestao.vigente) return gestao;
+  const fallback = vigenteFallbackGestao();
+  const diretoria = [...gestao.diretoria];
+  for (const seat of fallback.diretoria) {
+    if (!diretoria.some((item) => item.cargo === seat.cargo)) diretoria.push(seat);
+  }
+  return {
+    ...gestao,
+    veneravelNome: gestao.veneravelNome ?? fallback.veneravelNome,
+    logoUrl: gestao.logoUrl ?? fallback.logoUrl,
+    diretoria,
+  };
+}
+
+/**
  * Reserva honesta quando o cadastro não responde: nominata histórica
  * completa + vigente conhecida, em vez de tela vazia ou galeria curta.
  * Cargos além das Luzes não são inventados e voltam do cadastro assim
@@ -518,7 +538,7 @@ async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
   return mergePublicGestoes(gestoes);
 }
 
-const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v9'], {
+const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v10'], {
   revalidate: GESTOES_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });
@@ -602,9 +622,11 @@ async function readPublicHomeBlocks(tenantId: string): Promise<PublicHomeBlocks>
       )
     : undefined;
   const blocks: PublicHomeBlocks = {
-    gestaoVigente: activeTerm
-      ? ((await safe(loadGestao(container, activeTerm, true), null)) ?? vigenteFallbackGestao())
-      : vigenteFallbackGestao(),
+    gestaoVigente: completeVigenteLuzes(
+      activeTerm
+        ? ((await safe(loadGestao(container, activeTerm, true), null)) ?? vigenteFallbackGestao())
+        : vigenteFallbackGestao(),
+    ),
     noticias,
     palavras,
     palavraAtualHtml: palavraAtual
@@ -621,7 +643,7 @@ async function readPublicHomeBlocks(tenantId: string): Promise<PublicHomeBlocks>
   return blocks;
 }
 
-const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v8'], {
+const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v9'], {
   revalidate: HOME_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });
