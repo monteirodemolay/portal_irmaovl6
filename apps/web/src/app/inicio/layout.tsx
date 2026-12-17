@@ -42,6 +42,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL(PUBLIC_SITE_URL),
+    // Site público sem manifesto: o aplicativo instalável é do Portal.
+    // Sem isto, o Next injeta o link do app/manifest.ts e, no www, o
+    // endereço volta para o Portal e o navegador bloqueia a leitura.
+    manifest: null,
     description: PUBLIC_DESCRIPTION,
     alternates: { canonical },
     openGraph: {
