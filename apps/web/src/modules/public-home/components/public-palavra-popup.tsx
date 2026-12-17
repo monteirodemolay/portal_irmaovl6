@@ -3,12 +3,15 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { palavraPresentation } from '../lib/public-home';
+import { PublicShare } from './public-share';
 
 /**
  * Palavra da semana na página inicial: abre em janela por cima do site
  * (central no computador, tela cheia suave no celular), fecha no X, no
  * Esc ou tocando fora. Foto e dizeres vêm da Gestão vigente, então o
- * padrão permanece quando o Venerável mudar. Foto inteira, sem cortar a cabeça.
+ * padrão permanece quando o Venerável mudar. A foto preenche a largura
+ * do cartão, com enquadramento superior para não cortar a cabeça e
+ * esmaecimento nas laterais e embaixo para disfarçar o fim dos ombros.
  */
 export function PublicPalavraPopup({
   titulo,
@@ -105,17 +108,45 @@ export function PublicPalavraPopup({
               ×
             </button>
             {fotoUrl && (
-              <div style={{ position: 'relative', background: '#ece6d6' }}>
+              <div
+                style={{
+                  position: 'relative',
+                  overflow: 'hidden',
+                  isolation: 'isolate',
+                  background:
+                    'linear-gradient(180deg,#f3ead7 0%,#ece6d6 58%,#fffaf0 100%)',
+                }}
+              >
+                <img
+                  src={fotoUrl}
+                  alt=""
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    objectPosition: '50% 8%',
+                    transform: 'scale(1.16)',
+                    filter: 'blur(18px) saturate(.82)',
+                    opacity: 0.52,
+                    display: 'block',
+                  }}
+                />
                 <img
                   src={fotoUrl}
                   alt={`Foto oficial de ${veneravelNome}`}
                   width={1000}
-                  height={560}
+                  height={1250}
                   style={{
+                    position: 'relative',
+                    zIndex: 1,
                     width: '100%',
-                    height: 'min(46dvh, 460px)',
-                    objectFit: 'contain',
-                    objectPosition: '50% 0%',
+                    height: 'clamp(340px, 48dvh, 480px)',
+                    objectFit: 'cover',
+                    objectPosition: '50% 8%',
+                    transform: 'scale(1.03)',
                     display: 'block',
                   }}
                 />
@@ -124,8 +155,10 @@ export function PublicPalavraPopup({
                   style={{
                     position: 'absolute',
                     inset: 0,
+                    zIndex: 2,
+                    pointerEvents: 'none',
                     background:
-                      'linear-gradient(0deg,#fffaf0 0%,transparent 55%),radial-gradient(ellipse at 20% 100%,rgba(255,255,255,.9),transparent 55%),radial-gradient(ellipse at 80% 100%,rgba(246,239,224,.9),transparent 55%)',
+                      'linear-gradient(90deg,rgba(255,250,240,.72) 0%,rgba(255,250,240,.22) 9%,transparent 22%,transparent 78%,rgba(255,250,240,.22) 91%,rgba(255,250,240,.72) 100%),linear-gradient(0deg,#fffaf0 0%,rgba(255,250,240,.82) 16%,rgba(255,250,240,.28) 34%,transparent 56%),radial-gradient(ellipse at 8% 100%,rgba(255,250,240,.96),transparent 58%),radial-gradient(ellipse at 92% 100%,rgba(255,250,240,.96),transparent 58%)',
                   }}
                 />
               </div>
@@ -184,6 +217,7 @@ export function PublicPalavraPopup({
                   Palavras anteriores
                 </Link>
               </div>
+              <PublicShare path={href} titulo={apresentacao?.tema ?? titulo} />
             </div>
           </article>
         </div>
