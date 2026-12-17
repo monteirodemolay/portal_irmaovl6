@@ -53,11 +53,6 @@ export function PublicInstitutionalText({
             {bloco.texto}
           </a>
         ))}
-        {compartilharPath && compartilharTitulo && (
-          <div style={{ marginTop: 28 }}>
-            <PublicShare path={compartilharPath} titulo={compartilharTitulo} />
-          </div>
-        )}
       </aside>
       <div className="vl6-texto min-w-0">
         {visiveis.map((bloco, index) => {
@@ -78,9 +73,7 @@ export function PublicInstitutionalText({
           );
         })}
         {compartilharPath && compartilharTitulo && (
-          <div style={{ marginTop: 44 }}>
-            <PublicShare path={compartilharPath} titulo={compartilharTitulo} />
-          </div>
+          <PublicShare path={compartilharPath} titulo={compartilharTitulo} />
         )}
       </div>
     </div>

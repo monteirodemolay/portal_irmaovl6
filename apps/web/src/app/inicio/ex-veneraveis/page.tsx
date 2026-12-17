@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { loadPublicGestoes } from '@/modules/public-home/lib/load-public-home';
 import { PublicPageHeader, PublicShell } from '@/modules/public-home/components/public-shell';
+import { PublicShare } from '@/modules/public-home/components/public-share';
 
 export const metadata: Metadata = { title: 'Ex-Veneráveis · Verdadeira Luz nº 06' };
 
@@ -81,6 +82,7 @@ export default async function PublicExVeneraveisPage() {
               </Link>
             </div>
           </div>
+          <PublicShare path="/inicio/ex-veneraveis" titulo="Ex-Veneráveis · Verdadeira Luz nº 06" />
         </div>
       </section>
     </PublicShell>

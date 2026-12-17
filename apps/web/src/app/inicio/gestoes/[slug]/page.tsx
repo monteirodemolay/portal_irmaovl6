@@ -14,6 +14,7 @@ import {
   PublicPageHeader,
   PublicShell,
 } from '@/modules/public-home/components/public-shell';
+import { PublicShare } from '@/modules/public-home/components/public-share';
 
 export async function generateMetadata({
   params,
@@ -175,7 +176,11 @@ export default async function PublicGestaoDetailPage({
 
       <section className="vl6-sec" style={{ paddingTop: 64 }}>
         <div className="vl6-wrap" style={{ maxWidth: 980 }}>
-          <div className="flex flex-wrap gap-3">
+          <PublicShare
+            path={`/inicio/gestoes/${gestao.slug}`}
+            titulo={`Gestão ${gestao.nome} · Verdadeira Luz nº 06`}
+          />
+          <div className="mt-10 flex flex-wrap gap-3">
             <Link href="/inicio/gestoes" className="vl6-btn vl6-btn-ghost">
               Voltar às Gestões
             </Link>

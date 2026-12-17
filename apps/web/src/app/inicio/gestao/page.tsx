@@ -4,6 +4,7 @@ import { loadPublicHome } from '@/modules/public-home/lib/load-public-home';
 import { GESTAO_LEMA } from '@/modules/public-home/lib/institutional-content';
 import type { PublicBoardSeat } from '@/modules/public-home/lib/public-home';
 import { PublicPageHeader, PublicShell } from '@/modules/public-home/components/public-shell';
+import { PublicShare } from '@/modules/public-home/components/public-share';
 import {
   PublicComissoes,
   PublicGestoesPassadasLink,
@@ -119,6 +120,8 @@ export default async function PublicGestaoPage() {
           <PublicComissoes comissoes={gestao?.comissoes ?? []} />
 
           <PublicGestoesPassadasLink />
+
+          <PublicShare path="/inicio/gestao" titulo="Gestão 2026/2027 · Verdadeira Luz nº 06" />
         </div>
       </section>
 

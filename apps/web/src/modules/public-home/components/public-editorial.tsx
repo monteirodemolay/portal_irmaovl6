@@ -281,14 +281,11 @@ export function PublicEditorialDetail({
               {apresentacao?.subtitulo ?? item.subtitulo}
             </p>
           )}
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-5 border-y border-[#ddd5c2] py-5">
-            {!ehPalavra && (
-              <span className="text-[15px] text-[#4a4c5c]">
-                Por <strong className="text-[#13234f]">Redação</strong>
-              </span>
-            )}
-            <PublicShare path={item.href} titulo={item.titulo} />
-          </div>
+          {!ehPalavra && (
+            <p className="mt-8 text-[15px] text-[#4a4c5c]">
+              Por <strong className="text-[#13234f]">Redação</strong>
+            </p>
+          )}
         </div>
       </section>
 
@@ -384,12 +381,7 @@ export function PublicEditorialDetail({
             </div>
           )}
 
-          <div
-            className="mt-14 flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-[#e6dfcf] bg-white p-7"
-          >
-            <p className="vl6-h3">{ehPalavra ? 'Compartilhe esta Palavra com um Irmão.' : 'Gostou? Envie esta matéria para quem estava lá.'}</p>
-            <PublicShare path={item.href} titulo={item.titulo} />
-          </div>
+          <PublicShare path={item.href} titulo={item.titulo} />
 
           <div className="mt-10">
             <Link href={voltarHref} className="vl6-btn vl6-btn-ghost">
