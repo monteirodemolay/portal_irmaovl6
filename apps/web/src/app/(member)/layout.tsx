@@ -9,7 +9,11 @@ import { SidebarBrand } from '@/components/layout/sidebar-brand';
 import { SidebarInstitutionalLink } from '@/components/layout/sidebar-institutional-link';
 import { ServerTopbarUser } from '@/components/layout/server-topbar-user';
 import { getUpcomingEventsForPortal } from '@/lib/agenda/get-upcoming-events';
-import { getCurrentSession } from '@/lib/auth/get-current-session';
+import { getCurrentSessionUnfiltered } from '@/lib/auth/get-current-session';
+import {
+  canSeePortalUnderConstruction,
+  PORTAL_EM_APRIMORAMENTO_PATH,
+} from '@/lib/auth/portal-construction-lock';
 import { loginUrlWithRedirect } from '@/lib/auth/login-redirect';
 import { roleDisplayLabel } from '@/lib/auth/role-display-label';
 import { getDictionary } from '@/lib/i18n/get-dictionary';
@@ -27,12 +31,16 @@ import { PATHNAME_HEADER } from '@/middleware';
 const TERMOS_E_PRIVACIDADE_PATH = '/irmaos/configuracoes/termos-e-privacidade';
 
 export default async function MemberLayout({ children }: { children: React.ReactNode }) {
-  const session = await getCurrentSession();
+  const session = await getCurrentSessionUnfiltered();
   if (!session) {
     // Preserva o destino (ex.: link direto de publicar a Palavra): sem isto,
     // depois do login a pessoa cai na tela inicial e perde o link.
     const headerList = await headers();
     redirect(loginUrlWithRedirect(headerList.get(PATHNAME_HEADER)));
+  }
+
+  if (!(await canSeePortalUnderConstruction(session))) {
+    redirect(PORTAL_EM_APRIMORAMENTO_PATH);
   }
 
   const container = createServerContainer();

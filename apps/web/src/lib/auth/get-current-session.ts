@@ -19,14 +19,31 @@ export interface CurrentSession {
  * renderização, e cada chamada sem memoização relia `users` e `roles` no
  * Firestore — leitura repetida que pesa na cota diária.
  */
+export const getCurrentSessionUnfiltered = cache(
+  async (): Promise<CurrentSession | null> => {
+    try {
+      return await loadCurrentSession();
+    } catch {
+      // Banco indisponível/cota estourada: trata como sem sessão em vez de
+      // derrubar a página com "Algo deu errado".
+      return null;
+    }
+  },
+);
+
+/**
+ * Sessão utilizável na área fechada. Durante a trava temporária do Portal
+ * do Irmão, quem não for Luís ou Dino é tratado como sem sessão nas APIs
+ * e leituras fechadas. O Site público não depende desta função para
+ * mostrar conteúdo público. Destravar: PORTAL_IRMAO_LIBERADO=1.
+ */
 export const getCurrentSession = cache(async (): Promise<CurrentSession | null> => {
-  try {
-    return await loadCurrentSession();
-  } catch {
-    // Banco indisponível/cota estourada: trata como sem sessão em vez de
-    // derrubar a página com "Algo deu errado".
-    return null;
-  }
+  const session = await getCurrentSessionUnfiltered();
+  if (!session) return null;
+  const { canSeePortalUnderConstruction } = await import(
+    './portal-construction-lock'
+  );
+  return (await canSeePortalUnderConstruction(session)) ? session : null;
 });
 
 async function loadCurrentSession(): Promise<CurrentSession | null> {

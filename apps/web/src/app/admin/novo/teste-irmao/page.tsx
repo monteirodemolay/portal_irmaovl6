@@ -24,6 +24,14 @@ const selo =
   'inline-flex items-center rounded-full bg-[#0b1f3a] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#f3d98b]';
 const titulo = 'font-display text-2xl font-bold leading-tight text-[#0b1f3a]';
 const texto = 'mt-2 text-[15px] leading-relaxed text-[#43536b]';
+function Icone({ children }: { children: string }) {
+  return (
+    <span aria-hidden="true" className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f7f1df] text-sm font-extrabold text-[#8a6d12]">
+      {children}
+    </span>
+  );
+}
+
 const vazio = 'mt-2 rounded-2xl bg-[#f7f1df] p-4 text-[15px] leading-relaxed text-[#43536b]';
 
 function dataBr(data: Date | null | undefined): string | null {
@@ -97,7 +105,7 @@ export default async function PortalIrmaoRealPage() {
   const { palavra, noticias } = splitPalavraENoticias(newsPage?.items ?? []);
   const palavraAtual = palavra[0] ?? null;
 
-  const [honors, titles, loans, libraryCount, courses, falecidos] = await Promise.all([
+  const [honors, titles, loans, libraryCount, courses, falecidos, ativos] = await Promise.all([
     member ? safe(() => container.useCases.listHonors.execute(ctx, member.id)) : null,
     member ? safe(() => container.useCases.listMemberTitles.execute(ctx, member.id)) : null,
     pode('libraryItem:read')
@@ -118,7 +126,33 @@ export default async function PortalIrmaoRealPage() {
           container.repositories.member.search({ tenantId, situacao: 'falecido' }, { limit: 24 }),
         )
       : null,
+    pode('member:read')
+      ? safe(() =>
+          container.repositories.member.search({ tenantId, situacao: 'ativo' }, { limit: 200 }),
+        )
+      : null,
   ]);
+
+  const hoje = new Date(
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date()),
+  );
+  const aniversariantes = (ativos?.items ?? [])
+    .map((irmao) => {
+      const dia = irmao.aniversarioDia ?? irmao.dataNascimento?.getDate();
+      const mes = irmao.aniversarioMes ?? (irmao.dataNascimento ? irmao.dataNascimento.getMonth() + 1 : null);
+      if (!dia || !mes) return null;
+      let data = new Date(hoje.getFullYear(), mes - 1, dia);
+      if (data < hoje) data = new Date(hoje.getFullYear() + 1, mes - 1, dia);
+      const dias = Math.round((data.getTime() - hoje.getTime()) / 86400000);
+      return dias <= 7 ? { irmao, dia, mes, dias } : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => (a?.dias ?? 0) - (b?.dias ?? 0))
+    .slice(0, 8);
+  const meuAniversario =
+    member?.aniversarioDia && member?.aniversarioMes
+      ? `${member.aniversarioDia}/${String(member.aniversarioMes).padStart(2, '0')}`
+      : dataBr(member?.dataNascimento);
 
   const emprestimosAtivos = (loans ?? []).filter(
     (loan) => !['devolvido', 'recusado', 'cancelado'].includes(loan.statusEmprestimo),
@@ -230,6 +264,36 @@ export default async function PortalIrmaoRealPage() {
         </article>
       </section>
 
+      <section id="aniversariantes" className="grid scroll-mt-20 gap-4 md:grid-cols-2">
+        <article className={card}>
+          <span className={selo}><Icone>✦</Icone>Aniversariantes</span>
+          <h2 className={`${titulo} mt-3`}>Hoje e nos próximos dias</h2>
+          {aniversariantes.length === 0 ? (
+            <p className={vazio}>Nenhum aniversariante ativo cadastrado para hoje ou para os próximos sete dias.</p>
+          ) : (
+            <ul className="mt-3 grid gap-2 pl-5 text-[15px] leading-relaxed text-[#43536b]">
+              {aniversariantes.map((item) =>
+                item ? (
+                  <li key={item.irmao.id}>
+                    {item.irmao.nomeCompleto} · {item.dia}/{String(item.mes).padStart(2, '0')}
+                    {item.dias === 0 ? ' · hoje' : ` · em ${item.dias} dia(s)`}
+                  </li>
+                ) : null,
+              )}
+            </ul>
+          )}
+        </article>
+        <article className={card}>
+          <span className={selo}><Icone>✦</Icone>Boas-vindas</span>
+          <h2 className={`${titulo} mt-3`}>O que merece atenção</h2>
+          <p className={texto}>
+            Próxima sessão, Palavra, avisos importantes, aniversariantes,
+            comemorações, Biblioteca, Conhecimento do grau e memória da Loja,
+            reunidos sem menu ocupando a tela.
+          </p>
+        </article>
+      </section>
+
       <section className="grid gap-4 md:grid-cols-2">
         <article className={card}>
           <span className={selo}>Palavra do Venerável</span>
@@ -283,6 +347,12 @@ export default async function PortalIrmaoRealPage() {
             ]
               .filter(Boolean)
               .join(' · ') || 'Perfil ainda sem apresentação cadastrada.'}
+          </p>
+          <p className={texto}>
+            <Icone>✦</Icone>
+            {meuAniversario
+              ? `Aniversário cadastrado: ${meuAniversario}.`
+              : 'Aniversário ainda não cadastrado no Banco de Dados.'}
           </p>
           <p className={texto}>
             Contato e redes aparecem conforme a privacidade escolhida pelo
