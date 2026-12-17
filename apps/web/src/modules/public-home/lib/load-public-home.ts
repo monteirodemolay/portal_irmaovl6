@@ -64,19 +64,32 @@ const FALLBACK_HOME: PublicHomeData = {
   galeria: [],
 };
 
-// Cache curto entre requisições: a página pública é institucional e não
-// precisa reler centenas de documentos do Firestore a cada visita. Isso
-// também evita martelar o banco quando a cota diária estoura — nesse caso
-// servimos o institucional honesto em vez da tela "Algo deu errado".
+// Cache longo entre requisições (Luís, 16/12/2026): a página pública é
+// institucional e não precisa reler centenas de documentos do Firestore
+// a cada visita. Com revalidação de 10 minutos, home + Gestões relendo o
+// cadastro inteiro a cada ciclo consumiram ~49 mil das 50 mil leituras
+// diárias gratuitas e a cota estourou. Agora cada bloco relê no máximo:
+// home 1x/hora, Gestões/detalhe/eventos 1x a cada 6 horas — estimativa
+// de poucos milhares de leituras/dia mesmo com tráfego contínuo, bem
+// abaixo da cota. Preço: notícia/Palavra nova pode levar até 1 hora para
+// aparecer no /inicio e cadastro de Gestão até 6 horas; invalidar o cache
+// ao publicar exige mexer no fluxo de publicação (fora deste escopo).
 //
 // Duas camadas: o Data Cache do Next (`unstable_cache`), compartilhado
 // entre todas as instâncias da Vercel, e a memória da instância como
 // reserva. Só a memória não bastava: cada instância fria relia tudo.
 // A leitura do banco vai para dentro do cache só com o tenantId (sem
-// headers()/cookies(), que o Data Cache não aceita).
-const SHARED_REVALIDATE_SECONDS = 10 * 60;
-const CACHE_TTL_MS = 5 * 60 * 1000;
-const FALLBACK_TTL_MS = 60 * 1000;
+// headers()/cookies(), que o Data Cache não aceita). As chaves do cache
+// são mantidas de propósito: trocá-las descartaria o cache quente e
+// forçaria leitura fria justamente quando a cota está estourada.
+const HOME_REVALIDATE_SECONDS = 60 * 60;
+const GESTOES_REVALIDATE_SECONDS = 6 * 60 * 60;
+const DETAIL_REVALIDATE_SECONDS = 6 * 60 * 60;
+const HOME_CACHE_TTL_MS = 60 * 60 * 1000;
+const GESTOES_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+// Reserva honesta sem martelar o banco: se a leitura falhar (cota), a
+// próxima tentativa só daqui a 15 minutos, não a cada 60 segundos.
+const FALLBACK_TTL_MS = 15 * 60 * 1000;
 let homeCache: { at: number; ttl: number; data: PublicHomeData } | null = null;
 let gestoesCache: { at: number; ttl: number; data: PublicGestao[] } | null = null;
 
@@ -348,7 +361,7 @@ async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
 }
 
 const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v5'], {
-  revalidate: SHARED_REVALIDATE_SECONDS,
+  revalidate: GESTOES_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });
 
@@ -366,7 +379,7 @@ export const loadPublicGestoes = cache(async (): Promise<PublicGestao[]> => {
       gestoesCache = { at: Date.now(), ttl: FALLBACK_TTL_MS, data: reserva };
       return reserva;
     }
-    gestoesCache = { at: Date.now(), ttl: CACHE_TTL_MS, data };
+    gestoesCache = { at: Date.now(), ttl: GESTOES_CACHE_TTL_MS, data };
     return data;
   } catch {
     gestoesCache = {
@@ -397,7 +410,7 @@ export const loadPublicHome = cache(async (): Promise<PublicHomeData> => {
       heroPhotoUrl: current.tenant.heroPhotos?.dashboard?.url ?? null,
       ...blocks,
     };
-    homeCache = { at: Date.now(), ttl: CACHE_TTL_MS, data };
+    homeCache = { at: Date.now(), ttl: HOME_CACHE_TTL_MS, data };
     return data;
   } catch {
     homeCache = { at: Date.now(), ttl: FALLBACK_TTL_MS, data: homeCache?.data ?? FALLBACK_HOME };
@@ -441,7 +454,7 @@ async function readPublicHomeBlocks(tenantId: string): Promise<PublicHomeBlocks>
     galeria: selectPublicGallery(mediaPage.items as never[]),
   };
   // Tudo vazio quase sempre é banco indisponível (cota): lançar impede o
-  // Data Cache de guardar a página vazia por 10 minutos.
+  // Data Cache de guardar a página vazia pelo período de revalidação.
   if (!blocks.gestaoVigente && !noticias.length && !palavras.length) {
     throw new Error('Página pública sem dados do banco — não guardar no cache.');
   }
@@ -449,7 +462,7 @@ async function readPublicHomeBlocks(tenantId: string): Promise<PublicHomeBlocks>
 }
 
 const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v5'], {
-  revalidate: SHARED_REVALIDATE_SECONDS,
+  revalidate: HOME_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });
 
@@ -503,7 +516,7 @@ async function readPublicEditorialDetail(tenantId: string, slug: string) {
 const readPublicEditorialDetailShared = unstable_cache(
   readPublicEditorialDetail,
   ['public-home-detail-v3'],
-  { revalidate: SHARED_REVALIDATE_SECONDS, tags: ['public-home'] },
+  { revalidate: DETAIL_REVALIDATE_SECONDS, tags: ['public-home'] },
 );
 
 
@@ -545,7 +558,7 @@ async function readPublicGestaoEvents(
 const readPublicGestaoEventsShared = unstable_cache(
   readPublicGestaoEvents,
   ['public-home-gestao-eventos-v1'],
-  { revalidate: SHARED_REVALIDATE_SECONDS, tags: ['public-home'] },
+  { revalidate: DETAIL_REVALIDATE_SECONDS, tags: ['public-home'] },
 );
 
 /**
