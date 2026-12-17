@@ -31,12 +31,14 @@ const nextConfig: NextConfig = {
   // própria ação faz o Next rejeitar o corpo antes do código da aplicação
   // rodar, sem log nem tela de erro tratada (só a página de erro genérica).
   experimental: {
-    // Reduz o pico de memória do build no worker de 8 GB da Vercel.
+    // Teste de paralelismo do build na Vercel (worker de 2 cores e 8 GB):
+    // usa os 2 cores e compilações/traces em paralelo, mantendo a
+    // otimização de memória do webpack como proteção contra pico de RAM.
     webpackMemoryOptimizations: true,
     webpackBuildWorker: true,
-    parallelServerCompiles: false,
-    parallelServerBuildTraces: false,
-    cpus: 1,
+    parallelServerCompiles: true,
+    parallelServerBuildTraces: true,
+    cpus: 2,
     serverActions: {
       bodySizeLimit: '20mb',
     },
