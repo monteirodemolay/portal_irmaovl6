@@ -167,6 +167,21 @@ export function middleware(request: NextRequest) {
       return NextResponse.next({ request: { headers: requestHeaders } });
     }
 
+    // O aplicativo instalável é do Portal. No domínio público, manifesto
+    // e service worker são os arquivos públicos próprios, servidos aqui
+    // mesmo: sem redirecionamento para o Portal e sem bloqueio do
+    // navegador. As páginas públicas não registram service worker.
+    if (pathname === '/manifest.webmanifest' || pathname === '/sw.js') {
+      const url = new URL(request.url);
+      url.pathname = pathname === '/sw.js' ? '/sw-publico' : '/manifest-publico';
+      return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+    }
+
+    // Ícones citados pelo manifesto público, servidos no próprio domínio.
+    if (pathname.startsWith('/icons/')) {
+      return NextResponse.next({ request: { headers: requestHeaders } });
+    }
+
     if (pathname === '/' || isPublicRoute(pathname)) {
       const url = new URL(request.url);
       url.pathname = pathname === '/' ? '/inicio' : `/inicio${pathname}`;
