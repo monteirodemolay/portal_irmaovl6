@@ -55,7 +55,9 @@ const IRMAO_NAV = [
 const CSS_IRMAO = `
 .gestao-novo .font-display{font-family:var(--font-publico-serif),'Cormorant Garamond',serif}
 .gestao-novo{font-family:var(--font-publico-sans),Manrope,system-ui,sans-serif;overflow-x:clip;max-width:100vw}
-.gestao-novo .vl6-wrap{padding-inline:max(16px,5%)}
+.gestao-novo .vl6-wrap{box-sizing:border-box;width:100%;padding-inline:max(16px,5%)}
+.gestao-novo main .grid>*{min-width:0;max-width:100%}
+@media (max-width:767px){.gestao-novo main .grid{grid-template-columns:minmax(0,1fr)}}
 .irmao-topo details>summary{list-style:none;cursor:pointer}
 .irmao-topo details>summary::-webkit-details-marker{display:none}
 .gestao-novo main,.gestao-novo main>*,.gestao-novo main section,.gestao-novo main article{min-width:0;max-width:100%}
