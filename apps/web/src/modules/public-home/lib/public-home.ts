@@ -275,6 +275,15 @@ export function publicWixPhotoUrl(value: string | null | undefined): string | nu
   }
 }
 
+/**
+ * Foto do perfil do Irmão para a diretoria pública. Cada Irmão tem seu
+ * cadastro e a foto dele acompanha o cargo em qualquer Gestão, sem
+ * depender de a imagem estar no Media Wix. Só endereço https entra.
+ */
+export function publicProfilePhotoUrl(value: string | null | undefined): string | null {
+  return httpsUrlOrNull(value);
+}
+
 export function toPublicEditorialItem(item: EditorialSource): PublicEditorialItem | null {
   if (!item.publicado || item.deletedAt || !item.titulo.trim() || !item.slug.trim()) return null;
   const categoria = publicEditorialCategory(item);

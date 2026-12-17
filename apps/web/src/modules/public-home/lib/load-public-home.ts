@@ -13,7 +13,7 @@ import { EX_VENERAVEIS_GESTOES } from './institutional-content';
 import {
   editorialInGestaoPeriod,
   gestaoSlug,
-  publicWixPhotoUrl,
+  publicProfilePhotoUrl,
   sanitizePublicHtml,
   selectPublicAgenda,
   selectPublicEditorial,
@@ -33,8 +33,10 @@ export interface PublicGestao {
   periodoFim: string;
   vigente: boolean;
   veneravelNome: string | null;
-  /** Capa da Gestão: foto oficial do Venerável que a representa. */
+  /** Foto oficial do Venerável, para cartões e galeria. */
   veneravelFotoUrl: string | null;
+  /** Logo da Gestão, quando existir. Sem logo, a capa fica vazia. */
+  logoUrl: string | null;
   /** Instagram do perfil do Venerável, quando cadastrado. */
   veneravelInstagram: string | null;
   /** Nota da galeria aprovada (ex.: substituição no meio do mandato). */
@@ -162,10 +164,7 @@ async function loadGestao(
           cargo: assignment.cargo,
           cargoLabel: getBoardPositionLabel(assignment.cargo),
           nome: member.nomeCompleto,
-          fotoUrl:
-            vigente || assignment.cargo === 'veneravel_mestre'
-              ? publicWixPhotoUrl(member.fotoUrl)
-              : null,
+          fotoUrl: publicProfilePhotoUrl(member.fotoUrl),
           instagram:
             assignment.cargo === 'veneravel_mestre'
               ? publicInstagramHandle(member.redesSociais?.instagram)
@@ -232,6 +231,9 @@ async function loadGestao(
     veneravelNome: diretoria.find((seat) => seat.cargo === 'veneravel_mestre')?.nome ?? null,
     veneravelFotoUrl:
       diretoria.find((seat) => seat.cargo === 'veneravel_mestre')?.fotoUrl ?? null,
+    logoUrl: vigente
+      ? 'https://static.wixstatic.com/media/fda302_6d1ff9698e0440dbb7c06407e899c271~mv2.webp'
+      : null,
     veneravelInstagram:
       diretoria.find((seat) => seat.cargo === 'veneravel_mestre')?.instagram ?? null,
     nota: null,
@@ -319,6 +321,7 @@ function historicalPublicGestoes(): PublicGestao[] {
         vigente: false,
         veneravelNome: veneravel.nomeCompleto,
         veneravelFotoUrl: diretoria.find((seat) => seat.cargo === 'veneravel_mestre')?.fotoUrl ?? null,
+        logoUrl: null,
         veneravelInstagram: null,
         // Só quem assumiu depois do início recebe a nota; quem abriu
         // o mandato não é substituição (correção de Luís, 16/12/2026).
@@ -407,6 +410,7 @@ function mergePublicGestoes(doBanco: PublicGestao[]): PublicGestao[] {
     alvo.vigente = gestao.vigente;
     alvo.veneravelNome = gestao.veneravelNome ?? alvo.veneravelNome;
     alvo.veneravelFotoUrl = gestao.veneravelFotoUrl ?? alvo.veneravelFotoUrl;
+    alvo.logoUrl = gestao.logoUrl ?? alvo.logoUrl;
     alvo.veneravelInstagram = gestao.veneravelInstagram ?? alvo.veneravelInstagram;
     // A nota precisa é a da nominata (só quem assumiu no meio).
     alvo.diretoria = seats.map((seat) =>
@@ -460,6 +464,7 @@ function vigenteFallbackGestao(): PublicGestao {
     vigente: true,
     veneravelNome: 'Dino Moraes de Sousa',
     veneravelFotoUrl: null,
+    logoUrl: 'https://static.wixstatic.com/media/fda302_6d1ff9698e0440dbb7c06407e899c271~mv2.webp',
     veneravelInstagram: null,
     nota: null,
     diretoria: [
@@ -502,6 +507,7 @@ async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
         vigente: term.id === active?.id,
         veneravelNome: null,
         veneravelFotoUrl: null,
+        logoUrl: null,
         veneravelInstagram: null,
         nota: null,
         diretoria: [],
@@ -512,7 +518,7 @@ async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
   return mergePublicGestoes(gestoes);
 }
 
-const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v8'], {
+const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v9'], {
   revalidate: GESTOES_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });
@@ -615,7 +621,7 @@ async function readPublicHomeBlocks(tenantId: string): Promise<PublicHomeBlocks>
   return blocks;
 }
 
-const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v7'], {
+const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v8'], {
   revalidate: HOME_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });
