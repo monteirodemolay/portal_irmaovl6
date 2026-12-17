@@ -178,25 +178,6 @@ export function PublicPageTitle({ children }: { children: ReactNode }) {
   return <h1 className="vl6-h1">{children}</h1>;
 }
 
-export function formatPublicDate(iso: string | null): string {
-  if (!iso) return '';
-  return new Intl.DateTimeFormat('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    timeZone: 'America/Sao_Paulo',
-  }).format(new Date(iso));
-}
-
-/** "há 11 horas", "há 3 dias": tempo relativo como no blog do Wix. */
-export function formatPublicRelative(iso: string | null, now = new Date()): string {
-  if (!iso) return '';
-  const diffSeconds = Math.round((new Date(iso).getTime() - now.getTime()) / 1000);
-  const rtf = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
-  const abs = Math.abs(diffSeconds);
-  if (abs < 3600) return rtf.format(Math.round(diffSeconds / 60) || -1, 'minute');
-  if (abs < 86400) return rtf.format(Math.round(diffSeconds / 3600), 'hour');
-  if (abs < 86400 * 30) return rtf.format(Math.round(diffSeconds / 86400), 'day');
-  if (abs < 86400 * 365) return rtf.format(Math.round(diffSeconds / (86400 * 30)), 'month');
-  return formatPublicDate(iso);
-}
+// Mantido para as páginas que já importavam da casca. A lista de
+// notícias, que roda no navegador, importa direto de lib/public-date.
+export { formatPublicDate, formatPublicRelative } from '../lib/public-date';

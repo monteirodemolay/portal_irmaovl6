@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import type { PublicAssunto, PublicEditorialItem } from '../lib/public-home';
-import { formatPublicDate } from './public-shell';
+import { formatPublicDate } from '../lib/public-date';
 
 const ASSUNTOS: ('Todas' | PublicAssunto)[] = [
   'Todas',
