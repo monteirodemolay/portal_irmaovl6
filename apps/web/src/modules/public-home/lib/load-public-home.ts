@@ -240,6 +240,10 @@ const EX_VENERAVEL_PHOTO_BY_GESTAO_NOME: Record<string, string> = {
   '2011/2012-Vinícius Bozzolan de Lima': 'https://static.wixstatic.com/media/fda302_95b9799c053d4a9996bb66d88642c6eb~mv2.png',
   '2010/2011-Cícero Otaviano Teixeira': 'https://static.wixstatic.com/media/fda302_9e1f2e8e7d0b44ce828cc85bdd296db8~mv2.png',
   '2009/2010-Parisi Mário Vittorio': 'https://static.wixstatic.com/media/fda302_6714f1c315334c118bf3dd3fe229a6ff~mv2.png',
+  // Pasta Institucional / Ex-Veneráveis do Media Wix, buscadas pelo nome
+  // a pedido de Luís em 16/12/2026: “Na Mídia tem as fotos. Busque pelos nomes”.
+  '2007/2008-Adalberto José da Silva': 'https://static.wixstatic.com/media/fda302_b6e44f49b16847caa6505e285e49ae5d~mv2.png',
+  '1986/1987-Manoel de Souza Vitorelli Bassi': 'https://static.wixstatic.com/media/fda302_42a4ef7e98554c49954776898225477c~mv2.png',
 };
 
 function normalizePublicName(nome: string): string {
@@ -258,7 +262,7 @@ function historicalPublicGestoes(): PublicGestao[] {
   const gestoes: PublicGestao[] = [];
   for (const term of HISTORICAL_BOARD_TERMS_VL6) {
     const veneraveis = term.segments.filter((segment) => segment.cargo === 'veneravel_mestre');
-    for (const veneravel of veneraveis) {
+    for (const [indice, veneravel] of veneraveis.entries()) {
       const inicio = new Date(`${veneravel.dataInicio}T12:00:00.000Z`);
       const fim = new Date(`${veneravel.dataFim}T12:00:00.000Z`);
       const diretoria = (['veneravel_mestre', 'primeiro_vigilante', 'segundo_vigilante'] as const)
@@ -291,7 +295,16 @@ function historicalPublicGestoes(): PublicGestao[] {
         vigente: false,
         veneravelNome: veneravel.nomeCompleto,
         veneravelFotoUrl: diretoria.find((seat) => seat.cargo === 'veneravel_mestre')?.fotoUrl ?? null,
-        nota: veneraveis.length > 1 ? 'Substituição no meio do mandato.' : null,
+        // Só quem assumiu depois do início recebe a nota; quem abriu
+        // o mandato não é substituição (correção de Luís, 16/12/2026).
+        nota:
+          indice > 0
+            ? `Assumiu no meio do mandato, em ${new Intl.DateTimeFormat('pt-BR', {
+                month: 'long',
+                year: 'numeric',
+                timeZone: 'UTC',
+              }).format(inicio)}.`
+            : null,
         diretoria,
         comissoes: [],
       });
@@ -343,7 +356,7 @@ function mergePublicGestoes(doBanco: PublicGestao[]): PublicGestao[] {
       merged.push({
         ...gestao,
         veneravelNome: gestao.veneravelNome ?? daGaleria?.nome ?? null,
-        nota: gestao.nota ?? daGaleria?.nota ?? null,
+        nota: null,
       });
       continue;
     }
@@ -369,7 +382,7 @@ function mergePublicGestoes(doBanco: PublicGestao[]): PublicGestao[] {
     alvo.vigente = gestao.vigente;
     alvo.veneravelNome = gestao.veneravelNome ?? alvo.veneravelNome;
     alvo.veneravelFotoUrl = gestao.veneravelFotoUrl ?? alvo.veneravelFotoUrl;
-    alvo.nota = gestao.nota ?? alvo.nota;
+    // A nota precisa é a da nominata (só quem assumiu no meio).
     alvo.diretoria = seats.map((seat) =>
       seat.cargo === 'veneravel_mestre' && !seat.fotoUrl
         ? { ...seat, fotoUrl: alvo.veneravelFotoUrl }
@@ -471,7 +484,7 @@ async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
   return mergePublicGestoes(gestoes);
 }
 
-const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v6'], {
+const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v7'], {
   revalidate: GESTOES_REVALIDATE_SECONDS,
   tags: ['public-home'],
 });

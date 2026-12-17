@@ -836,13 +836,9 @@ export const EX_VENERAVEIS_GESTOES: { gestao: string; nome: string; nota?: strin
   {
     gestao: '2012/2013',
     nome: 'Ricardo Hahimoto de Menezes',
-    nota: 'Substituição no meio do mandato.',
+    nota: 'Assumiu no meio do mandato, em novembro de 2012.',
   },
-  {
-    gestao: '2012/2013',
-    nome: 'Eduardo Rodrigues Lima',
-    nota: 'Substituição no meio do mandato.',
-  },
+  { gestao: '2012/2013', nome: 'Eduardo Rodrigues Lima' },
   { gestao: '2011/2012', nome: 'Vinícius Bozzolan de Lima' },
   { gestao: '2010/2011', nome: 'Cícero Otaviano Teixeira' },
   { gestao: '2009/2010', nome: 'Parisi Mário Vitório' },

@@ -60,7 +60,7 @@ export function PublicComissoes({ comissoes }: { comissoes: PublicCommittee[] })
         Comissões da Gestão
       </h2>
       <p className="vl6-lead" style={{ marginBottom: 32 }}>
-        As comissões cadastradas desta Gestão e os Irmãos que as compõem.
+        As comissões desta Gestão e os Irmãos que as compõem.
       </p>
       <ul className="vl6-c3" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
         {comissoes.map((comissao) => (

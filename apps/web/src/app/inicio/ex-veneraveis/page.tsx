@@ -69,8 +69,8 @@ export default async function PublicExVeneraveisPage() {
           <div className="mt-14 rounded-2xl p-8 text-center" style={{ background: '#ece6d6' }}>
             <p className="vl6-h3">Primeiro Venerável Mestre: Olinto Pereira de Castro (1947)</p>
             <p className="vl6-lead mx-auto" style={{ marginTop: 12, maxWidth: 680 }}>
-              Todos os Veneráveis Mestres da nominata histórica e do cadastro da Loja,
-              com os Vigilantes de cada Gestão, guardados nesta galeria.
+              Todos os Veneráveis Mestres da Verdadeira Luz nº 06, com os Vigilantes de
+              cada Gestão, guardados nesta galeria.
             </p>
             <div className="vl6-stackM mt-7 flex flex-wrap justify-center gap-3">
               <Link href="/inicio/historia" className="vl6-btn">
