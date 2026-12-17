@@ -2,7 +2,37 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, CalendarDays, LayoutDashboard, Search } from '@vl6/ui';
+import {
+  Archive,
+  ArrowUpRight,
+  Award,
+  Bell,
+  BookOpen,
+  Briefcase,
+  Building2,
+  CalendarDays,
+  Compass,
+  GraduationCap,
+  Handshake,
+  Heart,
+  History,
+  Images,
+  Landmark,
+  LayoutDashboard,
+  Library,
+  Link2,
+  Mail,
+  Megaphone,
+  Share2,
+  Newspaper,
+  NotebookText,
+  Search,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  UserCircle,
+  Users,
+} from '@vl6/ui';
 import { AUDIT_ACTION_LABELS } from '@/lib/audit/audit-action-label';
 import type { DashboardOverviewData } from '../lib/dashboard-overview-model';
 import {
@@ -17,7 +47,69 @@ import type { PermissionKey } from '@vl6/shared';
 
 type ToolCard = Pick<AdminTool, 'href' | 'label' | 'description' | 'area' | 'tier'>;
 
-const panel = 'border-border bg-surface rounded-2xl border shadow-sm';
+const panel =
+  'border-border bg-surface rounded-3xl border shadow-[0_14px_36px_rgba(19,35,79,0.08)]';
+const iconBadge =
+  'bg-primary text-accent ring-accent/30 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ring-1';
+const BRASAO_URL =
+  'https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp';
+
+type ProfileSummary = {
+  id: string;
+  nomeCompleto: string;
+  fotoUrl: string | null;
+  grau: string;
+  profissao: string | null;
+  empresa: string | null;
+} | null;
+type GovernanceSummary = {
+  termId: string;
+  termName: string;
+  veneravelName: string | null;
+  veneravelPhotoUrl: string | null;
+} | null;
+
+function initials(name: string) {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase();
+}
+function moduleIcon(label: string) {
+  if (label.includes('Agenda')) return CalendarDays;
+  if (label.includes('Notifica')) return Bell;
+  if (label.includes('Palavra')) return NotebookText;
+  if (label.includes('Notícia')) return Newspaper;
+  if (label.includes('Acervo')) return Archive;
+  if (label.includes('Conhecimento')) return GraduationCap;
+  if (label.includes('Links')) return Link2;
+  if (label.includes('cartas')) return Mail;
+  if (label.includes('Configura')) return Settings;
+  if (label.includes('Irmãos')) return Users;
+  if (label.includes('site')) return Landmark;
+  return Sparkles;
+}
+function toolIcon(tool: ToolCard) {
+  const text = normalize(`${tool.label} ${tool.description ?? ''} ${tool.href}`);
+  if (/biblioteca|livro|emprestimo|estante|qr/.test(text)) return Library;
+  if (/conhecimento|formacao|curso/.test(text)) return GraduationCap;
+  if (/acervo|documento|fotografia|colecao|exposicao|memoria/.test(text)) return Archive;
+  if (/honraria|medalha|condecoracao/.test(text)) return Award;
+  if (/negocio|empresa/.test(text)) return Briefcase;
+  if (/irmao|pessoa|acesso|permissao/.test(text)) return Users;
+  if (/gestao|loja|central/.test(text)) return Landmark;
+  if (/agenda|calendario|presenca|sessao|acontecimento/.test(text)) return CalendarDays;
+  if (/palavra|publica|noticia|comunicacao|aviso|notificacao|comentario/.test(text))
+    return Megaphone;
+  if (/cripta|carta|cerimonia|projetor/.test(text)) return Mail;
+  if (/auditoria|termo|privacidade|manutencao|configuracao|integracao/.test(text))
+    return ShieldCheck;
+  if (/link|modelo|arte|frase/.test(text)) return Sparkles;
+  return LayoutDashboard;
+}
 const normalize = (value: string) =>
   value
     .normalize('NFD')
@@ -40,6 +132,8 @@ export function NewBackendHome({
   unreadNotifications,
   isActiveMember,
   canCreateEvent,
+  profile,
+  governance,
 }: {
   data: DashboardOverviewData;
   tools: ToolCard[];
@@ -48,6 +142,8 @@ export function NewBackendHome({
   unreadNotifications: number;
   isActiveMember: boolean;
   canCreateEvent: boolean;
+  profile: ProfileSummary;
+  governance: GovernanceSummary;
 }) {
   const [intention, setIntention] = useState<NewBackendIntention>('hoje');
   const [query, setQuery] = useState('');
@@ -90,44 +186,280 @@ export function NewBackendHome({
 
   return (
     <div className="space-y-6">
-      <header className="border-primary/15 bg-primary overflow-hidden rounded-3xl border text-white shadow-sm">
-        <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div>
-            <p className="text-accent text-xs font-semibold uppercase tracking-[0.22em]">
-              Gestão VL6 · balcão de tarefas em teste
-            </p>
-            <h1 className="font-display mt-2 text-3xl font-semibold sm:text-4xl">
-              O que você quer fazer?
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/80">
-              Busque, publique pelo Evento ou escolha um verbo. Portal do Irmão vira Mesa do Irmão
-              por importância, sem menu lateral. Nada foi retirado.
-            </p>
+      <header className="border-primary/15 bg-primary relative overflow-hidden rounded-[2rem] border text-white shadow-lg">
+        <div className="bg-accent/20 pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full blur-3xl" />
+        <div className="relative grid gap-6 p-5 sm:p-8 xl:grid-cols-[1.15fr_.85fr] xl:items-stretch">
+          <div className="flex min-w-0 flex-col justify-between gap-6">
+            <div>
+              <div className="flex items-center gap-3">
+                <img
+                  src={BRASAO_URL}
+                  alt="Brasão da Verdadeira Luz nº 06"
+                  className="h-14 w-14 shrink-0 object-contain"
+                />
+                <div className="min-w-0">
+                  <p className="text-accent text-[11px] font-bold uppercase tracking-[0.22em]">
+                    Portal do Irmão · Gestão VL6
+                  </p>
+                  <p className="font-display text-lg leading-tight">Verdadeira Luz nº 06</p>
+                </div>
+              </div>
+              <h1 className="font-display mt-5 break-words text-4xl font-semibold leading-[1.05] sm:text-5xl">
+                {profile ? `Ir∴ ${profile.nomeCompleto.split(' ')[0]}` : 'O que você quer fazer?'}
+              </h1>
+              <p className="mt-3 max-w-2xl text-base leading-relaxed text-white/85">
+                “Fortalecendo Laços, Construindo o Futuro”. Seu perfil, sua história, seus vínculos
+                e as tarefas da Loja em cards claros, sem emaranhado.
+              </p>
+            </div>
+            <div className="grid grid-cols-3 gap-3 text-center">
+              <div className="rounded-2xl bg-white/10 px-3 py-4 ring-1 ring-white/10">
+                <strong className="font-display block text-3xl">{number(pending)}</strong>
+                <span className="text-xs text-white/75">na fila de atenção</span>
+              </div>
+              <div className="rounded-2xl bg-white/10 px-3 py-4 ring-1 ring-white/10">
+                <strong className="font-display block text-3xl">{unreadNotifications}</strong>
+                <span className="text-xs text-white/75">avisos não lidos</span>
+              </div>
+              <div className="rounded-2xl bg-white/10 px-3 py-4 ring-1 ring-white/10">
+                <strong className="font-display block text-3xl">{tools.length}</strong>
+                <span className="text-xs text-white/75">tarefas ao alcance</span>
+              </div>
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-3 text-center">
-            <div className="rounded-2xl bg-white/10 px-5 py-4">
-              <strong className="font-display block text-3xl">{number(pending)}</strong>
-              <span className="text-xs text-white/75">itens na fila</span>
-            </div>
-            <div className="rounded-2xl bg-white/10 px-5 py-4">
-              <strong className="font-display block text-3xl">{tools.length}</strong>
-              <span className="text-xs text-white/75">tarefas ao seu alcance</span>
-            </div>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-1">
+            {profile ? (
+              <section
+                className="rounded-3xl bg-white/10 p-5 ring-1 ring-white/15 backdrop-blur"
+                aria-label="Meu perfil"
+              >
+                <div className="flex items-start gap-4">
+                  {profile.fotoUrl ? (
+                    <img
+                      src={profile.fotoUrl}
+                      alt={`Foto de ${profile.nomeCompleto}`}
+                      className="ring-accent h-24 w-24 shrink-0 rounded-full object-cover object-top ring-2"
+                    />
+                  ) : (
+                    <span className="bg-accent text-primary font-display flex h-24 w-24 shrink-0 items-center justify-center rounded-full text-3xl font-bold">
+                      {initials(profile.nomeCompleto)}
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-accent text-[11px] font-bold uppercase tracking-[0.18em]">
+                      Meu perfil
+                    </p>
+                    <h2 className="font-display mt-1 break-words text-2xl font-semibold leading-tight">
+                      {profile.nomeCompleto}
+                    </h2>
+                    <p className="mt-1 flex items-center gap-2 text-sm text-white/80">
+                      <Compass size={16} aria-hidden="true" />
+                      {profile.grau}
+                    </p>
+                    {(profile.profissao || profile.empresa) && (
+                      <p className="mt-1 break-words text-sm text-white/70">
+                        {[profile.profissao, profile.empresa].filter(Boolean).join(' · ')}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="mt-5 grid grid-cols-2 gap-2">
+                  <Link
+                    href={`/irmaos/${profile.id}`}
+                    className="bg-accent text-primary-dark flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-sm font-extrabold"
+                  >
+                    <UserCircle size={17} />
+                    Ver perfil
+                  </Link>
+                  <Link
+                    href="/irmaos/meu-espaco#empresa"
+                    className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-white/10 px-3 text-sm font-bold ring-1 ring-white/20"
+                  >
+                    <Building2 size={17} />
+                    Minha empresa
+                  </Link>
+                  <Link
+                    href="/irmaos/meu-espaco#pessoal"
+                    className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-white/10 px-3 text-sm font-bold ring-1 ring-white/20"
+                  >
+                    <Share2 size={17} />
+                    Meus vínculos
+                  </Link>
+                  <Link
+                    href="/irmaos/galeria-de-honra"
+                    className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-white/10 px-3 text-sm font-bold ring-1 ring-white/20"
+                  >
+                    <Award size={17} />
+                    Honrarias
+                  </Link>
+                </div>
+              </section>
+            ) : (
+              <section className="rounded-3xl bg-white/10 p-5 ring-1 ring-white/15">
+                <p className="text-accent text-xs font-bold uppercase tracking-widest">
+                  Meu perfil
+                </p>
+                <p className="mt-2 text-sm text-white/80">
+                  Conta ainda sem vínculo com cadastro de Irmão. As tarefas da Gestão continuam ao
+                  seu alcance.
+                </p>
+              </section>
+            )}
+            {governance && (
+              <section
+                className="rounded-3xl bg-white/10 p-5 ring-1 ring-white/15 backdrop-blur"
+                aria-label="Gestão vigente"
+              >
+                <div className="flex items-center gap-4">
+                  {governance.veneravelPhotoUrl ? (
+                    <img
+                      src={governance.veneravelPhotoUrl}
+                      alt={governance.veneravelName ? `Foto de ${governance.veneravelName}` : ''}
+                      className="ring-accent h-20 w-20 shrink-0 rounded-full object-cover object-top ring-2"
+                    />
+                  ) : (
+                    <span className={iconBadge}>
+                      <Landmark size={28} />
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-accent text-[11px] font-bold uppercase tracking-[0.18em]">
+                      {governance.termName}
+                    </p>
+                    <p className="mt-1 text-[11px] font-bold uppercase tracking-wide text-white/70">
+                      Venerável Mestre
+                    </p>
+                    <h2 className="font-display break-words text-2xl font-semibold leading-tight">
+                      {governance.veneravelName ?? 'Gestão vigente'}
+                    </h2>
+                  </div>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link
+                    href={`/acervo/gestoes/${governance.termId}`}
+                    className="bg-accent text-primary-dark inline-flex min-h-11 items-center rounded-full px-4 text-sm font-extrabold"
+                  >
+                    Ver Gestão
+                  </Link>
+                  {canPublishPalavra && (
+                    <Link
+                      href="/palavra-do-veneravel/publicar"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-sm font-bold ring-1 ring-white/20"
+                    >
+                      <NotebookText size={17} />
+                      Publicar a Palavra
+                    </Link>
+                  )}
+                </div>
+              </section>
+            )}
           </div>
         </div>
-        <div className="border-t border-white/15 bg-black/10 px-6 py-4 sm:px-8">
-          <label className="flex min-h-12 items-center gap-3 rounded-2xl bg-white px-4 text-slate-900">
-            <Search size={19} aria-hidden="true" className="shrink-0 text-slate-500" />
-            <span className="sr-only">Buscar tarefa, pendência ou acontecimento</span>
+        <div className="relative border-t border-white/15 bg-black/10 px-5 py-4 sm:px-8">
+          <label className="flex min-h-14 items-center gap-3 rounded-2xl bg-white px-4 text-slate-900 shadow-sm">
+            <Search size={20} aria-hidden="true" className="shrink-0 text-slate-500" />
+            <span className="sr-only">
+              Buscar Irmão, empresa, livro, tarefa, pendência ou acontecimento
+            </span>
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Buscar tarefa, pendência ou acontecimento"
+              placeholder="Buscar Irmão, empresa, livro, tarefa ou acontecimento"
               className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-slate-500"
             />
           </label>
         </div>
       </header>
+
+      <section aria-labelledby="vinculos-memoria">
+        <p className="text-accent text-xs font-bold uppercase tracking-[0.18em]">
+          Portal do Irmão vinculado
+        </p>
+        <h2 id="vinculos-memoria" className="font-display mt-1 text-2xl font-semibold">
+          História, vínculos e possibilidades
+        </h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            {
+              href: profile ? `/irmaos/${profile.id}` : '/irmaos',
+              icon: UserCircle,
+              title: 'Meu Perfil e Caminho na Loja',
+              text: 'Apresentação, dados cadastrais, registros maçônicos, cargos, vínculos paramaçônicos, Irmãos Gêmeos e trajetória.',
+            },
+            {
+              href: '/irmaos/meu-espaco#empresa',
+              icon: Briefcase,
+              title: 'Meus Negócios',
+              text: 'Cadastrar, editar e remover ao sair. Mostrar o que vende, o que faz e possibilidades de negócio.',
+            },
+            {
+              href: '/irmaos?tipo=negocios',
+              icon: Handshake,
+              title: 'Negócios dos Irmãos',
+              text: 'Empresas, serviços e colegas na mesma corporação, sem cadastro duplicado.',
+            },
+            {
+              href: '/acervo/constelacao',
+              icon: Share2,
+              title: 'Família, Legado e Constelação',
+              text: 'Pai, família, Gestão, cargo, empresa, eventos e vínculos já cadastrados, sem inventar relação.',
+            },
+            {
+              href: '/irmaos/galeria-de-honra',
+              icon: Award,
+              title: 'Honrarias',
+              text: 'Medalhas, comendas, diplomas e distinções da trajetória.',
+            },
+            {
+              href: '/acervo/pessoas',
+              icon: Heart,
+              title: 'In Memoriam',
+              text: 'Irmãos falecidos, família, Gestões, honrarias, trajetória e legado.',
+            },
+            {
+              href: '/acervo/biblioteca',
+              icon: Library,
+              title: 'Biblioteca da Loja',
+              text: 'Física e virtual, visível: buscar, pedir empréstimo, prazo e devolução.',
+            },
+            {
+              href: '/configuracoes#perfil-diretorio',
+              icon: ShieldCheck,
+              title: 'Privacidade e visibilidade',
+              text: 'Você decide o que aparece. Contato e redes só dentro da permissão escolhida.',
+            },
+            {
+              href: profile ? `/irmaos/${profile.id}#acervo` : '/acervo/constelacao',
+              icon: Images,
+              title: 'Fotografias e Caminho na Loja',
+              text: 'Fotos do Acervo, cargos, funções, registros maçônicos e trajetória.',
+            },
+            {
+              href: '/conhecimento',
+              icon: BookOpen,
+              title: 'Memória e Formação',
+              text: 'Acervo e Conhecimento por grau, com entradas claras e busca única.',
+            },
+          ].map((item) => (
+            <Link
+              key={item.title}
+              href={item.href}
+              className={`${panel} hover:border-accent group block p-5 transition hover:-translate-y-0.5`}
+            >
+              <span className={iconBadge}>
+                <item.icon size={25} strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <strong className="font-display mt-4 block break-words text-xl leading-tight">
+                {item.title}
+              </strong>
+              <span className="text-muted mt-2 block text-sm leading-relaxed">{item.text}</span>
+              <span className="text-accent mt-4 flex items-center gap-1 text-sm font-bold">
+                Abrir <ArrowUpRight size={16} />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <PublishEventTest canCreate={canCreateEvent} />
       <nav aria-label="Verbos da Gestão VL6" className="flex gap-2 overflow-x-auto pb-1">
@@ -155,7 +487,10 @@ export function NewBackendHome({
         <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {allowed.has('/admin/publicar') && (
             <Link href="/admin/publicar/agora" className={`${panel} hover:border-accent block p-5`}>
-              <strong>Publicar agora</strong>
+              <span className={iconBadge}>
+                <Megaphone size={24} />
+              </span>
+              <strong className="font-display mt-4 block text-xl">Publicar agora</strong>
               <span className="text-muted mt-1 block text-sm">Assistente guiado já existente.</span>
             </Link>
           )}
@@ -164,7 +499,10 @@ export function NewBackendHome({
               href="/palavra-do-veneravel/publicar"
               className={`${panel} hover:border-accent block p-5`}
             >
-              <strong>Publicar a Palavra</strong>
+              <span className={iconBadge}>
+                <NotebookText size={24} />
+              </span>
+              <strong className="font-display mt-4 block text-xl">Publicar a Palavra</strong>
               <span className="text-muted mt-1 block text-sm">
                 Portal interno e site público, como hoje.
               </span>
@@ -172,7 +510,10 @@ export function NewBackendHome({
           )}
           {allowed.has('/admin/publicacoes') && (
             <Link href="/admin/publicacoes" className={`${panel} hover:border-accent block p-5`}>
-              <strong>Ver publicações</strong>
+              <span className={iconBadge}>
+                <Newspaper size={24} />
+              </span>
+              <strong className="font-display mt-4 block text-xl">Ver publicações</strong>
               <span className="text-muted mt-1 block text-sm">
                 Acontecimentos, avisos e notícias em uma lista.
               </span>
@@ -184,7 +525,10 @@ export function NewBackendHome({
             rel="noreferrer"
             className={`${panel} hover:border-accent block p-5`}
           >
-            <strong>Conferir o site público</strong>
+            <span className={iconBadge}>
+              <Landmark size={24} />
+            </span>
+            <strong className="font-display mt-4 block text-xl">Conferir o site público</strong>
             <span className="text-muted mt-1 block text-sm">Prévia real em www.vl6.com.br.</span>
           </a>
         </div>
@@ -274,7 +618,10 @@ export function NewBackendHome({
                 href={metric.href}
                 className={`${panel} hover:border-accent block p-5`}
               >
-                <span className="text-muted text-xs font-medium uppercase tracking-wide">
+                <span className={iconBadge}>
+                  <History size={24} aria-hidden="true" />
+                </span>
+                <span className="text-muted mt-4 block text-xs font-medium uppercase tracking-wide">
                   {metric.label}
                 </span>
                 <strong className="font-display mt-2 block text-3xl">{number(metric.value)}</strong>
@@ -302,10 +649,16 @@ export function NewBackendHome({
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {memberModules.map((item) => {
             const external = item.href.startsWith('http');
+            const ModuleIcon = moduleIcon(item.label);
             const content = (
               <>
-                <span className="flex items-start justify-between gap-3">
-                  <strong>{item.label}</strong>
+                <span className={iconBadge}>
+                  <ModuleIcon size={25} strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <span className="mt-4 flex items-start justify-between gap-3">
+                  <strong className="font-display break-words text-xl leading-tight">
+                    {item.label}
+                  </strong>
                   {item.label === 'Notificações' && unreadNotifications > 0 ? (
                     <span className="bg-accent text-primary-dark rounded-full px-2 py-0.5 text-xs font-bold">
                       {unreadNotifications}
@@ -375,8 +728,16 @@ export function NewBackendHome({
               href={tool.href}
               className={`${panel} hover:border-accent group block p-5`}
             >
-              <span className="flex items-start justify-between gap-3">
-                <strong>
+              {(() => {
+                const ToolIcon = toolIcon(tool);
+                return (
+                  <span className={iconBadge}>
+                    <ToolIcon size={25} strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                );
+              })()}
+              <span className="mt-4 flex items-start justify-between gap-3">
+                <strong className="font-display break-words text-xl leading-tight">
                   {tool.label === 'Moderação de comentários'
                     ? 'Comentários livres · apagar depois'
                     : tool.label}
