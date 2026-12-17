@@ -1,6 +1,8 @@
 import { Cormorant_Garamond, Manrope } from 'next/font/google';
+import { headers } from 'next/headers';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { PATHNAME_HEADER } from '@/middleware';
 import '../../inicio/inicio.css';
 
 // Gestão VL6 em rota paralela no padrão do Site Novo (www.vl6.com.br):
@@ -32,7 +34,79 @@ const NAV = [
   { href: '/palavra-do-veneravel/publicar', titulo: 'Palavra', sub: 'Publicar a Palavra' },
 ] as const;
 
-export default function GestaoNovoLayout({ children }: { children: ReactNode }) {
+const IRMAO_NAV = [
+  { href: '#agenda', titulo: 'Agenda e avisos' },
+  { href: '#perfil', titulo: 'Meu perfil e honrarias' },
+  { href: '#caminho', titulo: 'Caminho na Loja' },
+  { href: '#negocios', titulo: 'Meus negócios' },
+  { href: '#biblioteca', titulo: 'Biblioteca e Conhecimento' },
+  { href: '#familia', titulo: 'Família, legado e memória' },
+  { href: '/palavra-do-veneravel/publicar', titulo: 'Palavra do Venerável' },
+] as const;
+
+export default async function GestaoNovoLayout({ children }: { children: ReactNode }) {
+  const pathname = (await headers()).get(PATHNAME_HEADER) ?? '';
+
+  // Irmão comum: menu suprimido. Topo fino padrão Site Novo, conteúdo
+  // ocupando a tela. Navegação secundária só ao tocar busca ou foto.
+  if (pathname === '/admin/novo/teste-irmao') {
+    return (
+      <div className={`vl6pub gestao-novo ${manrope.variable} ${cormorant.variable}`}>
+        <style>{`.gestao-novo .font-display{font-family:var(--font-publico-serif),'Cormorant Garamond',serif}.gestao-novo{font-family:var(--font-publico-sans),Manrope,system-ui,sans-serif}.gestao-novo .vl6-wrap{padding-inline:max(16px,5%)}.irmao-topo details>summary{list-style:none;cursor:pointer}.irmao-topo details>summary::-webkit-details-marker{display:none}`}</style>
+        <header className="irmao-topo sticky top-0 z-40 border-b border-[#ece6d6] bg-[#fffdf7]/95 backdrop-blur">
+          <div className="mx-auto flex min-h-14 w-full max-w-6xl items-center gap-3 px-[max(16px,5%)] py-2">
+            <Link href="#topo" className="flex min-w-0 flex-1 items-center gap-3" aria-label="Portal do Irmão, início">
+              <img src={BRASAO_URL} alt="Brasão da Verdadeira Luz nº 06" className="h-10 w-10 shrink-0 object-contain" />
+              <span className="min-w-0 leading-tight">
+                <span className="font-display block truncate text-lg font-bold text-[#0b1f3a]">Verdadeira Luz nº 06</span>
+                <span className="block text-xs font-bold uppercase tracking-wide text-[#8a6d12]">Portal do Irmão</span>
+              </span>
+            </Link>
+            <details className="relative">
+              <summary aria-label="Buscar no Portal do Irmão" className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e7dfca] bg-white text-[#0b1f3a]">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg>
+              </summary>
+              <nav aria-label="Buscar" className="absolute right-0 top-[calc(100%+8px)] w-72 max-w-[86vw] rounded-3xl border border-[#e7dfca] bg-white p-3 shadow-[0_24px_60px_rgba(11,31,58,0.22)]">
+                <p className="m-0 px-2 pb-2 text-sm font-extrabold text-[#0b1f3a]">O que você quer ver?</p>
+                {IRMAO_NAV.map((item) => (
+                  <Link key={item.href} href={item.href} className="flex min-h-11 items-center rounded-2xl px-3 font-bold text-[#43536b] hover:bg-[#f7f1df] hover:text-[#0b1f3a]">
+                    {item.titulo}
+                  </Link>
+                ))}
+              </nav>
+            </details>
+            <details className="relative">
+              <summary aria-label="Foto e conta do Ir. Rafael Teste" className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#c9a227] bg-[#0b1f3a] font-display text-base font-bold text-[#f3d98b]">
+                RT
+              </summary>
+              <nav aria-label="Conta do Irmão" className="absolute right-0 top-[calc(100%+8px)] w-72 max-w-[86vw] rounded-3xl border border-[#e7dfca] bg-white p-3 shadow-[0_24px_60px_rgba(11,31,58,0.22)]">
+                <p className="m-0 px-2 text-base font-extrabold text-[#0b1f3a]">Ir. Rafael Teste</p>
+                <p className="m-0 px-2 pb-2 text-sm text-[#43536b]">Usuário teste · dados fictícios</p>
+                {IRMAO_NAV.map((item) => (
+                  <Link key={item.href} href={item.href} className="flex min-h-11 items-center rounded-2xl px-3 font-bold text-[#43536b] hover:bg-[#f7f1df] hover:text-[#0b1f3a]">
+                    {item.titulo}
+                  </Link>
+                ))}
+                <a href="https://www.vl6.com.br/" target="_blank" rel="noreferrer" className="flex min-h-11 items-center rounded-2xl px-3 font-bold text-[#43536b] hover:bg-[#f7f1df] hover:text-[#0b1f3a]">
+                  Visitar Site VL6
+                </a>
+              </nav>
+            </details>
+          </div>
+        </header>
+        <main id="topo" className="vl6-wrap mx-auto w-full max-w-6xl scroll-mt-20 py-5 sm:py-8">
+          {children}
+        </main>
+        <footer className="vl6-footer">
+          <div className="vl6-wrap mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 py-8">
+            <p className="m-0">Loja Maçônica Verdadeira Luz nº 06 · Rio Verde, Goiás</p>
+            <Link href="#topo" className="font-bold">Voltar ao topo</Link>
+          </div>
+        </footer>
+      </div>
+    );
+  }
+
   return (
     <div className={`vl6pub gestao-novo ${manrope.variable} ${cormorant.variable}`}>
       <style>{`.gestao-novo .font-display{font-family:var(--font-publico-serif),'Cormorant Garamond',serif}.gestao-novo{font-family:var(--font-publico-sans),Manrope,system-ui,sans-serif}.gestao-novo .vl6-marca-nome,.gestao-novo .vl6-marca-sub{white-space:normal}.gestao-novo .vl6-header-in,.gestao-novo .vl6-wrap{padding-inline:max(16px,5%)}`}</style>

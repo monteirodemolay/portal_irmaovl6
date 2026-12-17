@@ -74,15 +74,15 @@ export default async function VisaoTesteIrmaoPage() {
             Palavra do Venerável
           </Link>
           <Link
-            href="/admin/novo"
+            href="#agenda"
             className="inline-flex min-h-12 items-center rounded-full border border-white/40 px-5 font-extrabold text-white"
           >
-            Voltar à Gestão VL6
+            Ver agenda e avisos
           </Link>
         </div>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-2">
+      <section id="agenda" className="grid scroll-mt-20 gap-4 md:grid-cols-2">
         <article className={card}>
           <span className={selo}>Agenda</span>
           <h2 className={`${titulo} mt-3`}>Próximas sessões</h2>
@@ -110,7 +110,7 @@ export default async function VisaoTesteIrmaoPage() {
         </article>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-3">
+      <section id="perfil" className="grid scroll-mt-20 gap-4 md:grid-cols-3">
         <article className={card}>
           <span className={selo}>Meu perfil</span>
           <h2 className={`${titulo} mt-3`}>Apresentação</h2>
@@ -139,7 +139,7 @@ export default async function VisaoTesteIrmaoPage() {
         </article>
       </section>
 
-      <section className={card}>
+      <section id="caminho" className={`${card} scroll-mt-20`}>
         <span className={selo}>Caminho na Loja</span>
         <h2 className={`${titulo} mt-3`}>Tudo vinculado ao perfil</h2>
         <div className="mt-5 grid gap-3 md:grid-cols-2">
@@ -152,7 +152,7 @@ export default async function VisaoTesteIrmaoPage() {
         </div>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-2">
+      <section id="negocios" className="grid scroll-mt-20 gap-4 md:grid-cols-2">
         <article className={card}>
           <span className={selo}>Meus Negócios</span>
           <h2 className={`${titulo} mt-3`}>Empresa do Irmão</h2>
@@ -170,7 +170,7 @@ export default async function VisaoTesteIrmaoPage() {
           </div>
         </article>
 
-        <article className={card}>
+        <article id="biblioteca" className={`${card} scroll-mt-20`}>
           <span className={selo}>Biblioteca e Conhecimento</span>
           <h2 className={`${titulo} mt-3`}>Livros e formação</h2>
           <p className={texto}>
@@ -184,7 +184,7 @@ export default async function VisaoTesteIrmaoPage() {
         </article>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-2">
+      <section id="familia" className="grid scroll-mt-20 gap-4 md:grid-cols-2">
         <article className={card}>
           <span className={selo}>Família e legado</span>
           <h2 className={`${titulo} mt-3`}>Vínculos que contam a história</h2>

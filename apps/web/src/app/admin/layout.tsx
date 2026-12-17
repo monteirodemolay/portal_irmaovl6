@@ -23,10 +23,18 @@ import { PATHNAME_HEADER } from '@/middleware';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
+  const pathname = (await headers()).get(PATHNAME_HEADER) ?? '';
+
+  // Visão teste do Irmão comum: qualquer Irmão logado, sem papel
+  // administrativo, sem Central e sem menu de Gestão. Dados fictícios,
+  // nada gravado. O topo fino mora em admin/novo/layout.tsx.
+  if (pathname === '/admin/novo/teste-irmao') {
+    return <>{children}</>;
+  }
+
   if (!isAdminTier(session.role)) {
     notFound();
   }
-  const pathname = (await headers()).get(PATHNAME_HEADER) ?? '';
   if (!isAdminPathAllowed(session.role, pathname)) {
     notFound();
   }
