@@ -21,7 +21,6 @@ function GestaoCard({ gestao }: { gestao: PublicGestao }) {
   const luzes = gestao.diretoria.filter(
     (seat) => seat.cargo === 'veneravel_mestre' || seat.cargo.includes('vigilante'),
   );
-  const demais = gestao.diretoria.filter((seat) => !luzes.includes(seat));
   return (
     <article
       className="vl6-card vl6-gestao-card"
@@ -76,18 +75,6 @@ function GestaoCard({ gestao }: { gestao: PublicGestao }) {
                 </li>
               ))}
           </ul>
-        )}
-        {demais.length > 0 && (
-          <p className="mt-4 text-[15px] leading-relaxed">
-            <strong className="text-[#13234f]">Demais cargos:</strong>{' '}
-            {demais.map((seat) => `${seat.cargoLabel}: ${seat.nome}`).join(' · ')}
-          </p>
-        )}
-        {(gestao.comissoes?.length ?? 0) > 0 && (
-          <p className="mt-4 text-[15px]">
-            <strong className="text-[#13234f]">Comissões:</strong>{' '}
-            {gestao.comissoes.map((comissao) => comissao.nome).join(' · ')}
-          </p>
         )}
         <Link href={href} className="mt-7 inline-block font-bold text-[#9a7424]">
           {gestao.vigente
