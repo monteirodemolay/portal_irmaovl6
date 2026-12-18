@@ -54,7 +54,8 @@ export const GET = withApiLogging(
       return rateLimitResponse(limit);
     }
 
-    if (!hasPermission(session.authContext, 'member:read')) {
+    // Planilha traz telefone, e-mail e nascimento de todos: só Administração.
+    if (!hasPermission(session.authContext, 'member:manage')) {
       return NextResponse.json({ error: 'forbidden' }, { status: 403 });
     }
 
@@ -125,6 +126,28 @@ export const GET = withApiLogging(
     } else {
       buffer = Buffer.from(await buildMemberReportWordBuffer(meta));
     }
+
+    const container = createServerContainer();
+    await container.repositories.auditLog
+      .append({
+        id: crypto.randomUUID(),
+        tenantId: session.authContext.tenantId,
+        entidade: 'memberReport',
+        entidadeId: format,
+        acao: 'member_report_exported',
+        usuarioId: session.authContext.uid,
+        ip: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null,
+        dispositivo: request.headers.get('user-agent'),
+        valorAnterior: null,
+        valorNovo: {
+          formato: format,
+          filtros: describeMemberReportFilters(filters),
+          colunas: columns.map((c) => c.key),
+          linhas: page.items.length,
+        },
+        timestamp: new Date(),
+      })
+      .catch(() => undefined);
 
     return new NextResponse(new Uint8Array(buffer), {
       headers: {

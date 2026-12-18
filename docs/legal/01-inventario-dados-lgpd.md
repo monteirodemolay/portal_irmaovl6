@@ -79,6 +79,8 @@ Entidade central do sistema. Campos:
 
 Histórico complementar, sempre imutável/append-only: `MemberSituationRecord` (linha do tempo de situação cadastral, com anexos de documentos) e `MemberPositionHistory` (cargos ocupados).
 
+**Exportação (18/12/2026):** o relatório e a planilha do cadastro (xlsx, csv, pdf, docx) exigem `member:manage` (Administração); o papel `membro` não exporta. Cada exportação gera registro de auditoria com quem exportou, formato, filtros, colunas e quantidade, sem gravar os dados exportados. Conta de Irmão em situação terminal (falecido, desligado) é bloqueada, com sessões revogadas, sem apagar cadastro nem homenagem.
+
 **Quem vê o quê:** qualquer usuário com papel `membro` tem `member:read` e enxerga o cadastro **completo** de todos os demais Irmãos (endereço, telefone, nascimento, estado civil, dados do cônjuge, biografia, observações) — é o desenho intencional de "diretório interno", mas representa alta exposição interna de dado sensível e deve ser tratado como tal na política. O **perfil público filtrado** (`PublicMemberProfileDTO`) só mostra contato/endereço/bloco profissional se o próprio Irmão ativar o bloco correspondente (opt-in) — **exceto** nome e aniversário de cônjuge/filhos, que aparecem sempre, sem gate de opt-in.
 
 Edição: Admin (`member:update`) ou o próprio Irmão via autoatendimento (Central VL6, campos limitados por schema próprio). Exclusão: nunca — não há hard delete de `members`.

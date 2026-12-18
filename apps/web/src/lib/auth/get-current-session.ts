@@ -5,6 +5,7 @@ import { createServerContainer } from '@vl6/infra';
 import type { Role, User } from '@vl6/domain';
 import { buildAuthContext } from './build-auth-context';
 import { SESSION_COOKIE_NAME, verifySessionCookie } from './session';
+import { isTerminalMemberSituation } from './terminal-situation';
 
 export interface CurrentSession {
   user: User;
@@ -58,7 +59,13 @@ async function loadCurrentSession(): Promise<CurrentSession | null> {
   const user = await container.repositories.user.findById(decoded.uid);
   if (!user || user.statusConta !== 'active') return null;
 
-  const role = await container.repositories.role.findById(user.roleId);
+  const [role, member] = await Promise.all([
+    container.repositories.role.findById(user.roleId),
+    user.memberId ? container.repositories.member.findById(user.memberId) : null,
+  ]);
+  // Irmão In Memoriam ou desligado não usa mais a área fechada, mesmo com
+  // cookie ainda válido de antes do registro da situação.
+  if (member && isTerminalMemberSituation(member.situacao)) return null;
 
   return { user, role, authContext: buildAuthContext(decoded) };
 }

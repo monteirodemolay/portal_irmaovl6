@@ -14,12 +14,14 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   member_profile_blocks_published: 'Blocos do perfil publicados',
   member_profile_consent_revoked: 'Consentimento de publicação revogado',
   legal_document_version_published: 'Versão de documento legal publicada',
+  member_report_exported: 'Exportou relatório de Irmãos',
 };
 
 /** Nome em pt-BR pra cada coleção auditada — chave é o `entidade` gravado em `AuditLog`. */
 export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   members: 'Irmão',
   users: 'Usuário',
+  memberReport: 'Relatório de Irmãos',
   roles: 'Papel',
   boardTerms: 'Gestão',
   boardPositionAssignments: 'Cargo da Diretoria',

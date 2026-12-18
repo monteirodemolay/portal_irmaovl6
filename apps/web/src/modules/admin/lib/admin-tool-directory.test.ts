@@ -32,9 +32,13 @@ function pageFile(route: string): string {
 }
 
 /** Rotas sem segmentos dinâmicos (`[id]`), paralelos (`@drawer`) ou de grupo. */
+// As telas novas do Portal do Irmão e da Gestão VL6 em `/admin/novo/*`
+// têm menu próprio (admin/novo/layout.tsx e menu-gestao.tsx), não a Central
+// de Administração; ficam fora desta conferência até a virada de rotas.
 const staticRoutes = listPages(ADMIN_DIR)
   .map(routeOf)
-  .filter((route) => !/[[@(]/.test(route));
+  .filter((route) => !/[[@(]/.test(route))
+  .filter((route) => !route.startsWith('/admin/novo/'));
 
 const registered = new Set(ADMIN_TOOLS.map((tool) => tool.href));
 const children = new Map(ADMIN_CHILD_ROUTES.map((child) => [child.href, child.parent]));

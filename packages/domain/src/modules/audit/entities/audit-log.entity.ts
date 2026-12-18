@@ -20,7 +20,10 @@ export type AuditAction =
   // já é, por natureza, um log append-only equivalente (mesmo padrão de
   // `publicationConsents`, que também não duplica cada aceite self-service
   // em `auditLogs`).
-  | 'legal_document_version_published';
+  | 'legal_document_version_published'
+  // Exportação do relatório de Irmãos: registra quem exportou, formato,
+  // filtros e quantidade; nunca os dados exportados (auditoria 18/12/2026, C1).
+  | 'member_report_exported';
 
 /**
  * Registro de auditoria — imutável e append-only, por isso NÃO estende

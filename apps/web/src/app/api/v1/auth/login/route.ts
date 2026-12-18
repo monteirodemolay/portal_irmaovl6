@@ -12,6 +12,7 @@ import {
   SESSION_COOKIE_MAX_AGE_MS,
   SESSION_COOKIE_NAME,
 } from '@/lib/auth/session';
+import { isTerminalMemberSituation } from '@/lib/auth/terminal-situation';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import { loginBodySchema } from './schema';
 
@@ -98,6 +99,21 @@ export const POST = withApiLogging(ROUTE, async (request: NextRequest) => {
       { error: result.error.code, message: result.error.message },
       { status: 403 },
     );
+  }
+
+  // Irmão In Memoriam ou desligado não entra mais no Portal. A conta fica
+  // preservada; reabrir é decisão da Administração.
+  if (result.value.memberId) {
+    const member = await container.repositories.member
+      .findById(result.value.memberId)
+      .catch(() => null);
+    if (isTerminalMemberSituation(member?.situacao)) {
+      logger.warn('Login negado: situação terminal', { route: ROUTE, uid: decoded.uid });
+      return NextResponse.json(
+        { error: 'account_inactive', message: 'Esta conta não está mais ativa.' },
+        { status: 403 },
+      );
+    }
   }
 
   const redirectTo = resolvePostLoginDestination(result.value.tenantId);

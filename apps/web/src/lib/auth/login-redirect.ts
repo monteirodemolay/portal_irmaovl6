@@ -4,15 +4,29 @@
  * destino e, depois de entrar, a pessoa parava na tela inicial em vez de
  * voltar para a publicação. Também impede open redirect para fora do site.
  */
+const ORIGEM_INTERNA = 'https://portal.interno.invalid';
+
 export function safeInternalRedirect(value: string | null | undefined): string | null {
   if (!value) return null;
+  // Caracteres de controle (tab, quebra de linha) são descartados pelo
+  // parser de URL do navegador: "/\t/site.externo" viraria "//site.externo".
+  if (/[\u0000-\u001f\u007f]/.test(value)) return null;
   if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) {
     return null;
   }
-  if (value === '/login' || value.startsWith('/login?') || value.startsWith('/login/')) {
+  // Normaliza como o navegador faria e exige a mesma origem.
+  let url: URL;
+  try {
+    url = new URL(value, ORIGEM_INTERNA);
+  } catch {
     return null;
   }
-  return value;
+  if (url.origin !== ORIGEM_INTERNA) return null;
+  const destino = `${url.pathname}${url.search}${url.hash}`;
+  if (destino === '/login' || destino.startsWith('/login?') || destino.startsWith('/login/')) {
+    return null;
+  }
+  return destino;
 }
 
 export function loginUrlWithRedirect(pathname: string | null | undefined): string {

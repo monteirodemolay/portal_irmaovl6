@@ -293,3 +293,12 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Itens alterados:** inventário de dados (nova seção "Arquivos e fotos no Wix Media", linhas de armazenamento) e Política de Privacidade (lista de operadores: Wix Media amplia o uso; Vercel Blob fica com os arquivos anteriores). Termos de Uso: sem alteração, pois não descrevem o provedor de armazenamento.
 - **Novo aceite:** não, por ser ajuste informativo: o Wix já constava como operador, o regime de URL dos arquivos é o mesmo e o backup fica mais protegido.
 - **Estado:** documentação preparada no PR; conferir a versão vigente antes de publicar no painel jurídico.
+
+## Registro de alteração, 18/12/2026
+
+### Contenção de acesso: exportação do cadastro e contas em situação terminal
+
+- **Classificação:** `ajuste_informativo` (redução de quem acessa dado pessoal e novo registro de auditoria interno, sem dado, finalidade ou terceiro novo).
+- **Motivo:** auditoria de 18/12/2026 (C1 e A2). A exportação do cadastro deixa de estar ao alcance de qualquer Irmão e passa a exigir a Administração, com registro de quem exportou. Contas de Irmão falecido ou desligado deixam de entrar no Portal.
+- **Itens alterados:** inventário de dados (seção "Quem vê o quê"). Política de Privacidade e Termos de Uso: sem alteração de texto, pois não prometiam exportação aos Irmãos e a regra nova só restringe acesso.
+- **Novo aceite:** não, por restringir acesso e não ampliar tratamento.

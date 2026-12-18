@@ -31,6 +31,7 @@ import {
 } from '@vl6/domain';
 import { generateTemporaryPassword } from '@/lib/auth/generate-temporary-password';
 import { requireSession } from '@/lib/auth/require-session';
+import { isTerminalMemberSituation } from '@/lib/auth/terminal-situation';
 import type { CurrentSession } from '@/lib/auth/get-current-session';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import { ensureNodePdfDomPolyfills } from '@/lib/pdf/ensure-node-dom-polyfills';
@@ -948,9 +949,54 @@ export async function registerMemberSituationAction(
     return { error: result.error.message, success: false };
   }
 
+  if (isTerminalMemberSituation(situacao)) {
+    await encerrarAcessoPorSituacaoTerminal(result.value.member.userId, session.authContext.uid);
+  }
+
   revalidatePath('/admin/pessoas/irmaos');
   revalidatePath(`/admin/pessoas/irmaos/${memberId}`);
   return { error: null, success: true };
+}
+
+/**
+ * Situação terminal (In Memoriam, desligado): bloqueia a conta, desativa o
+ * login no Firebase e revoga as sessões abertas. Nada é apagado; a
+ * Administração reativa em Usuários se a situação for corrigida.
+ */
+async function encerrarAcessoPorSituacaoTerminal(
+  userId: string | null,
+  porUid: string,
+): Promise<void> {
+  if (!userId) return;
+  const container = createServerContainer();
+  const user = await container.repositories.user.findById(userId);
+  if (user && user.statusConta !== 'blocked') {
+    const agora = new Date();
+    await container.repositories.user.update({
+      ...user,
+      statusConta: 'blocked',
+      updatedAt: agora,
+      updatedBy: porUid,
+    });
+    await container.repositories.auditLog
+      .append({
+        id: crypto.randomUUID(),
+        tenantId: user.tenantId,
+        entidade: 'users',
+        entidadeId: user.id,
+        acao: 'update',
+        usuarioId: porUid,
+        ip: null,
+        dispositivo: null,
+        valorAnterior: { statusConta: user.statusConta },
+        valorNovo: { statusConta: 'blocked', motivo: 'situacao_terminal' },
+        timestamp: agora,
+      })
+      .catch(() => undefined);
+  }
+  const auth = getAdminAuth();
+  await auth.updateUser(userId, { disabled: true }).catch(() => undefined);
+  await auth.revokeRefreshTokens(userId).catch(() => undefined);
 }
 
 /**
@@ -1111,7 +1157,7 @@ export async function buildMemberReportPreviewAction(
 ): Promise<MemberReportPreviewState> {
   const session = await requireSession();
   try {
-    requirePermission(session.authContext, 'member:read');
+    requirePermission(session.authContext, 'member:manage');
   } catch {
     return { report: null, error: 'Você não tem permissão para gerar relatórios de Irmãos.' };
   }
