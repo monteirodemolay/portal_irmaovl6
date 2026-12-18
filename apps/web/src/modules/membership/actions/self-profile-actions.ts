@@ -229,6 +229,7 @@ export async function updateMyIdentityAction(
     mostrarGrauFilosofico = parsed !== null && formData.get('mostrarGrauFilosofico') === 'on';
   }
 
+  const dataNascimento = dataOuNull(formData, 'dataNascimento', member.dataNascimento);
   const nome = textOrCurrent(formData, 'nomeCompleto', member.nomeCompleto);
   if (!nome) return { error: 'Nome completo é obrigatório.' };
 
@@ -236,7 +237,10 @@ export async function updateMyIdentityAction(
     ...member,
     nomeCompleto: nome,
     email: textOrCurrent(formData, 'email', member.email),
-    dataNascimento: dataOuNull(formData, 'dataNascimento', member.dataNascimento),
+    dataNascimento,
+    // Uma fonte só: com a data completa, dia e mês do aniversário seguem ela.
+    aniversarioDia: dataNascimento ? dataNascimento.getDate() : member.aniversarioDia ?? null,
+    aniversarioMes: dataNascimento ? dataNascimento.getMonth() + 1 : member.aniversarioMes ?? null,
     dataIniciacao: dataOuNull(formData, 'dataIniciacao', member.dataIniciacao),
     dataElevacao: dataOuNull(formData, 'dataElevacao', member.dataElevacao),
     dataExaltacao: dataOuNull(formData, 'dataExaltacao', member.dataExaltacao),

@@ -138,7 +138,14 @@ export default async function MeuPerfilPage() {
   const fotos = profile?.memoriaFotografica ?? [];
   // Aniversário do próprio Irmão, com o ano (pedido de Luís, 18/12/2026).
   // Na tela dos outros Irmãos a regra de autorização continua valendo.
-  const nascimento = dataBr(member.dataNascimento);
+  const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  // Muitos cadastros vieram só com dia e mês (aniversarioDia/Mes): mostra
+  // o que existe e pede o ano no Editar perfil.
+  const soDiaMes =
+    !member.dataNascimento && member.aniversarioDia && member.aniversarioMes
+      ? `${member.aniversarioDia} de ${MESES[member.aniversarioMes - 1] ?? ''}`
+      : null;
+  const nascimento = dataBr(member.dataNascimento) ?? soDiaMes;
   const idade = (() => {
     if (!member.dataNascimento) return null;
     const n = new Date(member.dataNascimento);
@@ -173,6 +180,14 @@ export default async function MeuPerfilPage() {
           <p className="m-0 text-sm text-[#43536b]">
             Aniversário: {nascimento}
             {idade !== null ? ` · ${idade} anos` : ''}
+            {soDiaMes ? (
+              <>
+                {' · '}
+                <Link href="/admin/novo/teste-irmao/editar-perfil" className="font-bold text-[#0b1f3a] underline">
+                  informar o ano
+                </Link>
+              </>
+            ) : null}
           </p>
         ) : (
           <p className="m-0 text-sm text-[#687386]">
