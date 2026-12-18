@@ -82,7 +82,9 @@ async function audit(
       contaTeste: true,
       estado,
     },
-    actorId,
+    usuarioId: actorId,
+    ip: null,
+    dispositivo: null,
   });
 }
 
