@@ -156,6 +156,17 @@ export default async function PortalIrmaoRealPage() {
       ? member.grauFilosofico
       : null;
   const veneravel = board?.seats.find((seat) => seat.assignment.cargo === 'veneravel_mestre');
+  const profissao = profile?.profissional?.profissao ?? member?.profissao ?? null;
+  const vinculo = profile?.profissional?.empresa ?? member?.empresa ?? null;
+  const anoIniciacao = iniciacao
+    ? new Date(iniciacao).getFullYear()
+    : null;
+  const numeroGrau =
+    member?.grau === 'aprendiz' ? '1º' : member?.grau === 'companheiro' ? '2º' : member?.grau === 'mestre' ? '3º' : null;
+  const macomDesdeCurto = macomDesde?.replace(/ \(Iniciação.*\)$/, '') ?? null;
+  const iniciacaoMesAno = iniciacao
+    ? new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' }).format(new Date(iniciacao))
+    : null;
   const { palavra, noticias } = splitPalavraENoticias(newsPage?.items ?? []);
   const palavraAtual = palavra[0] ?? null;
 
@@ -250,71 +261,120 @@ export default async function PortalIrmaoRealPage() {
   const naoLidas = notifications ?? 0;
 
   return (
-    <div className="grid gap-4 sm:gap-5">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">
       {/* Hero azul de boas-vindas (mock-up aprovado): saudação, foto
           esmaecida com rosto limpo, nome completo menor e só o grau.
           Gestão fica somente na faixa enxuta do Venerável, logo abaixo. */}
-      <section className="overflow-hidden rounded-[2rem] bg-[#0b1f3a] text-white shadow-[0_24px_60px_rgba(11,31,58,0.28)]">
-        <FotoIrmao fotoUrl={fotoUrl} nome={nome} tamanho="hero" ajuste={member?.fotoAjuste ?? null} />
-        <div className="flex min-w-0 items-start gap-4 px-6 pb-6 pt-1 sm:px-8 sm:pb-8">
-          <div className="min-w-0 flex-1">
-            <h1 className="font-display m-0 text-[26px] font-normal leading-tight sm:text-3xl">
-              Bem-vindo,
-              <br />
+      <section
+        style={{ padding: 0 }}
+        className="grid min-w-0 grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[2rem] bg-[#0b1f3a] text-white shadow-[0_24px_60px_rgba(11,31,58,0.28)] md:grid-cols-[380px_minmax(0,1fr)]"
+      >
+        <div className="relative min-w-0">
+          <FotoIrmao fotoUrl={fotoUrl} nome={nome} tamanho="hero" ajuste={member?.fotoAjuste ?? null} />
+          {member ? (
+            <Link
+              href="/admin/novo/teste-irmao/editar-perfil"
+              aria-label="Trocar foto de perfil"
+              title="Trocar foto"
+              className="absolute bottom-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#c9a227] bg-[#fffaf0] text-lg font-extrabold text-[#0b1f3a]"
+            >
+              ◎
+            </Link>
+          ) : null}
+        </div>
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-center gap-4 p-6 sm:p-8">
+          <div className="min-w-0">
+            <p className="m-0 text-xs font-extrabold uppercase tracking-[0.14em] text-[#d9b64a]">
+              Bem-vindo
+            </p>
+            <h1 className="font-display m-0 mt-1 text-[30px] font-medium leading-[1.05] sm:text-[44px]">
               Ir. {nome}
             </h1>
-            <p className="m-0 mt-2 max-w-2xl text-[15px] leading-relaxed text-[#e8e2d2]">
-              Que bom ver você por aqui. Abaixo está o que importa agora na Loja.
+          </div>
+          {profissao || vinculo ? (
+            <p className="m-0 text-[17px] leading-relaxed text-[#eef2f7]">
+              {profissao}
+              {profissao && vinculo ? <br /> : null}
+              {vinculo}
             </p>
-            <ul className="m-0 mt-3 grid list-none gap-1 p-0 text-[15px] leading-relaxed text-[#e8edf6]">
-              {grau ? <li className="font-bold">{grau}</li> : null}
-              {macomDesde ? <li>{macomDesde}</li> : null}
-              {cargoAtual ? (
-                <li>{getBoardPositionLabel(cargoAtual.assignment.cargo)}</li>
-              ) : null}
-              {profile?.profissional?.profissao ?? member?.profissao ? (
-                <li>
-                  {[
-                    profile?.profissional?.profissao ?? member?.profissao,
-                    profile?.profissional?.empresa ?? member?.empresa,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </li>
-              ) : null}
-              <li>Verdadeira Luz nº 06</li>
-            </ul>
-            {member ? (
-              <Link
-                href="/admin/novo/teste-irmao/editar-perfil"
-                className="mt-4 inline-flex min-h-11 items-center rounded-full border border-[#c9a227] px-4 py-2 text-sm font-extrabold text-[#f3d98b]"
-              >
-                Editar Perfil
-              </Link>
+          ) : null}
+          <div className="flex min-w-0 flex-wrap gap-2">
+            {grau ? (
+              <span className="rounded-full border border-[#c9a227]/60 px-3 py-1.5 text-[13px] font-bold text-[#f3d67b]">
+                {grau}
+              </span>
             ) : null}
-            {!member ? (
-              <p className="mt-5 rounded-2xl bg-white/10 p-4 text-[15px] leading-relaxed text-[#dbe4f2]">
-                Seu login ainda não está vinculado a um cadastro de Irmão. A
-                Administração pode vincular no cadastro, sem apagar nada.
-              </p>
+            {macomDesdeCurto ? (
+              <span className="rounded-full border border-[#c9a227]/60 px-3 py-1.5 text-[13px] font-bold text-[#f3d67b]">
+                {macomDesdeCurto}
+              </span>
+            ) : null}
+            {cargoAtual ? (
+              <span className="rounded-full border border-[#c9a227]/60 px-3 py-1.5 text-[13px] font-bold text-[#f3d67b]">
+                {getBoardPositionLabel(cargoAtual.assignment.cargo)}
+              </span>
             ) : null}
           </div>
           {member ? (
-            <figure className="m-0 w-20 shrink-0 text-center sm:w-24">
+            <div className="flex min-w-0 items-center gap-3 rounded-[18px] border border-white/15 bg-white/10 p-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={grauFilosofico ? iconeGrau(grauFilosofico) : iconeGrauSimbolico(member.grau)}
                 alt=""
                 referrerPolicy="no-referrer"
-                className="mx-auto h-16 w-16 object-contain sm:h-20 sm:w-20"
+                className="h-14 w-14 shrink-0 object-contain"
               />
-              <figcaption className="mt-1 text-[11px] font-bold leading-tight text-[#f3d98b]">
-                {grauFilosofico
-                  ? `${grauFilosofico}º · ${nomeGrauFilosofico(grauFilosofico)}`
-                  : grau}
-              </figcaption>
-            </figure>
+              <div className="min-w-0">
+                <strong className="block leading-tight">
+                  {grauFilosofico
+                    ? `${grauFilosofico}º · ${nomeGrauFilosofico(grauFilosofico)}`
+                    : grau}
+                </strong>
+                <span className="block text-sm leading-relaxed text-[#dbe4ef]">
+                  {iniciacaoMesAno ? `Iniciação em ${iniciacaoMesAno} · ` : ''}
+                  Verdadeira Luz nº 06
+                </span>
+              </div>
+            </div>
           ) : null}
+          {member ? (
+            <div className="flex min-w-0 flex-wrap gap-2.5">
+              <Link
+                href="/admin/novo/teste-irmao/editar-perfil"
+                className="inline-flex min-h-11 items-center rounded-full bg-[#c9a227] px-5 py-2.5 font-extrabold text-[#0b1f3a]"
+              >
+                Editar Perfil
+              </Link>
+              <Link
+                href="#perfil"
+                className="inline-flex min-h-11 items-center rounded-full border border-white/40 px-5 py-2.5 font-extrabold text-white"
+              >
+                Meus dados
+              </Link>
+            </div>
+          ) : (
+            <p className="m-0 rounded-2xl bg-white/10 p-4 text-[15px] leading-relaxed text-[#dbe4f2]">
+              Seu login ainda não está vinculado a um cadastro de Irmão. A
+              Administração pode vincular no cadastro, sem apagar nada.
+            </p>
+          )}
+          <div
+            style={{ gridTemplateColumns: 'repeat(3,minmax(0,1fr))' }}
+            className="grid gap-2 border-t border-white/15 pt-4 text-center"
+          >
+            <div className="min-w-0">
+              <strong className="font-display block text-2xl text-[#f3d67b]">{anoIniciacao ?? '—'}</strong>
+              <span className="text-xs text-[#dbe4ef]">Iniciação</span>
+            </div>
+            <div className="min-w-0">
+              <strong className="font-display block text-2xl text-[#f3d67b]">{numeroGrau ?? '—'}</strong>
+              <span className="text-xs text-[#dbe4ef]">Grau simbólico</span>
+            </div>
+            <div className="min-w-0">
+              <strong className="font-display block text-2xl text-[#f3d67b]">VL6</strong>
+              <span className="text-xs text-[#dbe4ef]">Sua Loja</span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -366,10 +426,19 @@ export default async function PortalIrmaoRealPage() {
         </p>
       </div>
 
+      <section className={card}>
+        <h2 className={titulo}>Sobre</h2>
+        <p className={texto}>
+          {profile?.apresentacao?.texto ??
+            ([profissao, vinculo, grau].filter(Boolean).join(' · ') ||
+              'Apresentação ainda não cadastrada. Dados completos ficam em Meu perfil.')}
+        </p>
+      </section>
+
       {/* Ordem aprovada: próxima sessão, avisos, aniversariantes,
           comemorações, Biblioteca, Conhecimento, Minhas cartas e
           Meu Perfil completo. Notícias depois, sem duplicar a Palavra. */}
-      <section id="agenda" className="grid scroll-mt-20 gap-4 md:grid-cols-2">
+      <section id="agenda" className="grid min-w-0 grid-cols-[minmax(0,1fr)] scroll-mt-20 gap-4 md:grid-cols-2">
         <article className={card}>
           <span className={selo}><Icone>◷</Icone>Próxima sessão</span>
           {(events ?? []).length === 0 ? (
@@ -418,7 +487,7 @@ export default async function PortalIrmaoRealPage() {
         </article>
       </section>
 
-      <section id="aniversariantes" className="grid scroll-mt-20 gap-4 md:grid-cols-2">
+      <section id="aniversariantes" className="grid min-w-0 grid-cols-[minmax(0,1fr)] scroll-mt-20 gap-4 md:grid-cols-2">
         <article className={card}>
           <span className={selo}><Icone>✦</Icone>Aniversariantes</span>
           <h2 className={`${titulo} mt-3`}>Hoje e nos próximos dias</h2>
@@ -460,7 +529,7 @@ export default async function PortalIrmaoRealPage() {
         </article>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-3">
+      <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
         <article id="biblioteca" className={`${card} scroll-mt-20`}>
           <span className={selo}><Icone>▤</Icone>Biblioteca</span>
           <h2 className={`${titulo} mt-3`}>Livros e empréstimos</h2>
@@ -547,7 +616,7 @@ export default async function PortalIrmaoRealPage() {
           na busca.
         </p>
 
-        <div className="mt-5 grid gap-4 md:grid-cols-2">
+        <div className="mt-5 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
           <div className="rounded-2xl border border-[#e7dfca] p-4">
             <strong className="text-[#0b1f3a]"><Icone>★</Icone>Honrarias</strong>
             {(honors ?? []).length === 0 && (titles ?? []).length === 0 ? (

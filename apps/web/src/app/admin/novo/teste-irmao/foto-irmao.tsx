@@ -60,7 +60,7 @@ export function FotoIrmao({
       return (
         <span
           aria-hidden="true"
-          className="font-display flex h-[220px] items-center justify-center bg-[#f7f1df] text-6xl font-bold text-[#0b1f3a]"
+          className="font-display flex aspect-square w-full items-center justify-center bg-[#f7f1df] text-6xl font-bold text-[#0b1f3a] md:aspect-auto md:min-h-[520px]"
         >
           {iniciais || 'VL'}
         </span>
@@ -76,14 +76,13 @@ export function FotoIrmao({
     );
   }
   if (tamanho === 'hero') {
-    // Foto compondo toda a lateral do cartão, sem moldura (correção de
-    // Luís): largura inteira, rosto limpo na parte superior e
-    // esmaecimento somente embaixo, para o azul das informações.
+    // Foto quadrada do mock-up aprovado em 17/12/2026: rosto inteiro,
+    // sem corte lateral, esmaecimento somente embaixo para o azul.
     const zoom = ajuste?.zoom ?? 1;
     const posX = ajuste?.x ?? 50;
-    const posY = ajuste?.y ?? 12;
+    const posY = ajuste?.y ?? 0;
     return (
-      <span className="relative block h-[370px] w-full overflow-hidden bg-[#0b1f3a] sm:h-[430px]">
+      <span className="relative block aspect-square w-full min-w-0 overflow-hidden bg-[#d9d9d9] md:aspect-auto md:min-h-[520px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={imgRef}
@@ -95,15 +94,15 @@ export function FotoIrmao({
             objectPosition: `${posX}% ${posY}%`,
             transform: zoom > 1 ? `scale(${zoom})` : undefined,
             WebkitMaskImage:
-              'linear-gradient(to bottom, #000 62%, rgba(0,0,0,.72) 82%, transparent 100%)',
+              'linear-gradient(to bottom, #000 76%, rgba(0,0,0,.82) 90%, transparent 100%)',
             maskImage:
-              'linear-gradient(to bottom, #000 62%, rgba(0,0,0,.72) 82%, transparent 100%)',
+              'linear-gradient(to bottom, #000 76%, rgba(0,0,0,.82) 90%, transparent 100%)',
           }}
-          className="absolute inset-0 h-full w-full max-w-full object-cover"
+          className="absolute inset-0 h-full w-full max-w-full object-contain"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-b from-transparent to-[#0b1f3a]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[#0b1f3a]"
         />
       </span>
     );
