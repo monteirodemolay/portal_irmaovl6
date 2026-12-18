@@ -323,3 +323,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido de Luís em 18/12/2026 para incluir a foto da cunhada no cadastro do Irmão. A foto fica no registro de Família e Legado, sem cópia no cadastro, e só aparece aos Irmãos quando o próprio Irmão autoriza.
 - **Itens alterados:** inventário de dados (seção de dados cadastrais, "Foto da cunhada"); Política de Privacidade, seção 17.1. Termos de Uso: sem alteração, pois o dever de ter autorização para dado de terceiro já consta do texto (responsabilidades do usuário).
 - **Novo aceite:** não. Não há dado, finalidade ou terceiro novo, e a visibilidade padrão é a mais restrita.
+
+### VL6 Business: negócios, vagas, currículos e indicados
+
+- **Classificação:** `alteracao_relevante` (dado novo, inclusive de terceiros sem login, nova finalidade de aproximação profissional e arquivos de currículo).
+- **Motivo:** pedido de Luís em 18/12/2026 ("Bota pra funcionar"), conforme a especificação consolidada v3 do VL6 Business. Área fechada aos Irmãos logados, sem fila de aprovação, sem avaliações, com regras de uso aceitas no primeiro cadastro.
+- **Itens alterados:** inventário de dados (seção "VL6 Business"); Política de Privacidade (seção "VL6 Business"); Termos de Uso (seção 9, regras do VL6 Business).
+- **Novo aceite:** recomendado. Há dado novo (currículos, indicados, locais de atendimento) e dado de terceiro. Enquanto o sistema de aceite não registrar a nova versão, o aceite das regras de uso no primeiro cadastro de atividade cobre a área para quem a usar.

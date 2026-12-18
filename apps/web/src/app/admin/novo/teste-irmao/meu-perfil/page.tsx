@@ -6,6 +6,7 @@ import { getBoardPositionLabel } from '@vl6/shared';
 import { requireSession } from '@/lib/auth/require-session';
 import { findSpouseFamilyPerson } from '@/lib/family-legacy/find-spouse-family-person';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
+import { BusinessNoPerfil } from '@/modules/business/components/business-no-perfil';
 import {
   grauFilosoficoValido,
   iconeGrau,
@@ -93,8 +94,7 @@ export default async function MeuPerfilPage() {
       <section className="rounded-3xl border border-[#e7dfca] bg-white/90 p-5">
         <h1 className="font-display m-0 text-2xl text-[#0b1f3a]">Meu perfil</h1>
         <p className={texto}>
-          Seu acesso ainda não está vinculado a um cadastro de Irmão. Procure a Secretaria da
-          Loja.
+          Seu acesso ainda não está vinculado a um cadastro de Irmão. Procure a Secretaria da Loja.
         </p>
       </section>
     );
@@ -128,7 +128,6 @@ export default async function MeuPerfilPage() {
   ).filter((item) => !(cunhada && item.kind === 'familyPerson' && item.id === cunhada.id));
   const cunhadaNome = cunhada?.nomeCompleto ?? profile?.conjuge?.nome ?? member.conjugeNome ?? null;
   const cunhadaFoto = cunhada?.fotoUrl ?? null;
-  const negocios = profile?.negocios ?? [];
   const contatos = [
     profile?.contatos?.whatsapp ? `WhatsApp: ${profile.contatos.whatsapp}` : null,
     profile?.contatos?.telefone ? `Telefone: ${profile.contatos.telefone}` : null,
@@ -137,12 +136,23 @@ export default async function MeuPerfilPage() {
     profile?.redes?.facebook ? `Facebook: ${profile.redes.facebook}` : null,
     profile?.redes?.linkedin ? `LinkedIn: ${profile.redes.linkedin}` : null,
   ].filter((linha): linha is string => Boolean(linha));
-  const profissao = profile?.profissional?.profissao ?? member.profissao ?? null;
-  const empresa = profile?.profissional?.empresa ?? member.empresa ?? null;
   const fotos = profile?.memoriaFotografica ?? [];
   // Aniversário do próprio Irmão, com o ano (pedido de Luís, 18/12/2026).
   // Na tela dos outros Irmãos a regra de autorização continua valendo.
-  const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const MESES = [
+    'janeiro',
+    'fevereiro',
+    'março',
+    'abril',
+    'maio',
+    'junho',
+    'julho',
+    'agosto',
+    'setembro',
+    'outubro',
+    'novembro',
+    'dezembro',
+  ];
   // Muitos cadastros vieram só com dia e mês (aniversarioDia/Mes): mostra
   // o que existe e pede o ano no Editar perfil.
   const soDiaMes =
@@ -156,19 +166,27 @@ export default async function MeuPerfilPage() {
     if (Number.isNaN(n.getTime())) return null;
     const hoje = new Date();
     let anos = hoje.getFullYear() - n.getFullYear();
-    if (hoje.getMonth() < n.getMonth() || (hoje.getMonth() === n.getMonth() && hoje.getDate() < n.getDate())) anos -= 1;
+    if (
+      hoje.getMonth() < n.getMonth() ||
+      (hoje.getMonth() === n.getMonth() && hoje.getDate() < n.getDate())
+    )
+      anos -= 1;
     return anos >= 0 && anos < 130 ? anos : null;
   })();
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
       <section className="flex min-w-0 flex-col items-center gap-1.5 rounded-3xl border border-[#e7dfca] bg-white/90 px-4 py-6 text-center">
-        <FotoIrmao fotoUrl={member.fotoUrl} nome={nome} tamanho="quadrada" ajuste={member.fotoAjuste ?? null} />
+        <FotoIrmao
+          fotoUrl={member.fotoUrl}
+          nome={nome}
+          tamanho="quadrada"
+          ajuste={member.fotoAjuste ?? null}
+        />
         <h1 className="font-display m-0 mt-2 text-[28px] font-bold leading-tight text-[#0b1f3a]">
           Ir. {nome}
         </h1>
         <div className="flex min-w-0 items-center justify-center gap-2 text-sm text-[#43536b]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={grauFilosofico ? iconeGrau(grauFilosofico) : iconeGrauSimbolico(member.grau)}
             alt=""
@@ -187,7 +205,10 @@ export default async function MeuPerfilPage() {
             {soDiaMes ? (
               <>
                 {' · '}
-                <Link href="/admin/novo/teste-irmao/editar-perfil#dados-pessoais" className="font-bold text-[#0b1f3a] underline">
+                <Link
+                  href="/admin/novo/teste-irmao/editar-perfil#dados-pessoais"
+                  className="font-bold text-[#0b1f3a] underline"
+                >
                   informar o ano
                 </Link>
               </>
@@ -196,7 +217,10 @@ export default async function MeuPerfilPage() {
         ) : (
           <p className="m-0 text-sm text-[#687386]">
             Aniversário não informado.{' '}
-            <Link href="/admin/novo/teste-irmao/editar-perfil#dados-pessoais" className="font-bold text-[#0b1f3a] underline">
+            <Link
+              href="/admin/novo/teste-irmao/editar-perfil#dados-pessoais"
+              className="font-bold text-[#0b1f3a] underline"
+            >
               Informar
             </Link>
           </p>
@@ -214,14 +238,10 @@ export default async function MeuPerfilPage() {
         </Link>
       </section>
 
-      <Grupo
-        id="apresentacao"
-        titulo="Apresentação"
-        resumo="Quem sou e meus interesses"
-        aberto
-      >
+      <Grupo id="apresentacao" titulo="Apresentação" resumo="Quem sou e meus interesses" aberto>
         <p className={texto}>
-          {profile?.apresentacao?.texto ?? 'Apresentação ainda não escrita. Escreva em Editar perfil.'}
+          {profile?.apresentacao?.texto ??
+            'Apresentação ainda não escrita. Escreva em Editar perfil.'}
         </p>
         {profile?.informacoesPessoais?.interesses ? (
           <p className={texto}>Interesses: {profile.informacoesPessoais.interesses}</p>
@@ -230,9 +250,17 @@ export default async function MeuPerfilPage() {
 
       <Grupo id="caminho" titulo="Caminho na Loja" resumo="Iniciação, Elevação, Exaltação e cargos">
         <ul className={lista}>
-          <li>Iniciação: {dataBr(trajetoria?.dataIniciacao ?? member.dataIniciacao) ?? 'não informada'}</li>
-          <li>Elevação: {dataBr(trajetoria?.dataElevacao ?? member.dataElevacao) ?? 'não informada'}</li>
-          <li>Exaltação: {dataBr(trajetoria?.dataExaltacao ?? member.dataExaltacao) ?? 'não informada'}</li>
+          <li>
+            Iniciação:{' '}
+            {dataBr(trajetoria?.dataIniciacao ?? member.dataIniciacao) ?? 'não informada'}
+          </li>
+          <li>
+            Elevação: {dataBr(trajetoria?.dataElevacao ?? member.dataElevacao) ?? 'não informada'}
+          </li>
+          <li>
+            Exaltação:{' '}
+            {dataBr(trajetoria?.dataExaltacao ?? member.dataExaltacao) ?? 'não informada'}
+          </li>
           {trajetoria && trajetoria.cargos.length + trajetoria.comissoes.length > 0 ? (
             <li>
               {trajetoria.cargos.length} cargo(s) e {trajetoria.comissoes.length} comissão(ões) ao
@@ -253,7 +281,11 @@ export default async function MeuPerfilPage() {
         ) : null}
       </Grupo>
 
-      <Grupo id="honrarias" titulo="Honrarias e Galeria" resumo="Títulos, comendas e Galeria de Honra">
+      <Grupo
+        id="honrarias"
+        titulo="Honrarias e Galeria"
+        resumo="Títulos, comendas e Galeria de Honra"
+      >
         {(honors ?? []).length === 0 && (titles ?? []).length === 0 ? (
           <p className={texto}>Nenhuma honraria registrada.</p>
         ) : (
@@ -285,7 +317,6 @@ export default async function MeuPerfilPage() {
             {cunhadaNome ? (
               <li className="flex min-w-0 items-center gap-3">
                 {cunhadaFoto ? (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={cunhadaFoto}
                     alt=""
@@ -298,7 +329,10 @@ export default async function MeuPerfilPage() {
                   {!cunhadaFoto ? (
                     <>
                       {' · '}
-                      <Link href="/admin/novo/teste-irmao/editar-perfil#familia" className="font-extrabold text-[#8a6d12]">
+                      <Link
+                        href="/admin/novo/teste-irmao/editar-perfil#familia"
+                        className="font-extrabold text-[#8a6d12]"
+                      >
                         incluir foto
                       </Link>
                     </>
@@ -319,28 +353,24 @@ export default async function MeuPerfilPage() {
         )}
       </Grupo>
 
-      <Grupo id="negocios" titulo="Trabalho e negócios" resumo="Profissão, empresa e serviços">
-        {profissao || empresa ? (
-          <p className={texto}>{[profissao, empresa].filter(Boolean).join(' · ')}</p>
-        ) : null}
-        {negocios.length === 0 ? (
-          <p className={texto}>Nenhum negócio na vitrine de Negócios.</p>
-        ) : (
-          negocios.map((negocio) => (
-            <div key={negocio.id} className="mt-3 rounded-2xl bg-[#f7f1df] p-3">
-              <strong className="text-[#0b1f3a]">{negocio.nomeEmpresa}</strong>
-              <p className={texto}>
-                {[negocio.segmento, negocio.cargo, negocio.cidade].filter(Boolean).join(' · ')}
-              </p>
-            </div>
-          ))
-        )}
-        <Link href="/admin/novo/teste-irmao/negocios" className="mt-3 inline-block text-sm font-extrabold text-[#8a6d12]">
-          Abrir Negócios ›
-        </Link>
+      <Grupo
+        id="negocios"
+        titulo="Trabalho e negócios"
+        resumo="Profissão, atividades e currículo (VL6 Business)"
+      >
+        <BusinessNoPerfil
+          tenantId={tenantId}
+          memberId={member.id}
+          proprio
+          viewerMemberId={member.id}
+        />
       </Grupo>
 
-      <Grupo id="memoria" titulo="Memória fotográfica" resumo="Fotos da Loja em que o Irmão aparece">
+      <Grupo
+        id="memoria"
+        titulo="Memória fotográfica"
+        resumo="Fotos da Loja em que o Irmão aparece"
+      >
         <p className={texto}>
           {fotos.length > 0
             ? `${fotos.length} fotografia(s) do Acervo com o Irmão identificado.`

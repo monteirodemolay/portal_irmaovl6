@@ -11,8 +11,7 @@ export const selo =
   'inline-flex items-center rounded-full bg-[#0b1f3a] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#f3d98b]';
 export const titulo = 'font-display text-2xl font-bold leading-tight text-[#0b1f3a]';
 export const texto = 'mt-2 text-[15px] leading-relaxed text-[#43536b]';
-export const vazio =
-  'mt-2 rounded-2xl bg-[#f7f1df] p-4 text-[15px] leading-relaxed text-[#43536b]';
+export const vazio = 'mt-2 rounded-2xl bg-[#f7f1df] p-4 text-[15px] leading-relaxed text-[#43536b]';
 export const linkAcao =
   'inline-flex min-h-10 items-center rounded-full border border-[#d8c98f] px-4 text-sm font-extrabold text-[#0b1f3a] hover:bg-[#f7f1df]';
 /** Mesmo botão de linkAcao, para fundo azul-marinho (texto dourado claro). */
@@ -35,7 +34,7 @@ export const faixaAbas =
 
 const ABAS = [
   { href: '/admin/novo/teste-irmao/comunidade', rotulo: 'Comunidade' },
-  { href: '/admin/novo/teste-irmao/negocios', rotulo: 'Negócios' },
+  { href: '/business', rotulo: 'VL6 Business' },
   { href: '/admin/novo/teste-irmao/galeria-de-honra', rotulo: 'Galeria de Honra' },
   { href: '/admin/novo/teste-irmao/conta', rotulo: 'Conta e privacidade' },
 ] as const;

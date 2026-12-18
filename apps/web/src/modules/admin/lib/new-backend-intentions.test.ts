@@ -3,13 +3,13 @@ import { ADMIN_TOOLS } from './admin-tool-directory';
 import { intentionForAdminTool, NEW_BACKEND_INTENTIONS } from './new-backend-intentions';
 
 describe('novo back-end: equivalência com o que já existe', () => {
-  it('dá destino aos 62 módulos atuais, sem repetir nem inventar módulo', () => {
+  it('dá destino aos 63 módulos atuais, sem repetir nem inventar módulo', () => {
     const destinations = ADMIN_TOOLS.map((tool) => ({
       href: tool.href,
       intention: intentionForAdminTool(tool),
     }));
-    expect(destinations).toHaveLength(62);
-    expect(new Set(destinations.map((item) => item.href)).size).toBe(62);
+    expect(destinations).toHaveLength(63);
+    expect(new Set(destinations.map((item) => item.href)).size).toBe(63);
     expect(
       destinations.every((item) =>
         NEW_BACKEND_INTENTIONS.some((intention) => intention.key === item.intention),
