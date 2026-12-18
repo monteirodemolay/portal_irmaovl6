@@ -4,11 +4,13 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import * as Sentry from '@sentry/nextjs';
 import {
+  announcementSchema,
   BRAZIL_TIME_ZONE,
   errorToLogContext,
   EVENT_KIND_LABELS,
   eventSchema,
   logger,
+  newsSchema,
   parseBrazilDateTimeLocal,
   type SessionAccessKind,
   type SessionType,
@@ -25,6 +27,10 @@ import { parseArchiveItemId } from '@/modules/archive/lib/archive-item-id';
 import { notifyAllActiveUsers } from '@/modules/notification/lib/notify-all-active-users';
 import { uploadEventCover, validateEventCoverFile } from '@/lib/agenda/event-cover-upload';
 import { scrapeNewsMetadata } from '@/lib/content/scrape-news-metadata';
+import { toggleAnnouncementPublishedAction } from '@/modules/content/actions/content-actions';
+import { toggleNewsPublishedWithArchiveAction } from '@/modules/content/actions/news-publish-with-archive-action';
+import { appendGalleryImages } from '@/modules/content/lib/news-gallery-html';
+import { syncNewsMediaToArchive } from '@/lib/content/sync-news-media-to-archive';
 
 export interface AgendaActionState {
   error: string | null;
@@ -548,4 +554,213 @@ export async function updateWorkspaceEventAction(
   formData: FormData,
 ) {
   return saveEvent(true, eventId, state, formData);
+}
+
+function stepsSlugify(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}
+
+function stepsEscapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/**
+ * Fatia 1B: publicar de dentro do Evento, em passos.
+ * Registrar uma vez; do mesmo Evento saem agenda e presença, notícia no
+ * Portal e no Site, aviso aos Irmãos e chamado de WhatsApp (texto gerado
+ * na tela). Rascunho guarda Evento, notícia e aviso sem avisar ninguém;
+ * só a confirmação final publica e notifica, reutilizando as ações
+ * existentes de publicação de notícia e aviso.
+ */
+export async function publishEventFromStepsAction(
+  _prevState: AgendaActionState,
+  formData: FormData,
+): Promise<AgendaActionState> {
+  const session = await requireSession();
+  const ctx = session.authContext;
+  requirePermission(ctx, 'event:create');
+  requirePermission(ctx, 'event:read');
+
+  const publish = formData.get('intent') === 'publicar';
+  const wantAgenda = formData.get('destinoAgenda') === '1';
+  const wantNews = formData.get('destinoNoticia') === '1';
+  const wantAnnouncement = formData.get('destinoAviso') === '1';
+  if (wantNews) {
+    requirePermission(ctx, 'news:create');
+    if (publish) requirePermission(ctx, 'news:publish');
+  }
+  if (wantAnnouncement) {
+    requirePermission(ctx, 'announcement:create');
+    if (publish) requirePermission(ctx, 'announcement:publish');
+  }
+
+  const titulo = String(formData.get('titulo') || '').trim();
+  const descricao = String(formData.get('descricao') || '').trim();
+  const destaques = String(formData.get('destaques') || '').trim();
+  const legendaCapa = String(formData.get('legendaCapa') || '').trim();
+  let fotoUrls: string[] = [];
+  try {
+    const parsed = JSON.parse(String(formData.get('fotoUrls') || '[]'));
+    if (Array.isArray(parsed)) {
+      fotoUrls = parsed.filter(
+        (url): url is string => typeof url === 'string' && /^https?:\/\//.test(url),
+      );
+    }
+  } catch {
+    fotoUrls = [];
+  }
+  const capaRaw = String(formData.get('capaUrl') || '').trim();
+  const capaUrl = fotoUrls.includes(capaRaw) ? capaRaw : (fotoUrls[0] ?? null);
+
+  let eventInput;
+  try {
+    const dataInicioRaw = formData.get('dataInicio');
+    eventInput = eventSchema.parse({
+      tipo: formData.get('tipo'),
+      titulo,
+      descricao: [descricao, destaques].filter(Boolean).join('\n\n') || null,
+      local: formData.get('local'),
+      dataInicio:
+        typeof dataInicioRaw === 'string' ? parseBrazilDateTimeLocal(dataInicioRaw) : null,
+      dataFim: null,
+      exigeConfirmacaoPresenca: wantAgenda,
+      capacidadeMaxima: null,
+      traje: null,
+      chegadaSugerida: null,
+      observacoes: legendaCapa || null,
+      arquivosRelacionados: [],
+      capaUrl,
+      sessionType: formData.get('tipo') === 'sessao' ? 'ordinaria' : null,
+      sessionNature: formData.get('tipo') === 'sessao' ? 'regular' : null,
+    });
+  } catch {
+    return { error: 'Dados inválidos. Verifique título, data, local e relato.' };
+  }
+  if (wantNews && descricao.length < 10) {
+    return { error: 'Escreva o relato do Evento para gerar a notícia.' };
+  }
+
+  const container = createServerContainer();
+  const eventResult = await container.useCases.createEvent.execute(ctx, eventInput);
+  if (!eventResult.ok) return { error: eventResult.error.message };
+  const event = eventResult.value;
+
+  let newsId: string | null = null;
+  if (wantNews) {
+    const paragraphs = descricao
+      .split(/\n{2,}/)
+      .map((part) => `<p>${stepsEscapeHtml(part.trim()).replace(/\n/g, '<br />')}</p>`)
+      .join('\n');
+    const conteudoHtml = appendGalleryImages(paragraphs, fotoUrls);
+    try {
+      const newsInput = newsSchema.parse({
+        titulo,
+        subtitulo: destaques || null,
+        slug: stepsSlugify(titulo) || 'noticia',
+        imagemCapaUrl: capaUrl,
+        conteudoHtml,
+        categoria: 'Notícias',
+        destaque: false,
+        destaquePrincipal: false,
+        eventId: event.id,
+        publicarPortalPublico: true,
+        conteudoPublicoHtml: null,
+        dataPublicacao: event.dataInicio,
+      });
+      const newsResult = await container.useCases.createNews.execute(ctx, newsInput);
+      if (!newsResult.ok) {
+        return {
+          error: `Evento registrado, mas a notícia não foi criada: ${newsResult.error.message} Continue na ficha do Evento.`,
+        };
+      }
+      newsId = newsResult.value.id;
+      await syncNewsMediaToArchive({
+        container,
+        authContext: ctx,
+        news: newsResult.value,
+        sourceUrl: null,
+      });
+    } catch {
+      return {
+        error: 'Evento registrado, mas a notícia não foi criada. Continue na ficha do Evento.',
+      };
+    }
+  }
+
+  let announcementId: string | null = null;
+  if (wantAnnouncement) {
+    try {
+      const announcementInput = announcementSchema.parse({
+        eventId: event.id,
+        titulo: `Notícia publicada: ${titulo}`.slice(0, 150),
+        descricao:
+          destaques ||
+          `A notícia de ${titulo} já está publicada no Portal do Irmão e no Site da Loja.`,
+        prioridade: 'media',
+        destacar: false,
+        dataExpiracao: null,
+        notificarIrmaos: true,
+        requiresAcknowledgement: false,
+      });
+      const announcementResult = await container.useCases.createAnnouncement.execute(
+        ctx,
+        announcementInput,
+      );
+      if (!announcementResult.ok) {
+        return {
+          error: `Evento registrado, mas o aviso não foi criado: ${announcementResult.error.message} Continue na ficha do Evento.`,
+        };
+      }
+      announcementId = announcementResult.value.id;
+    } catch {
+      return {
+        error: 'Evento registrado, mas o aviso não foi criado. Continue na ficha do Evento.',
+      };
+    }
+  }
+
+  if (publish) {
+    try {
+      if (wantAgenda) {
+        await syncEventToConnectedGoogleCalendars(container, ctx.tenantId, event);
+        await notifyConnectedUsersOfNewEvent(container, ctx.tenantId, event);
+        await notifyEventCreated(container, ctx.tenantId, event);
+      }
+      if (newsId) await toggleNewsPublishedWithArchiveAction(newsId, true);
+      if (announcementId) await toggleAnnouncementPublishedAction(announcementId, true);
+    } catch (error) {
+      logger.error('Falha ao publicar a partir do Evento em passos', {
+        route: 'publishEventFromStepsAction',
+        eventId: event.id,
+        ...errorToLogContext(error),
+      });
+      Sentry.captureException(error, {
+        tags: { route: 'publishEventFromStepsAction', eventId: event.id },
+      });
+      revalidatePath(`/admin/publicacoes/${event.id}`);
+      return {
+        error:
+          'O Evento foi registrado, mas a publicação não concluiu. Confira a situação na ficha antes de tentar novamente.',
+      };
+    }
+  }
+
+  revalidatePath('/admin/conteudo/agenda');
+  revalidatePath('/admin/publicacoes');
+  revalidatePath(`/admin/publicacoes/${event.id}`);
+  revalidatePath('/admin/novo');
+  revalidatePath('/admin/novo/teste-irmao/agenda');
+  revalidatePath('/admin/novo/teste-irmao/avisos');
+  revalidatePath('/admin/novo/teste-irmao/palavra-e-noticias');
+  revalidatePath('/noticias');
+  redirect(`/admin/publicacoes/${event.id}`);
 }
