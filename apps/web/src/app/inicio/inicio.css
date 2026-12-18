@@ -4,7 +4,9 @@
    tocar o Portal principal nem o CSS global. */
 .vl6pub{container-type:inline-size;container-name:site;background:#f7f4ec;color:#1b2340;font-family:var(--font-publico-sans),Manrope,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
 .vl6pub *{box-sizing:border-box}
-.vl6pub a{color:inherit;text-decoration:none}
+/* No Portal do Irmão (.gestao-novo) a cor do link vem da própria classe do link: um seletor forte aqui apagava texto branco em fundo azul. */
+.vl6pub:not(.gestao-novo) a{color:inherit;text-decoration:none}
+.gestao-novo :where(a){color:inherit;text-decoration:none}
 .vl6pub a:hover{color:#9a7424}
 .vl6pub img{max-width:100%}
 .vl6-wrap{max-width:1240px;margin:0 auto;padding-inline:5%}
