@@ -7,6 +7,7 @@ import { PATHNAME_HEADER } from '@/middleware';
 import { requireSession } from '@/lib/auth/require-session';
 import { isAdminTier } from '@/lib/auth/is-admin-tier';
 import { FotoIrmao } from './teste-irmao/foto-irmao';
+import { MenuGestao } from './menu-gestao';
 import '../../inicio/inicio.css';
 
 // Gestão VL6 em rota paralela no padrão do Site Novo (www.vl6.com.br):
@@ -28,15 +29,6 @@ const cormorant = Cormorant_Garamond({
 
 const BRASAO_URL =
   'https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp';
-
-const NAV = [
-  { href: '#topo', titulo: 'Início', sub: 'O que você quer fazer?' },
-  { href: '#vinculos-memoria', titulo: 'Irmão', sub: 'Perfil, vínculos e memória' },
-  { href: '#evento', titulo: 'Evento', sub: 'Registrar e publicar' },
-  { href: '#portal-fechado', titulo: 'Portal', sub: 'Agenda, Biblioteca e cartas' },
-  { href: '#tarefas', titulo: 'Gestão', sub: 'Tarefas por verbo' },
-  { href: '/palavra-do-veneravel/publicar', titulo: 'Palavra', sub: 'Publicar a Palavra' },
-] as const;
 
 const IRMAO_NAV = [
   { href: '/admin/novo/teste-irmao', titulo: 'Boas-vindas', icone: '◎' },
@@ -269,37 +261,24 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
   return (
     <div className={`vl6pub gestao-novo ${manrope.variable} ${cormorant.variable}`}>
       <style>{`.gestao-novo .font-display{font-family:var(--font-publico-serif),'Cormorant Garamond',serif}.gestao-novo{font-family:var(--font-publico-sans),Manrope,system-ui,sans-serif}.gestao-novo .vl6-marca-nome,.gestao-novo .vl6-marca-sub{white-space:normal}.gestao-novo .vl6-header-in,.gestao-novo .vl6-wrap{padding-inline:max(16px,5%)}`}</style>
-      <header className="vl6-header">
+      <header className="vl6-header" style={{ position: 'static' }}>
         <div className="vl6-header-in">
-          <Link href="#topo" className="vl6-marca" aria-label="Gestão VL6, início">
+          <Link
+            href="#topo"
+            className="vl6-marca"
+            style={{ flex: '1 1 auto', minWidth: 0 }}
+            aria-label="Gestão VL6, início"
+          >
             <img src={BRASAO_URL} alt="Brasão da Verdadeira Luz nº 06" />
             <span className="min-w-0">
               <span className="vl6-marca-nome">Verdadeira Luz nº 06</span>
               <span className="vl6-marca-sub">Portal do Irmão · Gestão VL6</span>
             </span>
           </Link>
-          <a href="https://www.vl6.com.br/" target="_blank" rel="noreferrer" className="vl6-portal-btn">
-            Site VL6
-          </a>
-          <nav
-            aria-label="Gestão VL6"
-            className="grid w-full grid-cols-2 gap-1 border-t border-[#ece6d6] pt-2 min-[760px]:grid-cols-3 min-[1080px]:grid-cols-6"
-            style={{ order: 3, flexBasis: '100%' }}
-          >
-            {NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="flex min-h-12 flex-col justify-center rounded-[10px] px-3 py-2 hover:bg-white"
-              >
-                <span className="vl6-nav-titulo">{item.titulo}</span>
-                <span className="vl6-nav-sub">{item.sub}</span>
-              </Link>
-            ))}
-          </nav>
+          <MenuGestao />
         </div>
       </header>
-      <main id="topo" className="vl6-wrap scroll-mt-36 py-6 sm:py-10">
+      <main id="topo" className="vl6-wrap scroll-mt-6 py-6 sm:py-10">
         {children}
       </main>
       <footer className="vl6-footer">
