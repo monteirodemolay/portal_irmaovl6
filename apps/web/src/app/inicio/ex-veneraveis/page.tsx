@@ -27,7 +27,7 @@ export default async function PublicExVeneraveisPage() {
       />
       <section className="vl6-sec" style={{ paddingTop: 56 }}>
         <div className="vl6-wrap">
-          <ul className="vl6-c6" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+          <ul className="vl6-c6 vl6-exv-grid" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {gestoes.map((gestao) => {
               const item = { gestao: gestao.nome, nome: gestao.veneravelNome!, nota: gestao.nota };
               const foto = gestao.veneravelFotoUrl;
@@ -37,10 +37,12 @@ export default async function PublicExVeneraveisPage() {
                 <li key={gestao.id} className="vl6-card vl6-lift min-w-0 overflow-hidden">
                   <Link href={href} className="block" aria-label={`Abrir a página da Gestão ${item.gestao}`}>
                   {foto ? (
-                    <img src={foto} alt={`Foto de ${item.nome}`} loading="lazy" className="vl6-retrato vl6-retrato-inteiro" />
+                    <span className="vl6-exv-foto">
+                      <img src={foto} alt={`Foto de ${item.nome}`} loading="lazy" />
+                    </span>
                   ) : (
-                    <span className="flex aspect-[3/4] items-center justify-center bg-[#ece6d6] p-8">
-                      <img src="https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp" alt="" width={100} height={100} style={{ width: 100, height: 'auto' }} />
+                    <span className="vl6-exv-foto vl6-exv-foto-sem">
+                      <img src="https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp" alt="" width={100} height={100} />
                     </span>
                   )}
                   <span className="block p-5 text-center">

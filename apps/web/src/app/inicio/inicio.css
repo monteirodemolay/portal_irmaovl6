@@ -267,3 +267,19 @@
 .vl6-figura-institucional-retrato img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;object-position:center top;background:#ece6d6;border:2px solid rgba(201,162,39,.65);border-radius:16px}
 .vl6-figura-institucional-retrato span{display:block;margin-top:8px;color:#6b6656;font-size:12px;font-weight:700;line-height:1.35}
 @media(max-width:640px){.vl6-figura-institucional{margin-bottom:52px}.vl6-figura-institucional-foto{border-radius:22px}.vl6-figura-institucional-foto>img{height:clamp(330px,92vw,520px)}.vl6-figura-institucional-cartao{align-items:flex-start;margin:-48px 12px 0;padding:20px}.vl6-figura-institucional-retrato{width:92px}.vl6-figura-institucional-descricao{font-size:15px}}
+
+
+/* Galeria de Ex-Veneráveis, opção 1 aprovada por Luís em 17/12/2026:
+   todas as fotos no mesmo card, ampliadas com zoom ancorado no rosto
+   e preenchendo toda a área da foto, sem faixa vazia, sem esticar e
+   sem cortar o rosto. Celular em duas colunas, computador em quatro.
+   Sem foto, brasão no mesmo tamanho de card. */
+.vl6-exv-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.vl6-exv-grid>*{min-width:0;max-width:100%}
+.vl6-exv-foto{display:block;aspect-ratio:10/11;overflow:hidden;background:#e9e2d2;position:relative}
+.vl6-exv-foto>img{width:100%;height:100%;max-width:100%;display:block;object-fit:cover;object-position:center 14%;transform:scale(1.32);transform-origin:50% 20%}
+.vl6-exv-foto-sem{display:grid;place-items:center;background:#ece6d6}
+.vl6-exv-foto-sem>img{width:46%;height:auto;object-fit:contain;transform:none}
+@container site (max-width:760px){
+ .vl6-exv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+}
