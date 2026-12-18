@@ -15,6 +15,9 @@ export const vazio =
   'mt-2 rounded-2xl bg-[#f7f1df] p-4 text-[15px] leading-relaxed text-[#43536b]';
 export const linkAcao =
   'inline-flex min-h-10 items-center rounded-full border border-[#d8c98f] px-4 text-sm font-extrabold text-[#0b1f3a] hover:bg-[#f7f1df]';
+/** Mesmo botão de linkAcao, para fundo azul-marinho (texto dourado claro). */
+export const linkAcaoClaro =
+  'inline-flex min-h-10 items-center rounded-full border border-[#d8c98f] px-4 text-sm font-extrabold text-[#f3d98b] hover:bg-white/10';
 export const linkPrimario =
   'inline-flex min-h-11 items-center rounded-full bg-[#0b1f3a] px-5 text-sm font-extrabold text-white hover:bg-[#12294d]';
 // Botão ou aba ativa: azul-marinho com texto branco bem visível, correção

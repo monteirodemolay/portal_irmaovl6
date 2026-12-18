@@ -7,6 +7,7 @@ import {
   card,
   formatarData,
   linkAcao,
+  linkAcaoClaro,
   safe,
   selo,
   texto,
@@ -46,7 +47,7 @@ export default async function PerfilIrmaoPage({
             não foi encontrado.
           </p>
           <p className="m-0 mt-3">
-            <Link href="/admin/novo/teste-irmao/comunidade" className={linkAcao}>
+            <Link href="/admin/novo/teste-irmao/comunidade" className={linkAcaoClaro}>
               Voltar à Comunidade
             </Link>
           </p>
@@ -111,10 +112,10 @@ export default async function PerfilIrmaoPage({
               </p>
             ) : null}
             <p className="m-0 mt-4 flex flex-wrap gap-2">
-              <Link href="/admin/novo/teste-irmao/comunidade" className={linkAcao}>
+              <Link href="/admin/novo/teste-irmao/comunidade" className={linkAcaoClaro}>
                 Voltar à Comunidade
               </Link>
-              <Link href="/inicio/gestao" className={linkAcao}>
+              <Link href="/inicio/gestao" className={linkAcaoClaro}>
                 Ver Gestão vigente
               </Link>
             </p>
