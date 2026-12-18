@@ -33,6 +33,7 @@ O Portal procura a pasta pelo nome antes de criar (sem diferenciar maiúsculas),
 - Envio pelo navegador (fotos de notícia e capa da Palavra): `/api/conteudo/wix-upload-url` devolve a URL de envio e o navegador manda o arquivo direto ao Wix (`upload.wixmp.com` aceita CORS de `portal.vl6.com.br`), sem passar pelo teto de 4,5 MB da Vercel. Sem `WIX_API_KEY`, volta ao Blob.
 - Fotos que já estão no Wix (`static.wixstatic.com/media/<id>`), como as das notícias importadas do vl6.com.br, não são copiadas: o Acervo e a publicação no blog reaproveitam o mesmo arquivo.
 - Exclusão pelo Portal manda para a lixeira do Wix (recuperável), nunca exclusão permanente.
+- Troca de foto de perfil (18/12/2026): a anterior só vai para a lixeira se estiver em `Fotos de perfil/<nome do Irmão>` (conferido pelo `parentFolderId`, sem criar pasta) e nenhum `members.fotoUrl` de outro Irmão, `familyPersons.fotoUrl` ou `mediaAssets.storageKey` usar o arquivo. Na dúvida, mantém.
 - O backup diário vira um ZIP privado por dia. A URL pública de arquivo privado responde 403; só o servidor baixa, com link temporário de 60 minutos.
 
 ## O que continua no Vercel Blob

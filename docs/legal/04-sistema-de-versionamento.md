@@ -309,3 +309,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** auditoria de 18/12/2026 (A3). Aniversários e datas maçônicas de outro Irmão só aparecem com autorização e só com dia e mês; família de outro Irmão deixa de aparecer na lista.
 - **Itens alterados:** inventário de dados (seção "Quem vê o quê"). Política de Privacidade e Termos de Uso: sem alteração de texto.
 - **Novo aceite:** não.
+
+### Troca de foto de perfil com conferência de vínculos
+
+- **Classificação:** `ajuste_informativo` (restringe a exclusão de arquivo, sem dado, finalidade ou terceiro novo).
+- **Motivo:** auditoria de 18/12/2026 (A5). A foto anterior só vai para a lixeira do Wix depois de conferida a pasta do próprio Irmão e a ausência de outro vínculo; foto de ex-Venerável, Acervo ou evento não é apagada.
+- **Itens alterados:** inventário de dados (seção "Arquivos e fotos no Wix Media"). Política de Privacidade e Termos de Uso: sem alteração de texto.
+- **Novo aceite:** não.

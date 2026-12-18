@@ -25,8 +25,6 @@ const BRASAO_URL =
   'https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp';
 const FACHADA_URL =
   'https://static.wixstatic.com/media/fda302_3cd6de1c638c42bc8cfa44c142220f57~mv2.jpg';
-const FOTO_LUIS_WIX =
-  'https://static.wixstatic.com/media/fda302_cfa344c995464d569d185b0e907c2579~mv2.jpg';
 
 async function safe<T>(load: () => Promise<T>): Promise<T | null> {
   try {
@@ -157,8 +155,7 @@ export default async function SiteLogadoClonePage() {
   ]);
 
   const nome = member?.nomeCompleto ?? 'Irmão';
-  const fotoUrl =
-    nome === 'Luís Eduardo Monteiro Lima' ? FOTO_LUIS_WIX : (member?.fotoUrl ?? null);
+  const fotoUrl = member?.fotoUrl ?? null;
   const grau = member ? MEMBER_DEGREE_LABELS[member.grau] : null;
   const proximoEvento = eventos?.[0] ?? null;
   const resumoBoasVindas = [

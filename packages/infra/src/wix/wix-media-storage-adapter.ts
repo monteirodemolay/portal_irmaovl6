@@ -184,6 +184,33 @@ export class WixMediaStorageAdapter {
     return parentId;
   }
 
+  /**
+   * Id da pasta pelo caminho, só se ela já existir (não cria nada).
+   * Usado na conferência antes de mandar arquivo para a lixeira.
+   */
+  async findFolderPath(segments: string[]): Promise<string | null> {
+    let parentId = WIX_MEDIA_ROOT;
+    for (const segment of segments) {
+      const target = segment.normalize('NFC').toLocaleLowerCase('pt-BR');
+      const found = (await this.listFolders(parentId)).find(
+        (folder) => folder.displayName?.normalize('NFC').toLocaleLowerCase('pt-BR') === target,
+      );
+      if (!found?.id) return null;
+      parentId = found.id;
+    }
+    return parentId;
+  }
+
+  /** Pasta onde o arquivo está hoje no Gerenciador de Mídia (null se não houver). */
+  async getFileParentFolderId(fileId: string): Promise<string | null> {
+    const query = new URLSearchParams({ fileId });
+    const result = await this.request('GET', `/site-media/v1/files/get-file-by-id?${query.toString()}`);
+    const file = result.file as (WixFileDescriptor & { parentFolderId?: string }) | undefined;
+    return typeof file?.parentFolderId === 'string' && file.parentFolderId
+      ? file.parentFolderId
+      : null;
+  }
+
   async folderIdFor(destino: WixMediaDestino): Promise<string> {
     return this.ensureFolderPath(buildWixMediaFolderPath(destino));
   }
@@ -315,6 +342,24 @@ export class PortalMediaStorage {
     const resolved = this.resolve(key);
     if (isWixStorageKey(resolved)) return this.requireWix().getDownloadUrl(resolved);
     return this.blob.getDownloadUrl(resolved);
+  }
+
+  /**
+   * Confere, sem criar pasta, se o arquivo do Wix está exatamente na pasta
+   * informada. Sem Wix configurado, ou em qualquer falha, responde false:
+   * na dúvida, nada vai para a lixeira.
+   */
+  async wixFileIsInFolder(fileId: string, segments: string[]): Promise<boolean> {
+    if (!this.wix) return false;
+    try {
+      const [folderId, parentId] = await Promise.all([
+        this.wix.findFolderPath(segments),
+        this.wix.getFileParentFolderId(fileId),
+      ]);
+      return folderId !== null && parentId !== null && folderId === parentId;
+    } catch {
+      return false;
+    }
   }
 
   async delete(key: string): Promise<void> {

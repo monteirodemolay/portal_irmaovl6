@@ -177,7 +177,10 @@ export async function updateMyPhotoAction(
 
   // Cadastro já aponta para a nova: só agora a foto de perfil anterior
   // vai para a lixeira do Wix. Acervo histórico não é tocado.
-  await apagarFotoPerfilAnterior(member.fotoUrl, fotoUrl);
+  await apagarFotoPerfilAnterior(member.fotoUrl, fotoUrl, {
+    memberId: member.id,
+    nomeIrmao: member.nomeCompleto,
+  });
 
   revalidatePath('/irmaos', 'layout');
   return { error: null, success: 'Alterações salvas com sucesso.' };

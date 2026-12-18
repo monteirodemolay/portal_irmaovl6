@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { createMediaStorage, wixFileIdFromStaticUrl } from '@vl6/infra';
+import { createMediaStorage, getAdminFirestore, wixFileIdFromStaticUrl } from '@vl6/infra';
+import { buildWixMediaFolderPath } from '@vl6/shared';
 
 /**
  * Compartilhado entre o cadastro administrativo (`member-actions.ts`) e o
@@ -51,29 +52,76 @@ export async function uploadMemberPhoto(
   return upload.url;
 }
 
+export interface ContextoFotoAnterior {
+  /** Irmão dono da foto: a conferência ignora o próprio cadastro. */
+  memberId: string;
+  /** Nome usado na pasta `Fotos de perfil/<nome>` no momento do envio. */
+  nomeIrmao: string | null | undefined;
+  /** Substituível em teste; por padrão consulta o Firestore. */
+  emUso?: (fileId: string, url: string, memberId: string) => Promise<boolean>;
+  /** Substituível em teste; por padrão usa o armazenamento do Portal. */
+  storage?: Pick<ReturnType<typeof createMediaStorage>, 'wixFileIsInFolder' | 'delete'>;
+}
+
+/**
+ * Vínculos conhecidos de um arquivo do Wix fora do próprio cadastro:
+ * outro Irmão, familiar (Família e legado) ou item do Acervo. Qualquer
+ * erro conta como "em uso", para nunca apagar na dúvida.
+ */
+export async function fotoEmUsoEmOutroRegistro(
+  fileId: string,
+  url: string,
+  memberId: string,
+): Promise<boolean> {
+  try {
+    const db = getAdminFirestore();
+    const [membros, familiares, acervo] = await Promise.all([
+      db.collection('members').where('fotoUrl', '==', url).limit(2).get(),
+      db.collection('familyPersons').where('fotoUrl', '==', url).limit(1).get(),
+      db.collection('mediaAssets').where('storageKey', '==', `wix:${fileId}`).limit(1).get(),
+    ]);
+    const outroMembro = membros.docs.some((doc) => doc.id !== memberId);
+    return outroMembro || !familiares.empty || !acervo.empty;
+  } catch {
+    return true;
+  }
+}
+
 /**
  * Apaga só a foto de perfil anterior, depois da troca já gravada no
- * cadastro. Melhor esforço: nunca falha a troca. Não apaga se a anterior
- * não for arquivo do Wix Media (ex.: Blob antigo ou URL externa), se for
- * a mesma da nova, ou se o Wix não estiver configurado. A exclusão do
- * adapter manda para a lixeira do Wix, recuperável, sem exclusão
- * permanente. Quem chama passa apenas o `fotoUrl` anterior do cadastro,
- * portanto foto de Acervo/evento, que vive em outro registro, não entra.
+ * cadastro. Melhor esforço: nunca falha a troca. Só manda para a lixeira
+ * (recuperável, nunca exclusão permanente) quando TODAS as condições valem:
+ *
+ * 1. a anterior é arquivo do Wix Media e é diferente da nova;
+ * 2. o arquivo está exatamente na pasta `Fotos de perfil/<nome do Irmão>`
+ *    (foto de ex-Venerável em Institucional, Acervo ou evento fica);
+ * 3. nenhum outro Irmão, familiar ou item do Acervo usa o mesmo arquivo.
+ *
+ * Em qualquer dúvida ou falha de consulta, não apaga: a foto antiga fica
+ * órfã na pasta do Irmão para limpeza manual posterior.
  */
 export async function apagarFotoPerfilAnterior(
   fotoAnteriorUrl: string | null | undefined,
   fotoNovaUrl: string | null | undefined,
-): Promise<void> {
+  contexto: ContextoFotoAnterior,
+): Promise<'apagada' | 'mantida'> {
   const anterior = fotoAnteriorUrl?.trim();
-  if (!anterior || anterior === fotoNovaUrl) return;
+  if (!anterior || anterior === fotoNovaUrl) return 'mantida';
   const fileId = wixFileIdFromStaticUrl(anterior);
-  if (!fileId) return;
+  if (!fileId) return 'mantida';
   const novoFileId = fotoNovaUrl ? wixFileIdFromStaticUrl(fotoNovaUrl) : null;
-  if (novoFileId && novoFileId === fileId) return;
+  if (novoFileId && novoFileId === fileId) return 'mantida';
+  const nome = contexto.nomeIrmao?.trim();
+  if (!nome) return 'mantida';
   try {
-    await createMediaStorage().delete(`wix:${fileId}`);
+    const storage = contexto.storage ?? createMediaStorage();
+    const pasta = buildWixMediaFolderPath({ tipo: 'perfil', nomeIrmao: nome });
+    if (!(await storage.wixFileIsInFolder(fileId, pasta))) return 'mantida';
+    const emUso = contexto.emUso ?? fotoEmUsoEmOutroRegistro;
+    if (await emUso(fileId, anterior, contexto.memberId)) return 'mantida';
+    await storage.delete(`wix:${fileId}`);
+    return 'apagada';
   } catch {
-    // Lixeira indisponível não desfaz a troca já gravada; a foto antiga
-    // fica órfã na pasta do Irmão para limpeza manual posterior.
+    return 'mantida';
   }
 }

@@ -529,7 +529,10 @@ export async function updateMemberProfileAction(
 
   // Troca de foto já gravada: a foto de perfil anterior vai para a
   // lixeira do Wix (mesma URL, sem troca, não apaga nada).
-  await apagarFotoPerfilAnterior(current.fotoUrl, input.fotoUrl);
+  await apagarFotoPerfilAnterior(current.fotoUrl, input.fotoUrl, {
+    memberId,
+    nomeIrmao: current.nomeCompleto,
+  });
 
   revalidatePath('/admin/pessoas/irmaos');
   revalidatePath(`/admin/pessoas/irmaos/${memberId}`);

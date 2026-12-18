@@ -317,5 +317,6 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **Exposição:** igual à do Vercel Blob para arquivos comuns: URL pública com identificador não adivinhável, sem listagem pública. O backup diário (todas as coleções, com dados pessoais) passa a ser enviado como **arquivo privado** do Wix, cuja URL pública responde 403; só o servidor o baixa, por link temporário de 60 minutos. É uma melhora em relação ao Blob, em que o backup tinha URL pública.
 - **Fotos que já estão no Wix:** notícias vindas do vl6.com.br passam a apontar para o mesmo arquivo do Wix, sem cópia nova.
 - **Exclusão:** a remoção feita pelo Portal manda o arquivo para a lixeira do Wix (recuperável), nunca exclusão permanente. Continua sem purga automática, como no Blob.
+- **Troca de foto de perfil (18/12/2026):** a foto anterior só vai para a lixeira do Wix se estiver na pasta `Fotos de perfil/<nome do Irmão>` e nenhum outro Irmão, familiar ou item do Acervo usar o mesmo arquivo. Na dúvida, o arquivo fica guardado.
 - **Acesso ao Gerenciador de Mídia do Wix:** quem administra o site no Wix vê as pastas, inclusive `Portal do Irmão - Restrito` e `Backups`. Esse acesso deve ficar limitado aos administradores do site.
 - **Dado novo coletado ou nova finalidade:** não. Muda o operador que guarda os arquivos.
