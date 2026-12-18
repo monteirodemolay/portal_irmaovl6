@@ -91,9 +91,9 @@ export default async function EditarPerfilPage() {
     historicoJson: JSON.stringify(central?.historicoProfissional ?? []),
     formacaoAcademicaJson: JSON.stringify(central?.formacaoAcademica ?? []),
     afiliacoesJson: JSON.stringify(central?.afiliacoes ?? []),
-    blocks: settings?.blocks ?? null,
-    contacts: settings?.contacts ?? null,
-    linksVisibilidade: settings?.externalLinks ?? null,
+    blocks: settings ? { ...settings.blocks } : null,
+    contacts: settings ? { ...settings.contacts } : null,
+    linksVisibilidade: settings ? { ...settings.externalLinks } : null,
   };
 
   return (
