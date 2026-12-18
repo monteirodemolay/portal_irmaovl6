@@ -262,8 +262,16 @@ export function middleware(request: NextRequest) {
   // uma eventual rota `/administracao`).
   const isProtected = PROTECTED_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix));
   const hasSessionCookie = request.cookies.has(SESSION_COOKIE_NAME);
+  // Clone do Site com login em pop-up (opção 1, 18/12/2026): somente
+  // esta rota exata abre deslogada, mostrando fachada pública e login
+  // na mesma página. A página decide no servidor: sem sessão, nenhum
+  // dado fechado; com sessão barrada pela trava, aviso de
+  // aprimoramento; com sessão autorizada, Área do Irmão no menu.
+  // Nenhuma outra rota de /admin ganha exceção, e o www continua
+  // redirecionando área fechada para o Portal, sem virada.
+  const isSiteCloneLoginPopup = pathname === '/admin/novo/teste-irmao/site-logado';
 
-  if (isProtected && !hasSessionCookie) {
+  if (isProtected && !hasSessionCookie && !isSiteCloneLoginPopup) {
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('redirect', `${pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(loginUrl);

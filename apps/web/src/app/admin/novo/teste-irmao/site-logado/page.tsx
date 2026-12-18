@@ -1,15 +1,25 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import type { ReactNode } from 'react';
 import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { getUpcomingEventsForPortal } from '@/lib/agenda/get-upcoming-events';
 import { canSeeAdministracao, isAdminPathAllowed } from '@/lib/auth/is-admin-tier';
-import { requireSession } from '@/lib/auth/require-session';
+import { getCurrentSessionUnfiltered } from '@/lib/auth/get-current-session';
+import {
+  canSeePortalUnderConstruction,
+  PORTAL_EM_APRIMORAMENTO_PATH,
+} from '@/lib/auth/portal-construction-lock';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import { FotoIrmao } from '../foto-irmao';
+import { CabecalhoSiteCloneDeslogado } from './login-popup';
 import { MenuSiteLogado } from './menu-site-logado';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Site VL6 logado · Área do Irmão' };
+export const metadata = {
+  title: 'Site VL6 · Portal do Irmão',
+  robots: { index: false, follow: false },
+};
 
 const BRASAO_URL =
   'https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp';
@@ -40,15 +50,88 @@ function dataHoraBr(data: Date | null | undefined): string | null {
   }).format(valor);
 }
 
+
+function FachadaSiteClone({ boasVindas }: { boasVindas?: ReactNode }) {
+  return (
+    <main className="min-w-0">
+      <div className="vl6-capa-inicio">
+        <section className="vl6-entrada">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={FACHADA_URL}
+            alt="Fachada do Templo Ivan Damasceno, da Loja Maçônica Verdadeira Luz nº 06, em Rio Verde"
+            width={1152}
+            height={2048}
+            fetchPriority="high"
+          />
+        </section>
+        <section className="vl6-sec vl6-capa-texto" style={{ paddingTop: 44, paddingBottom: 40 }}>
+          <div className="vl6-wrap" style={{ maxWidth: 980, boxSizing: 'border-box' }}>
+            <p className="vl6-eyebrow">Desde 31 de julho de 1947</p>
+            <h1 className="vl6-h1">Construindo homens melhores para uma sociedade melhor.</h1>
+            <div className="vl6-filete" aria-hidden="true" />
+            <p className="vl6-lead" style={{ marginTop: 24, maxWidth: 720 }}>
+              Loja Maçônica Verdadeira Luz nº 06, uma das mais tradicionais Oficinas da
+              Maçonaria Goiana, em Rio Verde. Jurisdicionada à Grande Loja Maçônica do
+              Estado de Goiás.
+            </p>
+          </div>
+        </section>
+      </div>
+      {boasVindas}
+    </main>
+  );
+}
+
+function RodapeSiteClone({ logado }: { logado: boolean }) {
+  return (
+    <footer className="vl6-footer">
+      <div
+        className="vl6-wrap flex flex-wrap items-center justify-between gap-3 py-8"
+        style={{ boxSizing: 'border-box' }}
+      >
+        <p className="m-0 min-w-0">Loja Maçônica Verdadeira Luz nº 06 · Rio Verde, Goiás</p>
+        <nav aria-label="Rodapé do Site" className="flex flex-wrap gap-x-4 gap-y-2">
+          <Link href="/inicio/historia">História</Link>
+          <Link href="/inicio/noticias">Notícias</Link>
+          <Link href="/inicio/contato">Contato</Link>
+          {logado ? <Link href="/admin/novo/teste-irmao">Área do Irmão</Link> : null}
+        </nav>
+      </div>
+    </footer>
+  );
+}
+
 /**
  * Clone da camada logada do Site, opção 1 aprovada por Luís em
  * 18/12/2026. Fica em rota paralela do Portal em construção, com a
  * trava vigente: sem virada, sem destrava e sem tocar o Site público
  * deslogado. O topo continua enxuto, só brasão, nome da Loja, foto
  * pequena do Irmão e o mesmo hambúrguer do Site.
+ *
+ * Login em pop-up opção 1, aprovado em 18/12/2026: deslogado, esta
+ * mesma página mostra só a fachada pública e o botão Portal do Irmão
+ * abre o login sem sair da página. Nenhum dado fechado é lido antes
+ * da sessão. Depois do login, o servidor relê a sessão nesta rota e
+ * o menu passa a trazer a Área do Irmão. A trava continua valendo:
+ * sessão de quem não é Luís ou Dino cai no aviso de aprimoramento.
+ * Sem virada para o www e sem ampliar o cookie de sessão nesta fatia.
  */
 export default async function SiteLogadoClonePage() {
-  const session = await requireSession();
+  const session = await getCurrentSessionUnfiltered();
+  if (!session) {
+    return (
+      <>
+        <style>{`@media (min-width: 760px) { .site-logado-header-in { padding-inline: 24px !important; } }`}</style>
+        <CabecalhoSiteCloneDeslogado />
+        <FachadaSiteClone />
+        <RodapeSiteClone logado={false} />
+      </>
+    );
+  }
+  if (!(await canSeePortalUnderConstruction(session))) {
+    redirect(PORTAL_EM_APRIMORAMENTO_PATH);
+  }
   const container = createServerContainer();
   const tenantId = session.authContext.tenantId;
 
@@ -160,37 +243,7 @@ export default async function SiteLogadoClonePage() {
         </div>
       </header>
 
-      <main className="min-w-0">
-        <div className="vl6-capa-inicio">
-          <section className="vl6-entrada">
-            <img
-              src={FACHADA_URL}
-              alt="Fachada do Templo Ivan Damasceno, da Loja Maçônica Verdadeira Luz nº 06, em Rio Verde"
-              width={1152}
-              height={2048}
-              fetchPriority="high"
-            />
-          </section>
-
-          <section
-            className="vl6-sec vl6-capa-texto"
-            style={{ paddingTop: 44, paddingBottom: 40 }}
-          >
-            <div className="vl6-wrap" style={{ maxWidth: 980, boxSizing: 'border-box' }}>
-              <p className="vl6-eyebrow">Desde 31 de julho de 1947</p>
-              <h1 className="vl6-h1">
-                Construindo homens melhores para uma sociedade melhor.
-              </h1>
-              <div className="vl6-filete" aria-hidden="true" />
-              <p className="vl6-lead" style={{ marginTop: 24, maxWidth: 720 }}>
-                Loja Maçônica Verdadeira Luz nº 06, uma das mais tradicionais Oficinas da
-                Maçonaria Goiana, em Rio Verde. Jurisdicionada à Grande Loja Maçônica do
-                Estado de Goiás.
-              </p>
-            </div>
-          </section>
-        </div>
-
+      <FachadaSiteClone boasVindas={(
         <section
           aria-label="Boas-vindas do Irmão"
           className="mx-auto mb-10 grid w-[calc(100%-32px)] max-w-[1180px] min-w-0 grid-cols-[minmax(0,1fr)] items-center gap-4 rounded-[22px] bg-[#0b1f3a] p-5 text-white shadow-[0_18px_45px_rgba(11,31,58,0.18)] min-[760px]:mb-14 min-[760px]:w-[calc(100%-10%)] min-[760px]:grid-cols-[minmax(0,1fr)_auto] min-[760px]:p-6"
@@ -211,24 +264,9 @@ export default async function SiteLogadoClonePage() {
             Abrir minha área
           </Link>
         </section>
-      </main>
+      )} />
 
-      <footer className="vl6-footer">
-        <div
-          className="vl6-wrap flex flex-wrap items-center justify-between gap-3 py-8"
-          style={{ boxSizing: 'border-box' }}
-        >
-          <p className="m-0 min-w-0">
-            Loja Maçônica Verdadeira Luz nº 06 · Rio Verde, Goiás
-          </p>
-          <nav aria-label="Rodapé do Site logado" className="flex flex-wrap gap-x-4 gap-y-2">
-            <Link href="/inicio/historia">História</Link>
-            <Link href="/inicio/noticias">Notícias</Link>
-            <Link href="/inicio/contato">Contato</Link>
-            <Link href="/admin/novo/teste-irmao">Área do Irmão</Link>
-          </nav>
-        </div>
-      </footer>
+      <RodapeSiteClone logado />
     </>
   );
 }

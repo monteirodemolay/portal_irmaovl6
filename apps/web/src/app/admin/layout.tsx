@@ -33,8 +33,18 @@ import { PATHNAME_HEADER } from '@/middleware';
 import { CascaGestaoNova, ehDestinoGestaoEmoldurado } from './novo/casca-nova';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const session = await requireSession();
   const pathname = (await headers()).get(PATHNAME_HEADER) ?? '';
+
+  // Clone do Site com login em pop-up: esta rota exata precisa abrir
+  // deslogada para mostrar só a fachada pública e o login na mesma
+  // página. A decisão de sessão e trava mora na própria página, no
+  // servidor; nenhuma outra tela do clone ou da Administração abre
+  // sem sessão por esta exceção.
+  if (pathname === '/admin/novo/teste-irmao/site-logado') {
+    return <>{children}</>;
+  }
+
+  const session = await requireSession();
 
   // Clone do Portal do Irmão e suas telas (Etapa 1: Agenda, Avisos,
   // Palavra e Notícias, Editar Perfil): sem Central e sem menu de

@@ -294,7 +294,9 @@ export function MenuSiteLogado({
   async function sair() {
     await fetch('/api/v1/auth/logout', { method: 'POST' }).catch(() => null);
     await signOut(firebaseAuth).catch(() => null);
-    router.replace('/login');
+    // Sair volta à mesma página clone, agora deslogada, com o login
+    // em pop-up disponível no topo.
+    router.replace('/admin/novo/teste-irmao/site-logado');
     router.refresh();
   }
 

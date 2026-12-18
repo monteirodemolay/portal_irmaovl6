@@ -105,10 +105,11 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
   const pathname = (await headers()).get(PATHNAME_HEADER) ?? '';
 
   // Clone da camada logada do Site: a página traz o próprio topo do
-  // Site, sem a casca do Portal por cima. A trava continua valendo
-  // pelo requireSession, e o Site público deslogado não é tocado.
+  // Site, sem a casca do Portal por cima. Com o login em pop-up, ela
+  // também abre deslogada mostrando só fachada pública; sessão e
+  // trava são decididas na própria página, no servidor. O Site
+  // público deslogado não é tocado.
   if (pathname === '/admin/novo/teste-irmao/site-logado') {
-    await requireSession();
     return (
       <div className={`vl6pub ${manrope.variable} ${cormorant.variable}`}>
         <style>{`.vl6pub .font-display{font-family:var(--font-publico-serif),'Cormorant Garamond',serif}`}</style>

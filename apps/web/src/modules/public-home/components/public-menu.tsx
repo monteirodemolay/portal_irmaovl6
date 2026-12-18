@@ -33,7 +33,7 @@ function isActive(pathname: string, href: string): boolean {
  * computador e painel suspenso creme no celular (container query de
  * 1080px no CSS de /inicio). O Portal do Irmão continua acessível no
  * celular, dentro do painel. */
-export function PublicMenu() {
+export function PublicMenu({ onPortalClick }: { onPortalClick?: () => void } = {}) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname() ?? '/inicio';
 
@@ -71,12 +71,29 @@ export function PublicMenu() {
             </Link>
           );
         })}
-        <Link href={PORTAL_LOGIN_HREF} onClick={() => setOpen(false)}>
-          <span className="vl6-nav-titulo" style={{ color: '#9a7424' }}>
-            Portal do Irmão
-          </span>
-          <span className="vl6-nav-sub">Área fechada do Irmão</span>
-        </Link>
+        {onPortalClick ? (
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              onPortalClick();
+            }}
+            className="min-w-0 rounded-[10px] px-[9px] py-[7px] text-left hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58a2a]"
+            style={{ border: 0, background: 'transparent', cursor: 'pointer', fontFamily: 'inherit' }}
+          >
+            <span className="vl6-nav-titulo" style={{ color: '#9a7424' }}>
+              Portal do Irmão
+            </span>
+            <span className="vl6-nav-sub">Área fechada do Irmão</span>
+          </button>
+        ) : (
+          <Link href={PORTAL_LOGIN_HREF} onClick={() => setOpen(false)}>
+            <span className="vl6-nav-titulo" style={{ color: '#9a7424' }}>
+              Portal do Irmão
+            </span>
+            <span className="vl6-nav-sub">Área fechada do Irmão</span>
+          </Link>
+        )}
       </nav>
       <button
         type="button"
