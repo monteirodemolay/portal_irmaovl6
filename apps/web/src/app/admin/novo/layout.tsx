@@ -32,6 +32,11 @@ const BRASAO_URL =
 
 const IRMAO_NAV = [
   { href: '/admin/novo/teste-irmao', titulo: 'Boas-vindas', icone: '◎' },
+  {
+    href: '/admin/novo/teste-irmao/site-logado',
+    titulo: 'Site logado',
+    icone: '⌂',
+  },
   { href: '/admin/novo/teste-irmao/agenda', titulo: 'Agenda', icone: '◷' },
   { href: '/admin/novo/teste-irmao/avisos', titulo: 'Avisos', icone: '♪' },
   {
@@ -142,6 +147,19 @@ function MenuIrmao({
 
 export default async function GestaoNovoLayout({ children }: { children: ReactNode }) {
   const pathname = (await headers()).get(PATHNAME_HEADER) ?? '';
+
+  // Clone da camada logada do Site: a página traz o próprio topo do
+  // Site, sem a casca do Portal por cima. A trava continua valendo
+  // pelo requireSession, e o Site público deslogado não é tocado.
+  if (pathname === '/admin/novo/teste-irmao/site-logado') {
+    await requireSession();
+    return (
+      <div className={`vl6pub ${manrope.variable} ${cormorant.variable}`}>
+        <style>{`.vl6pub .font-display{font-family:var(--font-publico-serif),'Cormorant Garamond',serif}`}</style>
+        {children}
+      </div>
+    );
+  }
 
   // Irmão comum: menu suprimido. Topo fino padrão Site Novo, conteúdo
   // ocupando a tela. Navegação secundária só ao tocar menu, busca ou foto.
