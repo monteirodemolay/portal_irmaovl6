@@ -77,8 +77,13 @@ const FALLBACK_HOME: PublicHomeData = {
 // home 1x/hora, Gestões/detalhe/eventos 1x a cada 6 horas — estimativa
 // de poucos milhares de leituras/dia mesmo com tráfego contínuo, bem
 // abaixo da cota. Preço: notícia/Palavra nova pode levar até 1 hora para
-// aparecer no /inicio e cadastro de Gestão até 6 horas; invalidar o cache
-// ao publicar exige mexer no fluxo de publicação (fora deste escopo).
+// aparecer no /inicio e cadastro de Gestão até 6 horas.
+//
+// Desde 18/12/2026 (auditoria, M4) publicar, editar ou retirar Notícia,
+// Palavra, Gestão, agenda ou Acervo chama `invalidarSitePublico()`, que
+// vence a etiqueta 'public-home' na hora. Para isso valer em todas as
+// instâncias, a memória da instância guarda o resultado só por 5 minutos;
+// reler o Data Cache não gasta leitura do Firestore.
 //
 // Duas camadas: o Data Cache do Next (`unstable_cache`), compartilhado
 // entre todas as instâncias da Vercel, e a memória da instância como
@@ -90,8 +95,8 @@ const FALLBACK_HOME: PublicHomeData = {
 const HOME_REVALIDATE_SECONDS = 60 * 60;
 const GESTOES_REVALIDATE_SECONDS = 6 * 60 * 60;
 const DETAIL_REVALIDATE_SECONDS = 6 * 60 * 60;
-const HOME_CACHE_TTL_MS = 60 * 60 * 1000;
-const GESTOES_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const HOME_CACHE_TTL_MS = 5 * 60 * 1000;
+const GESTOES_CACHE_TTL_MS = 5 * 60 * 1000;
 // Reserva honesta sem martelar o banco: se a leitura falhar (cota), a
 // próxima tentativa só daqui a 15 minutos, não a cada 60 segundos.
 const FALLBACK_TTL_MS = 15 * 60 * 1000;

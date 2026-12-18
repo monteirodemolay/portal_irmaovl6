@@ -1,5 +1,6 @@
 'use server';
 
+import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createServerContainer } from '@vl6/infra';
@@ -149,6 +150,7 @@ export async function publishPalavraDoVeneravelAction(
   revalidatePath(`/palavra-do-veneravel/${result.value.slug}`);
   revalidatePath('/palavra-do-veneravel/publicar');
   revalidatePath('/noticias');
+  invalidarSitePublico();
 
   if (publicar) {
     redirect(`/palavra-do-veneravel/${result.value.slug}`);
@@ -232,4 +234,5 @@ export async function deletePalavraDoVeneravelAction(newsId: string): Promise<vo
   revalidatePath('/palavra-do-veneravel');
   revalidatePath('/palavra-do-veneravel/publicar');
   revalidatePath('/noticias');
+  invalidarSitePublico();
 }

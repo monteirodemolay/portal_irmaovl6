@@ -1,5 +1,6 @@
 'use server';
 
+import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
 import { revalidatePath } from 'next/cache';
 import { requirePermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
@@ -45,6 +46,7 @@ export async function saveWorkspaceInstagramLinksAction(
     };
   }
   revalidatePath(`/admin/publicacoes/${eventId}`);
+  invalidarSitePublico();
   return { error: null, success: 'Links externos salvos.' };
 }
 
@@ -73,6 +75,7 @@ export async function createWorkspaceArtAction(
   if (!result.ok) return { error: result.error.message };
   revalidatePath(`/admin/publicacoes/${eventId}`);
   revalidatePath('/admin/comunicacao');
+  invalidarSitePublico();
   return { error: null, success: 'Arte preparada. Continue a edição abaixo.' };
 }
 
@@ -112,6 +115,7 @@ export async function linkWorkspaceContentAction(
       sourceUrl: null,
     });
     revalidatePath(`/admin/conteudo/noticias/${id}`);
+    invalidarSitePublico();
   } else {
     const current = await c.repositories.announcement.findById(id);
     if (!current || current.tenantId !== ctx.tenantId || current.deletedAt)
@@ -125,10 +129,12 @@ export async function linkWorkspaceContentAction(
     );
     if (!result.ok) return { error: result.error.message };
     revalidatePath(`/admin/conteudo/avisos/${id}`);
+    invalidarSitePublico();
   }
   revalidatePath(`/admin/publicacoes/${eventId}`);
   revalidatePath('/admin/publicacoes');
   revalidatePath(`/acervo/eventos/${eventId}`);
+  invalidarSitePublico();
   return { error: null, success: 'Conteúdo vinculado. Você pode editá-lo abaixo.' };
 }
 
@@ -166,6 +172,7 @@ export async function setWorkspacePublicationAction(
     // A publicação pode ter sido persistida antes de falhar uma notificação.
     // Recarregar exibe o estado real; não anunciamos sucesso do fluxo completo.
     revalidatePath(`/admin/publicacoes/${eventId}`);
+    invalidarSitePublico();
     return {
       error:
         'Não foi possível concluir a operação. Confira a situação atual antes de tentar novamente.',
@@ -173,5 +180,6 @@ export async function setWorkspacePublicationAction(
   }
   revalidatePath(`/admin/publicacoes/${eventId}`);
   revalidatePath('/admin/publicacoes');
+  invalidarSitePublico();
   return { error: null, success: published ? 'Publicado no Portal.' : 'Retornado para rascunho.' };
 }

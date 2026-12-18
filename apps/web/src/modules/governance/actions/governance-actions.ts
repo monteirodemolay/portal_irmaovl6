@@ -1,5 +1,6 @@
 'use server';
 
+import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import type {
@@ -43,6 +44,7 @@ export async function backfillArchiveBoardTermLinksAction(): Promise<BackfillArc
 
   revalidatePath('/admin/pessoas/gestoes');
   revalidatePath('/acervo/gestoes');
+  invalidarSitePublico();
   return { error: null, result: result.value };
 }
 
@@ -59,6 +61,7 @@ export async function normalizeBoardTermNamesAction(): Promise<NormalizeBoardTer
   if (!result.ok) return { error: result.error.message, result: null };
 
   revalidatePath('/admin/pessoas/gestoes');
+  invalidarSitePublico();
   return { error: null, result: result.value };
 }
 
@@ -88,6 +91,7 @@ export async function createBoardTermAction(
   }
 
   revalidatePath('/admin/pessoas/gestoes');
+  invalidarSitePublico();
   redirect(`/admin/pessoas/gestoes/${result.value.id}`);
 }
 
@@ -119,6 +123,7 @@ export async function updateBoardTermAction(
 
   revalidatePath(`/admin/pessoas/gestoes/${termId}`);
   revalidatePath('/admin/pessoas/gestoes');
+  invalidarSitePublico();
   return { error: null };
 }
 
@@ -150,6 +155,7 @@ export async function assignBoardPositionAction(
   }
 
   revalidatePath(`/admin/pessoas/gestoes/${gestaoId}`);
+  invalidarSitePublico();
   return { error: null };
 }
 
@@ -174,6 +180,7 @@ export async function removeBoardPositionAction(
   }
 
   revalidatePath(`/admin/pessoas/gestoes/${gestaoId}`);
+  invalidarSitePublico();
 }
 
 /**
@@ -204,6 +211,7 @@ export async function renameBoardPositionCargoAction(
   }
 
   revalidatePath(`/admin/pessoas/gestoes/${gestaoId}`);
+  invalidarSitePublico();
   return { error: null };
 }
 
@@ -233,6 +241,7 @@ export async function createCommitteeAction(
   }
 
   revalidatePath(`/admin/pessoas/gestoes/${gestaoId}`);
+  invalidarSitePublico();
   return { error: null };
 }
 
@@ -266,5 +275,6 @@ export async function updateCommitteeAction(
   }
 
   revalidatePath(`/admin/pessoas/gestoes/${gestaoId}`);
+  invalidarSitePublico();
   return { error: null };
 }

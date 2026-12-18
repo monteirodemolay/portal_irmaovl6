@@ -1,3 +1,4 @@
+import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
 import { NextResponse, type NextRequest } from 'next/server';
 import type { AuthContext } from '@vl6/domain';
 import { createServerContainer, getAdminFirestore } from '@vl6/infra';
@@ -73,6 +74,7 @@ export const POST = withApiLogging(ROUTE, async (request: NextRequest) => {
       });
     }
     if (report.imported.length > 0) {
+      invalidarSitePublico();
       await notifyNewsEditorsOfWixSync(container, tenantId, report.imported);
     }
     logger.info('Aviso do Wix processado', {

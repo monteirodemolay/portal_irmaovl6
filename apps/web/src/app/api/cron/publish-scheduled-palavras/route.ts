@@ -1,3 +1,4 @@
+import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerContainer, getAdminFirestore } from '@vl6/infra';
 import { logger } from '@vl6/shared';
@@ -26,6 +27,7 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
   for (const tenantDoc of tenants.docs) {
     publicadas += await publishDuePalavras(container, tenantDoc.id);
   }
+  if (publicadas > 0) invalidarSitePublico();
   logger.info('Palavras agendadas publicadas', { route: ROUTE, publicadas });
   return NextResponse.json({ publicadas });
 });

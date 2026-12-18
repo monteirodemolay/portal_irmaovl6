@@ -1,5 +1,6 @@
 'use server';
 
+import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import * as Sentry from '@sentry/nextjs';
@@ -310,6 +311,7 @@ async function saveNewEvent(
   }
 
   revalidatePath('/admin/conteudo/agenda');
+  invalidarSitePublico();
   if (workspace) redirect(`/admin/publicacoes/${result.value.id}`);
   redirect('/admin/conteudo/agenda');
 }
@@ -356,9 +358,11 @@ async function saveEvent(
 
   revalidatePath('/admin/conteudo/agenda');
   revalidatePath(`/admin/conteudo/agenda/${eventId}`);
+  invalidarSitePublico();
   if (workspace) {
     revalidatePath(`/admin/publicacoes/${eventId}`);
     revalidatePath('/admin/publicacoes');
+    invalidarSitePublico();
     return { error: null, success: 'Acontecimento salvo.' };
   }
   redirect(`/admin/conteudo/agenda/${eventId}`);
@@ -373,6 +377,7 @@ export async function deleteEventAction(eventId: string): Promise<void> {
   await notifyEventCancelled(container, session.authContext.tenantId, result.value);
 
   revalidatePath('/admin/conteudo/agenda');
+  invalidarSitePublico();
 }
 
 export async function hardDeleteEventAction(eventId: string): Promise<void> {
@@ -382,6 +387,7 @@ export async function hardDeleteEventAction(eventId: string): Promise<void> {
   if (!result.ok) throw new Error(result.error.message);
 
   revalidatePath('/admin/conteudo/agenda');
+  invalidarSitePublico();
 }
 
 export interface ReclassifySessionActionState {
@@ -416,6 +422,7 @@ export async function reclassifySessionAction(
 
   revalidatePath('/admin/conteudo/agenda/revisao');
   revalidatePath('/admin/conteudo/agenda');
+  invalidarSitePublico();
   return { error: null };
 }
 
@@ -533,6 +540,7 @@ export async function confirmAttendanceAction(
   revalidatePath(`/eventos/${eventId}`);
   revalidatePath('/admin/novo/teste-irmao/agenda');
   revalidatePath('/admin/novo/teste-irmao');
+  invalidarSitePublico();
 }
 
 export async function createEventAction(state: AgendaActionState, formData: FormData) {
@@ -747,6 +755,7 @@ export async function publishEventFromStepsAction(
         tags: { route: 'publishEventFromStepsAction', eventId: event.id },
       });
       revalidatePath(`/admin/publicacoes/${event.id}`);
+      invalidarSitePublico();
       return {
         error:
           'O Evento foi registrado, mas a publicação não concluiu. Confira a situação na ficha antes de tentar novamente.',
@@ -762,5 +771,6 @@ export async function publishEventFromStepsAction(
   revalidatePath('/admin/novo/teste-irmao/avisos');
   revalidatePath('/admin/novo/teste-irmao/palavra-e-noticias');
   revalidatePath('/noticias');
+  invalidarSitePublico();
   redirect(`/admin/publicacoes/${event.id}`);
 }

@@ -116,9 +116,12 @@ export default async function PalavraENoticiasIrmaoPage() {
               <span className="block text-[11px] font-extrabold uppercase tracking-wide text-[#8a6d12]">
                 Venerável Mestre{board ? ` · Gestão ${board.term.nome}` : ''}
               </span>
-              <span className="block text-sm italic text-[#687386]">
-                Fortalecendo Laços, Construindo o Futuro
-              </span>
+              {/* Lema da Gestão 2026/2027 (B7): some sozinho na próxima Gestão. */}
+              {board?.term.nome.includes('2026/2027') ? (
+                <span className="block text-sm italic text-[#687386]">
+                  Fortalecendo Laços, Construindo o Futuro
+                </span>
+              ) : null}
             </div>
             <p className="m-0 mt-4 flex flex-wrap gap-2">
               <Link href={editorialHref(palavraAtual)} className={linkPrincipal}>

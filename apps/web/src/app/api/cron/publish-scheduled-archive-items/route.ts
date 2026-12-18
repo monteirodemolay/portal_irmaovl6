@@ -1,3 +1,4 @@
+import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
 import { NextResponse, type NextRequest } from 'next/server';
 import { logger } from '@vl6/shared';
 import { createServerContainer, getAdminFirestore } from '@vl6/infra';
@@ -51,6 +52,7 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
     }
   }
 
+  if (publicados > 0) invalidarSitePublico();
   logger.info('Itens agendados do Acervo publicados', { route: ROUTE, publicados, falhas });
   return NextResponse.json({ publicados, falhas });
 });

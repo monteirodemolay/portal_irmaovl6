@@ -1,5 +1,6 @@
 'use server';
 
+import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { deleteEventAction } from '@/modules/agenda/actions/agenda-actions';
@@ -19,5 +20,6 @@ export async function archiveEventRecordAction(eventId: string, formData: FormDa
   revalidatePath('/admin/publicacoes');
   revalidatePath(`/admin/publicacoes/${eventId}`);
   revalidatePath('/agenda');
+  invalidarSitePublico();
   redirect('/admin/publicacoes?acontecimento=arquivado');
 }

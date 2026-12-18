@@ -235,8 +235,8 @@ export function NewBackendHome({
                 {profile ? `Ir∴ ${profile.nomeCompleto.split(' ')[0]}` : 'O que você quer fazer?'}
               </h1>
               <p className="mt-3 max-w-2xl text-base leading-relaxed text-white/85">
-                “Fortalecendo Laços, Construindo o Futuro”. Seu perfil, sua história, seus vínculos
-                e as tarefas da Loja em cards claros, sem emaranhado.
+                Seu perfil, sua história, seus vínculos e as tarefas da Loja em cards claros,
+                sem emaranhado.
               </p>
             </div>
             <div className="grid grid-cols-3 gap-2 text-center sm:gap-3">
