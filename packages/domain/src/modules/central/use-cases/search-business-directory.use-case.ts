@@ -62,7 +62,7 @@ export class SearchBusinessDirectoryUseCase {
           this.deps.publicationSettingsRepository.findByMemberId(ctx.tenantId, ref.memberId),
           this.deps.memberCentralProfileRepository.findByMemberId(ctx.tenantId, ref.memberId),
         ]);
-        if (!member || !settings) return null;
+        if (!member || member.contaTeste === true || !settings) return null;
         return buildPublicMemberProfileDTO(member, profile, settings);
       }),
     );
@@ -153,6 +153,11 @@ export class SearchBusinessDirectoryUseCase {
       );
     }
 
-    return ok({ items, searchSuggestions, totalEmpresas: allItems.length, filterOptions });
+    return ok({
+      items,
+      searchSuggestions,
+      totalEmpresas: allItems.length,
+      filterOptions,
+    });
   }
 }

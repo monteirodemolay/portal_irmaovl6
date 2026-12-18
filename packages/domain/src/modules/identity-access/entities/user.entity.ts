@@ -15,4 +15,6 @@ export interface User extends BaseEntity {
   mfaHabilitado: boolean;
   ultimoLogin: Date | null;
   statusConta: UserAccountStatus;
+  /** Conta técnica de conferência, invisível nas listas e sem papel administrativo. */
+  contaTeste?: boolean;
 }

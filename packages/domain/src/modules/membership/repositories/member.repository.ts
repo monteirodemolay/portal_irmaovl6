@@ -9,6 +9,8 @@ export interface MemberSearchFilters {
   situacao?: string;
   cidade?: string;
   cim?: string;
+  /** Só a tela administrativa da conta teste pede explicitamente. */
+  incluirContaTeste?: boolean;
 }
 
 export interface UnclaimedMember {

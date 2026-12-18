@@ -124,4 +124,6 @@ export interface Member extends BaseEntity {
   mostrarGrauFilosofico?: boolean;
   /** Ajuste de enquadramento da foto de perfil (zoom e posição em %). */
   fotoAjuste?: { zoom: number; x: number; y: number } | null;
+  /** Cadastro técnico de conferência, invisível nas listas da Loja. */
+  contaTeste?: boolean;
 }

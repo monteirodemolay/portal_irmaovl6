@@ -96,7 +96,7 @@ export class FirestoreMemberRepository implements IMemberRepository {
         // pública pra "reivindicar" (licenciado/suspenso/desligado/In
         // Memoriam não têm acesso ao Portal, mesma regra de
         // `ClaimMemberAccountUseCase`).
-        .filter((member) => member.situacao === 'ativo')
+        .filter((member) => member.situacao === 'ativo' && member.contaTeste !== true)
         .map((member) => ({
           id: member.id,
           nomeCompleto: formatBrazilianPersonName(member.nomeCompleto),
@@ -154,9 +154,16 @@ export class FirestoreMemberRepository implements IMemberRepository {
         const cursorDoc = await this.collection.doc(page.cursor).get();
         if (cursorDoc.exists) query = query.startAfter(cursorDoc);
       }
-      const snap = await query.limit(page.limit + 1).get();
-      const docs = snap.docs.slice(0, page.limit);
-      const hasMore = snap.docs.length > page.limit;
+      // Conta teste é única e invisível: busca um documento a mais além
+      // do sentinela de paginação para filtrá-la sem encurtar a página.
+      // Cadastros reais antigos não têm o campo, por isso o filtro é em
+      // memória e nunca `contaTeste != true` no Firestore.
+      const snap = await query.limit(page.limit + (filters.incluirContaTeste ? 1 : 2)).get();
+      const visibleDocs = filters.incluirContaTeste
+        ? snap.docs
+        : snap.docs.filter((doc) => doc.data().contaTeste !== true);
+      const docs = visibleDocs.slice(0, page.limit);
+      const hasMore = visibleDocs.length > page.limit;
       return {
         items: docs.map((doc) => normalizeMemberName(doc.data())),
         nextCursor: hasMore ? (docs.at(-1)?.id ?? null) : null,
@@ -166,6 +173,9 @@ export class FirestoreMemberRepository implements IMemberRepository {
 
     const snap = await query.limit(FirestoreMemberRepository.MAX_TEXT_SEARCH_SCAN).get();
     let items = snap.docs.map((doc) => normalizeMemberName(doc.data()));
+    if (!filters.incluirContaTeste) {
+      items = items.filter((m) => m.contaTeste !== true);
+    }
 
     if (filters.situacao && filters.grau) {
       items = items.filter((m) => m.grau === filters.grau);
@@ -199,22 +209,37 @@ export class FirestoreMemberRepository implements IMemberRepository {
   }
 
   async countByTenant(tenantId: string): Promise<number> {
-    const snap = await this.collection
-      .where('tenantId', '==', tenantId)
-      .where('deletedAt', '==', null)
-      .count()
-      .get();
-    return snap.data().count;
+    const [snap, teste] = await Promise.all([
+      this.collection
+        .where('tenantId', '==', tenantId)
+        .where('deletedAt', '==', null)
+        .count()
+        .get(),
+      this.collection.where('contaTeste', '==', true).get(),
+    ]);
+    const testes = teste.docs.filter(
+      (doc) => doc.data().tenantId === tenantId && doc.data().deletedAt === null,
+    ).length;
+    return Math.max(0, snap.data().count - testes);
   }
 
   async countBySituacao(tenantId: string, situacao: MemberSituationStatus): Promise<number> {
-    const snap = await this.collection
-      .where('tenantId', '==', tenantId)
-      .where('deletedAt', '==', null)
-      .where('situacao', '==', situacao)
-      .count()
-      .get();
-    return snap.data().count;
+    const [snap, teste] = await Promise.all([
+      this.collection
+        .where('tenantId', '==', tenantId)
+        .where('deletedAt', '==', null)
+        .where('situacao', '==', situacao)
+        .count()
+        .get(),
+      this.collection.where('contaTeste', '==', true).get(),
+    ]);
+    const testes = teste.docs.filter(
+      (doc) =>
+        doc.data().tenantId === tenantId &&
+        doc.data().deletedAt === null &&
+        doc.data().situacao === situacao,
+    ).length;
+    return Math.max(0, snap.data().count - testes);
   }
 
   async create(member: Member): Promise<void> {

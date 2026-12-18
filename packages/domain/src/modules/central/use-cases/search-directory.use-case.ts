@@ -128,7 +128,7 @@ export class SearchDirectoryUseCase {
       // Defesa em profundidade: reforça tenant + soft-delete mesmo que o
       // repositório já filtre — nunca depende só do repositório pra isolar
       // tenant/exclusão de um dado que decide quem aparece no Diretório.
-      .filter((m) => m.tenantId === ctx.tenantId && m.deletedAt === null)
+      .filter((m) => m.tenantId === ctx.tenantId && m.deletedAt === null && m.contaTeste !== true)
       .map((member) =>
         buildDirectoryMemberDTO(
           member,

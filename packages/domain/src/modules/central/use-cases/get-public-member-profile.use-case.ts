@@ -72,6 +72,11 @@ export class GetPublicMemberProfileUseCase {
     if (!member || member.tenantId !== ctx.tenantId) {
       return ok(null);
     }
+    // Cadastro técnico de conferência não é perfil de terceiro: só o
+    // próprio usuário teste abre a sua ficha; para os demais, não existe.
+    if (member.contaTeste === true && member.userId !== ctx.uid) {
+      return ok(null);
+    }
 
     const settings = await this.deps.publicationSettingsRepository.findByMemberId(
       ctx.tenantId,

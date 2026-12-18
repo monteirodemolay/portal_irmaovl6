@@ -87,6 +87,11 @@ export default async function AdministracaoClonePage({
       detalhe: 'Aviso aos Irmãos e Aviso do topo, sem confundir.',
     },
     {
+      href: '/admin/novo/administracao/usuario-teste',
+      rotulo: 'Conta teste do Irmão comum',
+      detalhe: 'Entrar como Irmão comum, sem aparecer nas listas.',
+    },
+    {
       href: '/admin/configuracoes/auditoria',
       rotulo: 'Configurar e auditoria',
       detalhe: 'Técnica atrás e trilha das ações.',
@@ -94,12 +99,15 @@ export default async function AdministracaoClonePage({
   ].filter((item) =>
     // Publicar pelo Evento mora na Gestão, fora do diretório de
     // ferramentas: entra só com a permissão de criar evento, sem atalho.
-    item.href.startsWith('/admin/novo')
-      ? hasPermission(session.authContext, 'event:create')
-      : ferramentas.some(
-          (tool) =>
-            item.href.startsWith(tool.href) || tool.href.startsWith(item.href.split('#')[0]!),
-        ),
+    item.href === '/admin/novo/administracao/usuario-teste'
+      ? hasPermission(session.authContext, 'user:manage') &&
+        hasPermission(session.authContext, 'member:manage')
+      : item.href.startsWith('/admin/novo')
+        ? hasPermission(session.authContext, 'event:create')
+        : ferramentas.some(
+            (tool) =>
+              item.href.startsWith(tool.href) || tool.href.startsWith(item.href.split('#')[0]!),
+          ),
   );
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">
