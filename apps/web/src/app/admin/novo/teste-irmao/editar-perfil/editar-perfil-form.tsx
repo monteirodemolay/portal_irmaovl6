@@ -40,8 +40,6 @@ export interface EditarPerfilDados {
   autorizaDivulgacaoExterna: boolean;
   apresentacao: string;
   interesses: string;
-  interessesMaconicos: string;
-  lojasVisitadas: string;
   formacao: string;
   resumoProfissional: string;
   competencias: string;
@@ -258,12 +256,6 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
         </Campo>
         <Campo nome="Interesses">
           <input name="interesses" defaultValue={dados.interesses} className={input} />
-        </Campo>
-        <Campo nome="Interesses maçônicos">
-          <input name="interessesMaconicos" defaultValue={dados.interessesMaconicos} className={input} />
-        </Campo>
-        <Campo nome="Lojas visitadas">
-          <input name="lojasVisitadas" defaultValue={dados.lojasVisitadas} className={input} />
         </Campo>
       </Secao>
 

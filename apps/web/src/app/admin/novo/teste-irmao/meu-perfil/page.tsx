@@ -173,7 +173,7 @@ export default async function MeuPerfilPage() {
       <Grupo
         id="apresentacao"
         titulo="Apresentação"
-        resumo="Quem sou, interesses e lojas visitadas"
+        resumo="Quem sou e meus interesses"
         aberto
       >
         <p className={texto}>
@@ -181,9 +181,6 @@ export default async function MeuPerfilPage() {
         </p>
         {profile?.informacoesPessoais?.interesses ? (
           <p className={texto}>Interesses: {profile.informacoesPessoais.interesses}</p>
-        ) : null}
-        {profile?.informacoesMaconicas?.lojasVisitadas ? (
-          <p className={texto}>Lojas visitadas: {profile.informacoesMaconicas.lojasVisitadas}</p>
         ) : null}
       </Grupo>
 

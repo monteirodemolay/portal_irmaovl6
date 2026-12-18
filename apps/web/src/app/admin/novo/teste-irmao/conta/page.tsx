@@ -27,7 +27,7 @@ const BLOCOS: { chave: string; rotulo: string; detalhe: string }[] = [
   { chave: 'competencias', rotulo: 'Competências', detalhe: 'Competências declaradas' },
   { chave: 'servicos', rotulo: 'Serviços', detalhe: 'Serviços oferecidos' },
   { chave: 'afiliacoes', rotulo: 'Afiliações', detalhe: 'Associações e vínculos voluntários' },
-  { chave: 'informacoesMaconicas', rotulo: 'Vivência maçônica', detalhe: 'Lojas visitadas e interesses' },
+  { chave: 'informacoesMaconicas', rotulo: 'Vivência maçônica', detalhe: 'Datas maçônicas e caminho na Loja' },
   { chave: 'memoriaFotografica', rotulo: 'Memória fotográfica', detalhe: 'Fotografias do Acervo identificadas' },
 ];
 

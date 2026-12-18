@@ -73,8 +73,6 @@ export default async function EditarPerfilPage() {
     autorizaDivulgacaoExterna: member.autorizaDivulgacaoExterna ?? false,
     apresentacao: central?.apresentacao ?? '',
     interesses: central?.interesses ?? '',
-    interessesMaconicos: central?.interessesMaconicos ?? '',
-    lojasVisitadas: central?.lojasVisitadas ?? '',
     formacao: central?.formacao ?? '',
     resumoProfissional: central?.resumoProfissional ?? '',
     competencias: (central?.competencias ?? []).join(', '),
