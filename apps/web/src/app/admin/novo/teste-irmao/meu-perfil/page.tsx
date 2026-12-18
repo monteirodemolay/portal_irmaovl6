@@ -136,6 +136,18 @@ export default async function MeuPerfilPage() {
   const profissao = profile?.profissional?.profissao ?? member.profissao ?? null;
   const empresa = profile?.profissional?.empresa ?? member.empresa ?? null;
   const fotos = profile?.memoriaFotografica ?? [];
+  // Aniversário do próprio Irmão, com o ano (pedido de Luís, 18/12/2026).
+  // Na tela dos outros Irmãos a regra de autorização continua valendo.
+  const nascimento = dataBr(member.dataNascimento);
+  const idade = (() => {
+    if (!member.dataNascimento) return null;
+    const n = new Date(member.dataNascimento);
+    if (Number.isNaN(n.getTime())) return null;
+    const hoje = new Date();
+    let anos = hoje.getFullYear() - n.getFullYear();
+    if (hoje.getMonth() < n.getMonth() || (hoje.getMonth() === n.getMonth() && hoje.getDate() < n.getDate())) anos -= 1;
+    return anos >= 0 && anos < 130 ? anos : null;
+  })();
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
@@ -157,6 +169,19 @@ export default async function MeuPerfilPage() {
             {' · Verdadeira Luz nº 06'}
           </span>
         </div>
+        {nascimento ? (
+          <p className="m-0 text-sm text-[#43536b]">
+            Aniversário: {nascimento}
+            {idade !== null ? ` · ${idade} anos` : ''}
+          </p>
+        ) : (
+          <p className="m-0 text-sm text-[#687386]">
+            Aniversário não informado.{' '}
+            <Link href="/admin/novo/teste-irmao/editar-perfil" className="font-bold text-[#0b1f3a] underline">
+              Informar
+            </Link>
+          </p>
+        )}
         {cargoAtual ? (
           <span className="rounded-full bg-[#f3ead0] px-3 py-1 text-xs font-extrabold text-[#8a6d12]">
             {getBoardPositionLabel(cargoAtual.assignment.cargo)}
