@@ -65,16 +65,17 @@ const IRMAO_NAV = [
   { href: '/admin/novo/teste-irmao#caminho', titulo: 'Caminho na Loja', icone: '➤' },
   { href: '/admin/novo/teste-irmao#negocios', titulo: 'Meus negócios', icone: '▣' },
   {
-    href: '/admin/novo/teste-irmao#biblioteca',
-    titulo: 'Biblioteca e Conhecimento',
+    href: '/admin/novo/teste-irmao/biblioteca',
+    titulo: 'Biblioteca',
     icone: '▤',
   },
   {
-    href: '/admin/novo/teste-irmao#familia',
-    titulo: 'Família, legado e memória',
+    href: '/admin/novo/teste-irmao/memoria',
+    titulo: 'Memória da Loja',
     icone: '♡',
   },
-  { href: '/cripta/minhas-cartas', titulo: 'Minhas cartas', icone: '✉' },
+  { href: '/admin/novo/teste-irmao/conhecimento', titulo: 'Conhecimento', icone: '▤' },
+  { href: '/admin/novo/teste-irmao/cartas', titulo: 'Minhas cartas', icone: '✉' },
   { href: '/palavra-do-veneravel/publicar', titulo: 'Palavra do Venerável', icone: '§' },
 ] as const;
 
@@ -243,7 +244,7 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
                 ))}
                 {ehAdmin ? (
                   <Link
-                    href="/admin/novo"
+                    href="/admin/novo/administracao"
                     className="flex min-h-11 items-center rounded-2xl bg-[#0b1f3a] px-3 font-bold text-white"
                   >
                     Administração VL6 · editar

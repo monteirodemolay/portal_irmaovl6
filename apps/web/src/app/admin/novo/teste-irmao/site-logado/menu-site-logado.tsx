@@ -44,21 +44,21 @@ const IRMAO_ITENS: Item[] = [
     sub: 'Honrarias e legado',
   },
   {
-    href: '/admin/novo/teste-irmao#biblioteca',
+    href: '/admin/novo/teste-irmao/biblioteca',
     titulo: 'Biblioteca',
     sub: 'Livros e empréstimos',
   },
   {
-    href: '/admin/novo/teste-irmao#biblioteca',
+    href: '/admin/novo/teste-irmao/conhecimento',
     titulo: 'Conhecimento',
     sub: 'Conforme o grau',
   },
   {
-    href: '/admin/novo/teste-irmao#familia',
+    href: '/admin/novo/teste-irmao/memoria',
     titulo: 'Memória da Loja',
     sub: 'Acervo e galerias',
   },
-  { href: '/cripta/minhas-cartas', titulo: 'Cartas', sub: 'Minhas cartas' },
+  { href: '/admin/novo/teste-irmao/cartas', titulo: 'Cartas', sub: 'Minhas cartas' },
   {
     href: '/admin/novo/teste-irmao/conta',
     titulo: 'Conta e privacidade',
@@ -67,6 +67,7 @@ const IRMAO_ITENS: Item[] = [
 ];
 
 const GESTAO_ITENS: Item[] = [
+  { href: '/admin/novo/administracao', titulo: 'Administração', sub: 'Fila e tarefas' },
   { href: '/admin/novo#evento', titulo: 'Evento', sub: 'Registrar e publicar' },
   { href: '/admin/publicacoes', titulo: 'Publicações', sub: 'Notícias e avisos' },
   {

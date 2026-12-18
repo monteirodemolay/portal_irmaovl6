@@ -16,6 +16,7 @@ const NAV = [
     titulo: 'Portal',
     sub: 'Agenda, Biblioteca e cartas',
   },
+  { href: '/admin/novo/administracao', titulo: 'Administração', sub: 'Fila e tarefas' },
   { href: '#tarefas', titulo: 'Gestão', sub: 'Tarefas por verbo' },
   {
     href: '/palavra-do-veneravel/publicar',

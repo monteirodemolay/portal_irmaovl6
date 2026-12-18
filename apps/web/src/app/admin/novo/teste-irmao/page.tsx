@@ -561,6 +561,7 @@ export default async function PortalIrmaoRealPage() {
                 )}.`
               : 'Nenhum empréstimo ativo no seu nome.'}
           </p>
+          <Link href="/admin/novo/teste-irmao/biblioteca" className="mt-3 inline-block text-sm font-extrabold text-[#0b1f3a] underline decoration-[#c9a227] decoration-2 underline-offset-4">Abrir Biblioteca</Link>
         </article>
         <article className={card}>
           <span className={selo}><Icone>§</Icone>Conhecimento</span>
@@ -576,6 +577,7 @@ export default async function PortalIrmaoRealPage() {
               ))}
             </ul>
           )}
+          <Link href="/admin/novo/teste-irmao/conhecimento" className="mt-3 inline-block text-sm font-extrabold text-[#0b1f3a] underline decoration-[#c9a227] decoration-2 underline-offset-4">Abrir Conhecimento</Link>
         </article>
         <article className={card}>
           <span className={selo}><Icone>✉</Icone>Minhas cartas</span>
@@ -585,7 +587,7 @@ export default async function PortalIrmaoRealPage() {
             autor vê.
           </p>
           <Link
-            href="/cripta/minhas-cartas"
+            href="/admin/novo/teste-irmao/cartas"
             className="mt-3 inline-block text-sm font-extrabold text-[#0b1f3a] underline decoration-[#c9a227] decoration-2 underline-offset-4"
           >
             Abrir minhas cartas
