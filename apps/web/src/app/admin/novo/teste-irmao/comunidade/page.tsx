@@ -4,7 +4,7 @@ import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import { FotoIrmao } from '../foto-irmao';
-import { AbasEtapa2, card, linkAcao, linkAtivo, safe, selo, texto, titulo, vazio } from '../etapa2-ui';
+import { card, linkAcao, linkAtivo, safe, selo, texto, titulo, vazio } from '../etapa2-ui';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Comunidade · Portal do Irmão · Verdadeira Luz nº 06' };
@@ -73,7 +73,6 @@ export default async function ComunidadeIrmaoPage({
           quando o Irmão autorizar.
         </p>
         <div className="mt-4">
-          <AbasEtapa2 ativa="/admin/novo/teste-irmao/comunidade" />
         </div>
         <form method="get" className="mt-4 flex min-w-0 flex-wrap gap-2">
           <input

@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { createServerContainer } from '@vl6/infra';
 import { resolveEventEnd } from '@vl6/shared';
 import { findCalendarFeedOwnerByToken } from '@/lib/agenda/calendar-feed-token';
+import type { CurrentSession } from '@/lib/auth/get-current-session';
+import { canSeePortalUnderConstruction } from '@/lib/auth/portal-construction-lock';
+import { isTerminalMemberSituation } from '@/lib/auth/terminal-situation';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -96,6 +99,24 @@ export async function GET(
     user.deletedAt !== null ||
     user.ativo === false
   ) {
+    return NextResponse.json({ error: 'not_found' }, { status: 404 });
+  }
+
+  // O feed segue as mesmas regras da área fechada: trava do Portal em
+  // construção e conta de Irmão em situação terminal (auditoria A2 e A3).
+  const [role, member] = await Promise.all([
+    container.repositories.role.findById(user.roleId),
+    user.memberId ? container.repositories.member.findById(user.memberId) : null,
+  ]);
+  if (member && isTerminalMemberSituation(member.situacao)) {
+    return NextResponse.json({ error: 'not_found' }, { status: 404 });
+  }
+  const sessaoDoDono = {
+    user,
+    role,
+    authContext: { uid: user.id, tenantId: user.tenantId, roleId: user.roleId, permissions: [] },
+  } as unknown as CurrentSession;
+  if (!(await canSeePortalUnderConstruction(sessaoDoDono))) {
     return NextResponse.json({ error: 'not_found' }, { status: 404 });
   }
 

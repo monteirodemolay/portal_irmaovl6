@@ -11,6 +11,8 @@ export interface ItemMenuIrmao {
   href: string;
   titulo: string;
   icone: string;
+  /** Grupo do menu (mock-up aprovado em 18/12/2026): A Loja, Irmãos, Estudo e memória, Trabalho. */
+  grupo?: string;
 }
 
 type Painel = 'menu' | 'busca' | 'conta' | null;
@@ -140,9 +142,14 @@ export function MenuIrmaoTopo({
       {aberto === 'menu' ? (
         <nav id="menu-irmao-principal" aria-label="Portal do Irmão" className={painelClasse}>
           <p className="m-0 px-2 pb-2 text-sm font-extrabold text-[#0b1f3a]">Portal do Irmão</p>
-          {itens.map((item) => (
+          {itens.map((item, indice) => (
+            <div key={item.href} className="contents">
+            {item.grupo && item.grupo !== itens[indice - 1]?.grupo ? (
+              <p className="m-0 mt-2 px-3 pb-1 pt-2 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#8a6d12]">
+                {item.grupo}
+              </p>
+            ) : null}
             <Link
-              key={item.href}
               href={item.href}
               onClick={() => setAberto(null)}
               className={itemClasse}
@@ -155,6 +162,7 @@ export function MenuIrmaoTopo({
               </span>
               <span className="min-w-0">{item.titulo}</span>
             </Link>
+            </div>
           ))}
           <a
             href="https://www.vl6.com.br/"
@@ -169,7 +177,7 @@ export function MenuIrmaoTopo({
             >
               ⌂
             </span>
-            <span className="min-w-0">Visitar Site VL6</span>
+            <span className="min-w-0">Visitar o Site da Loja</span>
           </a>
         </nav>
       ) : null}
@@ -216,18 +224,25 @@ export function MenuIrmaoTopo({
           <p className="m-0 px-2 text-base font-extrabold text-[#0b1f3a]">Ir. {nome}</p>
           <p className="m-0 px-2 pb-2 text-sm text-[#43536b]">Portal do Irmão</p>
           <Link
-            href="/admin/novo/teste-irmao/conta"
+            href="/admin/novo/teste-irmao/meu-perfil"
             onClick={() => setAberto(null)}
             className={itemClasse}
           >
-            Conta e privacidade
+            Meu perfil
           </Link>
           <Link
             href="/admin/novo/teste-irmao/editar-perfil"
             onClick={() => setAberto(null)}
             className={itemClasse}
           >
-            Editar Perfil
+            Editar perfil
+          </Link>
+          <Link
+            href="/admin/novo/teste-irmao/conta"
+            onClick={() => setAberto(null)}
+            className={itemClasse}
+          >
+            Conta e privacidade
           </Link>
           <button type="button" onClick={sair} className={`${itemClasse} w-full text-left`}>
             Sair

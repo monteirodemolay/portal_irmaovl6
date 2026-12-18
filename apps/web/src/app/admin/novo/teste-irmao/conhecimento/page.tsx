@@ -13,7 +13,7 @@ import {
   titulo,
   vazio,
 } from '../etapa2-ui';
-import { AbasEtapas, normalizar } from '../etapas-ui';
+import { normalizar } from '../etapas-ui';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -85,7 +85,6 @@ export default async function ConhecimentoIrmaoPage({
           {dados ? ` · ${MEMBER_DEGREE_LABELS[dados.degree]}` : ''}.
         </p>
         <div className="mt-4">
-          <AbasEtapas ativa="/admin/novo/teste-irmao/conhecimento" />
         </div>
         <form method="get" className="mt-4 flex min-w-0 flex-wrap gap-2">
           <input

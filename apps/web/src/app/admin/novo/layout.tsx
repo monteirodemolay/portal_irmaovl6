@@ -31,53 +31,24 @@ const cormorant = Cormorant_Garamond({
 const BRASAO_URL =
   'https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp';
 
-const IRMAO_NAV = [
-  { href: '/admin/novo/teste-irmao', titulo: 'Boas-vindas', icone: '◎' },
-  {
-    href: '/admin/novo/teste-irmao/site-logado',
-    titulo: 'Site logado',
-    icone: '⌂',
-  },
-  { href: '/admin/novo/teste-irmao/agenda', titulo: 'Agenda', icone: '◷' },
-  { href: '/admin/novo/teste-irmao/avisos', titulo: 'Avisos', icone: '♪' },
-  {
-    href: '/admin/novo/teste-irmao/palavra-e-noticias',
-    titulo: 'Palavra e Notícias',
-    icone: '✎',
-  },
-  { href: '/admin/novo/teste-irmao/comunidade', titulo: 'Comunidade', icone: '⚭' },
-  { href: '/admin/novo/teste-irmao/negocios', titulo: 'Negócios', icone: '▣' },
-  {
-    href: '/admin/novo/teste-irmao/galeria-de-honra',
-    titulo: 'Galeria de Honra',
-    icone: '✦',
-  },
-  {
-    href: '/admin/novo/teste-irmao/conta',
-    titulo: 'Conta e privacidade',
-    icone: '⚿',
-  },
-  {
-    href: '/admin/novo/teste-irmao#aniversariantes',
-    titulo: 'Aniversariantes e comemorações',
-    icone: '✦',
-  },
-  { href: '/admin/novo/teste-irmao#perfil', titulo: 'Meu perfil e honrarias', icone: '◎' },
-  { href: '/admin/novo/teste-irmao#caminho', titulo: 'Caminho na Loja', icone: '➤' },
-  { href: '/admin/novo/teste-irmao#negocios', titulo: 'Meus negócios', icone: '▣' },
-  {
-    href: '/admin/novo/teste-irmao/biblioteca',
-    titulo: 'Biblioteca',
-    icone: '▤',
-  },
-  {
-    href: '/admin/novo/teste-irmao/memoria',
-    titulo: 'Memória da Loja',
-    icone: '♡',
-  },
-  { href: '/admin/novo/teste-irmao/conhecimento', titulo: 'Conhecimento', icone: '▤' },
-  { href: '/admin/novo/teste-irmao/cartas', titulo: 'Minhas cartas', icone: '✉' },
-] as const;
+// Menu do Irmão em grupos (mock-up aprovado por Luís em 18/12/2026).
+// Nenhuma tela sumiu: os atalhos para trechos da própria página deram
+// lugar a Meu perfil, e Site logado segue acessível pelo endereço.
+const IRMAO_NAV: ItemMenuIrmao[] = [
+  { href: '/admin/novo/teste-irmao', titulo: 'Início', icone: '⌂' },
+  { href: '/admin/novo/teste-irmao/agenda', titulo: 'Agenda e presença', icone: '◷', grupo: 'A Loja' },
+  { href: '/admin/novo/teste-irmao/avisos', titulo: 'Avisos', icone: '♪', grupo: 'A Loja' },
+  { href: '/admin/novo/teste-irmao/palavra-e-noticias', titulo: 'Palavra e Notícias', icone: '✎', grupo: 'A Loja' },
+  { href: '/admin/novo/teste-irmao/comunidade', titulo: 'Comunidade', icone: '⚭', grupo: 'Irmãos' },
+  { href: '/admin/novo/teste-irmao/negocios', titulo: 'Negócios', icone: '▣', grupo: 'Irmãos' },
+  { href: '/admin/novo/teste-irmao/galeria-de-honra', titulo: 'Galeria de Honra', icone: '✦', grupo: 'Irmãos' },
+  { href: '/admin/novo/teste-irmao/biblioteca', titulo: 'Biblioteca', icone: '▤', grupo: 'Estudo e memória' },
+  { href: '/admin/novo/teste-irmao/conhecimento', titulo: 'Conhecimento', icone: '§', grupo: 'Estudo e memória' },
+  { href: '/admin/novo/teste-irmao/memoria', titulo: 'Memória da Loja', icone: '♡', grupo: 'Estudo e memória' },
+  { href: '/admin/novo/teste-irmao/cartas', titulo: 'Minhas cartas', icone: '✉', grupo: 'Estudo e memória' },
+  { href: '/admin/novo/teste-irmao/meu-perfil', titulo: 'Meu perfil', icone: '◎', grupo: 'Minha conta' },
+  { href: '/admin/novo/teste-irmao/conta', titulo: 'Conta e privacidade', icone: '⚿', grupo: 'Minha conta' },
+];
 
 // Celular primeiro: nada pode empurrar a página para fora da tela. Cartões,
 // grades e textos longos encolhem e quebram dentro da margem segura.
@@ -141,13 +112,13 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
     const itensMenu: ItemMenuIrmao[] = [
       ...IRMAO_NAV,
       ...(hasPermission(session.authContext, 'news:create')
-        ? [{ href: '/palavra-do-veneravel/publicar', titulo: 'Publicar a Palavra do Venerável', icone: '§' }]
+        ? [{ href: '/palavra-do-veneravel/publicar', titulo: 'Publicar a Palavra do Venerável', icone: '§', grupo: 'Trabalho' }]
         : []),
       ...(canSeeGestao(session.role)
-        ? [{ href: '/admin/novo', titulo: 'Gestão VL6', icone: '▦' }]
+        ? [{ href: '/admin/novo', titulo: 'Gestão VL6', icone: '▦', grupo: 'Trabalho' }]
         : []),
       ...(canSeeAdministracao(session.role)
-        ? [{ href: '/admin/novo/administracao', titulo: 'Administração VL6', icone: '⚖' }]
+        ? [{ href: '/admin/novo/administracao', titulo: 'Administração VL6', icone: '⚖', grupo: 'Trabalho' }]
         : []),
       ...(hasPermission(session.authContext, 'libraryItem:manage')
         ? [
@@ -155,6 +126,7 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
               href: '/admin/acervo/biblioteca/emprestimos',
               titulo: 'Biblioteca administrativa',
               icone: '▤',
+              grupo: 'Trabalho',
             },
           ]
         : []),

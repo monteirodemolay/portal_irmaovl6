@@ -19,7 +19,6 @@ import {
   titulo,
   vazio,
 } from '../etapa2-ui';
-import { AbasEtapas } from '../etapas-ui';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -99,7 +98,6 @@ export default async function MemoriaIrmaoPage({
           Documento, fotografia, coleção, exposição e história em uma busca única, tudo vinculado.
         </p>
         <div className="mt-4">
-          <AbasEtapas ativa="/admin/novo/teste-irmao/memoria" />
         </div>
         <form method="get" className="mt-4 flex min-w-0 flex-wrap gap-2">
           <input

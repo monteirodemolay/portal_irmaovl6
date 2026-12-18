@@ -5,7 +5,6 @@ import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import { FotoIrmao } from '../foto-irmao';
 import {
-  AbasEtapa2,
   card,
   formatarData,
   linkAcao,
@@ -54,7 +53,6 @@ export default async function GaleriaDeHonraIrmaoPage({
           Honrarias ligadas ao perfil de cada Irmão e à Gestão correspondente.
         </p>
         <div className="mt-4">
-          <AbasEtapa2 ativa="/admin/novo/teste-irmao/galeria-de-honra" />
         </div>
         {tipos.length > 0 ? (
           <p className="m-0 mt-3 flex flex-wrap gap-2">

@@ -25,7 +25,7 @@ export function FotoIrmao({
 }: {
   fotoUrl: string | null;
   nome: string;
-  tamanho?: 'grande' | 'pequena' | 'hero';
+  tamanho?: 'grande' | 'pequena' | 'hero' | 'quadrada';
   /** Hero de boas-vindas: bordas esmaecidas, rosto limpo (mock-up aprovado). */
   esmaecida?: boolean;
   /** Enquadramento salvo pelo Irmão em Editar Perfil (zoom e posição). */
@@ -56,6 +56,16 @@ export function FotoIrmao({
       ? 'h-20 w-20 border-4 text-3xl sm:h-24 sm:w-24 sm:text-4xl'
       : 'h-10 w-10 border-2 text-sm';
   if (!src || falhou) {
+    if (tamanho === 'quadrada') {
+      return (
+        <span
+          aria-hidden="true"
+          className="font-display flex h-[88px] w-[88px] shrink-0 items-center justify-center rounded-2xl bg-[#f7f1df] text-3xl font-bold text-[#0b1f3a]"
+        >
+          {iniciais || 'VL'}
+        </span>
+      );
+    }
     if (tamanho === 'hero') {
       return (
         <span
@@ -72,6 +82,31 @@ export function FotoIrmao({
         className={`font-display flex shrink-0 items-center justify-center rounded-full border-[#c9a227] bg-[#f7f1df] font-bold text-[#0b1f3a] ${classe}`}
       >
         {iniciais || 'VL'}
+      </span>
+    );
+  }
+  if (tamanho === 'quadrada') {
+    // Primeira tela leve (mock-up aprovado em 18/12/2026): foto quadrada,
+    // rosto inteiro, esmaecimento discreto só embaixo, enquadramento salvo.
+    return (
+      <span className="relative block h-[88px] w-[88px] shrink-0 overflow-hidden rounded-2xl bg-[#d9d9d9]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          ref={imgRef}
+          src={src}
+          alt=""
+          referrerPolicy="no-referrer"
+          onError={() => setFalhou(true)}
+          style={{
+            objectPosition: `${ajuste?.x ?? 50}% ${ajuste?.y ?? 0}%`,
+            transform: (ajuste?.zoom ?? 1) > 1 ? `scale(${ajuste?.zoom})` : undefined,
+          }}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-b from-transparent to-black/25"
+        />
       </span>
     );
   }

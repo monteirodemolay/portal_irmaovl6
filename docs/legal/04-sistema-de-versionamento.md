@@ -302,3 +302,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** auditoria de 18/12/2026 (C1 e A2). A exportação do cadastro deixa de estar ao alcance de qualquer Irmão e passa a exigir a Administração, com registro de quem exportou. Contas de Irmão falecido ou desligado deixam de entrar no Portal.
 - **Itens alterados:** inventário de dados (seção "Quem vê o quê"). Política de Privacidade e Termos de Uso: sem alteração de texto, pois não prometiam exportação aos Irmãos e a regra nova só restringe acesso.
 - **Novo aceite:** não, por restringir acesso e não ampliar tratamento.
+
+### Datas comemorativas com autorização campo por campo
+
+- **Classificação:** `ajuste_informativo` (restringe a exibição de dado pessoal entre Irmãos, sem dado, finalidade ou terceiro novo).
+- **Motivo:** auditoria de 18/12/2026 (A3). Aniversários e datas maçônicas de outro Irmão só aparecem com autorização e só com dia e mês; família de outro Irmão deixa de aparecer na lista.
+- **Itens alterados:** inventário de dados (seção "Quem vê o quê"). Política de Privacidade e Termos de Uso: sem alteração de texto.
+- **Novo aceite:** não.

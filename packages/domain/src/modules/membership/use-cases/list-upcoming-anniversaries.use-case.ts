@@ -5,6 +5,8 @@ import type { IClock } from '../../../shared/ports';
 import { computeNextOccurrence } from './anniversary-date';
 import type { Member } from '../entities/member.entity';
 import type { IMemberRepository } from '../repositories/member.repository';
+import type { IPublicationSettingsRepository } from '../../central/repositories/publication-settings.repository';
+import { resolveEffectivePublication } from '../../central/lib/resolve-effective-publication';
 
 export type AnniversaryKind =
   'iniciacao' | 'elevacao' | 'exaltacao' | 'nascimento' | 'conjuge' | 'filho';
@@ -52,6 +54,11 @@ const UNKNOWN_YEAR_PLACEHOLDER = 2000;
 
 export interface ListUpcomingAnniversariesDeps {
   memberRepository: IMemberRepository;
+  /**
+   * Privacidade campo por campo (auditoria de 18/12/2026, A3). Sem este
+   * repositório, a lista volta só com as datas do próprio Irmão.
+   */
+  publicationSettingsRepository?: IPublicationSettingsRepository;
   clock: IClock;
 }
 
@@ -218,13 +225,55 @@ export class ListUpcomingAnniversariesUseCase {
       }
     }
 
+    const visiveis = await this.filtrarPorPrivacidade(ctx, items, entries);
+
     const LOW_PRIORITY_KINDS: AnniversaryKind[] = ['nascimento', 'conjuge', 'filho'];
-    return entries.sort((a, b) => {
+    return visiveis.sort((a, b) => {
       if (a.diasAte !== b.diasAte) return a.diasAte - b.diasAte;
       const aLow = LOW_PRIORITY_KINDS.includes(a.kind);
       const bLow = LOW_PRIORITY_KINDS.includes(b.kind);
       if (aLow !== bLow) return aLow ? 1 : -1;
       return a.nomeCompleto.localeCompare(b.nomeCompleto);
     });
+  }
+
+  /**
+   * Único ponto que decide quais datas de outro Irmão aparecem
+   * (boas-vindas, Agenda e feed de calendário):
+   * - as próprias datas do Irmão aparecem sempre, inclusive família;
+   * - de outro Irmão, aniversário só com o bloco Informações pessoais
+   *   autorizado, e datas maçônicas só com Informações maçônicas;
+   * - cônjuge e filhos de outro Irmão nunca aparecem;
+   * - de outro Irmão, só dia e mês: ano e idade não saem daqui.
+   */
+  private async filtrarPorPrivacidade(
+    ctx: AuthContext,
+    members: Member[],
+    entries: UpcomingAnniversaryEntry[],
+  ): Promise<UpcomingAnniversaryEntry[]> {
+    const meuMemberId = members.find((m) => m.userId === ctx.uid)?.id ?? null;
+    const settings = this.deps.publicationSettingsRepository
+      ? await this.deps.publicationSettingsRepository.listByTenant(ctx.tenantId)
+      : null;
+    const porMembro = new Map((settings ?? []).map((s) => [s.memberId, s]));
+
+    return entries
+      .filter((entry) => {
+        if (entry.memberId === meuMemberId) return true;
+        if (settings === null) return false;
+        if (entry.kind === 'conjuge' || entry.kind === 'filho') return false;
+        const efetiva = resolveEffectivePublication(porMembro.get(entry.memberId) ?? null);
+        if (entry.kind === 'nascimento') return efetiva.blocks.informacoesPessoais;
+        return efetiva.blocks.informacoesMaconicas;
+      })
+      .map((entry) =>
+        entry.memberId === meuMemberId
+          ? entry
+          : {
+              ...entry,
+              data: new Date(UNKNOWN_YEAR_PLACEHOLDER, entry.mes - 1, entry.dia),
+              anosCompletos: 0,
+            },
+      );
   }
 }

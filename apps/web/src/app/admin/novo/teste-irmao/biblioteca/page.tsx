@@ -15,7 +15,7 @@ import {
   titulo,
   vazio,
 } from '../etapa2-ui';
-import { AbasEtapas, normalizar } from '../etapas-ui';
+import { normalizar } from '../etapas-ui';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -105,7 +105,6 @@ export default async function BibliotecaIrmaoPage({
         <h1 className={`${titulo} mt-3`}>Biblioteca</h1>
         <p className={texto}>Buscar, pedir e acompanhar empréstimos em um só caminho.</p>
         <div className="mt-4">
-          <AbasEtapas ativa="/admin/novo/teste-irmao/biblioteca" />
         </div>
         <form method="get" className="mt-4 flex min-w-0 flex-wrap gap-2">
           <input

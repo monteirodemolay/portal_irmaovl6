@@ -3,7 +3,6 @@ import { resolveEffectivePublication } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import {
-  AbasEtapa2,
   card,
   linkAcao,
   linkPrimario,
@@ -82,7 +81,6 @@ export default async function ContaIrmaoPage() {
           Você decide, campo por campo, o que outro Irmão logado pode ver.
         </p>
         <div className="mt-4">
-          <AbasEtapa2 ativa="/admin/novo/teste-irmao/conta" />
         </div>
         {!member ? (
           <p className={vazio}>

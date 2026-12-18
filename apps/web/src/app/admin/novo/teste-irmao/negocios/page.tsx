@@ -4,7 +4,6 @@ import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import { FotoIrmao } from '../foto-irmao';
 import {
-  AbasEtapa2,
   card,
   linkAcao,
   linkAtivo,
@@ -58,7 +57,6 @@ export default async function NegociosIrmaoPage({
           vinculados ao perfil dele.
         </p>
         <div className="mt-4">
-          <AbasEtapa2 ativa="/admin/novo/teste-irmao/negocios" />
         </div>
         <form method="get" className="mt-4 flex min-w-0 flex-wrap gap-2">
           <input

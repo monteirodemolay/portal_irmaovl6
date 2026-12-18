@@ -4,7 +4,6 @@ import { createServerContainer, getAdminFirestore } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import { isOnlineOpen } from '@/modules/cripta/lib/online-opening';
 import { card, linkAcao, linkPrimario, safe, selo, texto, titulo, vazio } from '../etapa2-ui';
-import { AbasEtapas } from '../etapas-ui';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -53,7 +52,6 @@ export default async function CartasIrmaoPage() {
           Uso real simples e protegido, separado de demonstração e laboratório.
         </p>
         <div className="mt-4">
-          <AbasEtapas ativa="/admin/novo/teste-irmao/cartas" />
         </div>
       </section>
       {!ativo ? (

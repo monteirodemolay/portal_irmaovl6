@@ -4,7 +4,6 @@ import { requireSession } from '@/lib/auth/require-session';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import { FotoIrmao } from '../../foto-irmao';
 import {
-  AbasEtapa2,
   card,
   formatarData,
   linkAcao,
@@ -123,7 +122,6 @@ export default async function PerfilIrmaoPage({
         </div>
       </section>
 
-      <AbasEtapa2 ativa="/admin/novo/teste-irmao/comunidade" />
 
       {perfil.apresentacao?.texto ? (
         <section className={card}>
