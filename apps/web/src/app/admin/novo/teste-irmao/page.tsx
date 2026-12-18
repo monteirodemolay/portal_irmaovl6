@@ -4,6 +4,13 @@ import { createServerContainer, FirestoreKnowledgeRepository } from '@vl6/infra'
 import { requireSession } from '@/lib/auth/require-session';
 import { isAdminTier } from '@/lib/auth/is-admin-tier';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
+import {
+  grauFilosoficoValido,
+  iconeGrau,
+  iconeGrauSimbolico,
+  nomeGrauFilosofico,
+} from '@/lib/membership/graus-filosoficos';
+import { getBoardPositionLabel } from '@vl6/shared';
 import { getUpcomingEventsForPortal } from '@/lib/agenda/get-upcoming-events';
 import {
   editorialHref,
@@ -117,6 +124,37 @@ export default async function PortalIrmaoRealPage() {
       ? FOTO_LUIS_WIX
       : (profile?.fotoUrl ?? member?.fotoUrl ?? null);
   const grau = member ? MEMBER_DEGREE_LABELS[member.grau] : null;
+  const iniciacao = member?.dataIniciacao ?? profile?.trajetoria?.dataIniciacao ?? null;
+  const macomDesde = (() => {
+    if (!iniciacao) return null;
+    const inicio = iniciacao instanceof Date ? iniciacao : new Date(iniciacao);
+    const meses = Math.max(
+      0,
+      (new Date().getFullYear() - inicio.getFullYear()) * 12 +
+        (new Date().getMonth() - inicio.getMonth()),
+    );
+    const anos = Math.floor(meses / 12);
+    const resto = meses % 12;
+    const tempo =
+      anos > 0
+        ? `${anos} ano${anos > 1 ? 's' : ''}${resto > 0 ? ` e ${resto} ${resto > 1 ? 'meses' : 'mês'}` : ''}`
+        : `${Math.max(resto, 1)} ${resto > 1 ? 'meses' : 'mês'}`;
+    const quando = new Intl.DateTimeFormat('pt-BR', {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'America/Sao_Paulo',
+    }).format(inicio);
+    return `Maçom desde ${tempo} (Iniciação em ${quando})`;
+  })();
+  const cargoAtual = member
+    ? board?.seats.find((seat) => seat.member.id === member.id)
+    : null;
+  const grauFilosofico =
+    member?.grau === 'mestre' &&
+    member.mostrarGrauFilosofico &&
+    grauFilosoficoValido(member.grauFilosofico ?? null)
+      ? member.grauFilosofico
+      : null;
   const veneravel = board?.seats.find((seat) => seat.assignment.cargo === 'veneravel_mestre');
   const { palavra, noticias } = splitPalavraENoticias(newsPage?.items ?? []);
   const palavraAtual = palavra[0] ?? null;
@@ -217,26 +255,65 @@ export default async function PortalIrmaoRealPage() {
           esmaecida com rosto limpo, nome completo menor e só o grau.
           Gestão fica somente na faixa enxuta do Venerável, logo abaixo. */}
       <section className="overflow-hidden rounded-[2rem] bg-[#0b1f3a] text-white shadow-[0_24px_60px_rgba(11,31,58,0.28)]">
-        <FotoIrmao fotoUrl={fotoUrl} nome={nome} tamanho="hero" />
-        <div className="px-6 pb-6 pt-1 sm:px-8 sm:pb-8">
-          <h1 className="font-display m-0 text-[26px] font-normal leading-tight sm:text-3xl">
-            Bem-vindo,
-            <br />
-            Ir. {nome}
-          </h1>
-          <p className="m-0 mt-2 max-w-2xl text-[15px] leading-relaxed text-[#e8e2d2]">
-            Que bom ver você por aqui. Abaixo está o que importa agora na Loja.
-          </p>
-          {grau ? (
-            <span className="mt-3 inline-flex items-center rounded-full border border-white/25 bg-white/10 px-3 py-1 text-sm font-bold text-[#e8edf6]">
-              {grau}
-            </span>
-          ) : null}
-          {!member ? (
-            <p className="mt-5 rounded-2xl bg-white/10 p-4 text-[15px] leading-relaxed text-[#dbe4f2]">
-              Seu login ainda não está vinculado a um cadastro de Irmão. A
-              Administração pode vincular no cadastro, sem apagar nada.
+        <FotoIrmao fotoUrl={fotoUrl} nome={nome} tamanho="hero" ajuste={member?.fotoAjuste ?? null} />
+        <div className="flex min-w-0 items-start gap-4 px-6 pb-6 pt-1 sm:px-8 sm:pb-8">
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display m-0 text-[26px] font-normal leading-tight sm:text-3xl">
+              Bem-vindo,
+              <br />
+              Ir. {nome}
+            </h1>
+            <p className="m-0 mt-2 max-w-2xl text-[15px] leading-relaxed text-[#e8e2d2]">
+              Que bom ver você por aqui. Abaixo está o que importa agora na Loja.
             </p>
+            <ul className="m-0 mt-3 grid list-none gap-1 p-0 text-[15px] leading-relaxed text-[#e8edf6]">
+              {grau ? <li className="font-bold">{grau}</li> : null}
+              {macomDesde ? <li>{macomDesde}</li> : null}
+              {cargoAtual ? (
+                <li>{getBoardPositionLabel(cargoAtual.assignment.cargo)}</li>
+              ) : null}
+              {profile?.profissional?.profissao ?? member?.profissao ? (
+                <li>
+                  {[
+                    profile?.profissional?.profissao ?? member?.profissao,
+                    profile?.profissional?.empresa ?? member?.empresa,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </li>
+              ) : null}
+              <li>Verdadeira Luz nº 06</li>
+            </ul>
+            {member ? (
+              <Link
+                href="/admin/novo/teste-irmao/editar-perfil"
+                className="mt-4 inline-flex min-h-11 items-center rounded-full border border-[#c9a227] px-4 py-2 text-sm font-extrabold text-[#f3d98b]"
+              >
+                Editar Perfil
+              </Link>
+            ) : null}
+            {!member ? (
+              <p className="mt-5 rounded-2xl bg-white/10 p-4 text-[15px] leading-relaxed text-[#dbe4f2]">
+                Seu login ainda não está vinculado a um cadastro de Irmão. A
+                Administração pode vincular no cadastro, sem apagar nada.
+              </p>
+            ) : null}
+          </div>
+          {member ? (
+            <figure className="m-0 w-20 shrink-0 text-center sm:w-24">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={grauFilosofico ? iconeGrau(grauFilosofico) : iconeGrauSimbolico(member.grau)}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="mx-auto h-16 w-16 object-contain sm:h-20 sm:w-20"
+              />
+              <figcaption className="mt-1 text-[11px] font-bold leading-tight text-[#f3d98b]">
+                {grauFilosofico
+                  ? `${grauFilosofico}º · ${nomeGrauFilosofico(grauFilosofico)}`
+                  : grau}
+              </figcaption>
+            </figure>
           ) : null}
         </div>
       </section>
@@ -442,7 +519,6 @@ export default async function PortalIrmaoRealPage() {
             grau,
             profile?.profissional?.profissao ?? member?.profissao,
             profile?.profissional?.empresa ?? member?.empresa,
-            profile?.informacoesPessoais?.cidadeExibicao,
           ]
             .filter(Boolean)
             .join(' · ') || 'Perfil ainda sem apresentação cadastrada.'}

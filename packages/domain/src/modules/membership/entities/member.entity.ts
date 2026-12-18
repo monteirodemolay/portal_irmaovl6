@@ -115,4 +115,13 @@ export interface Member extends BaseEntity {
    * (Diretório interno, módulo `central`). Opt-in, nunca opt-out.
    */
   autorizaDivulgacaoExterna: boolean;
+  /**
+   * Grau filosófico REAA (4 a 33) selecionado pelo próprio Irmão em
+   * Editar Perfil. Só Mestre Maçom pode preencher (validado no servidor);
+   * opcional e aditivo. Exibição somente com `mostrarGrauFilosofico`.
+   */
+  grauFilosofico?: number | null;
+  mostrarGrauFilosofico?: boolean;
+  /** Ajuste de enquadramento da foto de perfil (zoom e posição em %). */
+  fotoAjuste?: { zoom: number; x: number; y: number } | null;
 }

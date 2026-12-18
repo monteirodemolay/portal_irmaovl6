@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="20º grau REAA, Mestre Ad Vitam">
+<circle cx="60" cy="60" r="56" fill="#1c1c22" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="60" cy="60" r="47" fill="none" stroke="#f3d98b" stroke-width="1.5" opacity=".75"/>
+<path d="M60 24 L94 84 H26 Z" fill="none" stroke="#f3d98b" stroke-width="3" stroke-linejoin="round"/>
+<text x="60" y="72" text-anchor="middle" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#f3d98b">20º</text>
+</svg>

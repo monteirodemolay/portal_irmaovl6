@@ -182,3 +182,98 @@ export async function updateMyPhotoAction(
   revalidatePath('/irmaos', 'layout');
   return { error: null, success: 'Alterações salvas com sucesso.' };
 }
+
+/**
+ * Editar Perfil (clone Portal do Irmão, aprovado por Luís em 17/12/2026):
+ * todos os dados do próprio Irmão editáveis por ele, salvar por seção.
+ * Grau simbólico continua colocado pela Loja. Grau filosófico REAA só
+ * Mestre Maçom seleciona, opcional, lista fechada 4º ao 33º, validado
+ * aqui no servidor. Histórico de alterações fica na auditoria existente
+ * (repositório com withAudit), visível só para a Administração.
+ */
+function dataOuNull(formData: FormData, key: string, current: Date | null): Date | null {
+  if (!formData.has(key)) return current;
+  const raw = String(formData.get(key) ?? '').trim();
+  if (!raw) return null;
+  const parsed = new Date(`${raw}T12:00:00`);
+  return Number.isNaN(parsed.getTime()) ? current : parsed;
+}
+
+export async function updateMyIdentityAction(
+  _prevState: SelfProfileActionState,
+  formData: FormData,
+): Promise<SelfProfileActionState> {
+  const session = await requireSession();
+  const container = createServerContainer();
+  const member = await container.repositories.member.findByUserId(
+    session.authContext.tenantId,
+    session.user.id,
+  );
+  if (!member) return { error: 'Cadastro de Irmão não encontrado.' };
+
+  let grauFilosofico = member.grauFilosofico ?? null;
+  let mostrarGrauFilosofico = member.mostrarGrauFilosofico ?? false;
+  if (formData.has('grauFilosofico')) {
+    if (member.grau !== 'mestre') {
+      return { error: 'Grau filosófico é liberado somente para Mestre Maçom.' };
+    }
+    const raw = String(formData.get('grauFilosofico') ?? '').trim();
+    const parsed = raw ? Number(raw) : null;
+    if (parsed !== null && (!Number.isInteger(parsed) || parsed < 4 || parsed > 33)) {
+      return { error: 'Grau filosófico inválido.' };
+    }
+    grauFilosofico = parsed;
+    mostrarGrauFilosofico = parsed !== null && formData.get('mostrarGrauFilosofico') === 'on';
+  }
+
+  const nome = textOrCurrent(formData, 'nomeCompleto', member.nomeCompleto);
+  if (!nome) return { error: 'Nome completo é obrigatório.' };
+
+  await container.repositories.member.update({
+    ...member,
+    nomeCompleto: nome,
+    email: textOrCurrent(formData, 'email', member.email),
+    dataNascimento: dataOuNull(formData, 'dataNascimento', member.dataNascimento),
+    dataIniciacao: dataOuNull(formData, 'dataIniciacao', member.dataIniciacao),
+    dataElevacao: dataOuNull(formData, 'dataElevacao', member.dataElevacao),
+    dataExaltacao: dataOuNull(formData, 'dataExaltacao', member.dataExaltacao),
+    autorizaDivulgacaoExterna: formData.has('autorizaDivulgacaoExterna')
+      ? formData.get('autorizaDivulgacaoExterna') === 'on'
+      : member.autorizaDivulgacaoExterna,
+    grauFilosofico,
+    mostrarGrauFilosofico,
+    updatedAt: new Date(),
+    updatedBy: session.authContext.uid,
+  });
+  revalidatePath('/admin/novo/teste-irmao', 'layout');
+  revalidatePath('/irmaos', 'layout');
+  return { error: null, success: 'Alterações salvas com sucesso.' };
+}
+
+export async function updateMyPhotoAdjustmentAction(
+  _prevState: SelfProfileActionState,
+  formData: FormData,
+): Promise<SelfProfileActionState> {
+  const session = await requireSession();
+  const container = createServerContainer();
+  const member = await container.repositories.member.findByUserId(
+    session.authContext.tenantId,
+    session.user.id,
+  );
+  if (!member) return { error: 'Cadastro de Irmão não encontrado.' };
+  const clamp = (value: number, min: number, max: number) =>
+    Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min;
+  const fotoAjuste = {
+    zoom: clamp(Number(formData.get('zoom')), 1, 3),
+    x: clamp(Number(formData.get('x')), 0, 100),
+    y: clamp(Number(formData.get('y')), 0, 100),
+  };
+  await container.repositories.member.update({
+    ...member,
+    fotoAjuste,
+    updatedAt: new Date(),
+    updatedBy: session.authContext.uid,
+  });
+  revalidatePath('/admin/novo/teste-irmao', 'layout');
+  return { error: null, success: 'Foto ajustada com sucesso.' };
+}

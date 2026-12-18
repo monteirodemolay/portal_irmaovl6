@@ -21,12 +21,15 @@ export function FotoIrmao({
   nome,
   tamanho = 'grande',
   esmaecida = false,
+  ajuste = null,
 }: {
   fotoUrl: string | null;
   nome: string;
   tamanho?: 'grande' | 'pequena' | 'hero';
   /** Hero de boas-vindas: bordas esmaecidas, rosto limpo (mock-up aprovado). */
   esmaecida?: boolean;
+  /** Enquadramento salvo pelo Irmão em Editar Perfil (zoom e posição). */
+  ajuste?: { zoom: number; x: number; y: number } | null;
 }) {
   const src = normalizarFotoUrl(fotoUrl);
   const [falhou, setFalhou] = useState(false);
@@ -54,35 +57,14 @@ export function FotoIrmao({
       : 'h-10 w-10 border-2 text-sm';
   if (!src || falhou) {
     if (tamanho === 'hero') {
-      return (
-        <span
-          aria-hidden="true"
-          className="font-display flex h-[220px] items-center justify-center bg-[#f7f1df] text-6xl font-bold text-[#0b1f3a]"
-        >
-          {iniciais || 'VL'}
-        </span>
-      );
-    }
+    // Foto compondo toda a lateral do cartão, sem moldura (correção de
+    // Luís): largura inteira, rosto limpo na parte superior e
+    // esmaecimento somente embaixo, para o azul das informações.
+    const zoom = ajuste?.zoom ?? 1;
+    const posX = ajuste?.x ?? 50;
+    const posY = ajuste?.y ?? 12;
     return (
-      <span
-        aria-hidden="true"
-        className={`font-display flex shrink-0 items-center justify-center rounded-full border-[#c9a227] bg-[#f7f1df] font-bold text-[#0b1f3a] ${classe}`}
-      >
-        {iniciais || 'VL'}
-      </span>
-    );
-  }
-  if (tamanho === 'hero') {
-    return (
-      <span className="relative block h-[370px] overflow-hidden bg-[#0b1f3a] sm:h-[430px]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={src}
-          alt=""
-          aria-hidden="true"
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-2xl"
-        />
+      <span className="relative block h-[370px] w-full overflow-hidden bg-[#0b1f3a] sm:h-[430px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={imgRef}
@@ -91,13 +73,14 @@ export function FotoIrmao({
           referrerPolicy="no-referrer"
           onError={() => setFalhou(true)}
           style={{
-            objectPosition: 'center 12%',
+            objectPosition: `${posX}% ${posY}%`,
+            transform: zoom > 1 ? `scale(${zoom})` : undefined,
             WebkitMaskImage:
               'linear-gradient(to bottom, #000 62%, rgba(0,0,0,.72) 82%, transparent 100%)',
             maskImage:
               'linear-gradient(to bottom, #000 62%, rgba(0,0,0,.72) 82%, transparent 100%)',
           }}
-          className="relative mx-auto h-full w-full max-w-[560px] object-cover"
+          className="absolute inset-0 h-full w-full max-w-full object-cover"
         />
         <span
           aria-hidden="true"

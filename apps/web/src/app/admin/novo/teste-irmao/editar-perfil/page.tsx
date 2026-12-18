@@ -1,0 +1,114 @@
+import Link from 'next/link';
+import { createServerContainer } from '@vl6/infra';
+import { requireSession } from '@/lib/auth/require-session';
+import { EditarPerfilForm, type EditarPerfilDados } from './editar-perfil-form';
+
+export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Editar Perfil · Portal do Irmão' };
+
+function iso(data: Date | null | undefined): string {
+  if (!data) return '';
+  const d = data instanceof Date ? data : new Date(data);
+  return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
+}
+
+export default async function EditarPerfilPage() {
+  const session = await requireSession();
+  const container = createServerContainer();
+  const tenantId = session.authContext.tenantId;
+  const member =
+    (await container.repositories.member.findByUserId(tenantId, session.user.id).catch(() => null)) ??
+    (await container.repositories.member.findByUserId(tenantId, session.authContext.uid).catch(() => null));
+
+  if (!member) {
+    return (
+      <section className="rounded-3xl border border-[#e7dfca] bg-white/90 p-6">
+        <h1 className="font-display text-2xl font-bold text-[#0b1f3a]">Editar Perfil</h1>
+        <p className="mt-2 text-[15px] leading-relaxed text-[#43536b]">
+          Seu login ainda não está vinculado a um cadastro de Irmão. A
+          Administração pode vincular no cadastro, sem apagar nada.
+        </p>
+        <Link href="/admin/novo/teste-irmao" className="mt-4 inline-block font-extrabold text-[#0b1f3a] underline decoration-[#c9a227] decoration-2 underline-offset-4">
+          Voltar ao Portal do Irmão
+        </Link>
+      </section>
+    );
+  }
+
+  const [central, settings] = await Promise.all([
+    container.repositories.memberCentralProfile.findByMemberId(tenantId, member.id).catch(() => null),
+    container.repositories.publicationSettings.findByMemberId(tenantId, member.id).catch(() => null),
+  ]);
+
+  const dados: EditarPerfilDados = {
+    nomeCompleto: member.nomeCompleto,
+    fotoUrl: member.fotoUrl,
+    fotoAjuste: member.fotoAjuste ?? null,
+    grau: member.grau,
+    grauFilosofico: member.grauFilosofico ?? null,
+    mostrarGrauFilosofico: member.mostrarGrauFilosofico ?? false,
+    email: member.email ?? '',
+    telefone: member.telefone ?? '',
+    whatsapp: member.whatsapp ?? '',
+    dataNascimento: iso(member.dataNascimento),
+    dataIniciacao: iso(member.dataIniciacao),
+    dataElevacao: iso(member.dataElevacao),
+    dataExaltacao: iso(member.dataExaltacao),
+    profissao: member.profissao ?? '',
+    empresa: member.empresa ?? '',
+    estadoCivil: member.estadoCivil ?? '',
+    conjugeNome: member.conjugeNome ?? '',
+    conjugeDataNascimento: iso(member.conjugeDataNascimento),
+    dataCasamento: iso(member.dataCasamento),
+    filhos: member.filhos ?? [],
+    endereco: {
+      logradouro: member.endereco?.logradouro ?? '',
+      numero: member.endereco?.numero ?? '',
+      bairro: member.endereco?.bairro ?? '',
+      cidade: member.endereco?.cidade ?? '',
+      estado: member.endereco?.estado ?? '',
+      pais: member.endereco?.pais ?? 'Brasil',
+      cep: member.endereco?.cep ?? '',
+    },
+    autorizaDivulgacaoExterna: member.autorizaDivulgacaoExterna ?? false,
+    apresentacao: central?.apresentacao ?? '',
+    interesses: central?.interesses ?? '',
+    interessesMaconicos: central?.interessesMaconicos ?? '',
+    lojasVisitadas: central?.lojasVisitadas ?? '',
+    formacao: central?.formacao ?? '',
+    resumoProfissional: central?.resumoProfissional ?? '',
+    competencias: (central?.competencias ?? []).join(', '),
+    servicos: (central?.servicos ?? []).join(', '),
+    links: {
+      whatsapp: central?.externalLinks.whatsapp ?? '',
+      instagram: central?.externalLinks.instagram ?? '',
+      facebook: central?.externalLinks.facebook ?? '',
+      linkedin: central?.externalLinks.linkedin ?? '',
+      lattes: central?.externalLinks.lattes ?? '',
+      site: central?.externalLinks.site ?? '',
+    },
+    negociosJson: JSON.stringify(central?.negocios ?? []),
+    historicoJson: JSON.stringify(central?.historicoProfissional ?? []),
+    formacaoAcademicaJson: JSON.stringify(central?.formacaoAcademica ?? []),
+    afiliacoesJson: JSON.stringify(central?.afiliacoes ?? []),
+    blocks: settings?.blocks ?? null,
+    contacts: settings?.contacts ?? null,
+    linksVisibilidade: settings?.externalLinks ?? null,
+  };
+
+  return (
+    <div className="grid min-w-0 gap-4">
+      <header>
+        <Link href="/admin/novo/teste-irmao" className="text-sm font-extrabold text-[#8a6d12] underline decoration-[#c9a227] decoration-2 underline-offset-4">
+          ← Portal do Irmão
+        </Link>
+        <h1 className="font-display m-0 mt-2 text-3xl font-bold text-[#0b1f3a]">Editar Perfil</h1>
+        <p className="m-0 mt-1 text-[15px] leading-relaxed text-[#43536b]">
+          Seus dados, atualizados por você, seção por seção. Campo vazio não
+          aparece no perfil.
+        </p>
+      </header>
+      <EditarPerfilForm dados={dados} />
+    </div>
+  );
+}

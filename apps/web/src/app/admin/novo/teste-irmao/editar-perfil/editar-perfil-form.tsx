@@ -1,0 +1,438 @@
+'use client';
+
+import { useRef, useState, type ReactNode } from 'react';
+import {
+  updateMyIdentityAction,
+  updateMyPhotoAction,
+  updateMyPhotoAdjustmentAction,
+  updateMyProfileAction,
+} from '@/modules/membership/actions/self-profile-actions';
+import {
+  updateCentralProfileAction,
+  updatePublicationSettingsAction,
+} from '@/modules/central/actions/central-actions';
+import { GRAUS_FILOSOFICOS, iconeGrau } from '@/lib/membership/graus-filosoficos';
+import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
+import type { MemberDegree } from '@vl6/shared';
+
+export interface EditarPerfilDados {
+  nomeCompleto: string;
+  fotoUrl: string | null;
+  fotoAjuste: { zoom: number; x: number; y: number } | null;
+  grau: MemberDegree;
+  grauFilosofico: number | null;
+  mostrarGrauFilosofico: boolean;
+  email: string;
+  telefone: string;
+  whatsapp: string;
+  dataNascimento: string;
+  dataIniciacao: string;
+  dataElevacao: string;
+  dataExaltacao: string;
+  profissao: string;
+  empresa: string;
+  estadoCivil: string;
+  conjugeNome: string;
+  conjugeDataNascimento: string;
+  dataCasamento: string;
+  filhos: Array<{ id: string; nome: string; aniversarioDia: number; aniversarioMes: number }>;
+  endereco: Record<string, string>;
+  autorizaDivulgacaoExterna: boolean;
+  apresentacao: string;
+  interesses: string;
+  interessesMaconicos: string;
+  lojasVisitadas: string;
+  formacao: string;
+  resumoProfissional: string;
+  competencias: string;
+  servicos: string;
+  links: Record<string, string>;
+  negociosJson: string;
+  historicoJson: string;
+  formacaoAcademicaJson: string;
+  afiliacoesJson: string;
+  blocks: Record<string, boolean> | null;
+  contacts: Record<string, boolean> | null;
+  linksVisibilidade: Record<string, boolean> | null;
+}
+
+const card = 'min-w-0 rounded-3xl border border-[#e7dfca] bg-white/90 p-5 shadow-[0_18px_45px_rgba(11,31,58,0.08)]';
+const label = 'grid min-w-0 gap-1 text-sm font-bold text-[#0b1f3a]';
+const input = 'min-h-11 w-full min-w-0 rounded-xl border border-[#d8cfb4] bg-white px-3 py-2 text-[15px] font-normal text-[#24344d]';
+const btn = 'min-h-11 rounded-full bg-[#0b1f3a] px-5 py-2 text-sm font-extrabold text-[#f3d98b]';
+const btnGhost = 'min-h-11 rounded-full border border-[#c9a227] px-5 py-2 text-sm font-extrabold text-[#0b1f3a]';
+
+function Campo({ nome, children }: { nome: string; children: ReactNode }) {
+  return (
+    <label className={label}>
+      {nome}
+      {children}
+    </label>
+  );
+}
+
+function Secao({
+  titulo,
+  children,
+  action,
+}: {
+  titulo: string;
+  children: ReactNode;
+  action: (formData: FormData) => Promise<{ error: string | null; success?: string | null }>;
+}) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [salvando, setSalvando] = useState(false);
+  return (
+    <form
+      ref={formRef}
+      className={card}
+      action={async (formData) => {
+        setSalvando(true);
+        setMsg(null);
+        const result = await action(formData);
+        setSalvando(false);
+        setMsg(result.error ?? result.success ?? 'Alterações salvas com sucesso.');
+      }}
+    >
+      <h2 className="font-display m-0 text-2xl font-bold text-[#0b1f3a]">{titulo}</h2>
+      <div className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2">{children}</div>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <button type="submit" disabled={salvando} className={btn}>
+          {salvando ? 'Salvando…' : 'Salvar seção'}
+        </button>
+        <button
+          type="button"
+          className={btnGhost}
+          onClick={() => {
+            formRef.current?.reset();
+            setMsg('Alterações desta seção desfeitas.');
+          }}
+        >
+          Desfazer
+        </button>
+        {msg ? <span className="text-sm font-bold text-[#43536b]">{msg}</span> : null}
+      </div>
+    </form>
+  );
+}
+
+export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
+  const [popupFoto, setPopupFoto] = useState(false);
+  const [zoom, setZoom] = useState(dados.fotoAjuste?.zoom ?? 1);
+  const [posX, setPosX] = useState(dados.fotoAjuste?.x ?? 50);
+  const [posY, setPosY] = useState(dados.fotoAjuste?.y ?? 12);
+  const [novaFoto, setNovaFoto] = useState<File | null>(null);
+  const [previa, setPrevia] = useState<string | null>(dados.fotoUrl);
+  const [msgFoto, setMsgFoto] = useState<string | null>(null);
+  const [grauSel, setGrauSel] = useState(dados.grauFilosofico ?? '');
+  const ehMestre = dados.grau === 'mestre';
+
+  async function usarFoto() {
+    setMsgFoto(null);
+    if (novaFoto) {
+      const fd = new FormData();
+      fd.set('foto', novaFoto);
+      const result = await updateMyPhotoAction({ error: null }, fd);
+      if (result.error) {
+        setMsgFoto(result.error);
+        return;
+      }
+    }
+    const fd = new FormData();
+    fd.set('zoom', String(zoom));
+    fd.set('x', String(posX));
+    fd.set('y', String(posY));
+    const result = await updateMyPhotoAdjustmentAction({ error: null }, fd);
+    setMsgFoto(result.error ?? 'Foto ajustada com sucesso.');
+    if (!result.error) setPopupFoto(false);
+  }
+
+  const blocks = dados.blocks ?? {};
+  const contacts = dados.contacts ?? {};
+  const linksVis = dados.linksVisibilidade ?? {};
+  const check = (nome: string, valor: boolean | undefined) => (
+    <label className="flex min-h-11 items-center gap-2 text-[15px] font-bold text-[#0b1f3a]">
+      <input type="checkbox" name={nome} defaultChecked={valor ?? false} className="h-5 w-5" />
+      {nome.split('.').pop()}
+    </label>
+  );
+
+  return (
+    <div className="grid min-w-0 gap-4">
+      {/* Foto com ícone discreto e pop-up de ajuste */}
+      <section className="relative overflow-hidden rounded-[2rem] bg-[#0b1f3a]">
+        {previa ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={previa}
+            alt=""
+            referrerPolicy="no-referrer"
+            style={{ objectPosition: `${posX}% ${posY}%`, transform: zoom > 1 ? `scale(${zoom})` : undefined }}
+            className="h-[300px] w-full max-w-full object-cover [mask-image:linear-gradient(to_bottom,#000_62%,transparent_100%)]"
+          />
+        ) : (
+          <div className="flex h-[220px] items-center justify-center text-[#f3d98b]">Sem foto de perfil</div>
+        )}
+        <button
+          type="button"
+          aria-label="Alterar foto de perfil"
+          onClick={() => setPopupFoto(true)}
+          className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-[#c9a227] text-lg text-[#0b1f3a] shadow"
+        >
+          📷
+        </button>
+        <div className="px-6 pb-6 pt-1 text-white">
+          <strong className="font-display text-2xl">{dados.nomeCompleto}</strong>
+          <p className="m-0 mt-1 text-[15px] text-[#e8e2d2]">{MEMBER_DEGREE_LABELS[dados.grau]}</p>
+          {msgFoto ? <p className="m-0 mt-2 text-sm font-bold text-[#f3d98b]">{msgFoto}</p> : null}
+        </div>
+      </section>
+
+      {popupFoto ? (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-3 sm:items-center" role="dialog" aria-label="Ajustar foto de perfil">
+          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5">
+            <h2 className="font-display m-0 text-2xl font-bold text-[#0b1f3a]">Ajustar foto</h2>
+            <p className="mt-1 text-sm leading-relaxed text-[#43536b]">
+              Movimente e dê zoom para o rosto aparecer inteiro no perfil.
+            </p>
+            <div className="relative mt-4 overflow-hidden rounded-2xl bg-[#0b1f3a]">
+              {previa ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={previa}
+                  alt=""
+                  style={{ objectPosition: `${posX}% ${posY}%`, transform: `scale(${zoom})` }}
+                  className="h-[280px] w-full max-w-full object-cover [mask-image:linear-gradient(to_bottom,#000_62%,transparent_100%)]"
+                />
+              ) : null}
+            </div>
+            <div className="mt-4 grid gap-3">
+              <Campo nome="Escolher outra foto">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className={input}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0] ?? null;
+                    setNovaFoto(file);
+                    if (file) setPrevia(URL.createObjectURL(file));
+                  }}
+                />
+              </Campo>
+              <Campo nome="Zoom">
+                <input type="range" min="1" max="3" step="0.05" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} />
+              </Campo>
+              <Campo nome="Movimentar para os lados">
+                <input type="range" min="0" max="100" value={posX} onChange={(e) => setPosX(Number(e.target.value))} />
+              </Campo>
+              <Campo nome="Movimentar para cima e para baixo">
+                <input type="range" min="0" max="100" value={posY} onChange={(e) => setPosY(Number(e.target.value))} />
+              </Campo>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <button type="button" className={btn} onClick={usarFoto}>Usar esta foto</button>
+              <button
+                type="button"
+                className={btnGhost}
+                onClick={() => {
+                  setZoom(dados.fotoAjuste?.zoom ?? 1);
+                  setPosX(dados.fotoAjuste?.x ?? 50);
+                  setPosY(dados.fotoAjuste?.y ?? 12);
+                  setNovaFoto(null);
+                  setPrevia(dados.fotoUrl);
+                }}
+              >
+                Restaurar ajuste
+              </button>
+              <button type="button" className={btnGhost} onClick={() => setPopupFoto(false)}>Cancelar</button>
+            </div>
+            {msgFoto ? <p className="mt-3 text-sm font-bold text-[#43536b]">{msgFoto}</p> : null}
+          </div>
+        </div>
+      ) : null}
+
+      <Secao titulo="Apresentação" action={(fd) => updateCentralProfileAction({ error: null }, fd)}>
+        <Campo nome="Apresentação">
+          <textarea name="apresentacao" defaultValue={dados.apresentacao} rows={4} className={`${input} sm:col-span-2`} />
+        </Campo>
+        <Campo nome="Interesses">
+          <input name="interesses" defaultValue={dados.interesses} className={input} />
+        </Campo>
+        <Campo nome="Interesses maçônicos">
+          <input name="interessesMaconicos" defaultValue={dados.interessesMaconicos} className={input} />
+        </Campo>
+        <Campo nome="Lojas visitadas">
+          <input name="lojasVisitadas" defaultValue={dados.lojasVisitadas} className={input} />
+        </Campo>
+      </Secao>
+
+      <Secao titulo="Dados pessoais e família" action={(fd) => updateMyIdentityAction({ error: null }, fd)}>
+        <Campo nome="Nome completo">
+          <input name="nomeCompleto" defaultValue={dados.nomeCompleto} required className={input} />
+        </Campo>
+        <Campo nome="E-mail">
+          <input name="email" type="email" defaultValue={dados.email} className={input} />
+        </Campo>
+        <Campo nome="Data de nascimento">
+          <input name="dataNascimento" type="date" defaultValue={dados.dataNascimento} className={input} />
+        </Campo>
+      </Secao>
+
+      <Secao titulo="Família e endereço" action={(fd) => updateMyProfileAction({ error: null }, fd)}>
+        <Campo nome="Telefone">
+          <input name="telefone" defaultValue={dados.telefone} className={input} />
+        </Campo>
+        <Campo nome="WhatsApp">
+          <input name="whatsapp" defaultValue={dados.whatsapp} className={input} />
+        </Campo>
+        <Campo nome="Estado civil">
+          <select name="estadoCivil" defaultValue={dados.estadoCivil} className={input}>
+            <option value="">Não informado</option>
+            <option value="solteiro">Solteiro</option>
+            <option value="casado">Casado</option>
+            <option value="uniao_estavel">União estável</option>
+            <option value="separado_judicialmente">Separado judicialmente</option>
+            <option value="divorciado">Divorciado</option>
+            <option value="viuvo">Viúvo</option>
+          </select>
+        </Campo>
+        <Campo nome="Cônjuge">
+          <input name="conjugeNome" defaultValue={dados.conjugeNome} className={input} />
+        </Campo>
+        <Campo nome="Nascimento do cônjuge">
+          <input name="conjugeDataNascimento" type="date" defaultValue={dados.conjugeDataNascimento} className={input} />
+        </Campo>
+        <Campo nome="Data de casamento">
+          <input name="dataCasamento" type="date" defaultValue={dados.dataCasamento} className={input} />
+        </Campo>
+        <input type="hidden" name="filhos" value={JSON.stringify(dados.filhos)} />
+        <Campo nome="Profissão">
+          <input name="profissao" defaultValue={dados.profissao} className={input} />
+        </Campo>
+        <Campo nome="Empresa ou vínculo">
+          <input name="empresa" defaultValue={dados.empresa} className={input} />
+        </Campo>
+        <Campo nome="Logradouro">
+          <input name="logradouro" defaultValue={dados.endereco.logradouro} className={input} />
+        </Campo>
+        <Campo nome="Número">
+          <input name="enderecoNumero" defaultValue={dados.endereco.numero} className={input} />
+        </Campo>
+        <Campo nome="Bairro">
+          <input name="bairro" defaultValue={dados.endereco.bairro} className={input} />
+        </Campo>
+        <Campo nome="Cidade">
+          <input name="cidade" defaultValue={dados.endereco.cidade} className={input} />
+        </Campo>
+        <Campo nome="Estado">
+          <input name="estado" defaultValue={dados.endereco.estado} className={input} />
+        </Campo>
+        <Campo nome="CEP">
+          <input name="cep" defaultValue={dados.endereco.cep} className={input} />
+        </Campo>
+        <input type="hidden" name="pais" value={dados.endereco.pais || 'Brasil'} />
+      </Secao>
+
+      <Secao titulo="Contato e redes" action={(fd) => updateCentralProfileAction({ error: null }, fd)}>
+        {(['whatsapp', 'instagram', 'facebook', 'linkedin', 'lattes', 'site'] as const).map((rede) => (
+          <Campo key={rede} nome={rede[0]!.toUpperCase() + rede.slice(1)}>
+            <input name={`link${rede[0]!.toUpperCase()}${rede.slice(1)}`} defaultValue={dados.links[rede]} className={input} />
+          </Campo>
+        ))}
+      </Secao>
+
+      <Secao titulo="Trabalho, empresa e negócios" action={(fd) => updateCentralProfileAction({ error: null }, fd)}>
+        <Campo nome="Formação">
+          <input name="formacao" defaultValue={dados.formacao} className={input} />
+        </Campo>
+        <Campo nome="Resumo profissional">
+          <textarea name="resumoProfissional" defaultValue={dados.resumoProfissional} rows={3} className={input} />
+        </Campo>
+        <Campo nome="Competências">
+          <input name="competencias" defaultValue={JSON.stringify(dados.competencias.split(',').map((s) => s.trim()).filter(Boolean))} className={input} />
+        </Campo>
+        <Campo nome="Serviços">
+          <input name="servicos" defaultValue={JSON.stringify(dados.servicos.split(',').map((s) => s.trim()).filter(Boolean))} className={input} />
+        </Campo>
+        <input type="hidden" name="negocios" value={dados.negociosJson} />
+        <input type="hidden" name="historicoProfissional" value={dados.historicoJson} />
+        <input type="hidden" name="formacaoAcademica" value={dados.formacaoAcademicaJson} />
+        <input type="hidden" name="afiliacoes" value={dados.afiliacoesJson} />
+        <p className="text-sm leading-relaxed text-[#43536b] sm:col-span-2">
+          Empresa, negócio, histórico, formação acadêmica e afiliações já
+          cadastrados ficam vinculados e preservados ao salvar esta seção.
+        </p>
+      </Secao>
+
+      <Secao titulo="Maçonaria" action={(fd) => updateMyIdentityAction({ error: null }, fd)}>
+        <Campo nome="Grau na Loja Simbólica">
+          <input value={MEMBER_DEGREE_LABELS[dados.grau]} readOnly className={input} />
+        </Campo>
+        <Campo nome="Data de Iniciação">
+          <input name="dataIniciacao" type="date" defaultValue={dados.dataIniciacao} className={input} />
+        </Campo>
+        <Campo nome="Data de Elevação">
+          <input name="dataElevacao" type="date" defaultValue={dados.dataElevacao} className={input} />
+        </Campo>
+        <Campo nome="Data de Exaltação">
+          <input name="dataExaltacao" type="date" defaultValue={dados.dataExaltacao} className={input} />
+        </Campo>
+        {ehMestre ? (
+          <>
+            <Campo nome="Grau filosófico, opcional">
+              <select
+                name="grauFilosofico"
+                value={grauSel}
+                onChange={(e) => setGrauSel(e.target.value ? Number(e.target.value) : '')}
+                className={input}
+              >
+                <option value="">Não selecionar</option>
+                {GRAUS_FILOSOFICOS.map((item) => (
+                  <option key={item.grau} value={item.grau}>
+                    {item.grau}º · {item.nome} · {item.corpo}
+                  </option>
+                ))}
+              </select>
+            </Campo>
+            <div className="flex items-center gap-3">
+              {grauSel ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={iconeGrau(Number(grauSel))} alt="" className="h-14 w-14 object-contain" />
+              ) : null}
+              <label className="flex min-h-11 items-center gap-2 text-[15px] font-bold text-[#0b1f3a]">
+                <input type="checkbox" name="mostrarGrauFilosofico" defaultChecked={dados.mostrarGrauFilosofico} className="h-5 w-5" />
+                Mostrar no meu perfil
+              </label>
+            </div>
+          </>
+        ) : (
+          <p className="text-sm leading-relaxed text-[#43536b] sm:col-span-2">
+            Grau filosófico é liberado para Mestre Maçom.
+          </p>
+        )}
+      </Secao>
+
+      <Secao titulo="Privacidade e avisos" action={(fd) => updatePublicationSettingsAction({ error: null }, fd)}>
+        <input type="hidden" name="blocks.__present" value="1" />
+        <input type="hidden" name="contacts.__present" value="1" />
+        <input type="hidden" name="externalLinks.__present" value="1" />
+        {Object.keys(blocks).map((key) => (
+          <span key={key}>{check(`blocks.${key}`, blocks[key])}</span>
+        ))}
+        {Object.keys(contacts).map((key) => (
+          <span key={key}>{check(`contacts.${key}`, contacts[key])}</span>
+        ))}
+        {Object.keys(linksVis).map((key) => (
+          <span key={key}>{check(`externalLinks.${key}`, linksVis[key])}</span>
+        ))}
+        {Object.keys(blocks).length === 0 ? (
+          <p className="text-sm leading-relaxed text-[#43536b] sm:col-span-2">
+            Perfil ainda não publicado para os Irmãos. Salvar aqui guarda a
+            configuração de visibilidade.
+          </p>
+        ) : null}
+      </Secao>
+    </div>
+  );
+}
