@@ -57,6 +57,25 @@ export function FotoIrmao({
       : 'h-10 w-10 border-2 text-sm';
   if (!src || falhou) {
     if (tamanho === 'hero') {
+      return (
+        <span
+          aria-hidden="true"
+          className="font-display flex h-[220px] items-center justify-center bg-[#f7f1df] text-6xl font-bold text-[#0b1f3a]"
+        >
+          {iniciais || 'VL'}
+        </span>
+      );
+    }
+    return (
+      <span
+        aria-hidden="true"
+        className={`font-display flex shrink-0 items-center justify-center rounded-full border-[#c9a227] bg-[#f7f1df] font-bold text-[#0b1f3a] ${classe}`}
+      >
+        {iniciais || 'VL'}
+      </span>
+    );
+  }
+  if (tamanho === 'hero') {
     // Foto compondo toda a lateral do cartão, sem moldura (correção de
     // Luís): largura inteira, rosto limpo na parte superior e
     // esmaecimento somente embaixo, para o azul das informações.
