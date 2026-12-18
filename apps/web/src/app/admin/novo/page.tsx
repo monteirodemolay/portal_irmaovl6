@@ -3,7 +3,8 @@ import { NewBackendHome } from '@/modules/admin/components/new-backend-home';
 import { ADMIN_TOOLS } from '@/modules/admin/lib/admin-tool-directory';
 import { canUseAdminTool } from '@/modules/admin/lib/admin-workspace';
 import { loadDashboardOverview } from '@/modules/admin/lib/load-dashboard-overview';
-import { requireSession } from '@/lib/auth/require-session';
+import { requireAdminAreaPage } from '@/lib/auth/require-area-page';
+import { canSeeGestao } from '@/lib/auth/is-admin-tier';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import { createServerContainer } from '@vl6/infra';
 
@@ -11,7 +12,10 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Gestão VL6 · Publicar Evento' };
 
 export default async function NewBackendPage() {
-  const [session, data] = await Promise.all([requireSession(), loadDashboardOverview()]);
+  const [session, data] = await Promise.all([
+    requireAdminAreaPage('/admin/novo', canSeeGestao),
+    loadDashboardOverview(),
+  ]);
   const container = createServerContainer();
   const [unreadNotifications, member, activeBoard] = await Promise.all([
     container.repositories.notification.countUnreadByRecipient(

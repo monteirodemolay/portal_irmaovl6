@@ -1,7 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@vl6/ui';
 import { hasPermission } from '@vl6/domain';
 import { DEFAULT_LOCALE } from '@vl6/shared';
-import { requireSession } from '@/lib/auth/require-session';
+import { requireAdminAreaPage } from '@/lib/auth/require-area-page';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import { getDictionary } from '@/lib/i18n/get-dictionary';
 import { ChangePasswordForm } from '@/modules/identity-access/components/change-password-form';
@@ -9,7 +9,7 @@ import { MfaEnrollmentPanel } from '@/modules/identity-access/components/mfa-enr
 import { LanguageSettingsForm } from '@/modules/tenancy/components/language-settings-form';
 
 export default async function AdminSettingsPage() {
-  const session = await requireSession();
+  const session = await requireAdminAreaPage('/admin/configuracoes/geral');
   const current = await getCurrentTenant();
   const locale = current?.locale ?? DEFAULT_LOCALE;
   const dictionary = getDictionary(locale);

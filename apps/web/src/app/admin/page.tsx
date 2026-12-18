@@ -1,4 +1,5 @@
 import { AdminControlCenter } from '@/modules/admin/components/admin-control-center';
+import { requireAdminAreaPage } from '@/lib/auth/require-area-page';
 import { loadDashboardOverview } from '@/modules/admin/lib/load-dashboard-overview';
 import { overviewPeriod } from '@/modules/admin/lib/dashboard-overview-model';
 
@@ -10,6 +11,7 @@ export default async function AdminDashboardPage({
 }: {
   searchParams: Promise<{ from?: string; to?: string }>;
 }) {
+  await requireAdminAreaPage('/admin');
   const params = await searchParams;
   let warning: string | null = null;
   let from = params.from,

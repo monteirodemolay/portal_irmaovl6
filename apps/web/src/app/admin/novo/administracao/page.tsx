@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { hasPermission } from '@vl6/domain';
-import { requireSession } from '@/lib/auth/require-session';
+import { requireAdminAreaPage } from '@/lib/auth/require-area-page';
+import { canSeeAdministracao } from '@/lib/auth/is-admin-tier';
 import { ADMIN_TOOLS } from '@/modules/admin/lib/admin-tool-directory';
 import { canUseAdminTool } from '@/modules/admin/lib/admin-workspace';
 import { loadDashboardOverview } from '@/modules/admin/lib/load-dashboard-overview';
@@ -36,7 +37,7 @@ export default async function AdministracaoClonePage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const [session, dados, params] = await Promise.all([
-    requireSession(),
+    requireAdminAreaPage('/admin/novo/administracao', canSeeAdministracao),
     loadDashboardOverview(),
     searchParams,
   ]);

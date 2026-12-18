@@ -28,7 +28,10 @@ async function resolveTenantId(): Promise<string | null> {
  * pelo segredo `WIX_BLOG_WEBHOOK_SECRET`, enviado em `?token=`.
  */
 export const POST = withApiLogging(ROUTE, async (request: NextRequest) => {
-  const token = request.nextUrl.searchParams.get('token') ?? request.headers.get('x-vl6-token');
+  // Cabeçalho primeiro (auditoria de 18/12/2026, M8): o `?token=` aparece
+  // nos registros de requisição da Vercel. A URL continua aceita só até a
+  // automação do Wix passar a enviar o cabeçalho, por ordem de Luís.
+  const token = request.headers.get('x-vl6-token') ?? request.nextUrl.searchParams.get('token');
   if (!process.env.WIX_BLOG_WEBHOOK_SECRET) {
     return NextResponse.json({ error: 'webhook_secret_not_configured' }, { status: 500 });
   }

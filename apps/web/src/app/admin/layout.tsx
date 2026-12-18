@@ -1,4 +1,5 @@
 import { headers } from 'next/headers';
+import { podePublicarPalavraDoVeneravel } from '@/modules/content/lib/palavra-do-veneravel-access';
 import { notFound, redirect } from 'next/navigation';
 import { createServerContainer } from '@vl6/infra';
 import { DEFAULT_LOCALE } from '@vl6/shared';
@@ -13,7 +14,6 @@ import { canUseAdminTool } from '@/modules/admin/lib/admin-workspace';
 import { SidebarInstitutionalLink } from '@/components/layout/sidebar-institutional-link';
 import { SidebarPresentationLink } from '@/components/layout/sidebar-presentation-link';
 import { ServerTopbarUser } from '@/components/layout/server-topbar-user';
-import { hasPermission } from '@vl6/domain';
 import {
   canSeeAdministracao,
   canSeeGestao,
@@ -94,7 +94,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     return (
       <CascaGestaoNova
         podeAdministracao={canSeeAdministracao(session.role)}
-        podePublicarPalavra={hasPermission(session.authContext, 'news:create')}
+        podePublicarPalavra={await podePublicarPalavraDoVeneravel(session.authContext)}
       >
         {children}
       </CascaGestaoNova>

@@ -77,3 +77,31 @@ export async function resolvePalavraDoVeneravelAccess(
     assinantes,
   };
 }
+
+/**
+ * Só decide se o menu mostra "Publicar a Palavra" (auditoria de
+ * 18/12/2026, B11): mesma regra de `resolvePalavraDoVeneravelAccess`
+ * (Venerável Mestre ativo da Gestão vigente ou `news:manage`), mas lê no
+ * máximo um cadastro, o do Venerável, em vez da diretoria inteira.
+ */
+export async function podePublicarPalavraDoVeneravel(authContext: AuthContext): Promise<boolean> {
+  if (hasPermission(authContext, 'news:manage')) return true;
+  try {
+    const container = createServerContainer();
+    const term = await container.repositories.boardTerm.findActive(authContext.tenantId);
+    if (!term) return false;
+    const assignments = await container.repositories.boardPositionAssignment.listByGestao(term.id);
+    const veneravel = assignments.find((item) => item.cargo === 'veneravel_mestre');
+    if (!veneravel) return false;
+    const member = await container.repositories.member.findById(veneravel.memberId);
+    return Boolean(
+      member &&
+        member.tenantId === authContext.tenantId &&
+        !member.deletedAt &&
+        member.situacao === 'ativo' &&
+        member.userId === authContext.uid,
+    );
+  } catch {
+    return false;
+  }
+}

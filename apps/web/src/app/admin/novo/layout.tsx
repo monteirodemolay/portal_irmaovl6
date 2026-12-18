@@ -1,4 +1,5 @@
 import { Cormorant_Garamond, Manrope } from 'next/font/google';
+import { podePublicarPalavraDoVeneravel } from '@/modules/content/lib/palavra-do-veneravel-access';
 import { headers } from 'next/headers';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -106,12 +107,13 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
         .catch(() => null));
     const nomeIrmao = member?.nomeCompleto ?? 'Irmão';
     // Portas de trabalho só com a permissão de cada uma: publicar a
-    // Palavra pede news:create, a Gestão pede função de trabalho e a
+    // Palavra pede ser o Venerável ou news:manage, a Gestão pede função de trabalho e a
     // Administração geral é só da administração da Loja. Bibliotecário
     // mantém a porta própria da Biblioteca administrativa.
+    const podePalavra = await podePublicarPalavraDoVeneravel(session.authContext);
     const itensMenu: ItemMenuIrmao[] = [
       ...IRMAO_NAV,
-      ...(hasPermission(session.authContext, 'news:create')
+      ...(podePalavra
         ? [{ href: '/palavra-do-veneravel/publicar', titulo: 'Publicar a Palavra do Venerável', icone: '§', grupo: 'Trabalho' }]
         : []),
       ...(canSeeGestao(session.role)
@@ -193,7 +195,7 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
           </Link>
           <MenuGestao
             podeAdministracao={canSeeAdministracao(session.role)}
-            podePublicarPalavra={hasPermission(session.authContext, 'news:create')}
+            podePublicarPalavra={await podePublicarPalavraDoVeneravel(session.authContext)}
           />
         </div>
       </header>

@@ -1,9 +1,9 @@
-import { requireSession } from '@/lib/auth/require-session';
+import { requireAdminAreaPage } from '@/lib/auth/require-area-page';
 import { ADMIN_TOOLS } from '@/modules/admin/lib/admin-tool-directory';
 import { canUseAdminTool } from '@/modules/admin/lib/admin-workspace';
 import { AdminToolDirectory } from '@/modules/admin/components/admin-tool-directory';
 export default async function MaintenancePage() {
-  const session = await requireSession();
+  const session = await requireAdminAreaPage('/admin/configuracoes/manutencao');
   const tools = ADMIN_TOOLS.filter(
     (t) => t.group === 'Manutenção' && canUseAdminTool(t, session.authContext, session.role),
   ).map(({ href, label, group }) => ({ href, label, group }));
