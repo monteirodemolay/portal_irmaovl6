@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { PORTAL_LOGIN_HREF } from '@/lib/auth/portal-routes';
 
 // Menu unificado do site público: cada item com título e subtítulo,
 // cobrindo todas as telas públicas existentes, sem faltar nenhuma.
@@ -70,7 +71,7 @@ export function PublicMenu() {
             </Link>
           );
         })}
-        <Link href="/login" onClick={() => setOpen(false)}>
+        <Link href={PORTAL_LOGIN_HREF} onClick={() => setOpen(false)}>
           <span className="vl6-nav-titulo" style={{ color: '#9a7424' }}>
             Portal do Irmão
           </span>

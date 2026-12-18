@@ -1,5 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { SESSION_COOKIE_NAME } from './lib/auth/session-constants';
+import {
+  GESTAO_VL6_CONSTRUCTION_PATH,
+  GESTAO_VL6_PATH,
+  PALAVRA_PUBLICAR_PATH,
+  PORTAL_IRMAO_CONSTRUCTION_PATH,
+  PORTAL_IRMAO_PATH,
+} from './lib/auth/portal-routes';
 
 export const TENANT_HOST_HEADER = 'x-tenant-host';
 export const PATHNAME_HEADER = 'x-pathname';
@@ -58,6 +65,11 @@ const LEGACY_PUBLIC_REDIRECTS = new Map<string, string>([
 // alimentada só por campos públicos do banco do Portal. `/` decide na
 // própria página: com sessão vai ao painel, sem sessão vai a /inicio.
 const PROTECTED_PREFIXES = [
+  // Endereços limpos de entrada (portal-routes.ts): sem sessão, o login
+  // preserva o destino limpo; com sessão, o alias abaixo leva à rota de
+  // construção, onde a trava Luís/Dino continua conferida no layout.
+  PORTAL_IRMAO_PATH,
+  GESTAO_VL6_PATH,
   '/dashboard',
   '/acervo',
   '/conhecimento',
@@ -83,6 +95,39 @@ function normalizeHost(host: string): string {
 function isPublicRoute(pathname: string): boolean {
   return PUBLIC_ROUTE_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
+function matchesPrefix(pathname: string, prefix: string): boolean {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+// Alias limpo -> rota de construção atual, preservando a subrota.
+// Redirect temporário (307) de propósito: a rota de construção continua
+// sendo o endereço interno até a árvore mudar de lugar na virada, e os
+// links salvos dela não quebram.
+function cleanAliasDestination(pathname: string): string | null {
+  if (matchesPrefix(pathname, PORTAL_IRMAO_PATH)) {
+    return `${PORTAL_IRMAO_CONSTRUCTION_PATH}${pathname.slice(PORTAL_IRMAO_PATH.length)}`;
+  }
+  if (matchesPrefix(pathname, GESTAO_VL6_PATH)) {
+    return `${GESTAO_VL6_CONSTRUCTION_PATH}${pathname.slice(GESTAO_VL6_PATH.length)}`;
+  }
+  return null;
+}
+
+// Publicar a Palavra é área fechada, não página pública: sem esta
+// exceção, www.vl6.com.br/palavra-do-veneravel/publicar era reescrito
+// para /inicio/palavra-do-veneravel/publicar e caía em 404 (slug
+// inexistente). O destino válido é o link mantido no Portal, protegido
+// por login, pela trava e pela conferência de Venerável da própria
+// página; deslogado só chega à tela de login.
+function isPalavraPublicarPath(pathname: string): boolean {
+  return (
+    pathname === PALAVRA_PUBLICAR_PATH ||
+    pathname === `${PALAVRA_PUBLICAR_PATH}/` ||
+    pathname === `/inicio${PALAVRA_PUBLICAR_PATH}` ||
+    pathname === `/inicio${PALAVRA_PUBLICAR_PATH}/`
   );
 }
 
@@ -182,6 +227,21 @@ export function middleware(request: NextRequest) {
       return NextResponse.next({ request: { headers: requestHeaders } });
     }
 
+    // Exceções fechadas no domínio público: publicar a Palavra e os
+    // endereços limpos do Portal/Gestão voltam para o Portal no mesmo
+    // caminho limpo, sem expor área interna no www. `/gestao` público
+    // não entra aqui e continua sendo a página da Gestão vigente.
+    if (isPalavraPublicarPath(pathname) || cleanAliasDestination(pathname)) {
+      const url = new URL(request.url);
+      url.protocol = 'https:';
+      url.host = PORTAL_HOST;
+      url.port = '';
+      if (isPalavraPublicarPath(pathname)) {
+        url.pathname = PALAVRA_PUBLICAR_PATH;
+      }
+      return NextResponse.redirect(url, 308);
+    }
+
     if (pathname === '/' || isPublicRoute(pathname)) {
       const url = new URL(request.url);
       url.pathname = pathname === '/' ? '/inicio' : `/inicio${pathname}`;
@@ -196,13 +256,30 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
-  const isProtected = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  // Fronteira de prefixo: `/portal` protege o alias sem capturar
+  // `/portal-em-aprimoramento`, que precisa abrir para quem a trava
+  // barrou. Vale para todos os prefixos (ex.: `/admin` não captura
+  // uma eventual rota `/administracao`).
+  const isProtected = PROTECTED_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix));
   const hasSessionCookie = request.cookies.has(SESSION_COOKIE_NAME);
 
   if (isProtected && !hasSessionCookie) {
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('redirect', `${pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(loginUrl);
+  }
+
+  if (pathname.startsWith('/inicio/') && isPalavraPublicarPath(pathname)) {
+    const url = new URL(request.url);
+    url.pathname = PALAVRA_PUBLICAR_PATH;
+    return NextResponse.redirect(url, 308);
+  }
+
+  const aliasDestination = cleanAliasDestination(pathname);
+  if (aliasDestination) {
+    const url = new URL(request.url);
+    url.pathname = aliasDestination;
+    return NextResponse.redirect(url, 307);
   }
 
   return NextResponse.next({ request: { headers: requestHeaders } });

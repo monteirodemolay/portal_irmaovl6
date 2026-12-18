@@ -13,7 +13,13 @@ import { canUseAdminTool } from '@/modules/admin/lib/admin-workspace';
 import { SidebarInstitutionalLink } from '@/components/layout/sidebar-institutional-link';
 import { SidebarPresentationLink } from '@/components/layout/sidebar-presentation-link';
 import { ServerTopbarUser } from '@/components/layout/server-topbar-user';
-import { isAdminPathAllowed, isAdminTier } from '@/lib/auth/is-admin-tier';
+import { hasPermission } from '@vl6/domain';
+import {
+  canSeeAdministracao,
+  canSeeGestao,
+  isAdminPathAllowed,
+  isAdminTier,
+} from '@/lib/auth/is-admin-tier';
 import { requireSession } from '@/lib/auth/require-session';
 import {
   canSeePortalUnderConstruction,
@@ -24,6 +30,7 @@ import { getDictionary } from '@/lib/i18n/get-dictionary';
 import { resolveMemberDisplayName } from '@/lib/membership/resolve-display-name';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import { PATHNAME_HEADER } from '@/middleware';
+import { CascaGestaoNova, ehDestinoGestaoEmoldurado } from './novo/casca-nova';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
@@ -34,10 +41,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // Gestão, topo fino em admin/novo/layout.tsx. A trava autorizada por
   // Luís continua valendo aqui: só Luís e Dino veem o Portal em
   // construção, os demais Irmãos caem no aviso institucional.
-  if (
-    pathname === '/admin/novo/teste-irmao' ||
-    pathname.startsWith('/admin/novo/teste-irmao/')
-  ) {
+  if (pathname === '/admin/novo/teste-irmao' || pathname.startsWith('/admin/novo/teste-irmao/')) {
     if (!(await canSeePortalUnderConstruction(session))) {
       redirect(PORTAL_EM_APRIMORAMENTO_PATH);
     }
@@ -54,8 +58,37 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // Rota paralela da Gestão VL6: sem a casca antiga da Central de
   // Administração. Autenticação e permissão acima continuam valendo;
   // o topo no padrão do Site Novo mora em admin/novo/layout.tsx.
-  if (pathname === '/admin/novo') {
+  // Vale para toda a subárvore, inclusive /admin/novo/administracao,
+  // que antes recebia a casca antiga por cima da nova.
+  if (
+    (pathname === '/admin/novo/administracao' ||
+      pathname.startsWith('/admin/novo/administracao/')) &&
+    !canSeeAdministracao(session.role)
+  ) {
+    notFound();
+  }
+  if (pathname === '/admin/novo' && !canSeeGestao(session.role)) {
+    notFound();
+  }
+  if (pathname === '/admin/novo' || pathname.startsWith('/admin/novo/')) {
     return <>{children}</>;
+  }
+
+  // Destinos internos antigos abertos a partir da Administração nova
+  // (Cuidar dos Irmãos, Guardar na Memória, Biblioteca administrativa,
+  // Formação, Avisos, Auditoria, fila e ferramentas permitidas): mesma
+  // página, mesma URL e mesmos gates acima (papel administrativo e
+  // caminho permitido, inclusive a restrição do Bibliotecário), só sem
+  // a casca antiga da Central. Ver admin/novo/casca-nova.
+  if (ehDestinoGestaoEmoldurado(pathname)) {
+    return (
+      <CascaGestaoNova
+        podeAdministracao={canSeeAdministracao(session.role)}
+        podePublicarPalavra={hasPermission(session.authContext, 'news:create')}
+      >
+        {children}
+      </CascaGestaoNova>
+    );
   }
 
   const container = createServerContainer();

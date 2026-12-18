@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { hasPermission } from '@vl6/domain';
 import { requireSession } from '@/lib/auth/require-session';
 import { ADMIN_TOOLS } from '@/modules/admin/lib/admin-tool-directory';
 import { canUseAdminTool } from '@/modules/admin/lib/admin-workspace';
@@ -90,11 +91,15 @@ export default async function AdministracaoClonePage({
       rotulo: 'Configurar e auditoria',
       detalhe: 'Técnica atrás e trilha das ações.',
     },
-  ].filter(
-    (item) =>
-      ferramentas.some(
-        (tool) => item.href.startsWith(tool.href) || tool.href.startsWith(item.href.split('#')[0]!),
-      ) || item.href.startsWith('/admin/novo'),
+  ].filter((item) =>
+    // Publicar pelo Evento mora na Gestão, fora do diretório de
+    // ferramentas: entra só com a permissão de criar evento, sem atalho.
+    item.href.startsWith('/admin/novo')
+      ? hasPermission(session.authContext, 'event:create')
+      : ferramentas.some(
+          (tool) =>
+            item.href.startsWith(tool.href) || tool.href.startsWith(item.href.split('#')[0]!),
+        ),
   );
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">

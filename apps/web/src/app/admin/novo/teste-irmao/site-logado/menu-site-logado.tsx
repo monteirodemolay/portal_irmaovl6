@@ -66,21 +66,59 @@ const IRMAO_ITENS: Item[] = [
   },
 ];
 
-const GESTAO_ITENS: Item[] = [
-  { href: '/admin/novo/administracao', titulo: 'Administração', sub: 'Fila e tarefas' },
-  { href: '/admin/novo#evento', titulo: 'Evento', sub: 'Registrar e publicar' },
-  { href: '/admin/publicacoes', titulo: 'Publicações', sub: 'Notícias e avisos' },
-  {
-    href: '/admin/novo#vinculos-memoria',
-    titulo: 'Cuidar dos Irmãos',
-    sub: 'Cadastros e vínculos',
-  },
-  {
-    href: '/admin/novo#portal-fechado',
-    titulo: 'Guardar na Memória',
-    sub: 'Acervo e arquivos',
-  },
-];
+// Cada porta da Gestão entra só com a permissão dela, decidida no
+// servidor. Administração geral é só da administração da Loja;
+// Bibliotecário vê a porta própria da Biblioteca administrativa, e
+// papel customizado vê apenas o trabalho que a permissão dele cobre.
+export interface PermissoesGestaoSiteLogado {
+  administracao: boolean;
+  evento: boolean;
+  publicacoes: boolean;
+  cuidarIrmaos: boolean;
+  guardarMemoria: boolean;
+  biblioteca: boolean;
+}
+
+function itensGestaoPermitidos(permissoes: PermissoesGestaoSiteLogado): Item[] {
+  return [
+    ...(permissoes.administracao
+      ? [{ href: '/admin/novo/administracao', titulo: 'Administração', sub: 'Fila e tarefas' }]
+      : []),
+    ...(permissoes.evento
+      ? [{ href: '/admin/novo#evento', titulo: 'Evento', sub: 'Registrar e publicar' }]
+      : []),
+    ...(permissoes.publicacoes
+      ? [{ href: '/admin/publicacoes', titulo: 'Publicações', sub: 'Notícias e avisos' }]
+      : []),
+    ...(permissoes.cuidarIrmaos
+      ? [
+          {
+            href: '/admin/novo#vinculos-memoria',
+            titulo: 'Cuidar dos Irmãos',
+            sub: 'Cadastros e vínculos',
+          },
+        ]
+      : []),
+    ...(permissoes.guardarMemoria
+      ? [
+          {
+            href: '/admin/novo#portal-fechado',
+            titulo: 'Guardar na Memória',
+            sub: 'Acervo e arquivos',
+          },
+        ]
+      : []),
+    ...(permissoes.biblioteca
+      ? [
+          {
+            href: '/admin/acervo/biblioteca/emprestimos',
+            titulo: 'Biblioteca administrativa',
+            sub: 'Fila, empréstimo e catálogo',
+          },
+        ]
+      : []),
+  ];
+}
 
 function iniciais(nome: string): string {
   return (
@@ -124,7 +162,7 @@ function TituloSecao({ children, escuro = false }: { children: string; escuro?: 
   return (
     <p
       className={`m-0 mb-2 flex items-center gap-3 text-[11px] font-extrabold uppercase tracking-[0.15em] ${
-        escuro ? 'text-[#f2cf7a]' : 'text-[#8a7a55]'
+        escuro ? 'text-[#f2cf7a]' : 'text-[#6f6138]'
       }`}
     >
       <span className="min-w-0">{children}</span>
@@ -197,14 +235,14 @@ export function MenuSiteLogado({
   grau,
   fotoUrl,
   naoLidas,
-  podeGestao,
+  gestao,
   podePublicarPalavra,
 }: {
   nome: string;
   grau: string | null;
   fotoUrl: string | null;
   naoLidas: number;
-  podeGestao: boolean;
+  gestao: PermissoesGestaoSiteLogado;
   podePublicarPalavra: boolean;
 }) {
   const [aberto, setAberto] = useState(false);
@@ -240,16 +278,18 @@ export function MenuSiteLogado({
         }
       : item,
   );
-  const itensGestao = podePublicarPalavra
-    ? [
-        ...GESTAO_ITENS,
-        {
-          href: '/palavra-do-veneravel/publicar',
-          titulo: 'Palavra do Venerável',
-          sub: 'Publicar a Palavra',
-        },
-      ]
-    : GESTAO_ITENS;
+  const itensGestao = [
+    ...itensGestaoPermitidos(gestao),
+    ...(podePublicarPalavra
+      ? [
+          {
+            href: '/palavra-do-veneravel/publicar',
+            titulo: 'Palavra do Venerável',
+            sub: 'Publicar a Palavra',
+          },
+        ]
+      : []),
+  ];
 
   async function sair() {
     await fetch('/api/v1/auth/logout', { method: 'POST' }).catch(() => null);
@@ -330,7 +370,7 @@ export function MenuSiteLogado({
               <GradeItens itens={itensIrmao} escuro aoEscolher={() => setAberto(false)} />
             </div>
 
-            {podeGestao ? (
+            {itensGestao.length > 0 ? (
               <div className="mt-3 border-t border-white/15 pt-3">
                 <p className="m-0 mb-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#f2cf7a]">
                   Gestão VL6 · somente com permissão

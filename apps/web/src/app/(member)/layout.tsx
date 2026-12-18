@@ -27,6 +27,8 @@ import {
   type PendingLegalDoc,
 } from '@/modules/legal/components/first-access-welcome-overlay';
 import { PATHNAME_HEADER } from '@/middleware';
+import { canSeeAdministracao } from '@/lib/auth/is-admin-tier';
+import { CascaIrmaoNovo, ehDestinoIrmaoEmoldurado } from '../admin/novo/casca-nova';
 
 const TERMOS_E_PRIVACIDADE_PATH = '/irmaos/configuracoes/termos-e-privacidade';
 
@@ -100,6 +102,69 @@ export default async function MemberLayout({ children }: { children: React.React
   const tenantName = current?.tenant.nome ?? 'Portal do Irmão';
   const displayName = resolveMemberDisplayName(member, session.user.email);
   const canManageEvents = hasPermission(session.authContext, 'event:manage');
+
+  // Destinos internos antigos abertos a partir do clone (evento, central
+  // de avisos, Biblioteca, Conhecimento, Memória, Cartas, Conta, Meu
+  // Espaço e links de notificação): mesma página, mesma URL, mesmos
+  // gates acima (sessão, trava Luís/Dino, aceite legal) e mesmo
+  // AgendaProvider, só sem a casca antiga. Ver admin/novo/casca-nova.
+  if (ehDestinoIrmaoEmoldurado(pathname)) {
+    const extras = [
+      { href: '/agenda', titulo: 'Agenda completa' },
+      ...(hasPermission(session.authContext, 'memberDirectory:read')
+        ? [{ href: '/irmaos', titulo: 'Diretório de Irmãos' }]
+        : []),
+      ...(hasPermission(session.authContext, 'paramasonicCommunity:read')
+        ? [{ href: '/paramaconicas', titulo: 'Paramaçônicas' }]
+        : []),
+      { href: '/palavra-do-veneravel', titulo: 'Arquivo da Palavra' },
+      { href: '/noticias', titulo: 'Arquivo de Notícias' },
+      ...(hasPermission(session.authContext, 'archiveItem:read')
+        ? [{ href: '/acervo', titulo: 'Acervo completo' }]
+        : []),
+      ...(hasPermission(session.authContext, 'libraryItem:read')
+        ? [{ href: '/downloads', titulo: 'Favoritos e downloads' }]
+        : []),
+      ...(hasPermission(session.authContext, 'link:read')
+        ? [{ href: '/links-uteis', titulo: 'Links Úteis' }]
+        : []),
+      // Navegação interna que a casca antiga mostrava acima do conteúdo
+      // (Irmãos e Acervo), com as mesmas permissões de nav-items.tsx.
+      { href: '/irmaos/meu-espaco', titulo: 'Meu Espaço' },
+      ...(hasPermission(session.authContext, 'file:read')
+        ? [{ href: '/acervo/documentos', titulo: 'Documentos do Acervo' }]
+        : []),
+      ...(hasPermission(session.authContext, 'gallery:read')
+        ? [{ href: '/acervo/fotografias', titulo: 'Fotos e vídeos' }]
+        : []),
+      ...(hasPermission(session.authContext, 'boardTerm:read')
+        ? [{ href: '/acervo/gestoes', titulo: 'Gestões' }]
+        : []),
+      { href: '/acervo/pesquisar', titulo: 'Pesquisar tudo' },
+    ];
+    return (
+      <AgendaProvider events={agendaEvents} canManageEvents={canManageEvents}>
+        <>
+          <CascaIrmaoNovo
+            nomeIrmao={displayName}
+            fotoUrl={member?.fotoUrl ?? null}
+            ehAdmin={canSeeAdministracao(session.role)}
+            podePublicarPalavra={hasPermission(session.authContext, 'news:create')}
+            extras={extras}
+          >
+            {children}
+          </CascaIrmaoNovo>
+          {pendingDocs.length > 0 && (
+            <FirstAccessWelcomeOverlay
+              displayName={displayName.split(' ')[0] ?? displayName}
+              pendingDocs={pendingDocs}
+              isFirstAccess={isFirstAccess}
+            />
+          )}
+        </>
+      </AgendaProvider>
+    );
+  }
 
   return (
     <AgendaProvider events={agendaEvents} canManageEvents={canManageEvents}>

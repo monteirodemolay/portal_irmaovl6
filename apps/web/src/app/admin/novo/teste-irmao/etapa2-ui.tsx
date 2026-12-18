@@ -21,6 +21,14 @@ export const linkPrimario =
 // aprovada por Luís em 18/12/2026 para todas as telas da Etapa 2.
 export const linkAtivo =
   'inline-flex min-h-10 items-center rounded-full bg-[#0b1f3a] px-4 text-sm font-extrabold text-white';
+// Abas das Etapas 2 a 6: faixa compacta rolável na horizontal, para não
+// empurrar o conteúdo no celular. Ativa em azul-marinho com texto branco.
+export const abaAcao =
+  'inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-[#d8c98f] px-3 text-sm font-extrabold text-[#0b1f3a] hover:bg-[#f7f1df]';
+export const abaAtiva =
+  'inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full bg-[#0b1f3a] px-3 text-sm font-extrabold text-white';
+export const faixaAbas =
+  'flex min-w-0 flex-nowrap gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
 
 const ABAS = [
   { href: '/admin/novo/teste-irmao/comunidade', rotulo: 'Comunidade' },
@@ -31,18 +39,18 @@ const ABAS = [
 
 export function AbasEtapa2({ ativa }: { ativa: string }) {
   return (
-    <nav aria-label="Pessoas e vínculos" className="flex min-w-0 flex-wrap gap-2">
+    <nav aria-label="Pessoas e vínculos" className={faixaAbas}>
       {ABAS.map((aba) => (
         <Link
           key={aba.href}
           href={aba.href}
           aria-current={aba.href === ativa ? 'page' : undefined}
-          className={aba.href === ativa ? linkAtivo : linkAcao}
+          className={aba.href === ativa ? abaAtiva : abaAcao}
         >
           {aba.rotulo}
         </Link>
       ))}
-      <Link href="/admin/novo/teste-irmao" className={linkAcao}>
+      <Link href="/admin/novo/teste-irmao" className={abaAcao}>
         Boas-vindas
       </Link>
     </nav>

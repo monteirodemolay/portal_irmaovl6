@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { linkAcao, linkAtivo } from './etapa2-ui';
+import { abaAcao, abaAtiva, faixaAbas } from './etapa2-ui';
 
 const ABAS = [
   { href: '/admin/novo/teste-irmao/biblioteca', rotulo: 'Biblioteca' },
@@ -10,21 +10,18 @@ const ABAS = [
 
 export function AbasEtapas({ ativa }: { ativa: string }) {
   return (
-    <nav
-      aria-label="Biblioteca, Conhecimento, Memória e Cartas"
-      className="flex min-w-0 flex-wrap gap-2"
-    >
+    <nav aria-label="Biblioteca, Conhecimento, Memória e Cartas" className={faixaAbas}>
       {ABAS.map((aba) => (
         <Link
           key={aba.href}
           href={aba.href}
           aria-current={aba.href === ativa ? 'page' : undefined}
-          className={aba.href === ativa ? linkAtivo : linkAcao}
+          className={aba.href === ativa ? abaAtiva : abaAcao}
         >
           {aba.rotulo}
         </Link>
       ))}
-      <Link href="/admin/novo/teste-irmao" className={linkAcao}>
+      <Link href="/admin/novo/teste-irmao" className={abaAcao}>
         Boas-vindas
       </Link>
     </nav>

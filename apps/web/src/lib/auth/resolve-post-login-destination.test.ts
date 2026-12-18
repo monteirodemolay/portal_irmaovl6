@@ -6,7 +6,7 @@ describe('resolvePostLoginDestination', () => {
     expect(resolvePostLoginDestination('platform')).toBe('/plataforma');
   });
 
-  it('manda qualquer Irmão de uma Loja pra Área do Irmão, independente do papel', () => {
-    expect(resolvePostLoginDestination('t1')).toBe('/dashboard');
+  it('manda qualquer Irmão de uma Loja pras Boas-vindas novas, independente do papel', () => {
+    expect(resolvePostLoginDestination('t1')).toBe('/portal');
   });
 });

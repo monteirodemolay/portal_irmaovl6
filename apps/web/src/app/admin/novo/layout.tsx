@@ -3,10 +3,11 @@ import { headers } from 'next/headers';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { createServerContainer } from '@vl6/infra';
+import { hasPermission } from '@vl6/domain';
 import { PATHNAME_HEADER } from '@/middleware';
 import { requireSession } from '@/lib/auth/require-session';
-import { isAdminTier } from '@/lib/auth/is-admin-tier';
-import { FotoIrmao } from './teste-irmao/foto-irmao';
+import { canSeeAdministracao, canSeeGestao } from '@/lib/auth/is-admin-tier';
+import { MenuIrmaoTopo, type ItemMenuIrmao } from './teste-irmao/menu-irmao';
 import { MenuGestao } from './menu-gestao';
 import '../../inicio/inicio.css';
 
@@ -76,7 +77,6 @@ const IRMAO_NAV = [
   },
   { href: '/admin/novo/teste-irmao/conhecimento', titulo: 'Conhecimento', icone: '▤' },
   { href: '/admin/novo/teste-irmao/cartas', titulo: 'Minhas cartas', icone: '✉' },
-  { href: '/palavra-do-veneravel/publicar', titulo: 'Palavra do Venerável', icone: '§' },
 ] as const;
 
 // Celular primeiro: nada pode empurrar a página para fora da tela. Cartões,
@@ -87,15 +87,12 @@ const CSS_IRMAO = `
 .gestao-novo .vl6-wrap{box-sizing:border-box;width:100%;padding-inline:max(16px,5%)}
 .gestao-novo main .grid>*{min-width:0;max-width:100%}
 @media (max-width:767px){.gestao-novo main .grid{grid-template-columns:minmax(0,1fr)}}
-.irmao-topo details>summary{list-style:none;cursor:pointer}
-.irmao-topo details>summary::-webkit-details-marker{display:none}
 .gestao-novo main,.gestao-novo main>*,.gestao-novo main section,.gestao-novo main article{min-width:0;max-width:100%}
 .gestao-novo main h1,.gestao-novo main h2,.gestao-novo main p,.gestao-novo main li,.gestao-novo main strong,.gestao-novo main a{overflow-wrap:anywhere}
 .gestao-novo main img{max-width:100%}
 .gestao-novo main [class*="min-w-"]{min-width:0!important}
 @media (max-width:640px){
   .irmao-topo>div{gap:8px;padding-inline:12px}
-  .irmao-topo summary{width:40px;height:40px}
   .gestao-novo main{padding-inline:12px}
   .gestao-novo main>div{gap:16px}
   .gestao-novo main section:first-child{padding:20px 16px;border-radius:24px}
@@ -103,48 +100,6 @@ const CSS_IRMAO = `
   .gestao-novo main h2{font-size:22px}
 }
 `;
-
-function MenuIrmao({
-  rotulo,
-  titulo,
-  children,
-}: {
-  rotulo: string;
-  titulo: string;
-  children: ReactNode;
-}) {
-  return (
-    <details className="relative shrink-0">
-      <summary
-        aria-label={rotulo}
-        className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e7dfca] bg-white text-[#0b1f3a] sm:h-11 sm:w-11"
-      >
-        {children}
-      </summary>
-      <nav
-        aria-label={titulo}
-        className="absolute right-0 top-[calc(100%+8px)] w-80 max-w-[calc(100vw-24px)] rounded-3xl border border-[#e7dfca] bg-white p-3 shadow-[0_24px_60px_rgba(11,31,58,0.22)]"
-      >
-        <p className="m-0 px-2 pb-2 text-sm font-extrabold text-[#0b1f3a]">{titulo}</p>
-        {IRMAO_NAV.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="flex min-h-11 items-center rounded-2xl px-3 font-bold text-[#43536b] hover:bg-[#f7f1df] hover:text-[#0b1f3a]"
-          >
-            <span
-              aria-hidden="true"
-              className="mr-2 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f7f1df] text-sm font-extrabold text-[#8a6d12]"
-            >
-              {item.icone}
-            </span>
-            {item.titulo}
-          </Link>
-        ))}
-      </nav>
-    </details>
-  );
-}
 
 export default async function GestaoNovoLayout({ children }: { children: ReactNode }) {
   const pathname = (await headers()).get(PATHNAME_HEADER) ?? '';
@@ -178,11 +133,35 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
         .findByUserId(session.authContext.tenantId, session.authContext.uid)
         .catch(() => null));
     const nomeIrmao = member?.nomeCompleto ?? 'Irmão';
-    const ehAdmin = isAdminTier(session.role);
+    // Portas de trabalho só com a permissão de cada uma: publicar a
+    // Palavra pede news:create, a Gestão pede função de trabalho e a
+    // Administração geral é só da administração da Loja. Bibliotecário
+    // mantém a porta própria da Biblioteca administrativa.
+    const itensMenu: ItemMenuIrmao[] = [
+      ...IRMAO_NAV,
+      ...(hasPermission(session.authContext, 'news:create')
+        ? [{ href: '/palavra-do-veneravel/publicar', titulo: 'Publicar a Palavra do Venerável', icone: '§' }]
+        : []),
+      ...(canSeeGestao(session.role)
+        ? [{ href: '/admin/novo', titulo: 'Gestão VL6', icone: '▦' }]
+        : []),
+      ...(canSeeAdministracao(session.role)
+        ? [{ href: '/admin/novo/administracao', titulo: 'Administração VL6', icone: '⚖' }]
+        : []),
+      ...(hasPermission(session.authContext, 'libraryItem:manage')
+        ? [
+            {
+              href: '/admin/acervo/biblioteca/emprestimos',
+              titulo: 'Biblioteca administrativa',
+              icone: '▤',
+            },
+          ]
+        : []),
+    ];
     return (
       <div className={`vl6pub gestao-novo ${manrope.variable} ${cormorant.variable}`}>
         <style>{CSS_IRMAO}</style>
-        <header className="irmao-topo sticky top-0 z-40 border-b border-[#ece6d6] bg-[#fffdf7]/95 backdrop-blur">
+        <header className="irmao-topo border-b border-[#ece6d6] bg-[#fffdf7]">
           <div className="mx-auto flex min-h-14 w-full max-w-6xl items-center gap-2 px-3 py-2 sm:gap-3 sm:px-[max(16px,5%)]">
             <Link
               href="/admin/novo/teste-irmao"
@@ -203,66 +182,10 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
                 </span>
               </span>
             </Link>
-            <MenuIrmao rotulo="Menu do Portal do Irmão" titulo="Portal do Irmão">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
-            </MenuIrmao>
-            <MenuIrmao rotulo="Buscar no Portal do Irmão" titulo="O que você quer ver?">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.8-3.8" />
-              </svg>
-            </MenuIrmao>
-            <details className="relative shrink-0">
-              <summary
-                aria-label={`Foto e conta de ${nomeIrmao}`}
-                className="flex items-center justify-center rounded-full"
-              >
-                <FotoIrmao fotoUrl={member?.fotoUrl ?? null} nome={nomeIrmao} tamanho="pequena" />
-              </summary>
-              <nav
-                aria-label="Conta do Irmão"
-                className="absolute right-0 top-[calc(100%+8px)] w-72 max-w-[calc(100vw-24px)] rounded-3xl border border-[#e7dfca] bg-white p-3 shadow-[0_24px_60px_rgba(11,31,58,0.22)]"
-              >
-                <p className="m-0 px-2 text-base font-extrabold text-[#0b1f3a]">Ir. {nomeIrmao}</p>
-                <p className="m-0 px-2 pb-2 text-sm text-[#43536b]">Portal do Irmão · dados reais</p>
-                {IRMAO_NAV.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="flex min-h-11 items-center rounded-2xl px-3 font-bold text-[#43536b] hover:bg-[#f7f1df] hover:text-[#0b1f3a]"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="mr-2 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f7f1df] text-sm font-extrabold text-[#8a6d12]"
-                    >
-                      {item.icone}
-                    </span>
-                    {item.titulo}
-                  </Link>
-                ))}
-                {ehAdmin ? (
-                  <Link
-                    href="/admin/novo/administracao"
-                    className="flex min-h-11 items-center rounded-2xl bg-[#0b1f3a] px-3 font-bold text-white"
-                  >
-                    Administração VL6 · editar
-                  </Link>
-                ) : null}
-                <a
-                  href="https://www.vl6.com.br/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex min-h-11 items-center rounded-2xl px-3 font-bold text-[#43536b] hover:bg-[#f7f1df] hover:text-[#0b1f3a]"
-                >
-                  Visitar Site VL6
-                </a>
-              </nav>
-            </details>
+            <MenuIrmaoTopo nome={nomeIrmao} fotoUrl={member?.fotoUrl ?? null} itens={itensMenu} />
           </div>
         </header>
-        <main id="topo" className="vl6-wrap mx-auto w-full max-w-6xl scroll-mt-20 py-5 sm:py-8">
+        <main id="topo" className="vl6-wrap mx-auto w-full max-w-6xl scroll-mt-6 py-5 sm:py-8">
           {children}
         </main>
         <footer className="vl6-footer">
@@ -277,6 +200,7 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
     );
   }
 
+  const session = await requireSession();
   return (
     <div className={`vl6pub gestao-novo ${manrope.variable} ${cormorant.variable}`}>
       <style>{`.gestao-novo .font-display{font-family:var(--font-publico-serif),'Cormorant Garamond',serif}.gestao-novo{font-family:var(--font-publico-sans),Manrope,system-ui,sans-serif}.gestao-novo .vl6-marca-nome,.gestao-novo .vl6-marca-sub{white-space:normal}.gestao-novo .vl6-header-in,.gestao-novo .vl6-wrap{padding-inline:max(16px,5%)}`}</style>
@@ -294,7 +218,10 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
               <span className="vl6-marca-sub">Portal do Irmão · Gestão VL6</span>
             </span>
           </Link>
-          <MenuGestao />
+          <MenuGestao
+            podeAdministracao={canSeeAdministracao(session.role)}
+            podePublicarPalavra={hasPermission(session.authContext, 'news:create')}
+          />
         </div>
       </header>
       <main id="topo" className="vl6-wrap scroll-mt-6 py-6 sm:py-10">

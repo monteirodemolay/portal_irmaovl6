@@ -97,7 +97,7 @@ export default async function EditarPerfilPage() {
   };
 
   return (
-    <div className="grid min-w-0 gap-4">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       <header>
         <Link href="/admin/novo/teste-irmao" className="text-sm font-extrabold text-[#8a6d12] underline decoration-[#c9a227] decoration-2 underline-offset-4">
           ← Portal do Irmão

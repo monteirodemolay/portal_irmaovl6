@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { CONTATO } from '../lib/institutional-content';
 import { isTopBannerVisible, loadTopBanner } from '../lib/top-banner';
 import { PublicMenu } from './public-menu';
+import { PORTAL_LOGIN_HREF } from '@/lib/auth/portal-routes';
 
 /**
  * Casca pública no modelo do Claude (16/12/2026): faixa azul de aviso,
@@ -41,7 +42,7 @@ export async function PublicShell({ children }: {
             </span>
           </Link>
           <PublicMenu />
-          <Link href="/login" className="vl6-portal-btn vl6-hideM">
+          <Link href={PORTAL_LOGIN_HREF} className="vl6-portal-btn vl6-hideM">
             Portal do Irmão
           </Link>
         </div>
@@ -106,7 +107,7 @@ function PublicFooter() {
           <span>
             <Link href="/inicio/contato">Fale conosco</Link>
             {' · '}
-            <Link href="/login">Portal do Irmão</Link>
+            <Link href={PORTAL_LOGIN_HREF}>Portal do Irmão</Link>
           </span>
         </div>
       </div>

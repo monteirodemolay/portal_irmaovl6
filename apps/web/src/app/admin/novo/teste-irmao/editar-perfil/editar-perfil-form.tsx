@@ -57,7 +57,7 @@ export interface EditarPerfilDados {
 }
 
 const card = 'min-w-0 rounded-3xl border border-[#e7dfca] bg-white/90 p-5 shadow-[0_18px_45px_rgba(11,31,58,0.08)]';
-const label = 'grid min-w-0 gap-1 text-sm font-bold text-[#0b1f3a]';
+const label = 'grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 text-sm font-bold text-[#0b1f3a]';
 const input = 'min-h-11 w-full min-w-0 rounded-xl border border-[#d8cfb4] bg-white px-3 py-2 text-[15px] font-normal text-[#24344d]';
 const btn = 'min-h-11 rounded-full bg-[#0b1f3a] px-5 py-2 text-sm font-extrabold text-[#f3d98b]';
 const btnGhost = 'min-h-11 rounded-full border border-[#c9a227] px-5 py-2 text-sm font-extrabold text-[#0b1f3a]';
@@ -96,7 +96,7 @@ function Secao({
       }}
     >
       <h2 className="font-display m-0 text-2xl font-bold text-[#0b1f3a]">{titulo}</h2>
-      <div className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2">{children}</div>
+      <div className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:[grid-template-columns:repeat(2,minmax(0,1fr))]">{children}</div>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <button type="submit" disabled={salvando} className={btn}>
           {salvando ? 'Salvando…' : 'Salvar seção'}
@@ -159,7 +159,7 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
   );
 
   return (
-    <div className="grid min-w-0 gap-4">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       {/* Foto com ícone discreto e pop-up de ajuste */}
       <section className="relative overflow-hidden rounded-[2rem] bg-[#0b1f3a]">
         {previa ? (
@@ -207,7 +207,7 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
                 />
               ) : null}
             </div>
-            <div className="mt-4 grid gap-3">
+            <div className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
               <Campo nome="Escolher outra foto">
                 <input
                   type="file"

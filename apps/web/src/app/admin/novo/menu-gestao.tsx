@@ -4,20 +4,20 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
 const NAV = [
-  { href: '#topo', titulo: 'Início', sub: 'O que você quer fazer?' },
+  { href: '/admin/novo#topo', titulo: 'Início', sub: 'O que você quer fazer?' },
   {
-    href: '#vinculos-memoria',
+    href: '/admin/novo#vinculos-memoria',
     titulo: 'Irmão',
     sub: 'Perfil, vínculos e memória',
   },
-  { href: '#evento', titulo: 'Evento', sub: 'Registrar e publicar' },
+  { href: '/admin/novo#evento', titulo: 'Evento', sub: 'Registrar e publicar' },
   {
-    href: '#portal-fechado',
+    href: '/admin/novo#portal-fechado',
     titulo: 'Portal',
     sub: 'Agenda, Biblioteca e cartas',
   },
   { href: '/admin/novo/administracao', titulo: 'Administração', sub: 'Fila e tarefas' },
-  { href: '#tarefas', titulo: 'Gestão', sub: 'Tarefas por verbo' },
+  { href: '/admin/novo#tarefas', titulo: 'Gestão', sub: 'Tarefas por verbo' },
   {
     href: '/palavra-do-veneravel/publicar',
     titulo: 'Palavra',
@@ -27,16 +27,33 @@ const NAV = [
 
 type NavHref = (typeof NAV)[number]['href'];
 
+// Administração geral e publicar a Palavra só aparecem com a permissão de
+// cada uma, decidida no servidor: Bibliotecário e papel customizado com
+// uma escrita qualquer não veem a Administração por este menu.
+const HREF_ADMINISTRACAO: NavHref = '/admin/novo/administracao';
+const HREF_PALAVRA: NavHref = '/palavra-do-veneravel/publicar';
+
 // Menu igual ao Site aprovado por Luís: nasce fechado, não acompanha a
 // rolagem, hambúrguer quadrado à direita e painel temporário abaixo do topo.
-export function MenuGestao() {
+export function MenuGestao({
+  podeAdministracao,
+  podePublicarPalavra,
+}: {
+  podeAdministracao: boolean;
+  podePublicarPalavra: boolean;
+}) {
   const [aberto, setAberto] = useState(false);
-  const [atual, setAtual] = useState<NavHref>('#topo');
+  const itens = NAV.filter(
+    (item) =>
+      (item.href !== HREF_ADMINISTRACAO || podeAdministracao) &&
+      (item.href !== HREF_PALAVRA || podePublicarPalavra),
+  );
+  const [atual, setAtual] = useState<NavHref>('/admin/novo#topo');
   const raizRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const sincronizarHash = () => {
-      const item = NAV.find((navItem) => navItem.href === window.location.hash);
+      const item = NAV.find((navItem) => navItem.href === `${window.location.pathname}${window.location.hash}`);
       if (item) setAtual(item.href);
     };
     sincronizarHash();
@@ -104,7 +121,7 @@ export function MenuGestao() {
           style={{ flexBasis: '100%' }}
         >
           <div className="grid gap-2 [grid-template-columns:repeat(2,minmax(0,1fr))] min-[760px]:[grid-template-columns:repeat(3,minmax(0,1fr))]">
-            {NAV.map((item) => {
+            {itens.map((item) => {
               const ativo = item.href === atual;
               return (
                 <Link

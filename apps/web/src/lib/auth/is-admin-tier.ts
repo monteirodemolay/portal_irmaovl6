@@ -43,6 +43,42 @@ const RESTRICTED_ADMIN_SUBTREES: Partial<Record<string, string[]>> = {
   bibliotecario: ['/admin/novo', '/admin/acervo', '/admin/configuracoes', '/admin/enviar', '/admin/avancado'],
 };
 
+// Permissão pessoal de todo Irmão (editar o próprio perfil na Central).
+// Ela é escrita, mas não é função de Gestão: um papel customizado montado
+// sobre o conjunto de `membro` não vira administração só por carregá-la.
+const PERSONAL_PERMISSIONS = new Set(['memberCentral:update']);
+
+/**
+ * Quem vê a porta da Gestão VL6 (`/admin/novo`) nos menus do Irmão e do
+ * Site logado: administração da Loja, Bibliotecário (cuja função é a
+ * Biblioteca administrativa) ou papel customizado com alguma permissão
+ * de trabalho além de leitura e além da permissão pessoal acima. Ver a
+ * Gestão não abre a Administração geral, que tem filtro próprio abaixo;
+ * dentro da Gestão, cada ferramenta continua filtrada pela permissão dela.
+ */
+export function canSeeGestao(role: Role | null): boolean {
+  if (!role) return false;
+  if (role.sistemico) return ['admin', 'super_admin', 'bibliotecario'].includes(role.chave);
+  return role.permissoes.some(
+    (permission) => !permission.endsWith(':read') && !PERSONAL_PERMISSIONS.has(permission),
+  );
+}
+
+/**
+ * Quem vê e entra na Administração geral (`/admin/novo/administracao`,
+ * fila e tarefas da Loja inteira): só administração da Loja. Bibliotecário
+ * e papel customizado com uma escrita qualquer (publicar notícia, cuidar
+ * da Biblioteca, comunicação) não veem essa porta; o trabalho deles
+ * continua acessível pela Gestão e pelos itens próprios de cada permissão.
+ * Papel customizado só entra com `tenant:manage`, a permissão de
+ * administrar a Loja, que é o que a fila geral pressupõe.
+ */
+export function canSeeAdministracao(role: Role | null): boolean {
+  if (!role) return false;
+  if (role.sistemico) return ['admin', 'super_admin'].includes(role.chave);
+  return role.permissoes.includes('tenant:manage');
+}
+
 export function isAdminPathAllowed(role: Role | null, pathname: string): boolean {
   if (!role) return false;
   const subtrees = role.sistemico ? RESTRICTED_ADMIN_SUBTREES[role.chave] : undefined;

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { getUpcomingEventsForPortal } from '@/lib/agenda/get-upcoming-events';
-import { isAdminTier } from '@/lib/auth/is-admin-tier';
+import { canSeeAdministracao, isAdminPathAllowed } from '@/lib/auth/is-admin-tier';
 import { requireSession } from '@/lib/auth/require-session';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import { FotoIrmao } from '../foto-irmao';
@@ -135,7 +135,26 @@ export default async function SiteLogadoClonePage() {
             grau={grau}
             fotoUrl={fotoUrl}
             naoLidas={naoLidas ?? 0}
-            podeGestao={isAdminTier(session.role)}
+            gestao={{
+              // Administração geral só da administração da Loja; as
+              // demais portas pedem a permissão do trabalho e o caminho
+              // liberado para o papel (Bibliotecário, por exemplo, não
+              // alcança Publicações nem Cuidar dos Irmãos).
+              administracao: canSeeAdministracao(session.role),
+              evento: hasPermission(session.authContext, 'event:create'),
+              publicacoes:
+                (hasPermission(session.authContext, 'news:create') ||
+                  hasPermission(session.authContext, 'announcement:create') ||
+                  hasPermission(session.authContext, 'event:create')) &&
+                isAdminPathAllowed(session.role, '/admin/publicacoes'),
+              cuidarIrmaos:
+                hasPermission(session.authContext, 'member:update') &&
+                isAdminPathAllowed(session.role, '/admin/pessoas/irmaos'),
+              guardarMemoria:
+                hasPermission(session.authContext, 'archiveItem:create') &&
+                isAdminPathAllowed(session.role, '/admin/acervo/publicar'),
+              biblioteca: hasPermission(session.authContext, 'libraryItem:manage'),
+            }}
             podePublicarPalavra={hasPermission(session.authContext, 'news:create')}
           />
         </div>
