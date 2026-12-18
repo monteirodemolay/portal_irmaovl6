@@ -26,8 +26,8 @@ const NAV = [
 
 type NavHref = (typeof NAV)[number]['href'];
 
-// Opção 1 aprovada por Luís: menu nasce fechado, não acompanha a rolagem e
-// abre em painel temporário logo abaixo do topo enxuto da Loja.
+// Menu igual ao Site aprovado por Luís: nasce fechado, não acompanha a
+// rolagem, hambúrguer quadrado à direita e painel temporário abaixo do topo.
 export function MenuGestao() {
   const [aberto, setAberto] = useState(false);
   const [atual, setAtual] = useState<NavHref>('#topo');
@@ -61,8 +61,6 @@ export function MenuGestao() {
     };
   }, [aberto]);
 
-  const itemAtual = NAV.find((item) => item.href === atual) ?? NAV[0];
-
   return (
     <div ref={raizRef} className="contents">
       <div className="flex shrink-0 items-center gap-2">
@@ -79,22 +77,21 @@ export function MenuGestao() {
           aria-expanded={aberto}
           aria-controls="menu-gestao-vl6"
           onClick={() => setAberto((valor) => !valor)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#c9b77d] bg-white px-4 font-extrabold text-[#0b1f3a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58a2a]"
+          aria-label={aberto ? 'Fechar menu' : 'Abrir menu'}
+          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] border border-[#e7dfca] bg-white text-[#0b1f3a] shadow-[0_2px_10px_rgba(16,36,63,0.06)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58a2a]"
         >
           <svg
-            width="19"
-            height="19"
+            width="22"
+            height="22"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2.4"
+            strokeWidth="2.2"
             strokeLinecap="round"
             aria-hidden="true"
-            className="text-[#b58a2a]"
           >
             <path d="M4 7h16M4 12h16M4 17h16" />
           </svg>
-          Menu
         </button>
       </div>
 
@@ -105,7 +102,7 @@ export function MenuGestao() {
           className="order-3 w-full min-w-0 rounded-3xl border border-[#e2d5b5] bg-[#fffdf7] p-3 shadow-[0_14px_34px_rgba(16,36,63,0.12)]"
           style={{ flexBasis: '100%' }}
         >
-          <div className="grid grid-cols-2 gap-2 min-[760px]:grid-cols-3">
+          <div className="grid gap-2 [grid-template-columns:repeat(2,minmax(0,1fr))] min-[760px]:[grid-template-columns:repeat(3,minmax(0,1fr))]">
             {NAV.map((item) => {
               const ativo = item.href === atual;
               return (
@@ -142,15 +139,6 @@ export function MenuGestao() {
         </nav>
       ) : null}
 
-      <p
-        className="order-4 m-0 flex w-full min-w-0 items-center gap-2 pt-1 text-sm text-[#5b687d]"
-        style={{ flexBasis: '100%' }}
-      >
-        <span>Você está em</span>
-        <strong className="rounded-full bg-[#10243f] px-2.5 py-1 text-xs font-extrabold text-white">
-          {itemAtual.titulo}
-        </strong>
-      </p>
     </div>
   );
 }
