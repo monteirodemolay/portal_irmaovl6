@@ -47,6 +47,18 @@ const IRMAO_NAV = [
     titulo: 'Palavra e Notícias',
     icone: '✎',
   },
+  { href: '/admin/novo/teste-irmao/comunidade', titulo: 'Comunidade', icone: '⚭' },
+  { href: '/admin/novo/teste-irmao/negocios', titulo: 'Negócios', icone: '▣' },
+  {
+    href: '/admin/novo/teste-irmao/galeria-de-honra',
+    titulo: 'Galeria de Honra',
+    icone: '✦',
+  },
+  {
+    href: '/admin/novo/teste-irmao/conta',
+    titulo: 'Conta e privacidade',
+    icone: '⚿',
+  },
   {
     href: '/admin/novo/teste-irmao#aniversariantes',
     titulo: 'Aniversariantes e comemorações',
