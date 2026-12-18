@@ -189,6 +189,17 @@
 .vl6-entrada{position:relative;overflow:hidden;background:#dcebf7}
 .vl6-entrada img{width:100%;height:min(78vh,780px);object-fit:cover;object-position:center 38%;display:block;filter:saturate(.92) brightness(1.03)}
 .vl6-entrada::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 34%,transparent 68%,#f7f4ec 100%);pointer-events:none}
+/* Capa da entrada no computador (opção 1 aprovada em 18/12/2026): texto à
+   esquerda e fachada alta à direita, mostrando telhado, letreiro, porta e
+   calçada. Só acima de 1080px; no celular nada muda, foto e texto seguem
+   empilhados exatamente como estavam. */
+@container site (min-width:1081px){
+ .vl6-capa-inicio{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:stretch;background:#f7f4ec;max-width:1440px;margin:0 auto}
+ .vl6-capa-inicio .vl6-entrada{order:2;min-height:700px}
+ .vl6-capa-inicio .vl6-entrada img{position:absolute;inset:0;height:100%;object-position:center 58%}
+ .vl6-capa-texto{order:1;display:flex;align-items:center;padding:64px 48px 64px 64px!important}
+ .vl6-capa-texto .vl6-wrap{margin:0;padding-inline:0;max-width:600px}
+}
 
 /* Selinho da Gestão vigente, tipo online: pílula clara com ponto
    verde pulsante, ao lado do nome da Gestão. */

@@ -71,6 +71,7 @@ export default async function PublicHomePage() {
 
   return (
     <PublicShell>
+      <div className="vl6-capa-inicio">
       <section className="vl6-entrada">
         <img
           src="https://static.wixstatic.com/media/fda302_3cd6de1c638c42bc8cfa44c142220f57~mv2.jpg"
@@ -81,7 +82,7 @@ export default async function PublicHomePage() {
         />
       </section>
 
-      <section className="vl6-sec" style={{ paddingTop: 44, paddingBottom: 56 }}>
+      <section className="vl6-sec vl6-capa-texto" style={{ paddingTop: 44, paddingBottom: 56 }}>
         <div className="vl6-wrap" style={{ maxWidth: 980 }}>
           <p className="vl6-eyebrow vl6-rise">Desde 31 de julho de 1947</p>
           <h1 className="vl6-h1 vl6-rise vl6-d1">
@@ -103,6 +104,7 @@ export default async function PublicHomePage() {
           </div>
         </div>
       </section>
+      </div>
 
       <section className="vl6-numeros" aria-label="A Loja em números">
         <div className="vl6-wrap vl6-numeros-in" style={{ paddingInline: 0 }}>
