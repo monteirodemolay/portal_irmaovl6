@@ -1,5 +1,5 @@
 import { headers } from 'next/headers';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { createServerContainer } from '@vl6/infra';
 import { DEFAULT_LOCALE } from '@vl6/shared';
 import { AppShell } from '@/components/layout/app-shell';
@@ -15,6 +15,10 @@ import { SidebarPresentationLink } from '@/components/layout/sidebar-presentatio
 import { ServerTopbarUser } from '@/components/layout/server-topbar-user';
 import { isAdminPathAllowed, isAdminTier } from '@/lib/auth/is-admin-tier';
 import { requireSession } from '@/lib/auth/require-session';
+import {
+  canSeePortalUnderConstruction,
+  PORTAL_EM_APRIMORAMENTO_PATH,
+} from '@/lib/auth/portal-construction-lock';
 import { roleDisplayLabel } from '@/lib/auth/role-display-label';
 import { getDictionary } from '@/lib/i18n/get-dictionary';
 import { resolveMemberDisplayName } from '@/lib/membership/resolve-display-name';
@@ -25,10 +29,18 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const session = await requireSession();
   const pathname = (await headers()).get(PATHNAME_HEADER) ?? '';
 
-  // Visão teste do Irmão comum: qualquer Irmão logado, sem papel
-  // administrativo, sem Central e sem menu de Gestão. Dados fictícios,
-  // nada gravado. O topo fino mora em admin/novo/layout.tsx.
-  if (pathname === '/admin/novo/teste-irmao') {
+  // Clone do Portal do Irmão e suas telas (Etapa 1: Agenda, Avisos,
+  // Palavra e Notícias, Editar Perfil): sem Central e sem menu de
+  // Gestão, topo fino em admin/novo/layout.tsx. A trava autorizada por
+  // Luís continua valendo aqui: só Luís e Dino veem o Portal em
+  // construção, os demais Irmãos caem no aviso institucional.
+  if (
+    pathname === '/admin/novo/teste-irmao' ||
+    pathname.startsWith('/admin/novo/teste-irmao/')
+  ) {
+    if (!(await canSeePortalUnderConstruction(session))) {
+      redirect(PORTAL_EM_APRIMORAMENTO_PATH);
+    }
     return <>{children}</>;
   }
 

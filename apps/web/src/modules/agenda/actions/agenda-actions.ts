@@ -525,6 +525,8 @@ export async function confirmAttendanceAction(
 
   revalidatePath('/agenda');
   revalidatePath(`/eventos/${eventId}`);
+  revalidatePath('/admin/novo/teste-irmao/agenda');
+  revalidatePath('/admin/novo/teste-irmao');
 }
 
 export async function createEventAction(state: AgendaActionState, formData: FormData) {

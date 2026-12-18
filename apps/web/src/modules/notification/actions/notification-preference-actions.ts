@@ -24,4 +24,5 @@ export async function updateMyNotificationChannelsAction(formData: FormData): Pr
   await container.useCases.updateNotificationPreference.execute(session.authContext, canais);
 
   revalidatePath('/configuracoes');
+  revalidatePath('/admin/novo/teste-irmao/avisos');
 }

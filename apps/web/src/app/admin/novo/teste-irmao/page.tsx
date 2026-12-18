@@ -453,6 +453,14 @@ export default async function PortalIrmaoRealPage() {
                 {dataHoraBr(events![0]!.dataInicio)}
                 {events![0]!.local ? ` · ${events![0]!.local}` : ''}
               </p>
+              <p className="m-0 mt-3">
+                <Link
+                  href="/admin/novo/teste-irmao/agenda"
+                  className="text-sm font-extrabold text-[#0b1f3a] underline decoration-[#c9a227] decoration-2 underline-offset-4"
+                >
+                  Abrir a Agenda, mês a mês
+                </Link>
+              </p>
               {(events ?? []).slice(1, 4).map((event) => (
                 <div key={event.id} className="mt-3 rounded-2xl bg-[#f7f1df] p-3">
                   <strong className="text-[#0b1f3a]">{event.titulo}</strong>
@@ -483,6 +491,14 @@ export default async function PortalIrmaoRealPage() {
             {naoLidas > 0
               ? `Você tem ${naoLidas} notificação(ões) não lida(s).`
               : 'Nenhuma notificação pendente.'}
+          </p>
+          <p className="m-0 mt-3">
+            <Link
+              href="/admin/novo/teste-irmao/avisos"
+              className="text-sm font-extrabold text-[#0b1f3a] underline decoration-[#c9a227] decoration-2 underline-offset-4"
+            >
+              Abrir os Avisos
+            </Link>
           </p>
         </article>
       </section>
@@ -751,6 +767,14 @@ export default async function PortalIrmaoRealPage() {
       <section className={card}>
         <span className={selo}><Icone>✎</Icone>Notícias da Loja</span>
         <h2 className={`${titulo} mt-3`}>Últimas notícias</h2>
+        <p className="m-0 mt-2">
+          <Link
+            href="/admin/novo/teste-irmao/palavra-e-noticias"
+            className="text-sm font-extrabold text-[#0b1f3a] underline decoration-[#c9a227] decoration-2 underline-offset-4"
+          >
+            Abrir Palavra e Notícias
+          </Link>
+        </p>
         {noticias.length === 0 ? (
           <p className={vazio}>Nenhuma notícia publicada ainda.</p>
         ) : (

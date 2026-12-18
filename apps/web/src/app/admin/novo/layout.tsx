@@ -39,13 +39,32 @@ const NAV = [
 ] as const;
 
 const IRMAO_NAV = [
-  { href: '#agenda', titulo: 'Agenda e avisos', icone: '◷' },
-  { href: '#aniversariantes', titulo: 'Aniversariantes e comemorações', icone: '✦' },
-  { href: '#perfil', titulo: 'Meu perfil e honrarias', icone: '◎' },
-  { href: '#caminho', titulo: 'Caminho na Loja', icone: '➤' },
-  { href: '#negocios', titulo: 'Meus negócios', icone: '▣' },
-  { href: '#biblioteca', titulo: 'Biblioteca e Conhecimento', icone: '▤' },
-  { href: '#familia', titulo: 'Família, legado e memória', icone: '♡' },
+  { href: '/admin/novo/teste-irmao', titulo: 'Boas-vindas', icone: '◎' },
+  { href: '/admin/novo/teste-irmao/agenda', titulo: 'Agenda', icone: '◷' },
+  { href: '/admin/novo/teste-irmao/avisos', titulo: 'Avisos', icone: '♪' },
+  {
+    href: '/admin/novo/teste-irmao/palavra-e-noticias',
+    titulo: 'Palavra e Notícias',
+    icone: '✎',
+  },
+  {
+    href: '/admin/novo/teste-irmao#aniversariantes',
+    titulo: 'Aniversariantes e comemorações',
+    icone: '✦',
+  },
+  { href: '/admin/novo/teste-irmao#perfil', titulo: 'Meu perfil e honrarias', icone: '◎' },
+  { href: '/admin/novo/teste-irmao#caminho', titulo: 'Caminho na Loja', icone: '➤' },
+  { href: '/admin/novo/teste-irmao#negocios', titulo: 'Meus negócios', icone: '▣' },
+  {
+    href: '/admin/novo/teste-irmao#biblioteca',
+    titulo: 'Biblioteca e Conhecimento',
+    icone: '▤',
+  },
+  {
+    href: '/admin/novo/teste-irmao#familia',
+    titulo: 'Família, legado e memória',
+    icone: '♡',
+  },
   { href: '/cripta/minhas-cartas', titulo: 'Minhas cartas', icone: '✉' },
   { href: '/palavra-do-veneravel/publicar', titulo: 'Palavra do Venerável', icone: '§' },
 ] as const;
@@ -122,7 +141,10 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
 
   // Irmão comum: menu suprimido. Topo fino padrão Site Novo, conteúdo
   // ocupando a tela. Navegação secundária só ao tocar menu, busca ou foto.
-  if (pathname === '/admin/novo/teste-irmao') {
+  if (
+    pathname === '/admin/novo/teste-irmao' ||
+    pathname.startsWith('/admin/novo/teste-irmao/')
+  ) {
     const session = await requireSession();
     const container = createServerContainer();
     const member =
@@ -140,7 +162,7 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
         <header className="irmao-topo sticky top-0 z-40 border-b border-[#ece6d6] bg-[#fffdf7]/95 backdrop-blur">
           <div className="mx-auto flex min-h-14 w-full max-w-6xl items-center gap-2 px-3 py-2 sm:gap-3 sm:px-[max(16px,5%)]">
             <Link
-              href="#topo"
+              href="/admin/novo/teste-irmao"
               className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3"
               aria-label="Portal do Irmão, início"
             >
