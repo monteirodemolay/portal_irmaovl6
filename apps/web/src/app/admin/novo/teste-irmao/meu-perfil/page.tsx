@@ -4,6 +4,7 @@ import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { getBoardPositionLabel } from '@vl6/shared';
 import { requireSession } from '@/lib/auth/require-session';
+import { findSpouseFamilyPerson } from '@/lib/family-legacy/find-spouse-family-person';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import {
   grauFilosoficoValido,
@@ -99,7 +100,7 @@ export default async function MeuPerfilPage() {
     );
   }
 
-  const [profileResult, board, honors, titles] = await Promise.all([
+  const [profileResult, board, honors, titles, cunhada] = await Promise.all([
     hasPermission(ctx, 'memberDirectory:read')
       ? safe(() => container.useCases.getPublicMemberProfile.execute(ctx, member.id))
       : Promise.resolve(null),
@@ -108,6 +109,7 @@ export default async function MeuPerfilPage() {
       : Promise.resolve(null),
     safe(() => container.useCases.listHonors.execute(ctx, member.id)),
     safe(() => container.useCases.listMemberTitles.execute(ctx, member.id)),
+    safe(() => findSpouseFamilyPerson(container, tenantId, member.id)),
   ]);
 
   const profile = profileResult?.ok ? profileResult.value : null;
@@ -121,9 +123,11 @@ export default async function MeuPerfilPage() {
       : null;
   const cargoAtual = board?.seats.find((seat) => seat.member.id === member.id) ?? null;
   const trajetoria = profile?.trajetoria ?? null;
-  const familiaItens = profile?.familia
-    ? Object.values(profile.familia).flatMap((grupo) => grupo ?? [])
-    : [];
+  const familiaItens = (
+    profile?.familia ? Object.values(profile.familia).flatMap((grupo) => grupo ?? []) : []
+  ).filter((item) => !(cunhada && item.kind === 'familyPerson' && item.id === cunhada.id));
+  const cunhadaNome = cunhada?.nomeCompleto ?? profile?.conjuge?.nome ?? member.conjugeNome ?? null;
+  const cunhadaFoto = cunhada?.fotoUrl ?? null;
   const negocios = profile?.negocios ?? [];
   const contatos = [
     profile?.contatos?.whatsapp ? `WhatsApp: ${profile.contatos.whatsapp}` : null,
@@ -183,7 +187,7 @@ export default async function MeuPerfilPage() {
             {soDiaMes ? (
               <>
                 {' · '}
-                <Link href="/admin/novo/teste-irmao/editar-perfil" className="font-bold text-[#0b1f3a] underline">
+                <Link href="/admin/novo/teste-irmao/editar-perfil#dados-pessoais" className="font-bold text-[#0b1f3a] underline">
                   informar o ano
                 </Link>
               </>
@@ -192,7 +196,7 @@ export default async function MeuPerfilPage() {
         ) : (
           <p className="m-0 text-sm text-[#687386]">
             Aniversário não informado.{' '}
-            <Link href="/admin/novo/teste-irmao/editar-perfil" className="font-bold text-[#0b1f3a] underline">
+            <Link href="/admin/novo/teste-irmao/editar-perfil#dados-pessoais" className="font-bold text-[#0b1f3a] underline">
               Informar
             </Link>
           </p>
@@ -274,11 +278,34 @@ export default async function MeuPerfilPage() {
       </Grupo>
 
       <Grupo id="familia" titulo="Família e legado" resumo="Cunhada, sobrinhos e legado">
-        {familiaItens.length === 0 && !profile?.conjuge && (profile?.filhos ?? []).length === 0 ? (
+        {familiaItens.length === 0 && !cunhadaNome && (profile?.filhos ?? []).length === 0 ? (
           <p className={texto}>Nenhum familiar informado. Informe em Editar perfil.</p>
         ) : (
           <ul className={lista}>
-            {profile?.conjuge?.nome ? <li>Cunhada: {profile.conjuge.nome}</li> : null}
+            {cunhadaNome ? (
+              <li className="flex min-w-0 items-center gap-3">
+                {cunhadaFoto ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={cunhadaFoto}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="h-12 w-12 shrink-0 rounded-full border-2 border-[#c9a227] object-cover"
+                  />
+                ) : null}
+                <span className="min-w-0">
+                  Cunhada: {cunhadaNome}
+                  {!cunhadaFoto ? (
+                    <>
+                      {' · '}
+                      <Link href="/admin/novo/teste-irmao/editar-perfil#familia" className="font-extrabold text-[#8a6d12]">
+                        incluir foto
+                      </Link>
+                    </>
+                  ) : null}
+                </span>
+              </li>
+            ) : null}
             {(profile?.filhos ?? []).map((filho) => (
               <li key={filho.nome}>Sobrinho(a): {filho.nome}</li>
             ))}
@@ -332,7 +359,7 @@ export default async function MeuPerfilPage() {
           <p className={texto}>Contato e redes não exibidos aos demais Irmãos.</p>
         )}
         <Link
-          href="/admin/novo/teste-irmao/editar-perfil#privacidade"
+          href="/admin/novo/teste-irmao/editar-perfil#privacidade-e-avisos"
           className="mt-3 inline-block text-sm font-extrabold text-[#8a6d12]"
         >
           Ajustar a privacidade ›

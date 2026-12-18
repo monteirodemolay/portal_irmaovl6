@@ -316,3 +316,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** auditoria de 18/12/2026 (A5). A foto anterior só vai para a lixeira do Wix depois de conferida a pasta do próprio Irmão e a ausência de outro vínculo; foto de ex-Venerável, Acervo ou evento não é apagada.
 - **Itens alterados:** inventário de dados (seção "Arquivos e fotos no Wix Media"). Política de Privacidade e Termos de Uso: sem alteração de texto.
 - **Novo aceite:** não.
+
+### Foto da cunhada no perfil, com visibilidade escolhida pelo Irmão
+
+- **Classificação:** `ajuste_informativo` (foto de familiar já era prevista em Família e Legado; muda só o caminho de envio e passa a existir escolha explícita de visibilidade, com padrão Privado).
+- **Motivo:** pedido de Luís em 18/12/2026 para incluir a foto da cunhada no cadastro do Irmão. A foto fica no registro de Família e Legado, sem cópia no cadastro, e só aparece aos Irmãos quando o próprio Irmão autoriza.
+- **Itens alterados:** inventário de dados (seção de dados cadastrais, "Foto da cunhada"); Política de Privacidade, seção 17.1. Termos de Uso: sem alteração, pois o dever de ter autorização para dado de terceiro já consta do texto (responsabilidades do usuário).
+- **Novo aceite:** não. Não há dado, finalidade ou terceiro novo, e a visibilidade padrão é a mais restrita.

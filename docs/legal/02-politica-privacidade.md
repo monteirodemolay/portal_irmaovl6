@@ -209,6 +209,8 @@ Todas as solicitações acima podem ser feitas pela **Central de Solicitações*
 
 São de responsabilidade de quem as envia (o próprio Irmão, no caso de sua foto de perfil, ou o Irmão responsável, no caso de fotos de familiares no módulo Família e Legado).
 
+A foto da cunhada (cônjuge ou companheira do Irmão), enviada pela seção Família do perfil, fica guardada no registro dela em Família e Legado. Por padrão, só o Irmão e a Administração a veem; ela aparece no perfil visto pelos demais Irmãos autenticados somente quando o próprio Irmão marca essa opção. O Irmão deve enviá-la apenas com a autorização dela e pode retirar a visibilidade a qualquer momento.
+
 ### 17.2 Acervo Histórico
 
 Fotografias, documentos e demais materiais do Acervo Histórico constituem patrimônio da Loja VL6. A identificação de pessoas em fotografias históricas permanece sob responsabilidade de administradores autorizados e exige confirmação humana. Para auxiliar a revisão, a interface administrativa pode usar, quando o navegador oferecer suporte, **detecção local de regiões faciais**, executada no próprio dispositivo e de forma efêmera. Essa detecção apenas destaca onde há um rosto na imagem; não reconhece quem é a pessoa, não produz nem armazena vetor/embedding biométrico, não envia a fotografia a provedor externo e não confirma identidades. O Portal também pode apresentar **sugestões contextuais de nomes** já confirmados manualmente em outras fotos do mesmo Evento/álbum; clicar em uma sugestão equivale a uma nova confirmação humana naquela fotografia.

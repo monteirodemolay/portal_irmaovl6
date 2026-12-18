@@ -11,6 +11,7 @@ import {
   updateCentralProfileAction,
   updatePublicationSettingsAction,
 } from '@/modules/central/actions/central-actions';
+import { salvarCunhadaAction } from '@/modules/family-legacy/actions/cunhada-actions';
 import { GRAUS_FILOSOFICOS, iconeGrau } from '@/lib/membership/graus-filosoficos';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import type { MemberDegree } from '@vl6/shared';
@@ -33,6 +34,10 @@ export interface EditarPerfilDados {
   empresa: string;
   estadoCivil: string;
   conjugeNome: string;
+  /** Foto da cunhada, guardada em Família e Legado, nunca no cadastro do Irmão. */
+  fotoCunhadaUrl: string | null;
+  /** Cunhada visível no perfil para os Irmãos (vínculo "Irmãos autenticados"). */
+  cunhadaVisivelIrmaos: boolean;
   conjugeDataNascimento: string;
   dataCasamento: string;
   filhos: Array<{ id: string; nome: string; aniversarioDia: number; aniversarioMes: number }>;
@@ -69,6 +74,16 @@ function Campo({ nome, children }: { nome: string; children: ReactNode }) {
   );
 }
 
+/** Âncora estável por seção (ex.: #familia, #privacidade-e-avisos) para links vindos do Meu perfil. */
+function ancoraDe(titulo: string): string {
+  return titulo
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 function Secao({
   titulo,
   children,
@@ -84,7 +99,8 @@ function Secao({
   return (
     <form
       ref={formRef}
-      className={card}
+      id={ancoraDe(titulo)}
+      className={`${card} scroll-mt-20`}
       action={async (formData) => {
         setSalvando(true);
         setMsg(null);
@@ -159,7 +175,7 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       {/* Foto com ícone discreto e pop-up de ajuste */}
-      <section className="relative overflow-hidden rounded-[2rem] bg-[#0b1f3a]">
+      <section id="foto" className="relative scroll-mt-20 overflow-hidden rounded-[2rem] bg-[#0b1f3a]">
         {previa ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -306,7 +322,15 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
         <input type="hidden" name="pais" value={dados.endereco.pais || 'Brasil'} />
       </Secao>
 
-      <Secao titulo="Família" action={(fd) => updateMyProfileAction({ error: null }, fd)}>
+      <Secao
+        titulo="Família"
+        action={async (fd) => {
+          const cadastro = await updateMyProfileAction({ error: null }, fd);
+          if (cadastro.error) return cadastro;
+          const cunhada = await salvarCunhadaAction({ error: null }, fd);
+          return cunhada.error ? cunhada : { error: null, success: cunhada.success ?? cadastro.success ?? null };
+        }}
+      >
         <Campo nome="Estado civil">
           <select name="estadoCivil" defaultValue={dados.estadoCivil} className={input}>
             <option value="">Não informado</option>
@@ -324,6 +348,30 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
         <Campo nome="Nascimento da cunhada">
           <input name="conjugeDataNascimento" type="date" defaultValue={dados.conjugeDataNascimento} className={input} />
         </Campo>
+        <div className="flex min-w-0 items-center gap-3 sm:col-span-2">
+          {dados.fotoCunhadaUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={dados.fotoCunhadaUrl}
+              alt="Foto da cunhada"
+              referrerPolicy="no-referrer"
+              className="h-16 w-16 shrink-0 rounded-full border-2 border-[#c9a227] object-cover"
+            />
+          ) : (
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[#c9a227] text-xs font-bold text-[#8a6d12]">
+              Sem foto
+            </span>
+          )}
+          <div className="min-w-0 flex-1">
+            <Campo nome={dados.fotoCunhadaUrl ? 'Trocar foto da cunhada' : 'Foto da cunhada, opcional'}>
+              <input name="fotoCunhada" type="file" accept="image/jpeg,image/png,image/webp" className={input} />
+            </Campo>
+          </div>
+        </div>
+        <label className="flex min-h-11 items-center gap-2 text-[15px] font-bold text-[#0b1f3a] sm:col-span-2">
+          <input type="checkbox" name="mostrarCunhadaIrmaos" defaultChecked={dados.cunhadaVisivelIrmaos} className="h-5 w-5" />
+          Mostrar a cunhada, com foto, aos Irmãos no meu perfil
+        </label>
         <Campo nome="Data de casamento">
           <input name="dataCasamento" type="date" defaultValue={dados.dataCasamento} className={input} />
         </Campo>

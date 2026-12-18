@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
+import { findSpouseLink } from '@/lib/family-legacy/find-spouse-family-person';
 import { EditarPerfilForm, type EditarPerfilDados } from './editar-perfil-form';
 
 export const dynamic = 'force-dynamic';
@@ -35,9 +36,10 @@ export default async function EditarPerfilPage() {
     );
   }
 
-  const [central, settings] = await Promise.all([
+  const [central, settings, cunhada] = await Promise.all([
     container.repositories.memberCentralProfile.findByMemberId(tenantId, member.id).catch(() => null),
     container.repositories.publicationSettings.findByMemberId(tenantId, member.id).catch(() => null),
+    findSpouseLink(container, tenantId, member.id).catch(() => null),
   ]);
 
   const dados: EditarPerfilDados = {
@@ -58,6 +60,8 @@ export default async function EditarPerfilPage() {
     empresa: member.empresa ?? '',
     estadoCivil: member.estadoCivil ?? '',
     conjugeNome: member.conjugeNome ?? '',
+    fotoCunhadaUrl: cunhada?.person.fotoUrl ?? null,
+    cunhadaVisivelIrmaos: cunhada ? ['members', 'archive'].includes(cunhada.relation.visibility) : false,
     conjugeDataNascimento: iso(member.conjugeDataNascimento),
     dataCasamento: iso(member.dataCasamento),
     filhos: member.filhos ?? [],

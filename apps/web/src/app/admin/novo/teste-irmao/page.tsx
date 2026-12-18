@@ -179,7 +179,7 @@ export default async function PortalIrmaoInicioPage() {
 
       {member && !member.dataNascimento ? (
         <Link
-          href="/admin/novo/teste-irmao/editar-perfil"
+          href="/admin/novo/teste-irmao/editar-perfil#dados-pessoais"
           className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#e7dfca] bg-[#fbf6e6] px-4 py-3 text-sm text-[#0b1f3a]"
         >
           <span className="min-w-0 flex-1">
