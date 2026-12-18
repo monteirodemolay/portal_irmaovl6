@@ -259,53 +259,36 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
         </Campo>
       </Secao>
 
-      <Secao titulo="Dados pessoais e família" action={(fd) => updateMyIdentityAction({ error: null }, fd)}>
+      <Secao
+        titulo="Dados pessoais"
+        action={async (fd) => {
+          const identidade = await updateMyIdentityAction({ error: null }, fd);
+          if (identidade.error) return identidade;
+          return updateMyProfileAction({ error: null }, fd);
+        }}
+      >
         <Campo nome="Nome completo">
           <input name="nomeCompleto" defaultValue={dados.nomeCompleto} required className={input} />
-        </Campo>
-        <Campo nome="E-mail">
-          <input name="email" type="email" defaultValue={dados.email} className={input} />
         </Campo>
         <Campo nome="Data de nascimento">
           <input name="dataNascimento" type="date" defaultValue={dados.dataNascimento} className={input} />
         </Campo>
+        <Campo nome="E-mail">
+          <input name="email" type="email" defaultValue={dados.email} className={input} />
+        </Campo>
+        <Campo nome="WhatsApp principal">
+          <input name="whatsapp" inputMode="tel" defaultValue={dados.whatsapp} className={input} />
+        </Campo>
+        <Campo nome="Outro telefone, opcional">
+          <input name="telefone" inputMode="tel" defaultValue={dados.telefone} className={input} />
+        </Campo>
       </Secao>
 
-      <Secao titulo="Família e endereço" action={(fd) => updateMyProfileAction({ error: null }, fd)}>
-        <Campo nome="Telefone">
-          <input name="telefone" defaultValue={dados.telefone} className={input} />
+      <Secao titulo="Endereço" action={(fd) => updateMyProfileAction({ error: null }, fd)}>
+        <Campo nome="CEP">
+          <input name="cep" inputMode="numeric" defaultValue={dados.endereco.cep} className={input} />
         </Campo>
-        <Campo nome="WhatsApp">
-          <input name="whatsapp" defaultValue={dados.whatsapp} className={input} />
-        </Campo>
-        <Campo nome="Estado civil">
-          <select name="estadoCivil" defaultValue={dados.estadoCivil} className={input}>
-            <option value="">Não informado</option>
-            <option value="solteiro">Solteiro</option>
-            <option value="casado">Casado</option>
-            <option value="uniao_estavel">União estável</option>
-            <option value="separado_judicialmente">Separado judicialmente</option>
-            <option value="divorciado">Divorciado</option>
-            <option value="viuvo">Viúvo</option>
-          </select>
-        </Campo>
-        <Campo nome="Cônjuge">
-          <input name="conjugeNome" defaultValue={dados.conjugeNome} className={input} />
-        </Campo>
-        <Campo nome="Nascimento do cônjuge">
-          <input name="conjugeDataNascimento" type="date" defaultValue={dados.conjugeDataNascimento} className={input} />
-        </Campo>
-        <Campo nome="Data de casamento">
-          <input name="dataCasamento" type="date" defaultValue={dados.dataCasamento} className={input} />
-        </Campo>
-        <input type="hidden" name="filhos" value={JSON.stringify(dados.filhos)} />
-        <Campo nome="Profissão">
-          <input name="profissao" defaultValue={dados.profissao} className={input} />
-        </Campo>
-        <Campo nome="Empresa ou vínculo">
-          <input name="empresa" defaultValue={dados.empresa} className={input} />
-        </Campo>
-        <Campo nome="Logradouro">
+        <Campo nome="Rua ou avenida">
           <input name="logradouro" defaultValue={dados.endereco.logradouro} className={input} />
         </Campo>
         <Campo nome="Número">
@@ -320,21 +303,60 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
         <Campo nome="Estado">
           <input name="estado" defaultValue={dados.endereco.estado} className={input} />
         </Campo>
-        <Campo nome="CEP">
-          <input name="cep" defaultValue={dados.endereco.cep} className={input} />
-        </Campo>
         <input type="hidden" name="pais" value={dados.endereco.pais || 'Brasil'} />
       </Secao>
 
-      <Secao titulo="Contato e redes" action={(fd) => updateCentralProfileAction({ error: null }, fd)}>
-        {(['whatsapp', 'instagram', 'facebook', 'linkedin', 'lattes', 'site'] as const).map((rede) => (
+      <Secao titulo="Família" action={(fd) => updateMyProfileAction({ error: null }, fd)}>
+        <Campo nome="Estado civil">
+          <select name="estadoCivil" defaultValue={dados.estadoCivil} className={input}>
+            <option value="">Não informado</option>
+            <option value="solteiro">Solteiro</option>
+            <option value="casado">Casado</option>
+            <option value="uniao_estavel">União estável</option>
+            <option value="separado_judicialmente">Separado judicialmente</option>
+            <option value="divorciado">Divorciado</option>
+            <option value="viuvo">Viúvo</option>
+          </select>
+        </Campo>
+        <Campo nome="Cunhada (nome)">
+          <input name="conjugeNome" defaultValue={dados.conjugeNome} className={input} />
+        </Campo>
+        <Campo nome="Nascimento da cunhada">
+          <input name="conjugeDataNascimento" type="date" defaultValue={dados.conjugeDataNascimento} className={input} />
+        </Campo>
+        <Campo nome="Data de casamento">
+          <input name="dataCasamento" type="date" defaultValue={dados.dataCasamento} className={input} />
+        </Campo>
+        <input type="hidden" name="filhos" value={JSON.stringify(dados.filhos)} />
+      </Secao>
+
+      <Secao titulo="Redes sociais" action={(fd) => updateCentralProfileAction({ error: null }, fd)}>
+        {(['instagram', 'facebook', 'linkedin', 'lattes', 'site'] as const).map((rede) => (
           <Campo key={rede} nome={rede[0]!.toUpperCase() + rede.slice(1)}>
             <input name={`link${rede[0]!.toUpperCase()}${rede.slice(1)}`} defaultValue={dados.links[rede]} className={input} />
           </Campo>
         ))}
       </Secao>
 
-      <Secao titulo="Trabalho, empresa e negócios" action={(fd) => updateCentralProfileAction({ error: null }, fd)}>
+      <Secao
+        titulo="Trabalho e negócios"
+        action={async (fd) => {
+          // Competências e serviços: o Irmão digita separado por vírgula.
+          for (const campo of ['competencias', 'servicos'] as const) {
+            const texto = String(fd.get(`${campo}Texto`) ?? '');
+            fd.set(campo, JSON.stringify(texto.split(',').map((item) => item.trim()).filter(Boolean)));
+          }
+          const cadastro = await updateMyProfileAction({ error: null }, fd);
+          if (cadastro.error) return cadastro;
+          return updateCentralProfileAction({ error: null }, fd);
+        }}
+      >
+        <Campo nome="Profissão">
+          <input name="profissao" defaultValue={dados.profissao} className={input} />
+        </Campo>
+        <Campo nome="Empresa ou órgão onde trabalha">
+          <input name="empresa" defaultValue={dados.empresa} className={input} />
+        </Campo>
         <Campo nome="Formação">
           <input name="formacao" defaultValue={dados.formacao} className={input} />
         </Campo>
@@ -342,10 +364,10 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
           <textarea name="resumoProfissional" defaultValue={dados.resumoProfissional} rows={3} className={input} />
         </Campo>
         <Campo nome="Competências">
-          <input name="competencias" defaultValue={JSON.stringify(dados.competencias.split(',').map((s) => s.trim()).filter(Boolean))} className={input} />
+          <input name="competenciasTexto" defaultValue={dados.competencias} placeholder="Separe por vírgula" className={input} />
         </Campo>
         <Campo nome="Serviços">
-          <input name="servicos" defaultValue={JSON.stringify(dados.servicos.split(',').map((s) => s.trim()).filter(Boolean))} className={input} />
+          <input name="servicosTexto" defaultValue={dados.servicos} placeholder="Separe por vírgula" className={input} />
         </Campo>
         <input type="hidden" name="negocios" value={dados.negociosJson} />
         <input type="hidden" name="historicoProfissional" value={dados.historicoJson} />

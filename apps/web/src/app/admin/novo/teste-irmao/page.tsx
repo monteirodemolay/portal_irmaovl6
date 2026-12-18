@@ -177,6 +177,19 @@ export default async function PortalIrmaoInicioPage() {
         </div>
       </section>
 
+      {member && !member.dataNascimento ? (
+        <Link
+          href="/admin/novo/teste-irmao/editar-perfil"
+          className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#e7dfca] bg-[#fbf6e6] px-4 py-3 text-sm text-[#0b1f3a]"
+        >
+          <span className="min-w-0 flex-1">
+            <strong className="block">Complete seu cadastro</strong>
+            Informe sua data de nascimento com o ano.
+          </span>
+          <span aria-hidden="true" className="text-[#8a6d12]">›</span>
+        </Link>
+      ) : null}
+
       <div aria-hidden="true" className="flex items-center gap-2.5 text-[11px] text-[#c9a227]">
         <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#c9a227]" />✦
         <span className="h-px flex-1 bg-gradient-to-r from-[#c9a227] to-transparent" />
