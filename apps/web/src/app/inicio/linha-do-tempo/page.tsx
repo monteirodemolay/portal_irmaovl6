@@ -1,34 +1,57 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { LINHA_DO_TEMPO } from '@/modules/public-home/lib/institutional-content';
-import { PublicPageTitle, PublicShell } from '@/modules/public-home/components/public-shell';
+import { loadSiteConteudo } from '@/modules/public-site/lib/load-site';
+import { SiteShell } from '@/modules/public-site/components/site-shell';
+import { ShareButtons } from '@/modules/public-site/components/share-buttons';
+import { PageHero } from '@/modules/public-site/components/parts';
 
-export const metadata: Metadata = { title: 'Linha do Tempo · Portal VL6' };
+export const revalidate = 600;
 
-/** Marcos da História da Loja, em ordem, sem leitura do banco. */
-export default function PublicLinhaDoTempoPage() {
+export const metadata: Metadata = {
+  title: 'Linha do Tempo',
+  description: 'Os marcos da Loja Maçônica Verdadeira Luz nº 06, de 1947 até hoje.',
+};
+
+export default async function SiteLinhaDoTempoPage() {
+  const conteudo = await loadSiteConteudo();
+  const { itens } = conteudo['linha-do-tempo'];
   return (
-    <PublicShell>
-      <PublicPageTitle>Linha do Tempo</PublicPageTitle>
-      <ol className="mx-auto mt-10 max-w-2xl border-l-2 border-[#c9a54a]">
-        {LINHA_DO_TEMPO.map((marco) => (
-          <li key={marco.data} className="relative pb-8 pl-6 last:pb-0">
-            <span
-              aria-hidden="true"
-              className="absolute -left-[7px] top-1.5 h-3 w-3 rounded-full bg-[#c9a54a]"
-            />
-            <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#8a6d1f]">
-              {marco.data}
-            </p>
-            <p className="mt-1 text-[17px] leading-relaxed">{marco.texto}</p>
-          </li>
-        ))}
-      </ol>
-      <p className="mt-10 text-center">
-        <Link href="/inicio/historia" className="font-semibold underline underline-offset-4">
-          Ler a História completa
-        </Link>
-      </p>
-    </PublicShell>
+    <SiteShell conteudo={conteudo}>
+      <PageHero
+        crumb="Linha do Tempo"
+        etiqueta="De 1947 até hoje"
+        titulo="Linha do Tempo"
+        resumo="Os marcos da Verdadeira Luz nº 06, com as datas registradas na História da Loja."
+      >
+        <ShareButtons
+          titulo="Linha do Tempo · Verdadeira Luz nº 06"
+          path="/inicio/linha-do-tempo"
+        />
+      </PageHero>
+      <section className="narrow sec">
+        <div className="tl">
+          {itens.map((m) => (
+            <div key={m.data + m.titulo} className="rise">
+              <b className="d">{m.data}</b>
+              {m.titulo ? <b className="t">{m.titulo}</b> : null}
+              {m.texto ? <p>{m.texto}</p> : null}
+              {m.link ? (
+                <Link href={m.link} className="more" style={{ fontSize: 14 }}>
+                  Ler mais →
+                </Link>
+              ) : null}
+            </div>
+          ))}
+        </div>
+        <div className="stack" style={{ marginTop: 10 }}>
+          <Link href="/inicio/historia" className="btn solid">
+            Ler a História completa
+          </Link>
+          <Link href="/inicio/ex-veneraveis" className="btn">
+            Ex-Veneráveis
+          </Link>
+        </div>
+      </section>
+    </SiteShell>
   );
 }

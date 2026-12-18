@@ -1,33 +1,15 @@
 /**
- * Textos institucionais da página pública, copiados do vl6.com.br (Wix)
- * em 16/12/2026 sem alteração de conteúdo: História, A Maçonaria,
- * ex-Veneráveis (na ordem em que o site mostra) e Contato. Ficam no código,
- * e não no banco, para não gastar leitura do Firestore a cada visita.
- * Ao mudar o texto no site, atualize aqui também.
+ * Conteúdo de partida do site público, gerado em 16/12/2026 a partir dos
+ * textos do vl6.com.br (antigo `institutional-content.ts`), sem reescrita.
+ * Vale só quando a seção ainda não foi salva no Wix (coleção SitePublico)
+ * ou quando o Wix não responde. Depois do primeiro salvamento pelo painel,
+ * manda o que está no Wix.
  */
+import type { BlocoTexto, ExVeneravel, MarcoLinhaDoTempo } from './site-content';
 
-export interface BlocoInstitucional {
-  tipo: 'titulo' | 'paragrafo';
-  texto: string;
-}
-
-export const HISTORIA_TITULO = "História";
-
-export const HISTORIA: BlocoInstitucional[] = [
+export const HISTORIA_BLOCOS: BlocoTexto[] = [
   {
-    "tipo": "paragrafo",
-    "texto": "Fundada em 31 de julho de 1947"
-  },
-  {
-    "tipo": "paragrafo",
-    "texto": "\"Mais de sete décadas preservando os valores da Liberdade, Igualdade e Fraternidade em Rio Verde – Goiás.\""
-  },
-  {
-    "tipo": "titulo",
-    "texto": "Um legado de Luz, Fraternidade e Construção Moral"
-  },
-  {
-    "tipo": "paragrafo",
+    "tipo": "citacao",
     "texto": "\"Uma Loja Maçônica não se mede apenas pelo tempo de sua existência, mas pelas vidas que transforma, pelos valores que preserva e pelo legado que deixa às futuras gerações.\""
   },
   {
@@ -80,7 +62,7 @@ export const HISTORIA: BlocoInstitucional[] = [
   },
   {
     "tipo": "paragrafo",
-    "texto": "Entretanto, na Maçonaria, a Luz jamais se extingue. Ela apenas aguarda o momento oportuno para voltar fulminante a iluminar o caminho daqueles que continuam acreditando na força da fraternidade."
+    "texto": "Entretanto, na Maçonaria, a Luz jamais se extingue. Ela apenas aguarda o momento oportuno para voltar a iluminar o caminho daqueles que continuam acreditando na força da fraternidade."
   },
   {
     "tipo": "titulo",
@@ -136,7 +118,7 @@ export const HISTORIA: BlocoInstitucional[] = [
   },
   {
     "tipo": "paragrafo",
-    "texto": "Em 2025, pelos seus 50 anos de Fundação, recebeu o título de Grande Benfeitora, título que conserva até os dias atuais."
+    "texto": "Em 2025, pelos 50 anos de seu reerguimento, recebeu o título de Grande Benfeitora, título que conserva até os dias atuais."
   },
   {
     "tipo": "titulo",
@@ -179,7 +161,7 @@ export const HISTORIA: BlocoInstitucional[] = [
     "texto": "A Verdadeira Luz nº 06 não vive apenas de sua gloriosa história. Ela continua sendo construída a cada nova iniciação, a cada Sessão realizada, a cada Irmão que assume o compromisso de tornar-se um homem melhor e contribuir para uma sociedade mais justa e fraterna."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "citacao",
     "texto": "\"Os homens passam."
   },
   {
@@ -203,22 +185,12 @@ export const HISTORIA: BlocoInstitucional[] = [
     "texto": "Porque a verdadeira herança de uma Loja Maçônica não está em suas paredes, nem em seus títulos, mas na Luz que cada geração recebe de seus antecessores e transmite, ainda mais brilhante, àquelas que virão."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "citacao",
     "texto": "\"Que a Verdadeira Luz nº 06 continue iluminando o Oriente de Rio Verde - Goiás e fortalecendo os laços que unem seus Irmãos, perpetuando, por muitas gerações, o legado iniciado em 31 de julho de 1947.\""
   }
 ];
 
-export const A_MACONARIA_TITULO = "A Maçonaria";
-
-export const A_MACONARIA: BlocoInstitucional[] = [
-  {
-    "tipo": "paragrafo",
-    "texto": "Maçonaria: tradição, valores e construção humana"
-  },
-  {
-    "tipo": "titulo",
-    "texto": "Uma instituição dedicada ao aperfeiçoamento do homem e da sociedade"
-  },
+export const A_MACONARIA_BLOCOS: BlocoTexto[] = [
   {
     "tipo": "paragrafo",
     "texto": "A Maçonaria é uma instituição tradicional de caráter filosófico, filantrópico, educativo e fraternal, que reúne homens comprometidos com o aprimoramento pessoal, com a prática das virtudes e com a construção de uma sociedade mais justa, consciente e solidária."
@@ -236,7 +208,7 @@ export const A_MACONARIA: BlocoInstitucional[] = [
     "texto": "Essa ligação com os antigos construtores está entre as principais referências históricas da Maçonaria moderna. Estudos maçônicos situam suas raízes nas corporações de pedreiros e construtores da Europa medieval, embora a origem exata da instituição continue sendo objeto de investigação histórica. A formação da primeira Grande Loja da Inglaterra, em 1717, é considerada um dos grandes marcos da organização da Maçonaria moderna."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "titulo",
     "texto": "De onde vem a Maçonaria?"
   },
   {
@@ -260,7 +232,7 @@ export const A_MACONARIA: BlocoInstitucional[] = [
     "texto": "A partir daquele período, a Maçonaria expandiu-se por diversos países e continentes, desenvolvendo diferentes tradições e ritos, mas conservando valores que atravessaram gerações."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "titulo",
     "texto": "A Maçonaria no Brasil"
   },
   {
@@ -276,7 +248,7 @@ export const A_MACONARIA: BlocoInstitucional[] = [
     "texto": "É importante compreender, entretanto, que a Maçonaria não deve ser confundida com partido político, religião ou movimento destinado à imposição de uma determinada visão de sociedade. Sua atuação institucional está fundamentada, sobretudo, na formação moral de seus membros, na fraternidade, na liberdade de consciência e na responsabilidade individual perante a comunidade."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "titulo",
     "texto": "O que a Maçonaria busca?"
   },
   {
@@ -288,51 +260,51 @@ export const A_MACONARIA: BlocoInstitucional[] = [
     "texto": "Entre os princípios cultivados ao longo dessa caminhada estão:"
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "item",
     "texto": "a busca permanente pelo conhecimento;"
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "item",
     "texto": "o respeito às diferenças;"
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "item",
     "texto": "a liberdade de consciência;"
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "item",
     "texto": "a responsabilidade pelos próprios atos;"
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "item",
     "texto": "a prática da justiça;"
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "item",
     "texto": "o respeito à família e à comunidade;"
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "item",
     "texto": "a valorização do trabalho;"
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "item",
     "texto": "a fraternidade entre os homens;"
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "item",
     "texto": "a solidariedade com aqueles que necessitam;"
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "item",
     "texto": "a tolerância;"
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "item",
     "texto": "a honestidade e a integridade;"
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "item",
     "texto": "o compromisso com o desenvolvimento moral e intelectual."
   },
   {
@@ -340,7 +312,7 @@ export const A_MACONARIA: BlocoInstitucional[] = [
     "texto": "Em diferentes tradições maçônicas contemporâneas, valores como integridade, amizade, respeito e serviço são apresentados como fundamentos da atuação de seus membros na vida privada e na sociedade."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "titulo",
     "texto": "Homens melhores para uma sociedade melhor"
   },
   {
@@ -360,7 +332,7 @@ export const A_MACONARIA: BlocoInstitucional[] = [
     "texto": "É nesse sentido que a antiga expressão “formar homens de bem” permanece atual. Em 2026, formar homens de bem significa também estimular cidadãos capazes de compreender seu tempo, respeitar diferenças, exercer suas responsabilidades, combater a intolerância, valorizar a ciência e o conhecimento, cuidar da família, proteger os mais vulneráveis e colocar sua capacidade a serviço do bem comum."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "titulo",
     "texto": "A Loja Maçônica: espaço de trabalho e fraternidade"
   },
   {
@@ -380,7 +352,7 @@ export const A_MACONARIA: BlocoInstitucional[] = [
     "texto": "A instituição é publicamente conhecida, possui organizações formalmente constituídas e mantém templos, entidades e atividades em diversas comunidades. O caráter reservado de parte de suas tradições está relacionado à experiência interna de seus membros e à preservação de seus métodos simbólicos de ensino."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "titulo",
     "texto": "Fraternidade que ultrapassa as paredes do Templo"
   },
   {
@@ -396,27 +368,27 @@ export const A_MACONARIA: BlocoInstitucional[] = [
     "texto": "Mas a contribuição maçônica não ocorre somente por meio de doações, também se vê quando seus integrantes participam responsavelmente da vida de suas comunidades."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "item",
     "texto": "O professor que educa com consciência."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "item",
     "texto": "O profissional que exerce sua atividade com ética."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "item",
     "texto": "O empresário que respeita seus colaboradores."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "item",
     "texto": "O servidor que compreende a responsabilidade de sua função."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "item",
     "texto": "O pai que educa pelo exemplo."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "item",
     "texto": "O cidadão que respeita a lei e os direitos dos demais."
   },
   {
@@ -424,7 +396,7 @@ export const A_MACONARIA: BlocoInstitucional[] = [
     "texto": "Em cada uma dessas situações existe uma oportunidade de colocar em prática aquilo que a Maçonaria procura ensinar."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "titulo",
     "texto": "Tradição e futuro"
   },
   {
@@ -468,7 +440,7 @@ export const A_MACONARIA: BlocoInstitucional[] = [
     "texto": "É dessa maneira que tradição e futuro se encontram: não pela substituição de um pelo outro, mas pela capacidade de fazer com que uma herança construída ao longo de gerações continue viva, compreensível e relevante no tempo presente."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "titulo",
     "texto": "A relação com a família"
   },
   {
@@ -492,7 +464,7 @@ export const A_MACONARIA: BlocoInstitucional[] = [
     "texto": "É assim que a Maçonaria ultrapassa os limites do Templo: quando seus ensinamentos se tornam conduta, exemplo e legado."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "titulo",
     "texto": "Juventude, formação e continuidade"
   },
   {
@@ -544,7 +516,7 @@ export const A_MACONARIA: BlocoInstitucional[] = [
     "texto": "A verdadeira continuidade maçônica não está apenas em conservar aquilo que recebemos. Está em formar pessoas capazes de compreender seu valor, aperfeiçoá-lo e, no tempo certo, entregá-lo à geração seguinte."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "titulo",
     "texto": "Conhecimento como instrumento de transformação"
   },
   {
@@ -580,7 +552,7 @@ export const A_MACONARIA: BlocoInstitucional[] = [
     "texto": "É assim que uma instituição secular permanece intelectualmente viva: não pela repetição automática de fórmulas, mas pela capacidade de estudar seus fundamentos, compreender seu tempo e transformar conhecimento em conduta."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "titulo",
     "texto": "Liberdade de pensamento e respeito às diferenças"
   },
   {
@@ -620,7 +592,7 @@ export const A_MACONARIA: BlocoInstitucional[] = [
     "texto": "A liberdade de pensamento, portanto, não é apenas um direito dentro da experiência maçônica. É também uma responsabilidade. Pensar livremente exige estudo, prudência, consciência das consequências da palavra e respeito pela dignidade daqueles que pensam de maneira diferente."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "titulo",
     "texto": "O compromisso com a sociedade"
   },
   {
@@ -652,7 +624,7 @@ export const A_MACONARIA: BlocoInstitucional[] = [
     "texto": "É por isso que a atuação social da Maçonaria não pode ser medida apenas pelas ações que realiza ou pelos recursos que mobiliza. Ela também se mede pela qualidade humana daqueles que forma."
   },
   {
-    "tipo": "paragrafo",
+    "tipo": "titulo",
     "texto": "Construindo o futuro"
   },
   {
@@ -717,88 +689,188 @@ export const A_MACONARIA: BlocoInstitucional[] = [
   }
 ];
 
-export const EX_VENERAVEIS: string[] = [
-  "Helton José Chacarosque da Silva",
-  "Timóteo David Marcelino de Oliveira",
-  "Célio Fernando de Paula",
-  "Fernando Veríssimo",
-  "Ricardo Abou Rjeili",
-  "Dino Moraes de Sousa",
-  "João Mário Vieira de Paula e Silva",
-  "Irumuara Interaminense Uliana",
-  "Bruno Langoni Salgado",
-  "Arício Vieira da Silva",
-  "Fernando Rodrigues de Sousa",
-  "Sebastião Lázaro Pereira",
-  "Edivaldo Conceição de Melo",
-  "Ricardo Hahimoto de Menezes",
-  "Eduardo Rodrigues Lima",
-  "Vinícius Bozzolan de Lima",
-  "Cícero Otaviano Teixeira",
-  "Parisi Mário Vitório"
+export const EX_VENERAVEIS_ITENS: ExVeneravel[] = [
+  {
+    "gestao": "2025/2026",
+    "nome": "Helton José Chacarosque da Silva",
+    "fotoUrl": "https://static.wixstatic.com/media/fda302_bb02f8e1374248999bfdc4960ec33727~mv2.png",
+    "observacao": ""
+  },
+  {
+    "gestao": "2024/2025",
+    "nome": "Timóteo David Marcelino de Oliveira",
+    "fotoUrl": "https://static.wixstatic.com/media/fda302_a2e4e5241047437e850ab0db28af08a7~mv2.png",
+    "observacao": ""
+  },
+  {
+    "gestao": "2023/2024",
+    "nome": "Célio Fernando de Paula",
+    "fotoUrl": "https://static.wixstatic.com/media/fda302_471cd8894da5415a925a9d9f1441f798~mv2.png",
+    "observacao": ""
+  },
+  {
+    "gestao": "2022/2023",
+    "nome": "Fernando Veríssimo",
+    "fotoUrl": "https://static.wixstatic.com/media/fda302_cfac21b584e14cd886ced8a1c83f9992~mv2.png",
+    "observacao": ""
+  },
+  {
+    "gestao": "2021/2022",
+    "nome": "Ricardo Abou Rjeili",
+    "fotoUrl": "https://static.wixstatic.com/media/fda302_9210f1eb361e4f8fa65602dc9cbaec37~mv2.png",
+    "observacao": ""
+  },
+  {
+    "gestao": "2020/2021",
+    "nome": "Dino Moraes de Sousa",
+    "fotoUrl": "https://static.wixstatic.com/media/fda302_885761ba167543dbb69ce7d23a4b9858~mv2.png",
+    "observacao": ""
+  },
+  {
+    "gestao": "2019/2020",
+    "nome": "João Mário Vieira de Paula e Silva",
+    "fotoUrl": "https://static.wixstatic.com/media/fda302_ef05c8218a9f420f80d28015baf0786c~mv2.png",
+    "observacao": ""
+  },
+  {
+    "gestao": "2018/2019",
+    "nome": "Irumuara Interaminense Uliana",
+    "fotoUrl": "https://static.wixstatic.com/media/fda302_4204af8649304d2091a9d0892d4e606e~mv2.png",
+    "observacao": ""
+  },
+  {
+    "gestao": "2017/2018",
+    "nome": "Bruno Langoni Salgado",
+    "fotoUrl": "https://static.wixstatic.com/media/fda302_b5b35576052045c2a156f01925db0abd~mv2.png",
+    "observacao": ""
+  },
+  {
+    "gestao": "2016/2017",
+    "nome": "Arício Vieira da Silva",
+    "fotoUrl": "https://static.wixstatic.com/media/fda302_66a395f88d604dea956743e6f3f1b33b~mv2.png",
+    "observacao": ""
+  },
+  {
+    "gestao": "2015/2016",
+    "nome": "Fernando Rodrigues de Sousa",
+    "fotoUrl": "https://static.wixstatic.com/media/fda302_d319fe80a15d4ff79202e1bac82bf7d2~mv2.png",
+    "observacao": ""
+  },
+  {
+    "gestao": "2014/2015",
+    "nome": "Sebastião Lázaro Pereira",
+    "fotoUrl": "https://static.wixstatic.com/media/fda302_942666c813474f7ab5528286495436ed~mv2.png",
+    "observacao": ""
+  },
+  {
+    "gestao": "2013/2014",
+    "nome": "Edivaldo Conceição de Melo",
+    "fotoUrl": "https://static.wixstatic.com/media/fda302_e3e724c3b7624bf19c10ce04df556b73~mv2.png",
+    "observacao": ""
+  },
+  {
+    "gestao": "2012/2013",
+    "nome": "Ricardo Hahimoto de Menezes",
+    "fotoUrl": "https://static.wixstatic.com/media/fda302_c7190edb7ec24bdf8a4bd2fc7815417c~mv2.png",
+    "observacao": "Concluiu o mandato"
+  },
+  {
+    "gestao": "2012/2013",
+    "nome": "Eduardo Rodrigues Lima",
+    "fotoUrl": "https://static.wixstatic.com/media/fda302_723c1f7eb4664de28befbe763d3c157b~mv2.png",
+    "observacao": "Iniciou o mandato"
+  },
+  {
+    "gestao": "2011/2012",
+    "nome": "Vinícius Bozzolan de Lima",
+    "fotoUrl": "https://static.wixstatic.com/media/fda302_95b9799c053d4a9996bb66d88642c6eb~mv2.png",
+    "observacao": ""
+  },
+  {
+    "gestao": "2010/2011",
+    "nome": "Cícero Otaviano Teixeira",
+    "fotoUrl": "https://static.wixstatic.com/media/fda302_9e1f2e8e7d0b44ce828cc85bdd296db8~mv2.png",
+    "observacao": ""
+  },
+  {
+    "gestao": "2009/2010",
+    "nome": "Parisi Mário Vitório",
+    "fotoUrl": "https://static.wixstatic.com/media/fda302_6714f1c315334c118bf3dd3fe229a6ff~mv2.png",
+    "observacao": ""
+  }
 ];
 
-export const CONTATO = {
-  nomeOficial: 'Loja Simbólica Verdadeira Luz 06',
-  cnpj: '02.454.130/0001-20',
-  endereco: 'Rua Raul Seabra, 71, Centro, Rio Verde, GO 75.901-300',
-  telefone: '(064) 99284-0747',
-  telefoneHref: 'tel:+5564992840747',
-  email: 'arls006@gleg.org.br',
-  reunioes: 'Segunda-feira, às 20:00',
-  aviso:
-    'Este espaço é destinado ao contato institucional com a Loja Maçônica Verdadeira Luz nº 06. Mensagens relacionadas à administração, eventos e informações serão respondidas oportunamente. Solicitações de admissão à Ordem não são tratadas por este canal.',
-  instagram: 'https://www.instagram.com/lojavl6',
-  facebook: 'https://www.facebook.com/lojavl6/',
-  youtube: 'https://www.youtube.com/@lojavl6',
-} as const;
-
-
-/**
- * Linha do Tempo pública: a página do site atual está vazia, então os
- * marcos saem da própria História acima, com as mesmas datas e palavras.
- */
-export const LINHA_DO_TEMPO: { data: string; texto: string }[] = [
+export const LINHA_DO_TEMPO_ITENS: MarcoLinhaDoTempo[] = [
   {
-    data: '31/07/1947',
-    texto:
-      'Fundação da Augusta e Respeitável Loja Simbólica Verdadeira Luz nº 54, por Irmãos de Rio Verde e Jataí, sob o primeiro Venerável Mestre, Olinto Pereira de Castro.',
+    "data": "31/07/1947",
+    "titulo": "Fundação",
+    "texto": "Fundação da Augusta e Respeitável Loja Simbólica Verdadeira Luz nº 54, por Irmãos de Rio Verde e Jataí, sob o primeiro Venerável Mestre, Olinto Pereira de Castro.",
+    "link": ""
   },
   {
-    data: '09/07/1951',
-    texto:
-      'Com a fundação da Grande Loja Maçônica do Estado de Goiás, a Oficina passa a integrar a nova Potência e recebe o número 06.',
+    "data": "09/07/1951",
+    "titulo": "Nasce o nº 06",
+    "texto": "Com a fundação da Grande Loja Maçônica do Estado de Goiás, a Oficina passa a integrar a nova Potência e recebe o número 06.",
+    "link": ""
   },
   {
-    data: '19/10/1953',
-    texto:
-      'A Loja interrompe seus trabalhos, durante a administração do Venerável Mestre Severino Maurício da Costa.',
-  },
-  { data: '20/09/1977', texto: 'Início do movimento de reerguimento da Verdadeira Luz nº 06.' },
-  {
-    data: '22/04/1978',
-    texto: 'A Loja recebe sua Carta Constitutiva Provisória e retoma oficialmente suas atividades.',
+    "data": "19/10/1953",
+    "titulo": "O silêncio das Colunas",
+    "texto": "A Loja interrompe seus trabalhos, durante a administração do Venerável Mestre Severino Maurício da Costa.",
+    "link": ""
   },
   {
-    data: '19/08/1978',
-    texto:
-      'Inauguração do Templo da Verdadeira Luz nº 06, em cerimônia presidida pelo Sereníssimo Grão-Mestre Urias de Oliveira Filho. No dia seguinte, a primeira Sessão Magna de Iniciação em sede própria.',
+    "data": "20/09/1977",
+    "titulo": "Reerguimento",
+    "texto": "Início do movimento de reerguimento da Verdadeira Luz nº 06.",
+    "link": ""
   },
   {
-    data: '21/02/1980',
-    texto:
-      'A Loja é declarada Entidade de Utilidade Pública pelo então Prefeito Municipal Iron Jaime Nascimento.',
-  },
-  { data: '20/05/1982', texto: 'Recebe sua Carta Constitutiva Definitiva.' },
-  {
-    data: '1986',
-    texto:
-      'Agraciada com o título de Benemérita, pelos relevantes serviços prestados à sociedade e à Maçonaria Universal.',
+    "data": "22/04/1978",
+    "titulo": "Carta Provisória",
+    "texto": "A Loja recebe sua Carta Constitutiva Provisória e retoma oficialmente suas atividades.",
+    "link": ""
   },
   {
-    data: '2007',
-    texto:
-      'Recebe o título de Benfeitora, a mais elevada distinção concedida pela Grande Loja às Oficinas fundadoras da Potência.',
+    "data": "19/08/1978",
+    "titulo": "Templo próprio",
+    "texto": "Inauguração do Templo, em cerimônia presidida pelo Sereníssimo Grão-Mestre Urias de Oliveira Filho. No dia seguinte, a primeira Sessão Magna de Iniciação em sede própria.",
+    "link": ""
   },
-  { data: '2025', texto: 'Recebe o título de Grande Benfeitora.' },
+  {
+    "data": "21/02/1980",
+    "titulo": "Utilidade Pública",
+    "texto": "A Loja é declarada Entidade de Utilidade Pública pelo então Prefeito Municipal Iron Jaime Nascimento.",
+    "link": ""
+  },
+  {
+    "data": "20/05/1982",
+    "titulo": "Carta Definitiva",
+    "texto": "Recebe sua Carta Constitutiva Definitiva.",
+    "link": ""
+  },
+  {
+    "data": "1986",
+    "titulo": "Benemérita",
+    "texto": "Agraciada com o título de Benemérita, pelos relevantes serviços prestados à sociedade e à Maçonaria Universal.",
+    "link": ""
+  },
+  {
+    "data": "2007",
+    "titulo": "Benfeitora",
+    "texto": "Recebe o título de Benfeitora, a mais elevada distinção concedida pela Grande Loja às Oficinas fundadoras da Potência.",
+    "link": ""
+  },
+  {
+    "data": "2025",
+    "titulo": "Grande Benfeitora",
+    "texto": "Recebe o título de Grande Benfeitora.",
+    "link": ""
+  },
+  {
+    "data": "23/11/2026",
+    "titulo": "Templo Ivan Damasceno",
+    "texto": "A Loja descerra placa e denomina seu templo em homenagem ao Irmão Ivan Damasceno.",
+    "link": ""
+  }
 ];

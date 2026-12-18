@@ -1,22 +1,36 @@
 import type { Metadata } from 'next';
-import { notFound, redirect } from 'next/navigation';
-import { loadPublicEditorialDetail } from '@/modules/public-home/lib/load-public-home';
-import { PublicShell } from '@/modules/public-home/components/public-shell';
-import { PublicEditorialDetail } from '@/modules/public-home/components/public-editorial';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { loadMateria, loadMaterias, loadSiteConteudo } from '@/modules/public-site/lib/load-site';
+import { hrefMateria } from '@/modules/public-site/components/parts';
+import { MateriaPage } from '@/modules/public-site/components/materia-page';
 
-export const metadata: Metadata = { title: 'Notícia · Portal VL6' };
+export const revalidate = 600;
 
-export default async function PublicNewsDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const decoded = decodeURIComponent(slug);
-  if (decoded.toLowerCase().startsWith('palavra-do-veneravel')) {
-    redirect(`/inicio/palavra-do-veneravel/${decoded}`);
-  }
-  const result = await loadPublicEditorialDetail(decoded, 'Notícias');
-  if (!result) notFound();
-  return (
-    <PublicShell tenantNome={result.data.tenantNome} brasaoUrl={result.data.brasaoUrl} gestaoNome={result.data.gestaoVigente?.nome ?? null}>
-      <PublicEditorialDetail item={result.item} conteudoHtml={result.conteudoHtml} voltarHref="/inicio/noticias" voltarLabel="Mais notícias" />
-    </PublicShell>
-  );
+type Params = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const materia = await loadMateria(decodeURIComponent((await params).slug));
+  if (!materia) return { title: 'Notícia' };
+  return {
+    title: materia.titulo,
+    description: materia.resumo.slice(0, 200),
+    openGraph: {
+      title: materia.titulo,
+      description: materia.resumo.slice(0, 200),
+      images: materia.capaUrl ? [materia.capaUrl] : [],
+      type: 'article',
+    },
+  };
+}
+
+export default async function SiteNoticiaPage({ params }: Params) {
+  const slug = decodeURIComponent((await params).slug);
+  const [conteudo, materia, relacionadas] = await Promise.all([
+    loadSiteConteudo(),
+    loadMateria(slug),
+    loadMaterias('Notícias', 4),
+  ]);
+  if (!materia) notFound();
+  if (materia.editoria !== 'Notícias') permanentRedirect(hrefMateria(materia));
+  return <MateriaPage conteudo={conteudo} materia={materia} relacionadas={relacionadas.itens} />;
 }

@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { NextResponse, type NextRequest } from 'next/server';
 import type { AuthContext } from '@vl6/domain';
 import { createServerContainer, getAdminFirestore } from '@vl6/infra';
@@ -35,6 +36,8 @@ export const POST = withApiLogging(ROUTE, async (request: NextRequest) => {
   if (!isValidWixWebhookToken(token, process.env.WIX_BLOG_WEBHOOK_SECRET)) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
+  // Matéria nova no Wix: o site público (lido do Wix com cache) mostra já.
+  revalidateTag('site-publico');
 
   let payload: unknown = null;
   try {

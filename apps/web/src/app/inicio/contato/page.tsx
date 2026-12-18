@@ -1,43 +1,97 @@
 import type { Metadata } from 'next';
-import { CONTATO } from '@/modules/public-home/lib/institutional-content';
-import { PublicPageTitle, PublicShell } from '@/modules/public-home/components/public-shell';
+import Link from 'next/link';
+import { loadSiteConteudo } from '@/modules/public-site/lib/load-site';
+import { SiteShell } from '@/modules/public-site/components/site-shell';
+import { ContactForm } from '@/modules/public-site/components/contact-form';
+import { Eyebrow, PageHero } from '@/modules/public-site/components/parts';
 
-export const metadata: Metadata = { title: 'Contato · Portal VL6' };
+export const revalidate = 600;
 
-/**
- * Contato com os dados do vl6.com.br/contact-5. Sem formulário: o
- * formulário do Wix gravava mensagens no próprio Wix; aqui o contato é por
- * e-mail e telefone, sem coletar dado pessoal novo no Portal.
- */
-export default function PublicContatoPage() {
+export const metadata: Metadata = {
+  title: 'Contato',
+  description: 'Contato institucional com a Loja Maçônica Verdadeira Luz nº 06, em Rio Verde (GO).',
+};
+
+export default async function SiteContatoPage() {
+  const conteudo = await loadSiteConteudo();
+  const c = conteudo.contato;
+  const mapa = `https://www.google.com/maps?q=${encodeURIComponent(c.endereco)}&output=embed`;
+  const cartoes = [
+    c.whatsapp
+      ? { t: 'WhatsApp', v: c.telefone, l: 'Abrir conversa', h: `https://wa.me/${c.whatsapp}` }
+      : null,
+    c.email ? { t: 'E-mail', v: c.email, l: 'Escrever', h: `mailto:${c.email}` } : null,
+    { t: 'Reuniões', v: c.reunioes, l: 'Ver próxima sessão', h: '/inicio' },
+    { t: 'Endereço', v: c.endereco, l: 'Como chegar', h: c.mapaUrl || mapa },
+  ].filter((x): x is NonNullable<typeof x> => x !== null);
   return (
-    <PublicShell>
-      <PublicPageTitle>Fale Conosco</PublicPageTitle>
-      <div className="mx-auto mt-10 max-w-2xl border border-[#e8c9a0] bg-[#fef6ed] p-5 text-[15px] leading-relaxed">
-        <p className="font-bold uppercase tracking-wide">Atenção!</p>
-        <p className="mt-1">{CONTATO.aviso}</p>
-      </div>
-      <dl className="mx-auto mt-10 grid max-w-2xl grid-cols-1 gap-8 text-center sm:grid-cols-3">
-        <div>
-          <dt className="text-sm font-bold uppercase tracking-[0.16em] text-[#8a6d1f]">Endereço</dt>
-          <dd className="mt-2">{CONTATO.endereco}</dd>
+    <SiteShell conteudo={conteudo}>
+      <PageHero
+        crumb="Contato"
+        etiqueta="Fale conosco"
+        titulo="Contato"
+        resumo={c.aviso.split('. Solicitações')[0] + '.'}
+      />
+      <section className="wrap sec">
+        <div className="g4" style={{ marginBottom: 40 }}>
+          {cartoes.map((x) => (
+            <div key={x.t} className="info">
+              <Eyebrow>{x.t}</Eyebrow>
+              <strong>{x.v}</strong>
+              {x.h.startsWith('/') ? (
+                <Link href={x.h} className="more" style={{ fontSize: 14 }}>
+                  {x.l} →
+                </Link>
+              ) : (
+                <a
+                  href={x.h}
+                  className="more"
+                  style={{ fontSize: 14 }}
+                  rel="noopener"
+                  target="_blank"
+                >
+                  {x.l} →
+                </a>
+              )}
+            </div>
+          ))}
         </div>
-        <div>
-          <dt className="text-sm font-bold uppercase tracking-[0.16em] text-[#8a6d1f]">Contato</dt>
-          <dd className="mt-2 flex flex-col gap-1">
-            <a href={CONTATO.telefoneHref} className="hover:underline">
-              {CONTATO.telefone}
-            </a>
-            <a href={`mailto:${CONTATO.email}`} className="hover:underline">
-              {CONTATO.email}
-            </a>
-          </dd>
+        <div className="g2" style={{ alignItems: 'start' }}>
+          <ContactForm whatsapp={c.whatsapp} email={c.email} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 18, minWidth: 0 }}>
+            <iframe
+              title={`Mapa: ${c.endereco}`}
+              src={mapa}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              style={{
+                width: '100%',
+                aspectRatio: '4 / 3',
+                border: 0,
+                borderRadius: 16,
+                background: 'var(--sand)',
+              }}
+            />
+            <div
+              style={{
+                padding: 22,
+                background: 'var(--navy)',
+                color: '#efe6cf',
+                borderRadius: 14,
+                lineHeight: 1.6,
+              }}
+            >
+              <strong style={{ color: 'var(--gold-l)' }}>Atenção.</strong> Solicitações de admissão
+              à Ordem não são tratadas por este canal.
+            </div>
+            {c.cnpj ? (
+              <span style={{ fontSize: 13, color: 'var(--soft)' }}>
+                {c.nomeOficial} · CNPJ {c.cnpj}
+              </span>
+            ) : null}
+          </div>
         </div>
-        <div>
-          <dt className="text-sm font-bold uppercase tracking-[0.16em] text-[#8a6d1f]">Reuniões</dt>
-          <dd className="mt-2">{CONTATO.reunioes}</dd>
-        </div>
-      </dl>
-    </PublicShell>
+      </section>
+    </SiteShell>
   );
 }

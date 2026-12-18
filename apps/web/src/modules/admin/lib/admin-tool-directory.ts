@@ -209,6 +209,16 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'rotina',
   },
   {
+    href: '/admin/conteudo/site-publico',
+    label: 'Site público',
+    description:
+      'Textos, Gestão, Ex-Veneráveis, Linha do Tempo, contato e chamadas do vl6.com.br. Grava no Wix, não no banco do Portal.',
+    group: 'Publicações e Agenda',
+    permissions: ['news:manage'],
+    area: 'portal',
+    tier: 'rotina',
+  },
+  {
     href: '/admin/conteudo/notificacoes/nova',
     label: 'Notificação pessoal',
     description: 'Mensagem direta a um Irmão.',
