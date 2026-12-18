@@ -69,6 +69,15 @@ export interface Member extends BaseEntity {
   lojaId: string;
   potencia: string;
   profissao: string | null;
+  /**
+   * VL6 Business: código da profissão na Classificação Brasileira de
+   * Ocupações (ex.: "2410-05"), quando o Irmão escolheu da lista oficial.
+   * `null` quando escolheu "Outra" e escreveu (a Administração liga depois).
+   * Campo aditivo opcional, mesmo motivo de `aniversarioDia`.
+   */
+  profissaoCbo?: string | null;
+  /** VL6 Business: em atividade, aposentado ou estudante. Sempre visível no perfil com a profissão. */
+  situacaoProfissional?: 'ativo' | 'aposentado' | 'estudante' | null;
   empresa: string | null;
   estadoCivil: MaritalStatus | null;
   /** Só faz sentido quando `estadoCivil` implica cônjuge — ver `MARITAL_STATUSES_WITH_SPOUSE`. */

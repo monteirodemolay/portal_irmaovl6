@@ -107,7 +107,7 @@ const IRMAO_NAV = [
     titulo: 'Comunidade',
     icone: '⚭',
   },
-  { href: '/admin/novo/teste-irmao/negocios', titulo: 'Negócios', icone: '▣' },
+  { href: '/business', titulo: 'VL6 Business', icone: '▣' },
   {
     href: '/admin/novo/teste-irmao/galeria-de-honra',
     titulo: 'Galeria de Honra',
@@ -139,7 +139,6 @@ const IRMAO_NAV = [
     icone: '✉',
   },
 ] as const;
-
 
 export function CascaIrmaoNovo({
   nomeIrmao,
@@ -194,28 +193,30 @@ export function CascaIrmaoNovo({
           <MenuIrmaoTopo
             nome={nomeIrmao}
             fotoUrl={fotoUrl}
-            itens={[
-              ...IRMAO_NAV,
-              ...(podePublicarPalavra
-                ? [
-                    {
-                      href: '/palavra-do-veneravel/publicar',
-                      titulo: 'Publicar a Palavra do Venerável',
-                      icone: '§',
-                    },
-                  ]
-                : []),
-              ...extras.map((item) => ({ ...item, icone: '·' })),
-              ...(ehAdmin
-                ? [
-                    {
-                      href: '/admin/novo/administracao',
-                      titulo: 'Administração VL6',
-                      icone: '⚖',
-                    },
-                  ]
-                : []),
-            ] satisfies ItemMenuIrmao[]}
+            itens={
+              [
+                ...IRMAO_NAV,
+                ...(podePublicarPalavra
+                  ? [
+                      {
+                        href: '/palavra-do-veneravel/publicar',
+                        titulo: 'Publicar a Palavra do Venerável',
+                        icone: '§',
+                      },
+                    ]
+                  : []),
+                ...extras.map((item) => ({ ...item, icone: '·' })),
+                ...(ehAdmin
+                  ? [
+                      {
+                        href: '/admin/novo/administracao',
+                        titulo: 'Administração VL6',
+                        icone: '⚖',
+                      },
+                    ]
+                  : []),
+              ] satisfies ItemMenuIrmao[]
+            }
           />
         </div>
       </header>
@@ -270,7 +271,10 @@ export function CascaGestaoNova({
               <span className="vl6-marca-sub">Portal do Irmão · Gestão VL6</span>
             </span>
           </Link>
-          <MenuGestao podeAdministracao={podeAdministracao} podePublicarPalavra={podePublicarPalavra} />
+          <MenuGestao
+            podeAdministracao={podeAdministracao}
+            podePublicarPalavra={podePublicarPalavra}
+          />
         </div>
       </header>
       <main

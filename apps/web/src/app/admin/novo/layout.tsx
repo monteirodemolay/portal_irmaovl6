@@ -37,18 +37,63 @@ const BRASAO_URL =
 // lugar a Meu perfil, e Site logado segue acessível pelo endereço.
 const IRMAO_NAV: ItemMenuIrmao[] = [
   { href: '/admin/novo/teste-irmao', titulo: 'Início', icone: '⌂' },
-  { href: '/admin/novo/teste-irmao/agenda', titulo: 'Agenda e presença', icone: '◷', grupo: 'A Loja' },
+  {
+    href: '/admin/novo/teste-irmao/agenda',
+    titulo: 'Agenda e presença',
+    icone: '◷',
+    grupo: 'A Loja',
+  },
   { href: '/admin/novo/teste-irmao/avisos', titulo: 'Avisos', icone: '♪', grupo: 'A Loja' },
-  { href: '/admin/novo/teste-irmao/palavra-e-noticias', titulo: 'Palavra e Notícias', icone: '✎', grupo: 'A Loja' },
+  {
+    href: '/admin/novo/teste-irmao/palavra-e-noticias',
+    titulo: 'Palavra e Notícias',
+    icone: '✎',
+    grupo: 'A Loja',
+  },
   { href: '/admin/novo/teste-irmao/comunidade', titulo: 'Comunidade', icone: '⚭', grupo: 'Irmãos' },
-  { href: '/admin/novo/teste-irmao/negocios', titulo: 'Negócios', icone: '▣', grupo: 'Irmãos' },
-  { href: '/admin/novo/teste-irmao/galeria-de-honra', titulo: 'Galeria de Honra', icone: '✦', grupo: 'Irmãos' },
-  { href: '/admin/novo/teste-irmao/biblioteca', titulo: 'Biblioteca', icone: '▤', grupo: 'Estudo e memória' },
-  { href: '/admin/novo/teste-irmao/conhecimento', titulo: 'Conhecimento', icone: '§', grupo: 'Estudo e memória' },
-  { href: '/admin/novo/teste-irmao/memoria', titulo: 'Memória da Loja', icone: '♡', grupo: 'Estudo e memória' },
-  { href: '/admin/novo/teste-irmao/cartas', titulo: 'Minhas cartas', icone: '✉', grupo: 'Estudo e memória' },
-  { href: '/admin/novo/teste-irmao/meu-perfil', titulo: 'Meu perfil', icone: '◎', grupo: 'Minha conta' },
-  { href: '/admin/novo/teste-irmao/conta', titulo: 'Conta e privacidade', icone: '⚿', grupo: 'Minha conta' },
+  { href: '/business', titulo: 'VL6 Business', icone: '▣', grupo: 'Irmãos' },
+  {
+    href: '/admin/novo/teste-irmao/galeria-de-honra',
+    titulo: 'Galeria de Honra',
+    icone: '✦',
+    grupo: 'Irmãos',
+  },
+  {
+    href: '/admin/novo/teste-irmao/biblioteca',
+    titulo: 'Biblioteca',
+    icone: '▤',
+    grupo: 'Estudo e memória',
+  },
+  {
+    href: '/admin/novo/teste-irmao/conhecimento',
+    titulo: 'Conhecimento',
+    icone: '§',
+    grupo: 'Estudo e memória',
+  },
+  {
+    href: '/admin/novo/teste-irmao/memoria',
+    titulo: 'Memória da Loja',
+    icone: '♡',
+    grupo: 'Estudo e memória',
+  },
+  {
+    href: '/admin/novo/teste-irmao/cartas',
+    titulo: 'Minhas cartas',
+    icone: '✉',
+    grupo: 'Estudo e memória',
+  },
+  {
+    href: '/admin/novo/teste-irmao/meu-perfil',
+    titulo: 'Meu perfil',
+    icone: '◎',
+    grupo: 'Minha conta',
+  },
+  {
+    href: '/admin/novo/teste-irmao/conta',
+    titulo: 'Conta e privacidade',
+    icone: '⚿',
+    grupo: 'Minha conta',
+  },
 ];
 
 // Celular primeiro: nada pode empurrar a página para fora da tela. Cartões,
@@ -92,10 +137,7 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
 
   // Irmão comum: menu suprimido. Topo fino padrão Site Novo, conteúdo
   // ocupando a tela. Navegação secundária só ao tocar menu, busca ou foto.
-  if (
-    pathname === '/admin/novo/teste-irmao' ||
-    pathname.startsWith('/admin/novo/teste-irmao/')
-  ) {
+  if (pathname === '/admin/novo/teste-irmao' || pathname.startsWith('/admin/novo/teste-irmao/')) {
     const session = await requireSession();
     const container = createServerContainer();
     const member =
@@ -114,13 +156,27 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
     const itensMenu: ItemMenuIrmao[] = [
       ...IRMAO_NAV,
       ...(podePalavra
-        ? [{ href: '/palavra-do-veneravel/publicar', titulo: 'Publicar a Palavra do Venerável', icone: '§', grupo: 'Trabalho' }]
+        ? [
+            {
+              href: '/palavra-do-veneravel/publicar',
+              titulo: 'Publicar a Palavra do Venerável',
+              icone: '§',
+              grupo: 'Trabalho',
+            },
+          ]
         : []),
       ...(canSeeGestao(session.role)
         ? [{ href: '/admin/novo', titulo: 'Gestão VL6', icone: '▦', grupo: 'Trabalho' }]
         : []),
       ...(canSeeAdministracao(session.role)
-        ? [{ href: '/admin/novo/administracao', titulo: 'Administração VL6', icone: '⚖', grupo: 'Trabalho' }]
+        ? [
+            {
+              href: '/admin/novo/administracao',
+              titulo: 'Administração VL6',
+              icone: '⚖',
+              grupo: 'Trabalho',
+            },
+          ]
         : []),
       ...(hasPermission(session.authContext, 'libraryItem:manage')
         ? [

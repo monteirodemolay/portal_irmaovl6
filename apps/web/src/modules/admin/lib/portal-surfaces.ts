@@ -126,6 +126,17 @@ export const PORTAL_SURFACES: PortalSurface[] = [
     keywords: ['empresa', 'comércio'],
   },
   {
+    key: 'business',
+    label: 'VL6 Business',
+    group: 'Comunidade',
+    publicHref: '/business',
+    feedHref: '/admin/pessoas/business',
+    feedLabel: 'VL6 Business',
+    mode: 'manual',
+    how: 'Páginas, vagas e currículos cadastrados pelos Irmãos, sem fila; a Administração supervisiona, une categorias e trata denúncias.',
+    keywords: ['empresa', 'vagas', 'currículo', 'emprego', 'profissional'],
+  },
+  {
     key: 'honra',
     label: 'Galeria de Honra',
     group: 'Comunidade',

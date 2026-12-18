@@ -64,6 +64,10 @@ export function wixFileIdFromStaticUrl(url: string): string | null {
 export function destinoFromPath(path: string, now: Date = new Date()): WixMediaDestino {
   const known: Array<[RegExp, WixMediaDestino]> = [
     [/\/situacao\//, { tipo: 'restrito', categoria: 'Anexos de situação' }],
+    // VL6 Business: currículos são dado pessoal (Restrito); vitrine das
+    // páginas (logo, portfólio, catálogo) é Institucional.
+    [/\/business-curriculos\//, { tipo: 'restrito', categoria: 'Currículos' }],
+    [/\/business\//, { tipo: 'institucional', categoria: 'VL6 Business' }],
     [/\/(negocios|afiliacoes)\//, { tipo: 'institucional', categoria: 'Guia de negócios' }],
     [/\/family-persons\//, { tipo: 'restrito', categoria: 'Família' }],
     [/\/members\//, { tipo: 'restrito', categoria: 'Fotos de Irmãos' }],
@@ -204,7 +208,10 @@ export class WixMediaStorageAdapter {
   /** Pasta onde o arquivo está hoje no Gerenciador de Mídia (null se não houver). */
   async getFileParentFolderId(fileId: string): Promise<string | null> {
     const query = new URLSearchParams({ fileId });
-    const result = await this.request('GET', `/site-media/v1/files/get-file-by-id?${query.toString()}`);
+    const result = await this.request(
+      'GET',
+      `/site-media/v1/files/get-file-by-id?${query.toString()}`,
+    );
     const file = result.file as (WixFileDescriptor & { parentFolderId?: string }) | undefined;
     return typeof file?.parentFolderId === 'string' && file.parentFolderId
       ? file.parentFolderId

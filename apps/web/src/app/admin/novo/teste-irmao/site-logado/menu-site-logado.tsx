@@ -34,9 +34,9 @@ const IRMAO_ITENS: Item[] = [
     sub: 'Irmãos e vínculos',
   },
   {
-    href: '/admin/novo/teste-irmao/negocios',
-    titulo: 'Negócios',
-    sub: 'Oportunidades entre Irmãos',
+    href: '/business',
+    titulo: 'VL6 Business',
+    sub: 'Negócios, vagas e currículos',
   },
   {
     href: '/admin/novo/teste-irmao/galeria-de-honra',
@@ -139,7 +139,7 @@ function FotoMenu({ fotoUrl, nome }: { fotoUrl: string | null; nome: string }) {
     return (
       <span
         aria-hidden="true"
-        className="flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-2xl border border-[#f2cf7a]/70 bg-[#f7f1df] font-display text-xl font-bold text-[#0b1f3a]"
+        className="font-display flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-2xl border border-[#f2cf7a]/70 bg-[#f7f1df] text-xl font-bold text-[#0b1f3a]"
       >
         {iniciais(nome)}
       </span>
@@ -147,7 +147,6 @@ function FotoMenu({ fotoUrl, nome }: { fotoUrl: string | null; nome: string }) {
   }
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element
     <img
       src={fotoUrl}
       alt=""

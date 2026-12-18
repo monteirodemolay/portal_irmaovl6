@@ -118,6 +118,18 @@ O Portal registra estatísticas agregadas de visualização e download de arquiv
 
 A divulgação de negócios e serviços profissionais no módulo Negócios é sempre **voluntária**, sujeita à moderação administrativa antes de sua publicação pública no Diretório de Negócios. A Loja não se responsabiliza pela qualidade, veracidade ou resultado de negócios realizados entre Irmãos por meio dessa funcionalidade, que serve apenas como ferramenta de aproximação profissional fraterna.
 
+**VL6 Business (18/12/2026).** A área VL6 Business substitui, para cadastros novos, o módulo Negócios. A publicação é voluntária e entra no ar sem fila de aprovação; a Administração supervisiona depois e pode retirar conteúdo do ar. Ao cadastrar a primeira atividade, o Irmão aceita as regras de uso da área, entre elas:
+
+- não há avaliações, notas ou recomendações entre Irmãos;
+- em órgão público, o Irmão mostra apenas onde trabalha, sem oferecer facilidade, agenda pessoal ou atendimento fora do canal oficial;
+- dados de terceiros (indicados, equipe, clientes do portfólio) só com autorização da pessoa;
+- registros e certificações são de responsabilidade de quem os declara;
+- o benefício ao Irmão só vale com a tela ao vivo do Portal;
+- a empresa em destaque é sempre sorteada, nunca escolhida;
+- qualquer Irmão pode denunciar conteúdo fora das regras.
+
+A Administração pode cadastrar atividade em nome do Irmão (mutirão); o Irmão é avisado no Portal e pode editar ou remover. A Loja não se responsabiliza por negócios, contratações ou atendimentos feitos entre Irmãos ou com indicados.
+
 ## 10. Comunidades Paramaçônicas e Sessões
 
 O acesso a áreas específicas de Comunidades Paramaçônicas (DeMolay, Filhas de Jó, Fraternidade Feminina e demais) é restrito a integrantes formalmente vinculados, com perfil de acesso reduzido e minimizado. A participação em Sessões maçônicas segue as regras de grau e regularidade estabelecidas pelo Regimento Interno da Loja, aplicando-se os controles de visibilidade previstos no Portal para cada tipo de sessão.

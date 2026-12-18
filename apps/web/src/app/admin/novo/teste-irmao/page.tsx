@@ -7,10 +7,7 @@ import { requireSession } from '@/lib/auth/require-session';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import { getUpcomingEventsForPortal } from '@/lib/agenda/get-upcoming-events';
 import { AttendanceButtons } from '@/modules/agenda/components/attendance-buttons';
-import {
-  editorialHref,
-  splitPalavraENoticias,
-} from '@/modules/content/lib/palavra-do-veneravel';
+import { editorialHref, splitPalavraENoticias } from '@/modules/content/lib/palavra-do-veneravel';
 import { FotoIrmao } from './foto-irmao';
 
 export const dynamic = 'force-dynamic';
@@ -68,7 +65,10 @@ function descreverData(
           : 'Aniversário';
   if (proprio) {
     if (entry.kind === 'conjuge') {
-      return { titulo: 'Sua família', detalhe: `Aniversário de ${entry.conjugeNome ?? 'sua cunhada'}` };
+      return {
+        titulo: 'Sua família',
+        detalhe: `Aniversário de ${entry.conjugeNome ?? 'sua cunhada'}`,
+      };
     }
     if (entry.kind === 'filho') {
       return { titulo: 'Sua família', detalhe: `Aniversário de ${entry.filhoNome ?? 'seu filho'}` };
@@ -84,7 +84,7 @@ const ATALHOS = [
   { href: '/admin/novo/teste-irmao/conhecimento', rotulo: 'Conhecimento', icone: '✦' },
   { href: '/admin/novo/teste-irmao/memoria', rotulo: 'Memória da Loja', icone: '⌂' },
   { href: '/admin/novo/teste-irmao/cartas', rotulo: 'Minhas cartas', icone: '✉' },
-  { href: '/admin/novo/teste-irmao/negocios', rotulo: 'Negócios', icone: '◇' },
+  { href: '/business', rotulo: 'VL6 Business', icone: '◇' },
 ];
 
 export default async function PortalIrmaoInicioPage() {
@@ -136,7 +136,12 @@ export default async function PortalIrmaoInicioPage() {
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3.5 sm:gap-4">
       <section className={`${card} flex items-center gap-4`}>
         <div className="relative shrink-0">
-          <FotoIrmao fotoUrl={member?.fotoUrl ?? null} nome={nome} tamanho="quadrada" ajuste={member?.fotoAjuste ?? null} />
+          <FotoIrmao
+            fotoUrl={member?.fotoUrl ?? null}
+            nome={nome}
+            tamanho="quadrada"
+            ajuste={member?.fotoAjuste ?? null}
+          />
           {member ? (
             <Link
               href="/admin/novo/teste-irmao/editar-perfil#foto"
@@ -186,7 +191,9 @@ export default async function PortalIrmaoInicioPage() {
             <strong className="block">Complete seu cadastro</strong>
             Informe sua data de nascimento com o ano.
           </span>
-          <span aria-hidden="true" className="text-[#8a6d12]">›</span>
+          <span aria-hidden="true" className="text-[#8a6d12]">
+            ›
+          </span>
         </Link>
       ) : null}
 
@@ -213,7 +220,9 @@ export default async function PortalIrmaoInicioPage() {
             {veneravel ? `Ir. ${veneravel.member.nomeCompleto}` : 'Gestão vigente'}
           </strong>
         </span>
-        <span aria-hidden="true" className="text-[#c9a227]">›</span>
+        <span aria-hidden="true" className="text-[#c9a227]">
+          ›
+        </span>
       </Link>
 
       <section className={card}>
@@ -229,7 +238,10 @@ export default async function PortalIrmaoInicioPage() {
             </p>
             {member ? (
               <div className="mt-3">
-                <AttendanceButtons eventId={proxima.id} currentStatus={presenca?.statusPresenca ?? null} />
+                <AttendanceButtons
+                  eventId={proxima.id}
+                  currentStatus={presenca?.statusPresenca ?? null}
+                />
               </div>
             ) : null}
           </>
@@ -269,7 +281,10 @@ export default async function PortalIrmaoInicioPage() {
         <section className={card}>
           <div className="flex items-baseline gap-2">
             <p className={`${tag} flex-1`}>Datas da semana</p>
-            <Link href="/admin/novo/teste-irmao/agenda" className="text-[12.5px] font-extrabold text-[#8a6d12]">
+            <Link
+              href="/admin/novo/teste-irmao/agenda"
+              className="text-[12.5px] font-extrabold text-[#8a6d12]"
+            >
               Ver na Agenda ›
             </Link>
           </div>
@@ -282,8 +297,12 @@ export default async function PortalIrmaoInicioPage() {
                   className="flex min-w-0 items-center gap-3 border-b border-[#f0ead9] py-2 last:border-b-0"
                 >
                   <span className="w-11 shrink-0 text-center leading-none">
-                    <strong className="font-display block text-[22px] text-[#0b1f3a]">{entry.dia}</strong>
-                    <span className="text-[10px] font-extrabold text-[#8a6d12]">{MESES[entry.mes - 1]}</span>
+                    <strong className="font-display block text-[22px] text-[#0b1f3a]">
+                      {entry.dia}
+                    </strong>
+                    <span className="text-[10px] font-extrabold text-[#8a6d12]">
+                      {MESES[entry.mes - 1]}
+                    </span>
                   </span>
                   <span className="min-w-0 flex-1 text-[14px]">
                     <strong className="block truncate text-[#0b1f3a]">{titulo}</strong>

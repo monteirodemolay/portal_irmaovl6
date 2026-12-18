@@ -282,3 +282,16 @@ A administração autorizada pode retirar uma formação do catálogo por exclus
 ## Publicação no site público da Loja
 
 Notícias e Palavra do Venerável publicadas no Portal são sempre publicadas também no site público da Loja (vl6.com.br, hospedado no Wix), sem marcação extra. Nesse caso são enviados ao Wix apenas título, subtítulo, texto destinado ao público, categoria, capa e imagens da matéria e data, com autor institucional "Redação". Dados de cadastro, cartas, conhecimento, avisos internos, comentários e metadados não são enviados. A despublicação ou a exclusão no Portal retira a matéria do site público.
+
+## VL6 Business (negócios, vagas e currículos entre Irmãos)
+
+O VL6 Business é uma área fechada aos Irmãos logados, sem publicação no site público. Nela o Irmão informa, por vontade própria, a profissão, onde trabalha e como (inclusive locais de atendimento, público ou particular), a vitrine da empresa, vagas, o próprio currículo e, se quiser, currículos de familiares e pessoas de confiança.
+
+- **Telefone pessoal** só aparece quando o Irmão autoriza em cada atividade.
+- **Disponibilidade para trabalho** aparece a todos os Irmãos ou só a quem publica vagas, à escolha do titular.
+- **Indicados** (familiares e pessoas de confiança) não têm login. O Irmão declara ter a autorização da pessoa, o contato passa por ele e o cadastro vence em 90 dias, salvo renovação.
+- **Arquivos** (logos, fotos do portfólio, catálogos e currículos anexados) ficam no Wix Media. Currículos ficam na área restrita e só são abertos por Irmão logado.
+- **Totais** de visitas, contatos e benefícios são apenas números agregados por mês. O Portal nunca registra nem mostra quem visitou uma página.
+- **Avisos** desta área são apenas internos ao Portal.
+- **Registros e certificações** são declarados pelo Irmão; o Portal não confere documentos.
+- Toda alteração fica no histórico de auditoria. O titular pode editar ou remover seus dados a qualquer tempo em "Meu espaço no Business".

@@ -1,4 +1,14 @@
 import {
+  BusinessService,
+  type BaseEntity,
+  type BusinessActivity,
+  type BusinessApplication,
+  type BusinessCategory,
+  type BusinessJob,
+  type BusinessPage,
+  type BusinessReport,
+  type BusinessResume,
+  type IBusinessCrudRepository,
   AddGalleryMediaUseCase,
   AddLibraryItemUseCase,
   AssignBoardPositionUseCase,
@@ -397,6 +407,11 @@ import { FirestoreUserRepository } from './firestore/repositories/user.repositor
 import { FirestoreLegalDocumentVersionRepository } from './firestore/repositories/legal-document-version.repository';
 import { FirestoreLegalDocumentAcceptanceRepository } from './firestore/repositories/legal-document-acceptance.repository';
 import { SystemClock } from './adapters/system-clock';
+import {
+  BUSINESS_COLLECTIONS,
+  FirestoreBusinessCrudRepository,
+  FirestoreBusinessStatsRepository,
+} from './firestore/repositories/business.repository';
 import { FirestoreIdGenerator } from './adapters/firestore-id-generator';
 import { NodeHasher } from './adapters/node-hasher';
 import { NoopNotificationGateway } from './adapters/noop-notification-gateway';
@@ -554,6 +569,61 @@ export function createServerContainer() {
     legalDocumentAcceptance: new FirestoreLegalDocumentAcceptanceRepository(db),
   };
 
+  // VL6 Business: escrita sempre auditada (histórico de alterações), com
+  // `save` decidindo entre criar e atualizar.
+  const auditedBusiness = <T extends BaseEntity>(
+    repo: FirestoreBusinessCrudRepository<T>,
+    entidade: string,
+  ): IBusinessCrudRepository<T> => {
+    const audited = withAudit(repo, entidade, auditDeps);
+    return {
+      findById: (id) => repo.findById(id),
+      listByTenant: (tenantId) => repo.listByTenant(tenantId),
+      save: async (entity) => {
+        const existe = await repo.findById(entity.id);
+        await (existe ? audited.update(entity) : audited.create(entity));
+      },
+    };
+  };
+  const businessRepositories = {
+    pages: auditedBusiness(
+      new FirestoreBusinessCrudRepository<BusinessPage>(db, BUSINESS_COLLECTIONS.pages),
+      BUSINESS_COLLECTIONS.pages,
+    ),
+    activities: auditedBusiness(
+      new FirestoreBusinessCrudRepository<BusinessActivity>(db, BUSINESS_COLLECTIONS.activities, [
+        'aceiteRegrasEm',
+      ]),
+      BUSINESS_COLLECTIONS.activities,
+    ),
+    jobs: auditedBusiness(
+      new FirestoreBusinessCrudRepository<BusinessJob>(db, BUSINESS_COLLECTIONS.jobs, [
+        'prazo',
+        'encerradaEm',
+      ]),
+      BUSINESS_COLLECTIONS.jobs,
+    ),
+    applications: new FirestoreBusinessCrudRepository<BusinessApplication>(
+      db,
+      BUSINESS_COLLECTIONS.applications,
+    ),
+    resumes: auditedBusiness(
+      new FirestoreBusinessCrudRepository<BusinessResume>(db, BUSINESS_COLLECTIONS.resumes, [
+        'autorizacaoConfirmadaEm',
+        'venceEm',
+      ]),
+      BUSINESS_COLLECTIONS.resumes,
+    ),
+    reports: new FirestoreBusinessCrudRepository<BusinessReport>(db, BUSINESS_COLLECTIONS.reports, [
+      'resolvidaEm',
+    ]),
+    categories: new FirestoreBusinessCrudRepository<BusinessCategory>(
+      db,
+      BUSINESS_COLLECTIONS.categories,
+    ),
+    stats: new FirestoreBusinessStatsRepository(db),
+  };
+
   const notificationGateway = new NoopNotificationGateway();
   const dnsResolver = new NodeDnsResolver();
   const apiKeyGenerator = new NodeApiKeyGenerator();
@@ -576,6 +646,7 @@ export function createServerContainer() {
   });
 
   const useCases = {
+    business: new BusinessService({ ...businessRepositories, clock, ids: idGenerator }),
     createTenant: new CreateTenantUseCase({
       tenantRepository: repositories.tenant,
       brandingRepository: repositories.tenantBranding,
@@ -2116,7 +2187,7 @@ export function createServerContainer() {
     }),
   };
 
-  return { db, repositories, useCases };
+  return { db, repositories, businessRepositories, useCases };
 }
 
 export type ServerContainer = ReturnType<typeof createServerContainer>;

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BusinessNoPerfil } from '@/modules/business/components/business-no-perfil';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
@@ -43,8 +44,7 @@ export default async function PerfilIrmaoPage({
         <section className={card}>
           <span className={selo}>Perfil do Irmão</span>
           <p className={vazio}>
-            Este perfil não está disponível para o seu acesso ou o cadastro
-            não foi encontrado.
+            Este perfil não está disponível para o seu acesso ou o cadastro não foi encontrado.
           </p>
           <p className="m-0 mt-3">
             <Link href="/admin/novo/teste-irmao/comunidade" className={linkAcaoClaro}>
@@ -75,10 +75,7 @@ export default async function PerfilIrmaoPage({
     contatos.push({ rotulo: 'LinkedIn', valor: perfil.redes.linkedin });
   if (!memoriam && perfil.redes?.lattes)
     contatos.push({ rotulo: 'Currículo Lattes', valor: perfil.redes.lattes });
-  if (!memoriam && perfil.redes?.site)
-    contatos.push({ rotulo: 'Site', valor: perfil.redes.site });
-
-  const negocios = (perfil.negocios ?? []).filter((n) => n.status === 'published');
+  if (!memoriam && perfil.redes?.site) contatos.push({ rotulo: 'Site', valor: perfil.redes.site });
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">
@@ -123,7 +120,6 @@ export default async function PerfilIrmaoPage({
         </div>
       </section>
 
-
       {perfil.apresentacao?.texto ? (
         <section className={card}>
           <span className={selo}>Apresentação</span>
@@ -136,13 +132,16 @@ export default async function PerfilIrmaoPage({
         <h2 className={`${titulo} mt-3`}>Cargo e Gestão vinculados</h2>
         {cargos.length === 0 ? (
           <p className={vazio}>
-            Cargo atual, Gestões anteriores, honrarias e eventos aparecem
-            ligados ao mesmo cadastro, sem repetir dados em telas separadas.
+            Cargo atual, Gestões anteriores, honrarias e eventos aparecem ligados ao mesmo cadastro,
+            sem repetir dados em telas separadas.
           </p>
         ) : (
           <ul className="m-0 mt-3 grid min-w-0 list-none grid-cols-[minmax(0,1fr)] gap-2 p-0">
             {cargos.map((cargo, i) => (
-              <li key={`${cargo.gestaoId}-${cargo.cargo}-${i}`} className="rounded-2xl bg-[#f7f1df] p-4">
+              <li
+                key={`${cargo.gestaoId}-${cargo.cargo}-${i}`}
+                className="rounded-2xl bg-[#f7f1df] p-4"
+              >
                 <strong className="block text-[15px] text-[#0b1f3a]">{cargo.cargo}</strong>
                 <span className="text-sm text-[#43536b]">{cargo.gestaoNome}</span>
               </li>
@@ -167,61 +166,53 @@ export default async function PerfilIrmaoPage({
               </li>
             ) : null}
             {perfil.filhos.map((filho) => (
-              <li key={filho.nome} className="rounded-2xl bg-[#f7f1df] p-4 text-[15px] text-[#0b1f3a]">
+              <li
+                key={filho.nome}
+                className="rounded-2xl bg-[#f7f1df] p-4 text-[15px] text-[#0b1f3a]"
+              >
                 Filho: <strong>{filho.nome}</strong>
               </li>
             ))}
           </ul>
         ) : (
           <p className={vazio}>
-            Família, padrinho, Irmãos Gêmeos e vínculos aparecem quando
-            cadastrados e autorizados pelo Irmão.
+            Família, padrinho, Irmãos Gêmeos e vínculos aparecem quando cadastrados e autorizados
+            pelo Irmão.
           </p>
         )}
       </section>
 
-      {negocios.length > 0 ? (
-        <section className={card}>
-          <span className={selo}>Negócios</span>
-          <h2 className={`${titulo} mt-3`}>Possibilidades entre Irmãos</h2>
-          <ul className="m-0 mt-3 grid min-w-0 list-none grid-cols-[minmax(0,1fr)] gap-2 p-0">
-            {negocios.map((negocio) => (
-              <li key={negocio.id} className="rounded-2xl bg-[#f7f1df] p-4">
-                <strong className="block text-[15px] text-[#0b1f3a]">{negocio.nomeEmpresa}</strong>
-                {negocio.segmento ? (
-                  <span className="text-sm text-[#43536b]">{negocio.segmento}</span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-          <p className="m-0 mt-3">
-            <Link href="/admin/novo/teste-irmao/negocios" className={linkAcao}>
-              Ver Negócios dos Irmãos
-            </Link>
-          </p>
-        </section>
-      ) : null}
+      <section className={card}>
+        <span className={selo}>VL6 Business</span>
+        <h2 className={`${titulo} mt-3`}>Trabalho e currículo</h2>
+        <div className="mt-3">
+          <BusinessNoPerfil tenantId={ctx.tenantId} memberId={memberId} proprio={false} />
+        </div>
+      </section>
 
       <section className={card}>
         <span className={selo}>Contato</span>
         <h2 className={`${titulo} mt-3`}>Por campo</h2>
         {contatos.length === 0 ? (
           <p className={vazio}>
-            Telefone, WhatsApp, e-mail e redes só aparecem para outros Irmãos
-            com autorização expressa de cada campo.
+            Telefone, WhatsApp, e-mail e redes só aparecem para outros Irmãos com autorização
+            expressa de cada campo.
           </p>
         ) : (
           <ul className="m-0 mt-3 grid min-w-0 list-none grid-cols-[minmax(0,1fr)] gap-2 p-0">
             {contatos.map((contato) => (
-              <li key={contato.rotulo} className="rounded-2xl bg-[#f7f1df] p-4 text-[15px] text-[#0b1f3a] [overflow-wrap:anywhere]">
+              <li
+                key={contato.rotulo}
+                className="rounded-2xl bg-[#f7f1df] p-4 text-[15px] text-[#0b1f3a] [overflow-wrap:anywhere]"
+              >
                 <strong>{contato.rotulo}:</strong> {contato.valor}
               </li>
             ))}
           </ul>
         )}
         <p className={texto}>
-          Endereço, CIM, ano de nascimento e observações internas não
-          aparecem no perfil de outro Irmão.
+          Endereço, CIM, ano de nascimento e observações internas não aparecem no perfil de outro
+          Irmão.
         </p>
       </section>
     </div>

@@ -4,6 +4,7 @@ import { createServerContainer } from '@vl6/infra';
 import { normalizeNameForSearch, type FamilyVisibilityLevel } from '@vl6/shared';
 import { ArrowLeft, Card, CardContent, EmptyState, Lock } from '@vl6/ui';
 import { requireSession } from '@/lib/auth/require-session';
+import { BusinessNoPerfil } from '@/modules/business/components/business-no-perfil';
 import { PublicMemberProfileView } from '@/modules/central/components/public-member-profile-view';
 import type { ParamasonicAffiliationDisplay } from '@/modules/central/components/profile-trajectory-tab';
 import { RelationsSection } from '@/modules/archive/components/relations-section';
@@ -150,6 +151,21 @@ export default async function IrmaoProfilePage({
         Voltar à Comunidade VL6
       </Link>
 
+      {profile && (
+        <section className="min-w-0 rounded-3xl border border-[#e7dfca] bg-white/90 p-5">
+          <span className="inline-flex items-center rounded-full bg-[#0b1f3a] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#f3d98b]">
+            VL6 Business
+          </span>
+          <div className="mt-3">
+            <BusinessNoPerfil
+              tenantId={session.authContext.tenantId}
+              memberId={memberId}
+              proprio={isOwnProfile}
+              viewerMemberId={ownMember?.id ?? null}
+            />
+          </div>
+        </section>
+      )}
       {profile ? (
         <PublicMemberProfileView
           profile={profile}

@@ -536,3 +536,9 @@ export * from './modules/honors/use-cases/remove-philosophical-journey.use-case'
 
 export * from './modules/archive/lib/get-event-ceremony-members';
 export * from './modules/knowledge/knowledge';
+
+// VL6 Business (páginas, atividades, vagas, currículos e indicados)
+export * from './modules/business/entities';
+export * from './modules/business/repositories';
+export * from './modules/business/lib';
+export * from './modules/business/business.service';

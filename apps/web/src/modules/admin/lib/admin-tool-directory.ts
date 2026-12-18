@@ -306,6 +306,15 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'rotina',
   },
   {
+    href: '/admin/pessoas/business',
+    label: 'VL6 Business',
+    description: 'Páginas, vagas, currículos, denúncias e mutirão de cadastro.',
+    group: 'Pessoas e Loja',
+    permissions: ['member:manage'],
+    area: 'pessoas',
+    tier: 'rotina',
+  },
+  {
     href: '/admin/pessoas/usuarios',
     label: 'Acessos',
     description: 'Contas de login.',
