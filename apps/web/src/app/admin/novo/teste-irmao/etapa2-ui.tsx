@@ -16,7 +16,11 @@ export const vazio =
 export const linkAcao =
   'inline-flex min-h-10 items-center rounded-full border border-[#d8c98f] px-4 text-sm font-extrabold text-[#0b1f3a] hover:bg-[#f7f1df]';
 export const linkPrimario =
-  'inline-flex min-h-11 items-center rounded-full bg-[#0b1f3a] px-5 text-sm font-extrabold text-[#f3d98b] hover:bg-[#12294d]';
+  'inline-flex min-h-11 items-center rounded-full bg-[#0b1f3a] px-5 text-sm font-extrabold text-white hover:bg-[#12294d]';
+// Botão ou aba ativa: azul-marinho com texto branco bem visível, correção
+// aprovada por Luís em 18/12/2026 para todas as telas da Etapa 2.
+export const linkAtivo =
+  'inline-flex min-h-10 items-center rounded-full bg-[#0b1f3a] px-4 text-sm font-extrabold text-white';
 
 const ABAS = [
   { href: '/admin/novo/teste-irmao/comunidade', rotulo: 'Comunidade' },
@@ -33,11 +37,7 @@ export function AbasEtapa2({ ativa }: { ativa: string }) {
           key={aba.href}
           href={aba.href}
           aria-current={aba.href === ativa ? 'page' : undefined}
-          className={
-            aba.href === ativa
-              ? 'inline-flex min-h-10 items-center rounded-full bg-[#0b1f3a] px-4 text-sm font-extrabold text-[#f3d98b]'
-              : linkAcao
-          }
+          className={aba.href === ativa ? linkAtivo : linkAcao}
         >
           {aba.rotulo}
         </Link>

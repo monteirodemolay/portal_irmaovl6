@@ -7,6 +7,7 @@ import {
   AbasEtapa2,
   card,
   linkAcao,
+  linkAtivo,
   linkPrimario,
   safe,
   selo,
@@ -76,19 +77,28 @@ export default async function NegociosIrmaoPage({
           </button>
         </form>
         <p className="m-0 mt-3 flex flex-wrap gap-2">
-          <Link href="/admin/novo/teste-irmao/negocios" className={linkAcao}>
+          <Link
+            href="/admin/novo/teste-irmao/negocios"
+            aria-current={!params.segmento && params.desconto !== '1' ? 'page' : undefined}
+            className={!params.segmento && params.desconto !== '1' ? linkAtivo : linkAcao}
+          >
             Todos
           </Link>
           {segmentos.map((segmento) => (
             <Link
               key={segmento.value}
               href={`/admin/novo/teste-irmao/negocios?segmento=${encodeURIComponent(segmento.value)}`}
-              className={linkAcao}
+              aria-current={params.segmento === segmento.value ? 'page' : undefined}
+              className={params.segmento === segmento.value ? linkAtivo : linkAcao}
             >
               {segmento.value}
             </Link>
           ))}
-          <Link href="/admin/novo/teste-irmao/negocios?desconto=1" className={linkAcao}>
+          <Link
+            href="/admin/novo/teste-irmao/negocios?desconto=1"
+            aria-current={params.desconto === '1' ? 'page' : undefined}
+            className={params.desconto === '1' ? linkAtivo : linkAcao}
+          >
             Benefício ao Irmão
           </Link>
         </p>

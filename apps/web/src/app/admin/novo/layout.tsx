@@ -234,7 +234,7 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
                 {ehAdmin ? (
                   <Link
                     href="/admin/novo"
-                    className="flex min-h-11 items-center rounded-2xl bg-[#0b1f3a] px-3 font-bold text-[#f3d98b]"
+                    className="flex min-h-11 items-center rounded-2xl bg-[#0b1f3a] px-3 font-bold text-white"
                   >
                     Administração VL6 · editar
                   </Link>

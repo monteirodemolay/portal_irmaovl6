@@ -4,7 +4,7 @@ import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import { FotoIrmao } from '../foto-irmao';
-import { AbasEtapa2, card, linkAcao, safe, selo, texto, titulo, vazio } from '../etapa2-ui';
+import { AbasEtapa2, card, linkAcao, linkAtivo, safe, selo, texto, titulo, vazio } from '../etapa2-ui';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Comunidade · Portal do Irmão · Verdadeira Luz nº 06' };
@@ -14,7 +14,6 @@ export const metadata = { title: 'Comunidade · Portal do Irmão · Verdadeira L
 // Contato oculto nunca aparece na busca. In Memoriam encontrável.
 const FILTROS = [
   { chave: 'todos', rotulo: 'Todos' },
-  { chave: 'gestao', rotulo: 'Gestão vigente' },
   { chave: 'ex-veneraveis', rotulo: 'Ex-Veneráveis' },
   { chave: 'in-memoriam', rotulo: 'In Memoriam' },
 ] as const;
@@ -42,9 +41,6 @@ export default async function ComunidadeIrmaoPage({
     : null;
   let irmaos = resultado?.ok ? resultado.value.items : [];
 
-  if (filtro === 'gestao') {
-    irmaos = irmaos.filter((irmao) => irmao.cargoAtual);
-  }
   if (filtro === 'ex-veneraveis') {
     const gestoes = (await safe(() => container.repositories.boardTerm.listByTenant(ctx.tenantId))) ?? [];
     const atribuicoes = await Promise.all(
@@ -61,11 +57,11 @@ export default async function ComunidadeIrmaoPage({
     irmaos = irmaos.filter((irmao) => ids.has(irmao.memberId));
   }
 
-  irmaos = [...irmaos].sort((a, b) => {
-    const peso = (i: (typeof irmaos)[number]) =>
-      i.cargoAtual?.includes('Venerável') ? 0 : i.cargoAtual ? 1 : i.situacao === 'falecido' ? 3 : 2;
-    return peso(a) - peso(b) || a.nomeCompleto.localeCompare(b.nomeCompleto, 'pt-BR');
-  });
+  // Ordem alfabética única, sem separar quem tem cargo, conforme correção
+  // aprovada por Luís em 18/12/2026. Cargo é só informação no cartão.
+  irmaos = [...irmaos].sort((a, b) =>
+    a.nomeCompleto.localeCompare(b.nomeCompleto, 'pt-BR'),
+  );
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">
@@ -73,7 +69,7 @@ export default async function ComunidadeIrmaoPage({
         <span className={selo}>Pessoas e vínculos</span>
         <h1 className={`${titulo} mt-3`}>Comunidade VL6</h1>
         <p className={texto}>
-          Irmãos, cargos, vínculos e memória em um só lugar. Contato somente
+          Irmãos, vínculos e memória em um só lugar. Contato somente
           quando o Irmão autorizar.
         </p>
         <div className="mt-4">
@@ -102,11 +98,7 @@ export default async function ComunidadeIrmaoPage({
               key={f.chave}
               href={`/admin/novo/teste-irmao/comunidade?filtro=${f.chave}${termo ? `&q=${encodeURIComponent(termo)}` : ''}`}
               aria-current={filtro === f.chave ? 'page' : undefined}
-              className={
-                filtro === f.chave
-                  ? 'inline-flex min-h-10 items-center rounded-full bg-[#0b1f3a] px-4 text-sm font-extrabold text-[#f3d98b]'
-                  : linkAcao
-              }
+              className={filtro === f.chave ? linkAtivo : linkAcao}
             >
               {f.rotulo}
             </Link>
@@ -138,14 +130,14 @@ export default async function ComunidadeIrmaoPage({
                 <Link
                   key={irmao.memberId}
                   href={`/admin/novo/teste-irmao/comunidade/${irmao.memberId}`}
-                  className="flex min-w-0 items-center gap-3 rounded-2xl bg-[#f7f1df] p-4 hover:bg-[#f1e7cd]"
+                  className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#e7ddc4] bg-white p-4 hover:bg-[#f7f1df]"
                 >
                   <FotoIrmao fotoUrl={irmao.fotoUrl} nome={irmao.nomeCompleto} tamanho="pequena" />
                   <span className="min-w-0">
                     <strong className="block text-[16px] leading-snug text-[#0b1f3a] [overflow-wrap:anywhere]">
                       {irmao.nomeCompleto}
                     </strong>
-                    <span className="mt-1 block text-sm font-bold text-[#8a6d12]">{linha}</span>
+                    <span className="mt-1 block text-sm text-[#43536b]">{linha}</span>
                     {profissional?.profissao ? (
                       <span className="block text-sm text-[#43536b]">
                         {profissional.profissao}

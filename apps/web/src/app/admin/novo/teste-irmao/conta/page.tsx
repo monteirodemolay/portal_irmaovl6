@@ -63,7 +63,7 @@ export default async function ContaIrmaoPage() {
 
   function estado(visivel: boolean) {
     return visivel ? (
-      <span className="shrink-0 rounded-full bg-[#0b1f3a] px-3 py-1 text-xs font-extrabold text-[#f3d98b]">
+      <span className="shrink-0 rounded-full bg-[#0b1f3a] px-3 py-1 text-xs font-extrabold text-white">
         Visível para Irmãos
       </span>
     ) : (

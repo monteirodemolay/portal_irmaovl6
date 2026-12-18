@@ -4,7 +4,18 @@ import { HONOR_TYPE_LABELS, type HonorTypeKey } from '@vl6/shared';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import { FotoIrmao } from '../foto-irmao';
-import { AbasEtapa2, card, formatarData, linkAcao, safe, selo, texto, titulo, vazio } from '../etapa2-ui';
+import {
+  AbasEtapa2,
+  card,
+  formatarData,
+  linkAcao,
+  linkAtivo,
+  safe,
+  selo,
+  texto,
+  titulo,
+  vazio,
+} from '../etapa2-ui';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Galeria de Honra · Portal do Irmão · Verdadeira Luz nº 06' };
@@ -47,14 +58,19 @@ export default async function GaleriaDeHonraIrmaoPage({
         </div>
         {tipos.length > 0 ? (
           <p className="m-0 mt-3 flex flex-wrap gap-2">
-            <Link href="/admin/novo/teste-irmao/galeria-de-honra" className={linkAcao}>
+            <Link
+              href="/admin/novo/teste-irmao/galeria-de-honra"
+              aria-current={!params.tipo ? 'page' : undefined}
+              className={!params.tipo ? linkAtivo : linkAcao}
+            >
               Todas
             </Link>
             {tipos.map((tipo) => (
               <Link
                 key={tipo}
                 href={`/admin/novo/teste-irmao/galeria-de-honra?tipo=${encodeURIComponent(tipo)}`}
-                className={linkAcao}
+                aria-current={params.tipo === tipo ? 'page' : undefined}
+                className={params.tipo === tipo ? linkAtivo : linkAcao}
               >
                 {HONOR_TYPE_LABELS[tipo]}
               </Link>
