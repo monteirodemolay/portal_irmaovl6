@@ -9,7 +9,7 @@ import { isPalavraDoVeneravel } from '@/modules/content/lib/palavra-do-veneravel
 import { resolvePalavraDoVeneravelAccess } from '@/modules/content/lib/palavra-do-veneravel-access';
 import { DeleteButton } from '@/components/admin/delete-button';
 import { deletePalavraDoVeneravelAction } from '@/modules/content/actions/palavra-do-veneravel-actions';
-import { palavraPresentation } from '@/modules/public-home/lib/public-home';
+import { palavraPresentation, palavraTituloPadrao } from '@/modules/public-home/lib/public-home';
 
 export const metadata: Metadata = { title: 'Palavra do Venerável · Portal do Irmão VL6' };
 
@@ -21,10 +21,6 @@ function formatDate(date: Date | null): string {
         year: 'numeric',
       }).format(new Date(date))
     : '';
-}
-
-function escapar(texto: string): string {
-  return texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 /**
@@ -78,8 +74,13 @@ export default async function PalavraDoVeneravelDetailPage({
       <header className="mt-5">
         <Badge variant="accent">Palavra do Venerável</Badge>
         <h1 className="font-display mt-4 text-balance text-4xl font-semibold leading-tight sm:text-5xl">
-          {palavra.titulo}
+          {apresentacao.tema ?? palavraTituloPadrao(palavra.titulo)}
         </h1>
+        {apresentacao.subtitulo && (
+          <p className="font-display mt-3 text-xl italic text-[#5d4c22]">
+            {apresentacao.subtitulo}
+          </p>
+        )}
         {palavra.dataPublicacao && (
           <p className="text-muted mt-4 text-sm">{formatDate(palavra.dataPublicacao)}</p>
         )}
@@ -96,9 +97,7 @@ export default async function PalavraDoVeneravelDetailPage({
       <div
         className="prose prose-slate prose-headings:font-display mx-auto mt-8 max-w-3xl"
         dangerouslySetInnerHTML={{
-          __html: `${apresentacao.tema ? `<h2>${escapar(apresentacao.tema)}</h2>` : ''}${
-            apresentacao.subtitulo ? `<p><em>${escapar(apresentacao.subtitulo)}</em></p>` : ''
-          }${corpoHtml}`,
+          __html: corpoHtml,
         }}
       />
 
