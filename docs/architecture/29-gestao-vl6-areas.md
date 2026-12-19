@@ -37,3 +37,18 @@ Nenhuma tela de trabalho foi apagada: as 63 telas do registro continuam nos mesm
 ## Termos de Uso e Política de Privacidade
 
 Sem impacto. A mudança é de navegação e apresentação. Não há novo dado pessoal, finalidade, terceiro, retenção nem mudança de quem acessa dado pessoal. `docs/legal/` não foi alterado e não exige novo aceite.
+
+## Atualização de 19/12/2026 (tarde): módulos, perfis e acompanhamentos
+
+Decisões de Luís, já em vigor, que substituem as "seis áreas" acima:
+
+- **Entrada em cartões** (`/admin/novo`): um cartão colorido por módulo (Publicar, Irmãos, Agenda, Comunicação, Biblioteca, Acervo, Conhecimento, Auditoria, Acessos, Sistema), com contador de pendências. O Venerável vê o cartão dourado da Palavra no topo. Registro em `modules/admin/lib/admin-tool-directory.ts` (`AdminWorkspaceArea`) e `modules/admin/lib/modulos-gestao.ts`.
+- **Painel por módulo** (`/admin/novo/<módulo>`): números, "Pede atenção", acompanhamento do módulo, tarefas e "Uso eventual". Chaves antigas (`sessao`, `memoria`, `portal-sistema`) redirecionam.
+- **Perfis da Gestão** (`packages/shared/src/enums/perfis-gestao.ts`): Venerável, Secretário, Tesoureiro, Comunicação, Bibliotecário, Acervo, Administração. Somam permissões ao papel do usuário (`lib/auth/perfis-efetivos.ts`). Os três primeiros vêm do cargo na Gestão vigente; os outros são dados em `/admin/pessoas/perfis`.
+- **Porta única de publicar** (`/admin/novo/publicar`); a Palavra do Venerável mantém link próprio. Quem tem perfil publica sem aprovação.
+- **Ficha única em seções** (`membership/components/member-edit-panel.tsx`, `secao-ficha.tsx`). Alteração direta, sem justificativa obrigatória, registrada na Auditoria (`/admin/configuracoes/auditoria`, visível a Administração, Venerável, Secretário e Tesoureiro). O Irmão não altera CIM, grau, situação, cargo nem datas maçônicas.
+- **Acompanhamentos** (`modules/admin/lib/acompanhamentos.ts`): Novo Irmão (Irmãos), tabelas Vem aí e Já passou (Agenda), Empréstimo (Biblioteca).
+- **Sessão sem "vou / não vou"**: só eventos com vaga limitada pedem confirmação. Presença fica no portal da GLEG.
+- **Contribuições sem moderação**: `/admin/novo/teste-irmao/contribuir`. A foto vai direto para o álbum do evento no Portal do Irmão; o autor corrige a legenda ou apaga (`archive/actions/minhas-contribuicoes-actions.ts`).
+- **Filhos com sexo** (`memberChildSchema.sexo`), usado pelo Chanceler; conferência em `/admin/pessoas/familia`.
+- Manual para os Irmãos: documento "Manual da Gestão VL6" (Claude Doc).

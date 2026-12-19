@@ -25,7 +25,7 @@ export const dictionary = {
     pessoas: 'Pessoas & Loja',
     integrations: 'Integrações',
     settings: 'Configurações',
-    adminPanelTitle: 'Painel Administrativo',
+    adminPanelTitle: 'Gestão VL6',
     logout: 'Sair',
   },
   login: {
