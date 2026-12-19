@@ -22,6 +22,8 @@ export function PublicPalavraPopup({
   gestaoNome,
   fotoUrl,
   dataLabel,
+  variante = 'site',
+  anterioresHref = '/inicio/palavra-do-veneravel',
 }: {
   titulo: string;
   conteudoHtml: string | null;
@@ -31,7 +33,11 @@ export function PublicPalavraPopup({
   gestaoNome: string | null;
   fotoUrl: string | null;
   dataLabel: string;
+  /** `portal`: botões e textos no estilo do Portal do Irmão, sem compartilhar. */
+  variante?: 'site' | 'portal';
+  anterioresHref?: string;
 }) {
+  const portal = variante === 'portal';
   const [aberto, setAberto] = useState(false);
   // Mesma apresentação única da página: tema e subtítulo no cabeçalho,
   // corpo a partir da saudação, autor uma vez e assinatura ao final.
@@ -50,7 +56,15 @@ export function PublicPalavraPopup({
   }, [aberto]);
   return (
     <>
-      <button type="button" className="vl6-btn vl6-btn-gold" onClick={() => setAberto(true)}>
+      <button
+        type="button"
+        className={
+          portal
+            ? 'inline-flex min-h-10 items-center rounded-xl bg-[#0b1f3a] px-4 text-sm font-extrabold text-white'
+            : 'vl6-btn vl6-btn-gold'
+        }
+        onClick={() => setAberto(true)}
+      >
         Abrir a Palavra
       </button>
       {aberto && (
@@ -113,8 +127,7 @@ export function PublicPalavraPopup({
                   position: 'relative',
                   overflow: 'hidden',
                   isolation: 'isolate',
-                  background:
-                    'linear-gradient(180deg,#f3ead7 0%,#ece6d6 58%,#fffaf0 100%)',
+                  background: 'linear-gradient(180deg,#f3ead7 0%,#ece6d6 58%,#fffaf0 100%)',
                 }}
               >
                 <img
@@ -165,7 +178,10 @@ export function PublicPalavraPopup({
             )}
             <div style={{ padding: '28px clamp(22px,5vw,48px) 40px' }}>
               <p className="vl6-eyebrow">Palavra do Venerável · {dataLabel}</p>
-              <h2 className="vl6-h2" style={{ marginTop: 12, color: '#13234f' }}>
+              <h2
+                className={portal ? 'font-display text-3xl font-semibold leading-tight' : 'vl6-h2'}
+                style={{ marginTop: 12, color: '#13234f' }}
+              >
                 {apresentacao?.tema ?? titulo}
               </h2>
               {apresentacao?.subtitulo && (
@@ -184,14 +200,16 @@ export function PublicPalavraPopup({
               )}
               {apresentacao ? (
                 <div
-                  className="vl6-artigo vl6-palavra-texto"
+                  className={
+                    portal
+                      ? 'prose prose-slate max-w-none text-[17px] leading-relaxed'
+                      : 'vl6-artigo vl6-palavra-texto'
+                  }
                   style={{ marginTop: 24 }}
                   dangerouslySetInnerHTML={{ __html: apresentacao.corpoHtml }}
                 />
               ) : (
-                excerpt && (
-                  <p style={{ marginTop: 20, fontSize: 18, lineHeight: 1.7 }}>{excerpt}</p>
-                )
+                excerpt && <p style={{ marginTop: 20, fontSize: 18, lineHeight: 1.7 }}>{excerpt}</p>
               )}
               <footer style={{ marginTop: 44 }}>
                 <p
@@ -206,18 +224,35 @@ export function PublicPalavraPopup({
                   {veneravelNome}
                 </p>
                 <p style={{ margin: '2px 0 0', color: '#5d4c22' }}>
-                  Venerável Mestre{gestaoNome ? ` · ${/^gest[aã]o\b/i.test(gestaoNome) ? gestaoNome : `Gestão ${gestaoNome}`}` : ''}
+                  Venerável Mestre
+                  {gestaoNome
+                    ? ` · ${/^gest[aã]o\b/i.test(gestaoNome) ? gestaoNome : `Gestão ${gestaoNome}`}`
+                    : ''}
                 </p>
               </footer>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href={href} className="vl6-btn">
+                <Link
+                  href={href}
+                  className={
+                    portal
+                      ? 'inline-flex min-h-11 items-center rounded-xl bg-[#0b1f3a] px-4 text-sm font-extrabold text-white'
+                      : 'vl6-btn'
+                  }
+                >
                   Ver na página da Palavra
                 </Link>
-                <Link href="/inicio/palavra-do-veneravel" className="vl6-btn vl6-btn-ghost">
+                <Link
+                  href={anterioresHref}
+                  className={
+                    portal
+                      ? 'inline-flex min-h-11 items-center rounded-xl border border-[#d6ccb4] px-4 text-sm font-bold text-[#13234f]'
+                      : 'vl6-btn vl6-btn-ghost'
+                  }
+                >
                   Palavras anteriores
                 </Link>
               </div>
-              <PublicShare path={href} titulo={apresentacao?.tema ?? titulo} />
+              {!portal && <PublicShare path={href} titulo={apresentacao?.tema ?? titulo} />}
             </div>
           </article>
         </div>

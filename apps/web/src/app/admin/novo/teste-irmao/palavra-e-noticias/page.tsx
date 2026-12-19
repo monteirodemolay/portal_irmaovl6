@@ -2,11 +2,9 @@ import Link from 'next/link';
 import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
-import {
-  editorialHref,
-  splitPalavraENoticias,
-} from '@/modules/content/lib/palavra-do-veneravel';
+import { editorialHref, splitPalavraENoticias } from '@/modules/content/lib/palavra-do-veneravel';
 import { PublicShare } from '@/modules/public-home/components/public-share';
+import { PublicPalavraPopup } from '@/modules/public-home/components/public-palavra-popup';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -25,12 +23,9 @@ const selo =
   'inline-flex items-center rounded-full bg-[#0b1f3a] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#f3d98b]';
 const titulo = 'font-display text-2xl font-bold leading-tight text-[#0b1f3a]';
 const texto = 'mt-2 text-[15px] leading-relaxed text-[#43536b]';
-const vazio =
-  'mt-2 rounded-2xl bg-[#f7f1df] p-4 text-[15px] leading-relaxed text-[#43536b]';
+const vazio = 'mt-2 rounded-2xl bg-[#f7f1df] p-4 text-[15px] leading-relaxed text-[#43536b]';
 const linkAcao =
   'inline-flex min-h-10 items-center rounded-full border border-[#d8c98f] px-4 text-sm font-extrabold text-[#0b1f3a] hover:bg-[#f7f1df]';
-const linkPrincipal =
-  'inline-flex min-h-11 items-center rounded-full bg-[#c9a227] px-5 text-sm font-extrabold text-[#0b1f3a] hover:bg-[#d9b64a]';
 
 async function safe<T>(load: () => Promise<T>): Promise<T | null> {
   try {
@@ -72,9 +67,7 @@ export default async function PalavraENoticiasIrmaoPage() {
 
   const { palavra, noticias } = splitPalavraENoticias(newsPage?.items ?? []);
   const palavraAtual = palavra[0] ?? null;
-  const veneravel = board?.seats.find(
-    (seat) => seat.assignment.cargo === 'veneravel_mestre',
-  );
+  const veneravel = board?.seats.find((seat) => seat.assignment.cargo === 'veneravel_mestre');
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">
@@ -82,8 +75,8 @@ export default async function PalavraENoticiasIrmaoPage() {
         <span className={selo}>Palavra e Notícias</span>
         <h1 className={`${titulo} mt-3`}>Leitura da Loja</h1>
         <p className={texto}>
-          A Palavra do Venerável e as Notícias da Loja no mesmo padrão de
-          leitura do Site, cada uma em sua editoria.
+          A Palavra do Venerável e as Notícias da Loja no mesmo padrão de leitura do Site, cada uma
+          em sua editoria.
         </p>
         <p className="m-0 mt-3 flex flex-wrap gap-2">
           <Link href="/admin/novo/teste-irmao" className={linkAcao}>
@@ -124,9 +117,18 @@ export default async function PalavraENoticiasIrmaoPage() {
               ) : null}
             </div>
             <p className="m-0 mt-4 flex flex-wrap gap-2">
-              <Link href={editorialHref(palavraAtual)} className={linkPrincipal}>
-                Abrir a Palavra
-              </Link>
+              <PublicPalavraPopup
+                variante="portal"
+                titulo={palavraAtual.titulo}
+                conteudoHtml={palavraAtual.conteudoHtml}
+                excerpt={palavraAtual.subtitulo ?? ''}
+                href={editorialHref(palavraAtual)}
+                anterioresHref="/palavra-do-veneravel"
+                veneravelNome={veneravel?.member.nomeCompleto ?? 'Venerável Mestre'}
+                gestaoNome={board?.term.nome ?? null}
+                fotoUrl={veneravel?.member.fotoUrl ?? palavraAtual.imagemCapaUrl}
+                dataLabel={dataBr(palavraAtual.dataPublicacao) ?? ''}
+              />
               <Link href="/inicio/palavra-do-veneravel" className={linkAcao}>
                 Consultar o arquivo
               </Link>
@@ -136,8 +138,8 @@ export default async function PalavraENoticiasIrmaoPage() {
         ) : (
           <>
             <p className={vazio}>
-              Nenhuma Palavra publicada ainda. Assim que o Venerável Mestre
-              publicar, ela aparece aqui e nas boas-vindas do Portal.
+              Nenhuma Palavra publicada ainda. Assim que o Venerável Mestre publicar, ela aparece
+              aqui e nas boas-vindas do Portal.
             </p>
             <p className="m-0 mt-3">
               <Link href="/inicio/palavra-do-veneravel" className={linkAcao}>
@@ -162,9 +164,7 @@ export default async function PalavraENoticiasIrmaoPage() {
               >
                 <p className="m-0 text-xs font-extrabold uppercase tracking-wide text-[#8a6d12]">
                   {noticia.categoria || 'Notícias'} · Redação
-                  {dataBr(noticia.dataPublicacao)
-                    ? ` · ${dataBr(noticia.dataPublicacao)}`
-                    : ''}
+                  {dataBr(noticia.dataPublicacao) ? ` · ${dataBr(noticia.dataPublicacao)}` : ''}
                 </p>
                 <Link
                   href={editorialHref(noticia)}

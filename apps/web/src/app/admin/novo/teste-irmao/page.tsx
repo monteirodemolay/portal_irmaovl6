@@ -8,6 +8,7 @@ import { getUpcomingEventsForPortal } from '@/lib/agenda/get-upcoming-events';
 import { AttendanceButtons } from '@/modules/agenda/components/attendance-buttons';
 import { editorialHref, splitPalavraENoticias } from '@/modules/content/lib/palavra-do-veneravel';
 import { FotoIrmao } from './foto-irmao';
+import { PublicPalavraPopup } from '@/modules/public-home/components/public-palavra-popup';
 import { carregarComemoracoes, type FatoComMensagem } from '@/modules/celebracoes/carregar';
 import { BotaoWhatsapp, FaixaParabens, type ItemFaixa } from '@/modules/celebracoes/componentes';
 import { hojeCivil, rotuloSemana, segundaDaSemana } from '@/modules/celebracoes/semana';
@@ -293,12 +294,22 @@ export default async function PortalIrmaoInicioPage() {
         ) : null}
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
           {palavraAtual ? (
-            <Link
+            <PublicPalavraPopup
+              variante="portal"
+              titulo={palavraAtual.titulo}
+              conteudoHtml={palavraAtual.conteudoHtml}
+              excerpt={palavraAtual.subtitulo ?? ''}
               href={editorialHref(palavraAtual)}
-              className="inline-flex min-h-10 items-center rounded-xl bg-[#0b1f3a] px-4 text-sm font-extrabold text-white"
-            >
-              Abrir a Palavra
-            </Link>
+              anterioresHref="/palavra-do-veneravel"
+              veneravelNome={veneravel?.member.nomeCompleto ?? 'Venerável Mestre'}
+              gestaoNome={board?.term.nome ?? null}
+              fotoUrl={veneravel?.member.fotoUrl ?? palavraAtual.imagemCapaUrl}
+              dataLabel={
+                palavraAtual.dataPublicacao
+                  ? new Intl.DateTimeFormat('pt-BR').format(new Date(palavraAtual.dataPublicacao))
+                  : ''
+              }
+            />
           ) : null}
           <Link href="/inicio/palavra-do-veneravel" className={linkTexto}>
             Consultar o arquivo ›
