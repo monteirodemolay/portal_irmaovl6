@@ -5,6 +5,8 @@ import { logger } from '@vl6/shared';
 export interface CnpjLookupResult {
   nomeEmpresa: string;
   cidade: string | null;
+  /** Sigla da UF, quando o provedor informa. */
+  uf?: string | null;
 }
 
 export type CnpjLookupFailureReason = 'invalid' | 'not_found' | 'unavailable';
@@ -47,6 +49,7 @@ interface BrasilApiCnpjResponse {
   razao_social?: string;
   nome_fantasia?: string | null;
   municipio?: string | null;
+  uf?: string | null;
 }
 
 /** Pública, sem chave. https://brasilapi.com.br/docs#tag/CNPJ */
@@ -64,7 +67,7 @@ async function fetchBrasilApi(digits: string): Promise<ProviderOutcome> {
       logProviderIssue('BrasilAPI', { reason: 'resposta sem razão social/nome fantasia' });
       return { outcome: 'unavailable' };
     }
-    return { outcome: 'success', data: { nomeEmpresa, cidade: data.municipio?.trim() || null } };
+    return { outcome: 'success', data: { nomeEmpresa, cidade: data.municipio?.trim() || null, uf: data.uf?.trim().toUpperCase() || null } };
   } catch (error) {
     logProviderIssue('BrasilAPI', { errorMessage: error instanceof Error ? error.message : String(error) });
     return { outcome: 'unavailable' };
@@ -75,6 +78,7 @@ interface MinhaReceitaResponse {
   razao_social?: string;
   nome_fantasia?: string | null;
   municipio?: string | null;
+  uf?: string | null;
   message?: string;
 }
 
@@ -94,7 +98,7 @@ async function fetchMinhaReceita(digits: string): Promise<ProviderOutcome> {
       logProviderIssue('MinhaReceita', { reason: 'resposta sem razão social/nome fantasia' });
       return { outcome: 'unavailable' };
     }
-    return { outcome: 'success', data: { nomeEmpresa, cidade: data.municipio?.trim() || null } };
+    return { outcome: 'success', data: { nomeEmpresa, cidade: data.municipio?.trim() || null, uf: data.uf?.trim().toUpperCase() || null } };
   } catch (error) {
     logProviderIssue('MinhaReceita', { errorMessage: error instanceof Error ? error.message : String(error) });
     return { outcome: 'unavailable' };
@@ -107,6 +111,7 @@ interface ReceitaWsResponse {
   nome?: string;
   fantasia?: string | null;
   municipio?: string | null;
+  uf?: string | null;
 }
 
 /** Pública, sem chave, limite de ~3 req/min. https://www.receitaws.com.br */
@@ -130,7 +135,7 @@ async function fetchReceitaWs(digits: string): Promise<ProviderOutcome> {
       logProviderIssue('ReceitaWS', { reason: 'resposta sem razão social/nome fantasia' });
       return { outcome: 'unavailable' };
     }
-    return { outcome: 'success', data: { nomeEmpresa, cidade: data.municipio?.trim() || null } };
+    return { outcome: 'success', data: { nomeEmpresa, cidade: data.municipio?.trim() || null, uf: data.uf?.trim().toUpperCase() || null } };
   } catch (error) {
     logProviderIssue('ReceitaWS', { errorMessage: error instanceof Error ? error.message : String(error) });
     return { outcome: 'unavailable' };

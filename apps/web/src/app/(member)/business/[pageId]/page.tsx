@@ -114,7 +114,12 @@ export default async function BusinessPaginaPage({
                   {page.nome}
                 </h1>
                 <p className="text-sm text-[#d9e0ec]">
-                  {[page.cidade, page.horario].filter(Boolean).join(' · ')}
+                  {[
+                    page.cidade && page.uf ? `${page.cidade}/${page.uf}` : page.cidade,
+                    page.horario,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </p>
               </div>
             </div>

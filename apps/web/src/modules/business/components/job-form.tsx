@@ -3,10 +3,18 @@
 import { JOB_MODES, JOB_MODE_LABELS, JOB_TYPES, JOB_TYPE_LABELS } from '@vl6/domain';
 import { salvarVagaAction } from '../actions/business-actions';
 import { FormBusiness } from './form-status';
+import { SeletorOutro } from './seletor-outro';
+import { UfCidade } from './uf-cidade';
 import { ajuda, campo, grade2, rotulo } from './ui';
 
 /** Publicar vaga: quem publica escolhe as formas de candidatura. */
-export function JobForm({ paginas }: { paginas: Array<{ id: string; nome: string }> }) {
+export function JobForm({
+  paginas,
+  areas = [],
+}: {
+  paginas: Array<{ id: string; nome: string }>;
+  areas?: string[];
+}) {
   return (
     <FormBusiness action={salvarVagaAction} rotuloBotao="Publicar vaga" resetar>
       <div className={grade2}>
@@ -29,10 +37,7 @@ export function JobForm({ paginas }: { paginas: Array<{ id: string; nome: string
           Título da vaga
           <input name="titulo" required className={campo} placeholder="Vendedor de balcão" />
         </label>
-        <label className={rotulo}>
-          Cidade
-          <input name="cidade" className={campo} defaultValue="Rio Verde" />
-        </label>
+        <UfCidade uf="GO" cidade="Rio Verde" />
         <label className={rotulo}>
           Modalidade
           <select name="modalidade" className={campo}>
@@ -53,10 +58,7 @@ export function JobForm({ paginas }: { paginas: Array<{ id: string; nome: string
             ))}
           </select>
         </label>
-        <label className={rotulo}>
-          Área
-          <input name="area" className={campo} placeholder="Vendas, saúde, administrativo" />
-        </label>
+        <SeletorOutro nome="area" label="Área" opcoes={areas} vazio="Escolha a área" />
         <label className={rotulo}>
           Faixa salarial (opcional)
           <input name="faixaSalarial" className={campo} />

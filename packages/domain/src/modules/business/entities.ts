@@ -86,6 +86,8 @@ export interface BusinessPage extends BaseEntity {
   tipo: BusinessPageKind;
   nome: string;
   categoria: string | null;
+  /** Sigla da UF (IBGE). Opcional para páginas criadas antes da lista. */
+  uf?: string | null;
   cidade: string | null;
   endereco: string | null;
   telefone: string | null;
@@ -221,6 +223,7 @@ export interface BusinessJob extends BaseEntity {
   pageId: string | null;
   empresaNome: string;
   titulo: string;
+  uf?: string | null;
   cidade: string | null;
   modalidade: JobMode;
   tipoVaga: JobType;

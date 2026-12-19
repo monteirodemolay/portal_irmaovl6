@@ -43,7 +43,9 @@ export default async function CartaoPage({ params }: { params: Promise<{ pageId:
     page.nome,
     page.linhaFornecimento,
     [page.telefone, page.whatsapp ? `WhatsApp ${page.whatsapp}` : null].filter(Boolean).join(' · '),
-    [page.endereco, page.cidade].filter(Boolean).join(', '),
+    [page.endereco, page.cidade && page.uf ? `${page.cidade}/${page.uf}` : page.cidade]
+      .filter(Boolean)
+      .join(', '),
     page.site?.replace(/^https?:\/\//, ''),
     page.instagram,
   ].filter((l): l is string => Boolean(l));

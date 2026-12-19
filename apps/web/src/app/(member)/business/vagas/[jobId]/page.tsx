@@ -81,7 +81,7 @@ export default async function VagaPage({ params }: { params: Promise<{ jobId: st
           ) : (
             v.empresaNome
           )}
-          {v.cidade ? ` · ${v.cidade}` : ''}
+          {v.cidade ? ` · ${v.cidade}${v.uf ? `/${v.uf}` : ''}` : ''}
           {v.area ? ` · ${v.area}` : ''}
         </p>
         <p className="mt-1 text-sm">

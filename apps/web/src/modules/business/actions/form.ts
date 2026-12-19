@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { BusinessPageInput, BusinessPageKind } from '@vl6/domain';
+import { isSiglaUf } from '@/lib/business/ufs';
 
 /** Leitura tolerante de formulários do VL6 Business. */
 export function texto(form: FormData, campo: string, max = 2000): string | null {
@@ -11,6 +12,12 @@ export function texto(form: FormData, campo: string, max = 2000): string | null 
 
 export function obrigatorio(form: FormData, campo: string, max = 300): string {
   return texto(form, campo, max) ?? '';
+}
+
+/** Sigla da UF do formulário, só se for uma das 27 do IBGE. */
+export function ufDe(form: FormData, campo = 'uf'): string | null {
+  const v = texto(form, campo, 2)?.toUpperCase() ?? null;
+  return v && isSiglaUf(v) ? v : null;
 }
 
 export function numero(form: FormData, campo: string): number | null {
