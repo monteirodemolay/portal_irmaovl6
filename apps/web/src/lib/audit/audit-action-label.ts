@@ -44,6 +44,8 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   archiveMedia: 'Mídia do Acervo',
   familyPersons: 'Familiar',
   familyRelationships: 'Vínculo familiar',
+  knowledgeCourse: 'Curso de instrução',
+  knowledgeAttempt: 'Tentativa de avaliação',
   personFraternalRecords: 'Afiliação paramaçônica',
   memberSituationRecords: 'Situação do Irmão',
   legalDocumentVersions: 'Versão de documento legal',
