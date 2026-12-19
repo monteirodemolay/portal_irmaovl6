@@ -158,7 +158,7 @@ export default async function NewsPage({
         <div>
           <h1 className="font-display text-2xl font-semibold">Notícias</h1>
           <p className="text-muted mt-1 text-sm">
-            Gerencie publicação, importação e a hierarquia editorial exibida no Portal.
+            Gerencie publicação e a hierarquia editorial exibida no Portal.
           </p>
         </div>
         <Button asChild>

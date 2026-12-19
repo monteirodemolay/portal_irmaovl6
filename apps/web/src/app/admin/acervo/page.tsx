@@ -42,7 +42,7 @@ export default async function AcervoIndexPage() {
             </p>
             <h1 className="font-display mt-1 text-3xl font-semibold">Central do Acervo VL6</h1>
             <p className="text-muted mt-3 text-sm leading-6">
-              Um único ponto para inserir, acompanhar, revisar, migrar e preservar a memória. O
+              Um único ponto para inserir, acompanhar, revisar e preservar a memória. O
               acontecimento é a origem histórica; notícias, mídias e documentos permanecem
               relacionados ao mesmo registro, sem duplicação de cadastro.
             </p>
