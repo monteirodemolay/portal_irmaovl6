@@ -116,7 +116,7 @@ export default async function PortalIrmaoInicioPage() {
     ? new Intl.DateTimeFormat('pt-BR', {
         month: 'long',
         year: 'numeric',
-        timeZone: 'America/Sao_Paulo',
+        timeZone: 'UTC',
       }).format(member.dataIniciacao)
     : null;
   const cargoAtual = member ? board?.seats.find((seat) => seat.member.id === member.id) : null;

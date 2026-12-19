@@ -8,6 +8,7 @@ import { GrauSelo } from '../../grau-selo';
 import {
   card,
   formatarData,
+  formatarDataCivil,
   linkAcao,
   linkAcaoClaro,
   safe,
@@ -60,7 +61,7 @@ export default async function PerfilIrmaoPage({
   const memoriam = perfil.situacao === 'falecido';
   const cargos = perfil.trajetoria?.cargos ?? [];
   const cargoAtual = cargos.find((c) => !c.dataFim) ?? null;
-  const iniciacao = formatarData(perfil.dataIniciacao);
+  const iniciacao = formatarDataCivil(perfil.dataIniciacao);
   const contatos: { rotulo: string; valor: string; href?: string }[] = [];
   if (!memoriam && perfil.contatos?.telefone)
     contatos.push({ rotulo: 'Telefone', valor: perfil.contatos.telefone });

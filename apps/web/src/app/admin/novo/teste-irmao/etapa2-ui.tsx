@@ -67,6 +67,23 @@ export async function safe<T>(load: () => Promise<T>): Promise<T | null> {
   }
 }
 
+/**
+ * Data civil (nascimento, Iniciação, Elevação, Exaltação, honraria): o dia
+ * gravado vale como dia do calendário, sem fuso. Cadastros antigos guardam
+ * meia-noite UTC; formatar no fuso de Brasília mostraria o dia anterior.
+ */
+export function formatarDataCivil(data: Date | null | undefined): string | null {
+  if (!data) return null;
+  const d = data instanceof Date ? data : new Date(data);
+  if (Number.isNaN(d.getTime())) return null;
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(d);
+}
+
 export function formatarData(data: Date | null | undefined): string | null {
   if (!data) return null;
   const d = data instanceof Date ? data : new Date(data);

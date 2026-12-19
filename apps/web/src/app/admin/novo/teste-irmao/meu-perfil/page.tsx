@@ -30,7 +30,9 @@ function dataBr(data: Date | null | undefined): string | null {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-    timeZone: 'America/Sao_Paulo',
+    // Data civil: o dia gravado vale sem fuso (cadastros antigos guardam
+    // meia-noite UTC, que no fuso de Brasília cairia no dia anterior).
+    timeZone: 'UTC',
   }).format(d);
 }
 
@@ -160,12 +162,10 @@ export default async function MeuPerfilPage() {
     if (!member.dataNascimento) return null;
     const n = new Date(member.dataNascimento);
     if (Number.isNaN(n.getTime())) return null;
-    const hoje = new Date();
-    let anos = hoje.getFullYear() - n.getFullYear();
-    if (
-      hoje.getMonth() < n.getMonth() ||
-      (hoje.getMonth() === n.getMonth() && hoje.getDate() < n.getDate())
-    )
+    const agora = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+    const [ha, hm, hd] = agora.split('-').map(Number) as [number, number, number];
+    let anos = ha - n.getUTCFullYear();
+    if (hm - 1 < n.getUTCMonth() || (hm - 1 === n.getUTCMonth() && hd < n.getUTCDate()))
       anos -= 1;
     return anos >= 0 && anos < 130 ? anos : null;
   })();

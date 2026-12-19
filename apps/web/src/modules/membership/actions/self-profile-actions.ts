@@ -198,7 +198,7 @@ function dataOuNull(formData: FormData, key: string, current: Date | null): Date
   if (!formData.has(key)) return current;
   const raw = String(formData.get(key) ?? '').trim();
   if (!raw) return null;
-  const parsed = new Date(`${raw}T12:00:00`);
+  const parsed = new Date(`${raw}T12:00:00Z`);
   return Number.isNaN(parsed.getTime()) ? current : parsed;
 }
 
@@ -239,8 +239,8 @@ export async function updateMyIdentityAction(
     email: textOrCurrent(formData, 'email', member.email),
     dataNascimento,
     // Uma fonte só: com a data completa, dia e mês do aniversário seguem ela.
-    aniversarioDia: dataNascimento ? dataNascimento.getDate() : member.aniversarioDia ?? null,
-    aniversarioMes: dataNascimento ? dataNascimento.getMonth() + 1 : member.aniversarioMes ?? null,
+    aniversarioDia: dataNascimento ? dataNascimento.getUTCDate() : member.aniversarioDia ?? null,
+    aniversarioMes: dataNascimento ? dataNascimento.getUTCMonth() + 1 : member.aniversarioMes ?? null,
     dataIniciacao: dataOuNull(formData, 'dataIniciacao', member.dataIniciacao),
     dataElevacao: dataOuNull(formData, 'dataElevacao', member.dataElevacao),
     dataExaltacao: dataOuNull(formData, 'dataExaltacao', member.dataExaltacao),

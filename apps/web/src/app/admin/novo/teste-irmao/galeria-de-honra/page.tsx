@@ -7,6 +7,7 @@ import { FotoIrmao } from '../foto-irmao';
 import {
   card,
   formatarData,
+  formatarDataCivil,
   linkAcao,
   linkAtivo,
   safe,
@@ -94,7 +95,7 @@ export default async function GaleriaDeHonraIrmaoPage({
             {filtradas.map((honraria) => {
               const membro = honraria.memberId ? membroPorId.get(honraria.memberId) : null;
               const nome = membro?.nomeCompleto ?? honraria.homenageadoNome ?? 'Homenageado';
-              const data = formatarData(honraria.data);
+              const data = formatarDataCivil(honraria.data);
               const conteudo = (
                 <>
                   <FotoIrmao fotoUrl={membro?.fotoUrl ?? null} nome={nome} tamanho="pequena" />
