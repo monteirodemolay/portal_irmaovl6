@@ -80,4 +80,9 @@ describe('suggestEventDefaults', () => {
     );
     expect(Object.keys(s!.defaults)).toEqual(['local']);
   });
+
+  it('não copia a presença indispensável do evento anterior', () => {
+    const s = suggestEventDefaults([t({})], { tipo: 'sessao', titulo: '' });
+    expect(s?.defaults.exigeConfirmacaoPresenca).toBeUndefined();
+  });
 });

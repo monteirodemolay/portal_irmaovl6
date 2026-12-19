@@ -79,6 +79,8 @@ const PROTECTED_PREFIXES = [
   '/arquivos',
   '/agenda',
   '/eventos',
+  // Link de confirmação de presença enviado no WhatsApp.
+  '/presenca',
   '/galeria',
   '/downloads',
   '/links-uteis',

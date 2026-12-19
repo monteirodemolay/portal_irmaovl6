@@ -61,7 +61,8 @@ function defaultsOf(template: EventTemplate): EventDefaults {
   if (template.traje?.trim()) out.traje = template.traje.trim();
   if (template.chegadaSugerida?.trim()) out.chegadaSugerida = template.chegadaSugerida.trim();
   if (template.capacidadeMaxima) out.capacidadeMaxima = template.capacidadeMaxima;
-  if (template.exigeConfirmacaoPresenca) out.exigeConfirmacaoPresenca = true;
+  // Presença indispensável nunca é copiada do anterior (Luís, 19/12/2026):
+  // cada evento começa desligado e quem cadastra decide.
   return out;
 }
 

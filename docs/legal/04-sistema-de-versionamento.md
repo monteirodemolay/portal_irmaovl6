@@ -347,3 +347,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Itens alterados:** inventário de dados (datas comemorativas, WhatsApp de familiar, mensagem exclusiva); Política de Privacidade (seção 8.4); Termos de Uso (seção 2, parágrafo "Comemorações").
 - **Ajuste no mesmo dia (informativo):** só Irmãos com situação Ativo e seus familiares entram nas comemorações; licenciado, suspenso, desligado e In Memoriam ficam fora. Restringe a exibição, não exige aceite próprio.
 - **Novo aceite:** recomendado quando o sistema de aceite registrar versões, por ampliar a exibição. Até lá, o aceite tácito fica registrado nestes documentos, conforme a decisão institucional.
+
+### Presença indispensável e link de confirmação pelo WhatsApp
+
+- **Classificação:** `ajuste_informativo` (reduz onde a confirmação é pedida; a visibilidade da lista de presença entre Irmãos já constava do inventário, seção 3.6; nenhum dado novo é coletado e o Portal não compartilha dados com o WhatsApp).
+- **Motivo:** pedido de Luís em 19/12/2026: tirar "Confirmar presença" e "Não poderei ir" dos eventos comuns, manter só nos de presença indispensável, e permitir confirmar por link enviado no grupo de WhatsApp, onde a Loja costuma mandar a lista.
+- **Itens alterados:** inventário de dados (seção 3.6, "Presença indispensável e link de confirmação"); Política de Privacidade (parágrafo de confirmação de presença). Termos de Uso: sem alteração, a seção 3 já prevê a confirmação de presença.
+- **Novo aceite:** não.

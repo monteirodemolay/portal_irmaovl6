@@ -7,6 +7,12 @@ import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState } f
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import { deleteEventAction } from '@/modules/agenda/actions/agenda-actions';
 import { DeleteButton } from '@/components/admin/delete-button';
+import { PresenceShareButtons } from '@/modules/agenda/components/presence-share-buttons';
+import {
+  buildPresenceInvite,
+  buildPresenceList,
+  presenceLinkUrl,
+} from '@/modules/agenda/lib/presence-link';
 
 const STATUS_VARIANT = {
   confirmado: 'success',
@@ -44,6 +50,26 @@ export default async function EventDetailPage({
     container.useCases.searchMembers.execute(session.authContext, {}, { limit: 500 }),
   ]);
   const membersById = new Map(membersPage.items.map((m) => [m.id, m]));
+
+  // Lista para o grupo: quem confirmou, na ordem em que respondeu.
+  const porOrdemDeResposta = [...attendees].sort(
+    (a, b) =>
+      (a.respondidoEm ? +new Date(a.respondidoEm) : 0) -
+      (b.respondidoEm ? +new Date(b.respondidoEm) : 0),
+  );
+  const nomesCom = (status: 'confirmado' | 'pendente') =>
+    porOrdemDeResposta
+      .filter((a) => a.statusPresenca === status)
+      .map((a) => membersById.get(a.memberId)?.nomeCompleto)
+      .filter((nome): nome is string => Boolean(nome));
+  const presenceInfo = {
+    id: event.id,
+    titulo: event.titulo,
+    dataInicio: event.dataInicio,
+    local: event.local,
+    traje: event.traje,
+    chegadaSugerida: event.chegadaSugerida,
+  };
 
   return (
     <div className="flex flex-col gap-8">
@@ -83,7 +109,7 @@ export default async function EventDetailPage({
         <Card>
           <CardHeader>
             <CardTitle>
-              Confirmações de presença
+              Presença indispensável: confirmações
               {event.capacidadeMaxima !== null && (
                 <span className="text-muted ml-2 text-sm font-normal">
                   (capacidade: {event.capacidadeMaxima})
@@ -91,7 +117,12 @@ export default async function EventDetailPage({
               )}
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-col gap-5">
+            <PresenceShareButtons
+              convite={buildPresenceInvite(presenceInfo)}
+              lista={buildPresenceList(presenceInfo, nomesCom('confirmado'), nomesCom('pendente'))}
+              link={presenceLinkUrl(event.id)}
+            />
             {attendees.length === 0 ? (
               <EmptyState title="Nenhuma resposta registrada ainda" />
             ) : (

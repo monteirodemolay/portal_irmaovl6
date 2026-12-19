@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildAnnouncementDraft } from './announcement-draft';
 
 const base = {
+  id: 'evt1',
   titulo: 'Sessão Econômica',
   dataInicio: new Date('2026-10-15T22:30:00Z'), // 19:30 em São Paulo
   local: 'Templo da Verdadeira Luz - Ivan Damasceno',
@@ -18,7 +19,7 @@ describe('buildAnnouncementDraft', () => {
     expect(descricao).toContain('em Templo da Verdadeira Luz - Ivan Damasceno');
     expect(descricao).toContain('Chegada sugerida: 19:00.');
     expect(descricao).toContain('Traje: Social completo.');
-    expect(descricao).toContain('Confirme sua presença');
+    expect(descricao).toContain('Confirme pelo link: https://portal.vl6.com.br/presenca/evt1');
     expect(dataExpiracao).toBe('2026-10-15');
   });
 

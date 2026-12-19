@@ -27,10 +27,25 @@ function withDefaults(event: Event): Event {
     grau: event.grau ?? null,
     agendaContext: event.agendaContext ?? 'loja',
     paramasonicEntityId: event.paramasonicEntityId ?? null,
-    // Sessão não pede "vou / não vou" (decisão de Luís, 19/12/2026): a
-    // presença é controlada no portal da GLEG. Só eventos com vaga pedem.
-    exigeConfirmacaoPresenca: event.tipo === 'sessao' ? false : event.exigeConfirmacaoPresenca,
+    exigeConfirmacaoPresenca: presencaIndispensavel(event),
   };
+}
+
+/**
+ * Desde 19/12/2026 (decisão de Luís) a confirmação de presença só vale nos
+ * eventos marcados como "Presença indispensável", de qualquer tipo, Sessão
+ * inclusive. Até essa data a Sessão nunca pedia confirmação e algumas
+ * gravaram a marcação antiga ligada por herança: por isso a Sessão só conta
+ * como indispensável se foi salva depois da mudança, quando a marcação
+ * passou a aparecer no cadastro da Sessão e a valer de verdade.
+ */
+export const PRESENCA_EM_SESSAO_DESDE = new Date('2026-12-20T00:00:00.000Z');
+
+function presencaIndispensavel(event: Event): boolean {
+  if (!event.exigeConfirmacaoPresenca) return false;
+  if (event.tipo !== 'sessao') return true;
+  const salvoEm = event.updatedAt ? new Date(event.updatedAt) : null;
+  return salvoEm !== null && salvoEm.getTime() >= PRESENCA_EM_SESSAO_DESDE.getTime();
 }
 
 export class FirestoreEventRepository implements IEventRepository {

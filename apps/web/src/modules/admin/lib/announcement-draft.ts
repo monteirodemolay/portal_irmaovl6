@@ -1,4 +1,7 @@
+import { presenceLinkUrl } from '@/modules/agenda/lib/presence-link';
+
 export interface AnnouncementDraftSource {
+  id: string;
   titulo: string;
   dataInicio: Date;
   local: string;
@@ -32,7 +35,8 @@ export function buildAnnouncementDraft(event: AnnouncementDraftSource): Announce
   if (event.chegadaSugerida?.trim())
     lines.push(`Chegada sugerida: ${event.chegadaSugerida.trim()}.`);
   if (event.traje?.trim()) lines.push(`Traje: ${event.traje.trim()}.`);
-  if (event.exigeConfirmacaoPresenca) lines.push('Confirme sua presença pelo Portal.');
+  if (event.exigeConfirmacaoPresenca)
+    lines.push(`Presença indispensável. Confirme pelo link: ${presenceLinkUrl(event.id)}`);
   const iso = new Intl.DateTimeFormat('en-CA', {
     timeZone: TZ,
     year: 'numeric',

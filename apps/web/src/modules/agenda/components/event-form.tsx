@@ -470,15 +470,24 @@ export function EventForm({
           defaultValue={event ? toDatetimeLocalValue(event.dataFim) : undefined}
         />
       </FormField>
-      {isSessao ? null : (
-        <label className="flex items-center gap-2 text-sm">
+      {/* Presença indispensável vale para qualquer tipo, Sessão inclusive, e
+          vem sempre desligada: só com ela ligada o Irmão vê "Confirmar
+          presença" / "Não poderei ir" e o link de confirmação existe. */}
+      {isRecesso ? null : (
+        <label className="flex items-start gap-2 text-sm">
           <input
             type="checkbox"
             name="exigeConfirmacaoPresenca"
-            className="h-4 w-4"
+            className="mt-0.5 h-4 w-4"
             defaultChecked={event?.exigeConfirmacaoPresenca}
           />
-          Pedir &quot;vou / não vou&quot; (eventos com vaga limitada, como almoço ou jantar)
+          <span>
+            Presença indispensável (pedir confirmação)
+            <span className="text-muted block text-xs">
+              Só nesses eventos o Irmão vê &quot;Confirmar presença&quot; e &quot;Não poderei
+              ir&quot;, e a Gestão ganha o link de confirmação para o WhatsApp.
+            </span>
+          </span>
         </label>
       )}
 

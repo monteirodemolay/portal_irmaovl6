@@ -20,8 +20,7 @@ const selo =
   'inline-flex items-center rounded-full bg-[#0b1f3a] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#f3d98b]';
 const titulo = 'font-display text-2xl font-bold leading-tight text-[#0b1f3a]';
 const texto = 'mt-2 text-[15px] leading-relaxed text-[#43536b]';
-const vazio =
-  'mt-2 rounded-2xl bg-[#f7f1df] p-4 text-[15px] leading-relaxed text-[#43536b]';
+const vazio = 'mt-2 rounded-2xl bg-[#f7f1df] p-4 text-[15px] leading-relaxed text-[#43536b]';
 const linkAcao =
   'inline-flex min-h-10 items-center rounded-full border border-[#d8c98f] px-4 text-sm font-extrabold text-[#0b1f3a] hover:bg-[#f7f1df]';
 
@@ -69,19 +68,20 @@ export default async function AgendaIrmaoPage() {
     (a, b) => +new Date(a.dataInicio) - +new Date(b.dataInicio),
   );
   const futuros = lista.filter((event) => +new Date(event.dataInicio) >= +agora);
-  const realizados = lista
-    .filter((event) => +new Date(event.dataInicio) < +agora)
-    .reverse();
+  const realizados = lista.filter((event) => +new Date(event.dataInicio) < +agora).reverse();
 
   const presencas = new Map<string, 'confirmado' | 'recusado' | 'pendente' | null>();
   if (member) {
     await Promise.all(
-      futuros.slice(0, 40).map(async (event) => {
-        const attendance = await safe(() =>
-          container.repositories.eventAttendance.findByEventAndMember(event.id, member.id),
-        );
-        presencas.set(event.id, attendance?.statusPresenca ?? null);
-      }),
+      futuros
+        .filter((event) => event.exigeConfirmacaoPresenca)
+        .slice(0, 40)
+        .map(async (event) => {
+          const attendance = await safe(() =>
+            container.repositories.eventAttendance.findByEventAndMember(event.id, member.id),
+          );
+          presencas.set(event.id, attendance?.statusPresenca ?? null);
+        }),
     );
   }
 
@@ -105,9 +105,8 @@ export default async function AgendaIrmaoPage() {
         <span className={selo}>Agenda da Loja</span>
         <h1 className={`${titulo} mt-3`}>Sessões e eventos</h1>
         <p className={texto}>
-          As sessões ordinárias da Verdadeira Luz nº 06 acontecem às
-          segundas-feiras. A Agenda mostra somente sessões e eventos
-          confirmados e cadastrados pela Loja.
+          As sessões ordinárias da Verdadeira Luz nº 06 acontecem às segundas-feiras. A Agenda
+          mostra somente sessões e eventos confirmados e cadastrados pela Loja.
         </p>
         <p className="m-0 mt-3 flex flex-wrap gap-2">
           <Link href="/admin/novo/teste-irmao" className={linkAcao}>
@@ -124,15 +123,13 @@ export default async function AgendaIrmaoPage() {
 
       {!podeLer ? (
         <section className={card}>
-          <p className={vazio}>
-            A Agenda institucional não está liberada para o seu acesso.
-          </p>
+          <p className={vazio}>A Agenda institucional não está liberada para o seu acesso.</p>
         </section>
       ) : futuros.length === 0 && realizados.length === 0 ? (
         <section className={card}>
           <p className={vazio}>
-            Nenhuma sessão ou evento cadastrado neste período. Assim que a
-            Loja confirmar a Agenda, as sessões aparecem aqui, mês a mês.
+            Nenhuma sessão ou evento cadastrado neste período. Assim que a Loja confirmar a Agenda,
+            as sessões aparecem aqui, mês a mês.
           </p>
         </section>
       ) : null}
@@ -175,7 +172,9 @@ export default async function AgendaIrmaoPage() {
                       </p>
                     ) : null}
                     <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <AttendanceButtons eventId={event.id} currentStatus={status} />
+                      {event.exigeConfirmacaoPresenca ? (
+                        <AttendanceButtons eventId={event.id} currentStatus={status} />
+                      ) : null}
                       <Link href={`/eventos/${event.id}/enviar-fotos`} className={linkAcao}>
                         Enviar fotos
                       </Link>

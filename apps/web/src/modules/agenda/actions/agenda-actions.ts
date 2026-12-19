@@ -538,6 +538,8 @@ export async function confirmAttendanceAction(
 
   revalidatePath('/agenda');
   revalidatePath(`/eventos/${eventId}`);
+  revalidatePath(`/presenca/${eventId}`);
+  revalidatePath(`/admin/conteudo/agenda/${eventId}`);
   revalidatePath('/admin/novo/teste-irmao/agenda');
   revalidatePath('/admin/novo/teste-irmao');
   invalidarSitePublico();
@@ -640,7 +642,8 @@ export async function publishEventFromStepsAction(
       dataInicio:
         typeof dataInicioRaw === 'string' ? parseBrazilDateTimeLocal(dataInicioRaw) : null,
       dataFim: null,
-      exigeConfirmacaoPresenca: wantAgenda,
+      // Registro do que já aconteceu: nunca pede confirmação de presença.
+      exigeConfirmacaoPresenca: false,
       capacidadeMaxima: null,
       traje: null,
       chegadaSugerida: null,

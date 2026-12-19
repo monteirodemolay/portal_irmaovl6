@@ -76,7 +76,7 @@ Nome e data de aniversário (dia/mês) do cônjuge e dos filhos do Irmão, para 
 
 ### 8.5 Dados de uso e participação institucional
 
-Confirmação de presença em sessões e eventos, empréstimos e devoluções na Biblioteca, itens do Acervo Histórico visualizados/baixados (de forma agregada, sem identificar individualmente quem acessou cada item — Seção 10), notificações recebidas e seu status de leitura, e comentários feitos em notícias institucionais (texto e nome do autor, exibidos aos demais Irmãos autenticados somente após aprovação da moderação).
+Confirmação de presença em sessões e eventos, empréstimos e devoluções na Biblioteca, itens do Acervo Histórico visualizados/baixados (de forma agregada, sem identificar individualmente quem acessou cada item — Seção 10), notificações recebidas e seu status de leitura, e comentários feitos em notícias institucionais (texto e nome do autor, exibidos aos demais Irmãos autenticados somente após aprovação da moderação). A confirmação de presença é pedida só nos eventos marcados como de presença indispensável. Nesses eventos, os Irmãos logados veem os nomes de quem confirmou, e a Administração pode copiar essa lista para o grupo de WhatsApp da Loja; a cópia é feita pelo aplicativo do aparelho de quem copia, e o Portal não compartilha dados com o WhatsApp.
 
 ### 8.6 Dados de publicação voluntária (perfil da Central VL6)
 

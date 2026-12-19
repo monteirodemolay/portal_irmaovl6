@@ -139,8 +139,10 @@ export default async function PortalIrmaoInicioPage() {
   const cargoAtual = member ? board?.seats.find((seat) => seat.member.id === member.id) : null;
   const veneravel = board?.seats.find((seat) => seat.assignment.cargo === 'veneravel_mestre');
   const proxima = (events ?? [])[0] ?? null;
+  // Botões de presença só nos eventos de presença indispensável (Luís, 19/12/2026).
+  const pedePresenca = proxima?.exigeConfirmacaoPresenca === true;
   const presenca =
-    proxima && member
+    proxima && member && pedePresenca
       ? await safe(() =>
           container.repositories.eventAttendance.findByEventAndMember(proxima.id, member.id),
         )
@@ -266,7 +268,7 @@ export default async function PortalIrmaoInicioPage() {
               {dataHoraBr(proxima.dataInicio)}
               {proxima.local ? ` · ${proxima.local}` : ''}
             </p>
-            {member ? (
+            {member && pedePresenca ? (
               <div className="mt-3">
                 <AttendanceButtons
                   eventId={proxima.id}
