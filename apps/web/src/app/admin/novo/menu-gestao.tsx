@@ -105,6 +105,17 @@ export function MenuGestao({ itens, atual }: { itens: ItemMenuGestao[]; atual: s
                 </li>
               );
             })}
+            <li className="min-w-0 min-[760px]:hidden">
+              <a
+                href="https://www.vl6.com.br/"
+                className="flex h-full min-h-[72px] min-w-0 flex-col justify-center rounded-2xl border border-[#e7ddc4] bg-white px-3 py-3 text-[#10243f] hover:bg-[#f7f1df] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58a2a]"
+              >
+                <span className="block text-[17px] font-extrabold leading-tight">Site VL6</span>
+                <span className="mt-1 block text-[13px] font-semibold leading-snug text-[#5b687d]">
+                  Abrir o site público
+                </span>
+              </a>
+            </li>
           </ul>
         </nav>
       ) : null}

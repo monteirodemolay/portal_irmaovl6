@@ -46,6 +46,9 @@ const CSS_CASCA = `
 .casca-gestao .vl6-marca-nome,.casca-gestao .vl6-marca-sub{white-space:normal}
 .casca-gestao main{min-width:0;max-width:100%}
 .casca-gestao main>*{min-width:0;max-width:100%}
+.casca-gestao main .justify-between{flex-wrap:wrap;row-gap:.75rem}
+.casca-gestao main .justify-between>.flex{flex-wrap:wrap}
+.casca-gestao main .justify-between>.flex>a,.casca-gestao main .justify-between>.flex>button{white-space:nowrap}
 @media print{.casca-topo,.casca-rodape,.casca-trilha{display:none!important}.casca-gestao{background:#fff}.casca-gestao main{max-width:none;padding:0}}
 `;
 
