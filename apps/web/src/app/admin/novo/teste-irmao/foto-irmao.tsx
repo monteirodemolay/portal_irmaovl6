@@ -25,7 +25,7 @@ export function FotoIrmao({
 }: {
   fotoUrl: string | null;
   nome: string;
-  tamanho?: 'grande' | 'pequena' | 'hero' | 'quadrada';
+  tamanho?: 'grande' | 'pequena' | 'hero' | 'quadrada' | 'redonda';
   /** Hero de boas-vindas: bordas esmaecidas, rosto limpo (mock-up aprovado). */
   esmaecida?: boolean;
   /** Enquadramento salvo pelo Irmão em Editar Perfil (zoom e posição). */
@@ -56,6 +56,16 @@ export function FotoIrmao({
       ? 'h-20 w-20 border-4 text-3xl sm:h-24 sm:w-24 sm:text-4xl'
       : 'h-10 w-10 border-2 text-sm';
   if (!src || falhou) {
+    if (tamanho === 'redonda') {
+      return (
+        <span
+          aria-hidden="true"
+          className="font-display flex h-28 w-28 shrink-0 items-center justify-center rounded-full border-4 border-[#f8f4ea] bg-[#d9c9a0] text-4xl font-bold text-[#0b1f3a] md:h-36 md:w-36 md:border-white md:text-5xl"
+        >
+          {iniciais || 'VL'}
+        </span>
+      );
+    }
     if (tamanho === 'quadrada') {
       return (
         <span
@@ -85,12 +95,31 @@ export function FotoIrmao({
       </span>
     );
   }
+  if (tamanho === 'redonda') {
+    // Perfil do Irmão visto por outro (mock-up aprovado em 18/12/2026):
+    // foto redonda sobre a capa azul-noite, com o selo do grau no canto.
+    return (
+      <span className="relative block h-28 w-28 shrink-0 overflow-hidden rounded-full border-4 border-[#f8f4ea] bg-[#d9d9d9] md:h-36 md:w-36 md:border-white">
+        <img
+          ref={imgRef}
+          src={src}
+          alt=""
+          referrerPolicy="no-referrer"
+          onError={() => setFalhou(true)}
+          style={{
+            objectPosition: `${ajuste?.x ?? 50}% ${ajuste?.y ?? 20}%`,
+            transform: (ajuste?.zoom ?? 1) > 1 ? `scale(${ajuste?.zoom})` : undefined,
+          }}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      </span>
+    );
+  }
   if (tamanho === 'quadrada') {
     // Primeira tela leve (mock-up aprovado em 18/12/2026): foto quadrada,
     // rosto inteiro, esmaecimento discreto só embaixo, enquadramento salvo.
     return (
       <span className="relative block h-[88px] w-[88px] shrink-0 overflow-hidden rounded-2xl bg-[#d9d9d9]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={imgRef}
           src={src}
@@ -118,7 +147,6 @@ export function FotoIrmao({
     const posY = ajuste?.y ?? 0;
     return (
       <span className="relative block aspect-square w-full min-w-0 overflow-hidden bg-[#d9d9d9] md:aspect-auto md:min-h-[520px]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={imgRef}
           src={src}
@@ -143,7 +171,6 @@ export function FotoIrmao({
     );
   }
   return (
-    // eslint-disable-next-line @next/next/no-img-element
     <img
       ref={imgRef}
       src={src}
