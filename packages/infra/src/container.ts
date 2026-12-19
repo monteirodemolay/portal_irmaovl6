@@ -833,7 +833,6 @@ export function createServerContainer() {
     }),
     listUpcomingAnniversaries: new ListUpcomingAnniversariesUseCase({
       memberRepository: repositories.member,
-      publicationSettingsRepository: repositories.publicationSettings,
       clock,
     }),
     importBirthdayData: new ImportBirthdayDataUseCase({

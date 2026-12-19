@@ -37,6 +37,7 @@ const memberChildSchema = z.object({
   nome: z.string().max(150),
   aniversarioDia: z.number().int().min(1).max(31),
   aniversarioMes: z.number().int().min(1).max(12),
+  whatsapp: z.string().max(30).nullable().optional(),
 });
 export type MemberChildValues = z.infer<typeof memberChildSchema>;
 
@@ -71,6 +72,8 @@ const memberBaseSchema = z.object({
   /** Fallback quando não se sabe o ano de nascimento da cônjuge — só usado (`ListUpcomingAnniversariesUseCase`) quando `conjugeDataNascimento` é null. */
   conjugeAniversarioDia: z.number().int().min(1).max(31).nullable(),
   conjugeAniversarioMes: z.number().int().min(1).max(12).nullable(),
+  /** WhatsApp da cônjuge, opcional: só para a Loja enviar os parabéns no aniversário. */
+  conjugeWhatsapp: z.string().max(30).nullable().optional(),
   /** Data completa do casamento, quando conhecida — uso interno da Secretaria, nunca aparece no Diretório. Opcional, mesmo motivo de `aniversarioDia`. */
   dataCasamento: z.coerce.date().nullable().optional(),
   /** Filhos do Irmão — só dia/mês de aniversário, nunca o ano (mesmo motivo do fallback da cônjuge). */
@@ -142,6 +145,7 @@ export function normalizeConjugeFields<
     conjugeDataNascimento: null,
     conjugeAniversarioDia: null,
     conjugeAniversarioMes: null,
+    ...('conjugeWhatsapp' in input ? { conjugeWhatsapp: null } : {}),
     dataCasamento: null,
   };
 }
@@ -170,6 +174,7 @@ export const memberSelfEditSchema = memberBaseSchema.pick({
   conjugeDataNascimento: true,
   conjugeAniversarioDia: true,
   conjugeAniversarioMes: true,
+  conjugeWhatsapp: true,
   dataCasamento: true,
   filhos: true,
 });

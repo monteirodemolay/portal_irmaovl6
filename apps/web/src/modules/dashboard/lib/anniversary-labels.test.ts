@@ -14,8 +14,13 @@ function buildEntry(overrides: Partial<UpcomingAnniversaryEntry> = {}): Upcoming
     mes: 9,
     anosCompletos: 63,
     diasAte: 1,
+    anoOcorrencia: 2026,
+    anoConhecido: true,
+    whatsapp: null,
     conjugeNome: null,
     filhoNome: null,
+    familiarWhatsapp: null,
+    filhoId: null,
     ...overrides,
   };
 }

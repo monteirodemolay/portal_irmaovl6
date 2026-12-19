@@ -40,7 +40,8 @@ export interface EditarPerfilDados {
   cunhadaVisivelIrmaos: boolean;
   conjugeDataNascimento: string;
   dataCasamento: string;
-  filhos: Array<{ id: string; nome: string; aniversarioDia: number; aniversarioMes: number }>;
+  filhos: Array<{ id: string; nome: string; aniversarioDia: number; aniversarioMes: number; whatsapp?: string | null }>;
+  conjugeWhatsapp: string;
   endereco: Record<string, string>;
   autorizaDivulgacaoExterna: boolean;
   apresentacao: string;
@@ -375,6 +376,17 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
         <Campo nome="Data de casamento">
           <input name="dataCasamento" type="date" defaultValue={dados.dataCasamento} className={input} />
         </Campo>
+        <Campo nome="WhatsApp da cunhada, opcional">
+          <input name="conjugeWhatsapp" type="tel" inputMode="tel" defaultValue={dados.conjugeWhatsapp} placeholder="(64) 9 0000-0000" className={input} />
+        </Campo>
+        {dados.filhos.map((filho) => (
+          <Campo key={filho.id} nome={`WhatsApp de ${filho.nome}, opcional`}>
+            <input name={`filhoWhatsapp_${filho.id}`} type="tel" inputMode="tel" defaultValue={filho.whatsapp ?? ''} placeholder="(64) 9 0000-0000" className={input} />
+          </Campo>
+        ))}
+        <p className="m-0 text-[13px] text-[#687386] sm:col-span-2">
+          Os números da família servem só para a Loja enviar os parabéns no aniversário. Não aparecem para os outros Irmãos.
+        </p>
         <input type="hidden" name="filhos" value={JSON.stringify(dados.filhos)} />
       </Secao>
 

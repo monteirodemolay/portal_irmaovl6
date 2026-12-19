@@ -113,7 +113,18 @@ export async function updateMyProfileAction(
         dataCasamento: formData.has('dataCasamento')
           ? formData.get('dataCasamento') || null
           : (member.dataCasamento ?? null),
-        filhos: jsonArrayOrCurrent(formData, 'filhos', member.filhos),
+        conjugeWhatsapp: formData.has('conjugeWhatsapp')
+          ? textOrCurrent(formData, 'conjugeWhatsapp', member.conjugeWhatsapp ?? null)
+          : (member.conjugeWhatsapp ?? null),
+        // WhatsApp de cada filho (opcional, 19/12/2026): campos
+        // `filhoWhatsapp_<id>` do Editar perfil, só para a Loja enviar os
+        // parabéns no aniversário.
+        filhos: jsonArrayOrCurrent(formData, 'filhos', member.filhos).map((filho) => {
+          const chave = `filhoWhatsapp_${filho.id}`;
+          if (!formData.has(chave)) return filho;
+          const valor = String(formData.get(chave) ?? '').trim();
+          return { ...filho, whatsapp: valor || null };
+        }),
       }),
     );
   } catch {

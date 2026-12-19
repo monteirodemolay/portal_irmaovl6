@@ -5,8 +5,6 @@ import type { IClock } from '../../../shared/ports';
 import { computeNextOccurrence } from './anniversary-date';
 import type { Member } from '../entities/member.entity';
 import type { IMemberRepository } from '../repositories/member.repository';
-import type { IPublicationSettingsRepository } from '../../central/repositories/publication-settings.repository';
-import { resolveEffectivePublication } from '../../central/lib/resolve-effective-publication';
 
 export type AnniversaryKind =
   'iniciacao' | 'elevacao' | 'exaltacao' | 'nascimento' | 'conjuge' | 'filho';
@@ -37,10 +35,32 @@ export interface UpcomingAnniversaryEntry {
    */
   anosCompletos: number;
   diasAte: number;
+  /**
+   * Ano da ocorrência dentro da janela pedida (o dia/mês acima cai neste
+   * ano). Com `desde` no passado (semana fechada), permite à tela saber se
+   * a data já passou sem depender do fuso do navegador.
+   */
+  anoOcorrencia: number;
+  /**
+   * `true` quando a data cadastrada tem o ano real: só então
+   * `anosCompletos` é uma idade (ou tempo de Iniciação) verdadeira.
+   * Fallbacks de dia/mês (nascimento sem ano, cônjuge sem ano, filhos)
+   * vêm com `false` e a tela não mostra número de anos.
+   */
+  anoConhecido: boolean;
+  /** WhatsApp do Irmão do cadastro, para o botão de parabéns no privado. */
+  whatsapp: string | null;
   /** Só preenchido para `kind === 'conjuge'` — nome de quem faz aniversário. */
   conjugeNome: string | null;
   /** Só preenchido para `kind === 'filho'` — nome de quem faz aniversário. */
   filhoNome: string | null;
+  /**
+   * WhatsApp do familiar (cônjuge ou filho), opcional, preenchido pelo
+   * Irmão ou pelo Chanceler ao enviar os parabéns. `null` para o Irmão.
+   */
+  familiarWhatsapp: string | null;
+  /** Id do filho em `Member.filhos`, para salvar o WhatsApp dele. */
+  filhoId: string | null;
 }
 
 /**
@@ -54,23 +74,27 @@ const UNKNOWN_YEAR_PLACEHOLDER = 2000;
 
 export interface ListUpcomingAnniversariesDeps {
   memberRepository: IMemberRepository;
-  /**
-   * Privacidade campo por campo (auditoria de 18/12/2026, A3). Sem este
-   * repositório, a lista volta só com as datas do próprio Irmão.
-   */
-  publicationSettingsRepository?: IPublicationSettingsRepository;
   clock: IClock;
 }
 
 export interface ListUpcomingAnniversariesInput {
   /** Janela de dias à frente considerada (padrão 7 — "esta semana"). */
   withinDays?: number;
+  /**
+   * Início da janela (padrão: agora). A semana fechada da tela Fatos da
+   * semana passa a segunda-feira às 12h UTC (manhã em São Paulo), para
+   * que dias já passados da semana continuem na lista.
+   */
+  desde?: Date;
 }
 
+/**
+ * Elevação e Exaltação saíram das comemorações por decisão de Luís
+ * (19/12/2026): ficam só no cadastro e no perfil. O tipo continua aceitando
+ * esses valores para não quebrar telas antigas que ainda os rotulam.
+ */
 const KIND_FIELDS: Array<[AnniversaryKind, keyof Member]> = [
   ['iniciacao', 'dataIniciacao'],
-  ['elevacao', 'dataElevacao'],
-  ['exaltacao', 'dataExaltacao'],
   ['nascimento', 'dataNascimento'],
   ['conjuge', 'conjugeDataNascimento'],
 ];
@@ -93,7 +117,7 @@ export class ListUpcomingAnniversariesUseCase {
     requirePermission(ctx, 'member:read');
 
     const withinDays = input.withinDays ?? 7;
-    const hoje = this.deps.clock.now();
+    const hoje = input.desde ?? this.deps.clock.now();
 
     const { items } = await this.deps.memberRepository.search(
       { tenantId: ctx.tenantId },
@@ -122,8 +146,13 @@ export class ListUpcomingAnniversariesUseCase {
           mes,
           anosCompletos,
           diasAte,
+          anoOcorrencia: anoDaOcorrencia(hoje, diasAte),
+          anoConhecido: true,
+          whatsapp: member.whatsapp,
           conjugeNome: kind === 'conjuge' ? member.conjugeNome : null,
           filhoNome: null,
+          familiarWhatsapp: kind === 'conjuge' ? (member.conjugeWhatsapp ?? null) : null,
+          filhoId: null,
         });
       }
 
@@ -155,8 +184,13 @@ export class ListUpcomingAnniversariesUseCase {
             mes: mesOcorrencia,
             anosCompletos,
             diasAte,
+            anoOcorrencia: anoDaOcorrencia(hoje, diasAte),
+            anoConhecido: false,
+            whatsapp: member.whatsapp,
             conjugeNome: null,
             filhoNome: null,
+            familiarWhatsapp: null,
+            filhoId: null,
           });
         }
       }
@@ -193,8 +227,13 @@ export class ListUpcomingAnniversariesUseCase {
             mes: mesOcorrencia,
             anosCompletos,
             diasAte,
+            anoOcorrencia: anoDaOcorrencia(hoje, diasAte),
+            anoConhecido: false,
+            whatsapp: member.whatsapp,
             conjugeNome: member.conjugeNome,
             filhoNome: null,
+            familiarWhatsapp: member.conjugeWhatsapp ?? null,
+            filhoId: null,
           });
         }
       }
@@ -219,13 +258,23 @@ export class ListUpcomingAnniversariesUseCase {
           mes,
           anosCompletos,
           diasAte,
+          anoOcorrencia: anoDaOcorrencia(hoje, diasAte),
+          anoConhecido: false,
+          whatsapp: member.whatsapp,
           conjugeNome: null,
           filhoNome: filho.nome,
+          familiarWhatsapp: filho.whatsapp ?? null,
+          filhoId: filho.id ?? null,
         });
       }
     }
 
-    const visiveis = await this.filtrarPorPrivacidade(ctx, items, entries);
+    // Aceite tácito (decisão de Luís, 19/12/2026, registrada nos Termos de
+    // Uso e na Política de Privacidade): dentro do Portal, com login, todo
+    // Irmão vê aniversários (com idade quando há ano), Iniciações e
+    // aniversários dos familiares dos outros Irmãos. Situação terminal
+    // continua fora (filtro acima).
+    const visiveis = entries;
 
     const LOW_PRIORITY_KINDS: AnniversaryKind[] = ['nascimento', 'conjuge', 'filho'];
     return visiveis.sort((a, b) => {
@@ -236,44 +285,12 @@ export class ListUpcomingAnniversariesUseCase {
       return a.nomeCompleto.localeCompare(b.nomeCompleto);
     });
   }
+}
 
-  /**
-   * Único ponto que decide quais datas de outro Irmão aparecem
-   * (boas-vindas, Agenda e feed de calendário):
-   * - as próprias datas do Irmão aparecem sempre, inclusive família;
-   * - de outro Irmão, aniversário só com o bloco Informações pessoais
-   *   autorizado, e datas maçônicas só com Informações maçônicas;
-   * - cônjuge e filhos de outro Irmão nunca aparecem;
-   * - de outro Irmão, só dia e mês: ano e idade não saem daqui.
-   */
-  private async filtrarPorPrivacidade(
-    ctx: AuthContext,
-    members: Member[],
-    entries: UpcomingAnniversaryEntry[],
-  ): Promise<UpcomingAnniversaryEntry[]> {
-    const meuMemberId = members.find((m) => m.userId === ctx.uid)?.id ?? null;
-    const settings = this.deps.publicationSettingsRepository
-      ? await this.deps.publicationSettingsRepository.listByTenant(ctx.tenantId)
-      : null;
-    const porMembro = new Map((settings ?? []).map((s) => [s.memberId, s]));
-
-    return entries
-      .filter((entry) => {
-        if (entry.memberId === meuMemberId) return true;
-        if (settings === null) return false;
-        if (entry.kind === 'conjuge' || entry.kind === 'filho') return false;
-        const efetiva = resolveEffectivePublication(porMembro.get(entry.memberId) ?? null);
-        if (entry.kind === 'nascimento') return efetiva.blocks.informacoesPessoais;
-        return efetiva.blocks.informacoesMaconicas;
-      })
-      .map((entry) =>
-        entry.memberId === meuMemberId
-          ? entry
-          : {
-              ...entry,
-              data: new Date(UNKNOWN_YEAR_PLACEHOLDER, entry.mes - 1, entry.dia),
-              anosCompletos: 0,
-            },
-      );
-  }
+/** Ano civil (São Paulo) do dia que fica `diasAte` dias depois de `desde`. */
+function anoDaOcorrencia(desde: Date, diasAte: number): number {
+  const alvo = new Date(desde.getTime() + diasAte * 86_400_000);
+  return Number(
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric' }).format(alvo),
+  );
 }

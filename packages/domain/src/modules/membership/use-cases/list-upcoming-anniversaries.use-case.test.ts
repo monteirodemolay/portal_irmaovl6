@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AuthContext } from '../../../shared/auth-context';
-import {
-  FixedClock,
-  InMemoryMemberRepository,
-  InMemoryPublicationSettingsRepository,
-} from '../../../test/fakes';
+import { FixedClock, InMemoryMemberRepository } from '../../../test/fakes';
 import type { Member } from '../entities/member.entity';
 import { ListUpcomingAnniversariesUseCase } from './list-upcoming-anniversaries.use-case';
 
@@ -65,13 +61,11 @@ function buildMember(overrides: Partial<Member> = {}): Member {
 
 function buildUseCase() {
   const memberRepository = new InMemoryMemberRepository();
-  const publicationSettingsRepository = new InMemoryPublicationSettingsRepository();
   const useCase = new ListUpcomingAnniversariesUseCase({
     memberRepository,
-    publicationSettingsRepository,
     clock: new FixedClock(HOJE),
   });
-  return { useCase, memberRepository, publicationSettingsRepository };
+  return { useCase, memberRepository };
 }
 
 describe('ListUpcomingAnniversariesUseCase', () => {
@@ -101,19 +95,33 @@ describe('ListUpcomingAnniversariesUseCase', () => {
     expect(result).toHaveLength(0);
   });
 
-  it('gera uma entrada por data cadastrada, quando várias caem na janela', async () => {
+  it('gera uma entrada por data cadastrada, sem Elevação nem Exaltação', async () => {
     const { useCase, memberRepository } = buildUseCase();
     await memberRepository.create(
       buildMember({
         dataIniciacao: new Date('2015-03-12'),
+        dataNascimento: new Date('1980-03-13'),
         dataElevacao: new Date('2018-03-14'),
+        dataExaltacao: new Date('2019-03-15'),
       }),
     );
 
     const result = await useCase.execute(ctx);
 
     expect(result).toHaveLength(2);
-    expect(result.map((e) => e.kind).sort()).toEqual(['elevacao', 'iniciacao']);
+    expect(result.map((e) => e.kind).sort()).toEqual(['iniciacao', 'nascimento']);
+  });
+
+  it('com desde na segunda-feira, inclui dias já passados da semana fechada', async () => {
+    const { useCase, memberRepository } = buildUseCase();
+    // HOJE = quinta 12/03/2026; segunda = 09/03.
+    await memberRepository.create(buildMember({ dataIniciacao: new Date('2015-03-10') }));
+    const result = await useCase.execute(ctx, {
+      desde: new Date('2026-03-09T12:00:00Z'),
+      withinDays: 6,
+    });
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({ dia: 10, mes: 3, anoOcorrencia: 2026, anosCompletos: 11 });
   });
 
   it('exclui Irmãos com situação terminal (falecido/transferido)', async () => {
@@ -258,50 +266,9 @@ describe('ListUpcomingAnniversariesUseCase', () => {
     );
   });
 
-  describe('privacidade de outro Irmão (A3)', () => {
-    function settings(memberId: string, blocks: Partial<Record<string, boolean>>) {
-      const fechado = {
-        apresentacao: false,
-        informacoesPessoais: false,
-        profissional: false,
-        empresa: false,
-        informacoesMaconicas: false,
-        competencias: false,
-        servicos: false,
-        afiliacoes: false,
-        endereco: false,
-        memoriaFotografica: false,
-      };
-      return {
-        id: `ps-${memberId}`,
-        tenantId: 't1',
-        memberId,
-        profilePublished: true,
-        blocks: { ...fechado, ...blocks },
-        contacts: { telefone: false, whatsapp: false, email: false },
-        externalLinks: {
-          whatsapp: false,
-          instagram: false,
-          facebook: false,
-          linkedin: false,
-          lattes: false,
-          site: false,
-        },
-        suspendedAt: null,
-        suspendedBy: null,
-        suspendedReason: null,
-        createdAt: new Date('2026-01-01'),
-        updatedAt: new Date('2026-01-01'),
-        createdBy: 'x',
-        updatedBy: 'x',
-        deletedAt: null,
-        status: 'active' as const,
-        ativo: true,
-      };
-    }
-
-    it('esconde aniversário e datas maçônicas de quem não autorizou', async () => {
-      const { useCase, memberRepository, publicationSettingsRepository } = buildUseCase();
+  describe('aceite tácito (19/12/2026)', () => {
+    it('mostra aniversário com idade e Iniciação de outro Irmão', async () => {
+      const { useCase, memberRepository } = buildUseCase();
       await memberRepository.create(
         buildMember({
           id: 'outro',
@@ -310,22 +277,13 @@ describe('ListUpcomingAnniversariesUseCase', () => {
           dataIniciacao: new Date('2010-03-13'),
         }),
       );
-      await publicationSettingsRepository.create(settings('outro', {}));
-      expect(await useCase.execute(ctx)).toHaveLength(0);
+      const result = await useCase.execute(ctx);
+      expect(result).toHaveLength(2);
+      const nascimento = result.find((r) => r.kind === 'nascimento');
+      expect(nascimento).toMatchObject({ anosCompletos: 46, anoConhecido: true });
     });
 
-    it('mostra só dia e mês do aniversário autorizado, sem ano nem idade', async () => {
-      const { useCase, memberRepository, publicationSettingsRepository } = buildUseCase();
-      await memberRepository.create(
-        buildMember({ id: 'outro', userId: 'outro-user', dataNascimento: new Date('1980-03-13') }),
-      );
-      await publicationSettingsRepository.create(settings('outro', { informacoesPessoais: true }));
-      const [entrada] = await useCase.execute(ctx);
-      expect(entrada).toMatchObject({ kind: 'nascimento', dia: 13, mes: 3, anosCompletos: 0 });
-      expect(entrada!.data.getFullYear()).not.toBe(1980);
-    });
-
-    it('nunca mostra cônjuge e filhos de outro Irmão', async () => {
+    it('mostra cônjuge e filhos de outro Irmão, sem idade quando não há ano', async () => {
       const { useCase, memberRepository } = buildUseCase();
       await memberRepository.create(
         buildMember({
@@ -334,24 +292,15 @@ describe('ListUpcomingAnniversariesUseCase', () => {
           conjugeNome: 'Cunhada',
           conjugeAniversarioDia: 13,
           conjugeAniversarioMes: 3,
-          filhos: [{ nome: 'Sobrinho', aniversarioDia: 14, aniversarioMes: 3 }],
-        } as Partial<Member>),
-      );
-      expect(await useCase.execute(ctx)).toHaveLength(0);
-    });
-
-    it('sem o repositório de privacidade, devolve só as datas do próprio Irmão', async () => {
-      const memberRepository = new InMemoryMemberRepository();
-      const useCase = new ListUpcomingAnniversariesUseCase({
-        memberRepository,
-        clock: new FixedClock(HOJE),
-      });
-      await memberRepository.create(buildMember({ dataIniciacao: new Date('2015-03-12') }));
-      await memberRepository.create(
-        buildMember({ id: 'outro', userId: 'outro-user', dataIniciacao: new Date('2015-03-12') }),
+          conjugeWhatsapp: '64999990000',
+          filhos: [{ id: 'f1', nome: 'Sobrinho', aniversarioDia: 14, aniversarioMes: 3 }],
+        }),
       );
       const result = await useCase.execute(ctx);
-      expect(result.map((r) => r.memberId)).toEqual(['member-1']);
+      expect(result.map((r) => r.kind).sort()).toEqual(['conjuge', 'filho']);
+      expect(result.every((r) => r.anoConhecido === false)).toBe(true);
+      expect(result.find((r) => r.kind === 'conjuge')?.familiarWhatsapp).toBe('64999990000');
+      expect(result.find((r) => r.kind === 'filho')?.filhoId).toBe('f1');
     });
   });
 });

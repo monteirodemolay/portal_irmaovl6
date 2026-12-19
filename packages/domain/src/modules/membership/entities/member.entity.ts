@@ -20,6 +20,12 @@ export interface MemberChild {
   nome: string;
   aniversarioDia: number;
   aniversarioMes: number;
+  /**
+   * WhatsApp do filho, opcional (19/12/2026): preenchido pelo Irmão em
+   * Editar perfil ou pelo Chanceler ao enviar os parabéns. Usado só para a
+   * Loja enviar a mensagem de aniversário; não aparece para outros Irmãos.
+   */
+  whatsapp?: string | null;
 }
 
 /** Cadastro de Irmão — docs/architecture/03-modelo-dados.md. */
@@ -100,6 +106,8 @@ export interface Member extends BaseEntity {
    */
   conjugeAniversarioDia: number | null;
   conjugeAniversarioMes: number | null;
+  /** WhatsApp da cônjuge, opcional, mesmo uso de `MemberChild.whatsapp`. */
+  conjugeWhatsapp?: string | null;
   /** Lembretes de aniversário dos filhos — ver `MemberChild`. */
   filhos: MemberChild[];
   /**

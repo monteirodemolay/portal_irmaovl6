@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import type { UpcomingAnniversaryEntry } from '@vl6/domain';
 import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { getBoardPositionLabel } from '@vl6/shared';
@@ -9,6 +8,9 @@ import { getUpcomingEventsForPortal } from '@/lib/agenda/get-upcoming-events';
 import { AttendanceButtons } from '@/modules/agenda/components/attendance-buttons';
 import { editorialHref, splitPalavraENoticias } from '@/modules/content/lib/palavra-do-veneravel';
 import { FotoIrmao } from './foto-irmao';
+import { carregarComemoracoes, type FatoComMensagem } from '@/modules/celebracoes/carregar';
+import { BotaoWhatsapp, FaixaParabens, type ItemFaixa } from '@/modules/celebracoes/componentes';
+import { hojeCivil, rotuloSemana, segundaDaSemana } from '@/modules/celebracoes/semana';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Portal do Irmão · Verdadeira Luz nº 06' };
@@ -44,38 +46,53 @@ async function safe<T>(load: () => Promise<T>): Promise<T | null> {
   }
 }
 
-function quando(dias: number): string {
-  if (dias === 0) return 'hoje';
-  if (dias === 1) return 'amanhã';
-  return `em ${dias} dias`;
+const FATOS_HREF = '/admin/novo/teste-irmao/fatos-da-semana';
+const perfilHref = (memberId: string) => `/admin/novo/teste-irmao/comunidade/${memberId}`;
+
+function dataBr(civil: string): string {
+  const [ano, mes, dia] = civil.split('-');
+  return `${dia}/${mes}/${ano}`;
 }
 
-function descreverData(
-  entry: UpcomingAnniversaryEntry,
-  meuMemberId: string | null,
-): { titulo: string; detalhe: string } {
-  const proprio = entry.memberId === meuMemberId;
-  const marco =
-    entry.kind === 'iniciacao'
-      ? 'Aniversário de Iniciação'
-      : entry.kind === 'elevacao'
-        ? 'Aniversário de Elevação'
-        : entry.kind === 'exaltacao'
-          ? 'Aniversário de Exaltação'
-          : 'Aniversário';
-  if (proprio) {
-    if (entry.kind === 'conjuge') {
+/** Textos da faixa de parabéns do próprio Irmão (semana toda; no dia, outra frase). */
+function itensDaFaixa(fatos: FatoComMensagem[], dataIniciacao: Date | null): ItemFaixa[] {
+  return fatos
+    .filter((f) => f.grupo === 'proprio')
+    .map((f) => {
+      const ehHoje = f.momento === 'hoje';
+      if (f.kind === 'iniciacao') {
+        const desde = dataIniciacao
+          ? ` (${dataIniciacao.toISOString().slice(0, 10).split('-').reverse().join('/')})`
+          : '';
+        const anos = f.anos ? `${f.anos} ${f.anos === 1 ? 'ano' : 'anos'}` : null;
+        return {
+          titulo: 'iniciacao',
+          ehHoje,
+          texto: ehHoje
+            ? anos
+              ? `Há ${anos} o senhor recebeu a Luz e ingressou na Maçonaria. A Augusta e Respeitável Loja Verdadeira Luz nº 6 o saúda com alegria.`
+              : 'Hoje é o aniversário da sua Iniciação na Maçonaria.'
+            : anos
+              ? `Nesta semana o senhor completa ${anos} de Iniciação na Maçonaria${desde}, no dia ${dataBr(f.civil).slice(0, 5)}.`
+              : `Nesta semana é o aniversário da sua Iniciação na Maçonaria, no dia ${dataBr(f.civil).slice(0, 5)}.`,
+          mensagem: f.mensagemExclusiva ? f.mensagem : null,
+          assinatura: f.assinatura,
+        };
+      }
       return {
-        titulo: 'Sua família',
-        detalhe: `Aniversário de ${entry.conjugeNome ?? 'sua cunhada'}`,
+        titulo: 'nascimento',
+        ehHoje,
+        texto: ehHoje
+          ? f.anos
+            ? `Hoje o senhor completa ${f.anos} anos de vida. Seus Irmãos se alegram com o senhor.`
+            : 'Hoje é o seu aniversário. Seus Irmãos se alegram com o senhor.'
+          : f.anos
+            ? `Nesta semana o senhor completa ${f.anos} anos de vida, no dia ${dataBr(f.civil).slice(0, 5)}.`
+            : `Nesta semana é o seu aniversário, no dia ${dataBr(f.civil).slice(0, 5)}.`,
+        mensagem: f.mensagem,
+        assinatura: f.assinatura,
       };
-    }
-    if (entry.kind === 'filho') {
-      return { titulo: 'Sua família', detalhe: `Aniversário de ${entry.filhoNome ?? 'seu filho'}` };
-    }
-    return { titulo: 'Sua data', detalhe: entry.kind === 'nascimento' ? 'Seu aniversário' : marco };
-  }
-  return { titulo: `Ir. ${entry.nomeCompleto}`, detalhe: marco };
+    });
 }
 
 const ATALHOS = [
@@ -98,16 +115,15 @@ export default async function PortalIrmaoInicioPage() {
     (await safe(() => container.repositories.member.findByUserId(tenantId, session.user.id))) ??
     (await safe(() => container.repositories.member.findByUserId(tenantId, ctx.uid)));
 
-  const [board, events, announcements, newsPage, datas] = await Promise.all([
+  const segunda = segundaDaSemana(hojeCivil());
+  const [board, events, announcements, newsPage, comemoracoes] = await Promise.all([
     pode('boardTerm:read') ? safe(() => container.useCases.getActiveBoard.execute(ctx)) : null,
     safe(() => getUpcomingEventsForPortal()),
     pode('announcement:read')
       ? safe(() => container.useCases.listActiveAnnouncements.execute(tenantId))
       : null,
     safe(() => container.useCases.listPublishedNews.execute(tenantId, { limit: 12 })),
-    pode('member:read')
-      ? safe(() => container.useCases.listUpcomingAnniversaries.execute(ctx, { withinDays: 7 }))
-      : null,
+    safe(() => carregarComemoracoes(ctx, session.user.id, segunda, 7)),
   ]);
 
   const nome = member?.nomeCompleto ?? 'Irmão';
@@ -130,10 +146,23 @@ export default async function PortalIrmaoInicioPage() {
       : null;
   const palavraAtual = splitPalavraENoticias(newsPage?.items ?? []).palavra[0] ?? null;
   const aviso = (announcements ?? [])[0] ?? null;
-  const datasSemana = (datas ?? []).slice(0, 4);
+  const fatos = comemoracoes?.fatos ?? [];
+  const faixa = itensDaFaixa(fatos, member?.dataIniciacao ?? null);
+  const datasSemana = fatos.filter((f) => f.grupo !== 'proprio').slice(0, 5);
+  const iniciacoes = fatos.filter((f) => f.grupo === 'iniciacao');
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3.5 sm:gap-4">
+      {faixa.length > 0 && comemoracoes ? (
+        <FaixaParabens
+          nome={nome.split(' ')[0] ?? nome}
+          semana={segunda}
+          hoje={comemoracoes.hoje}
+          rotuloSemana={rotuloSemana(segunda)}
+          itens={faixa}
+        />
+      ) : null}
+
       <section className={`${card} flex items-center gap-4`}>
         <div className="relative shrink-0">
           <FotoIrmao
@@ -281,39 +310,116 @@ export default async function PortalIrmaoInicioPage() {
         <section className={card}>
           <div className="flex items-baseline gap-2">
             <p className={`${tag} flex-1`}>Datas da semana</p>
-            <Link
-              href="/admin/novo/teste-irmao/agenda"
-              className="text-[12.5px] font-extrabold text-[#8a6d12]"
-            >
-              Ver na Agenda ›
+            <Link href={FATOS_HREF} className="text-[12.5px] font-extrabold text-[#8a6d12]">
+              Ver os fatos da semana ›
             </Link>
           </div>
+          <p className="m-0 mt-1 text-[12px] text-[#687386]">
+            Segunda a domingo, {rotuloSemana(segunda)}
+          </p>
           <ul className="m-0 mt-2 list-none p-0">
-            {datasSemana.map((entry, indice) => {
-              const { titulo, detalhe } = descreverData(entry, member?.id ?? null);
-              return (
-                <li
-                  key={`${entry.memberId}-${entry.kind}-${indice}`}
-                  className="flex min-w-0 items-center gap-3 border-b border-[#f0ead9] py-2 last:border-b-0"
-                >
-                  <span className="w-11 shrink-0 text-center leading-none">
-                    <strong className="font-display block text-[22px] text-[#0b1f3a]">
-                      {entry.dia}
-                    </strong>
-                    <span className="text-[10px] font-extrabold text-[#8a6d12]">
-                      {MESES[entry.mes - 1]}
-                    </span>
+            {datasSemana.map((fato) => (
+              <li
+                key={`${fato.chave}-${fato.civil}`}
+                className={`flex min-w-0 items-center gap-3 border-b border-[#f0ead9] py-2 last:border-b-0 ${fato.momento === 'passou' ? 'opacity-80' : ''} ${fato.momento === 'hoje' ? '-mx-2 rounded-xl bg-[#fbf6e6] px-2' : ''}`}
+              >
+                <span className="w-11 shrink-0 text-center leading-none">
+                  <strong className="font-display block text-[22px] text-[#0b1f3a]">
+                    {fato.dia}
+                  </strong>
+                  <span className="text-[10px] font-extrabold text-[#8a6d12]">
+                    {MESES[fato.mes - 1]}
                   </span>
-                  <span className="min-w-0 flex-1 text-[14px]">
-                    <strong className="block truncate text-[#0b1f3a]">{titulo}</strong>
-                    <span className="block text-[12px] text-[#687386]">
-                      {detalhe} · {quando(entry.diasAte)}
-                    </span>
+                </span>
+                <span className="min-w-0 flex-1 text-[14px]">
+                  <Link
+                    href={perfilHref(fato.memberId)}
+                    className="block truncate font-bold text-[#0b1f3a]"
+                  >
+                    {fato.kind === 'nascimento' || fato.kind === 'iniciacao'
+                      ? `Ir. ${fato.nome}`
+                      : fato.nome}
+                  </Link>
+                  <span className="block text-[12px] text-[#5b6676]">
+                    {fato.kind === 'nascimento' && fato.anos
+                      ? `Aniversário · ${fato.detalhe}`
+                      : fato.detalhe}{' '}
+                    · {fato.quando}
                   </span>
-                </li>
-              );
-            })}
+                </span>
+              </li>
+            ))}
           </ul>
+        </section>
+      ) : null}
+
+      {iniciacoes.length > 0 ? (
+        <section className="min-w-0 rounded-2xl border-2 border-[#c9a227] bg-white/90 p-4 sm:p-5">
+          <div className="flex items-center gap-2">
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#8a6d12"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
+            </svg>
+            <p className={`${tag} flex-1`}>Aniversários de Iniciação</p>
+          </div>
+          <p className="font-display m-0 mt-1.5 text-[17px] italic text-[#43536b]">
+            Irmãos que nesta semana completam mais um ano na Sublime Ordem
+          </p>
+          <ul className="m-0 mt-3 flex list-none flex-col gap-2.5 p-0">
+            {iniciacoes.map((fato) => (
+              <li
+                key={`${fato.chave}-${fato.civil}`}
+                className={`flex min-w-0 items-center gap-3 ${fato.momento === 'passou' ? 'opacity-80' : ''}`}
+              >
+                <Link
+                  href={perfilHref(fato.memberId)}
+                  aria-label={`Abrir perfil do Ir. ${fato.nome}`}
+                  className="shrink-0"
+                >
+                  <FotoIrmao fotoUrl={fato.fotoUrl} nome={fato.nome} tamanho="pequena" />
+                </Link>
+                <span className="min-w-0 flex-1">
+                  <Link
+                    href={perfilHref(fato.memberId)}
+                    className="block truncate text-[14.5px] font-extrabold text-[#0b1f3a]"
+                  >
+                    Ir. {fato.nome}
+                  </Link>
+                  <span className="text-[12.5px] text-[#43536b]">
+                    <strong className="text-[#8a6d12]">
+                      {fato.anos
+                        ? `${fato.anos} ${fato.anos === 1 ? 'ano' : 'anos'}`
+                        : 'Aniversário'}
+                    </strong>
+                    {fato.anos ? ' de Iniciação' : ' de Iniciação'} · {fato.quando}
+                  </span>
+                </span>
+                {fato.whatsappVisivel ? (
+                  <BotaoWhatsapp
+                    numero={fato.whatsappIrmao}
+                    rotulo={`Parabenizar o Ir. ${fato.nome} pelo WhatsApp`}
+                    texto={`Meu Irmão ${fato.nome.split(' ')[0]}, parabéns pelos ${fato.anos ?? ''} anos de Iniciação na Maçonaria! Que a Luz recebida continue a guiar os seus passos. Tríplice e fraternal abraço.`.replace(
+                      'pelos  anos',
+                      'pelo aniversário',
+                    )}
+                  />
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          <Link href={FATOS_HREF} className={`${linkTexto} mt-3 inline-block`}>
+            Ver os fatos da semana ›
+          </Link>
         </section>
       ) : null}
 

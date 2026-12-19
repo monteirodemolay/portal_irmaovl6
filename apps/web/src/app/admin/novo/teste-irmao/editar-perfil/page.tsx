@@ -65,6 +65,7 @@ export default async function EditarPerfilPage() {
     conjugeDataNascimento: iso(member.conjugeDataNascimento),
     dataCasamento: iso(member.dataCasamento),
     filhos: member.filhos ?? [],
+    conjugeWhatsapp: member.conjugeWhatsapp ?? '',
     endereco: {
       logradouro: member.endereco?.logradouro ?? '',
       numero: member.endereco?.numero ?? '',
