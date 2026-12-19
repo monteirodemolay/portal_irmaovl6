@@ -68,7 +68,7 @@ export const MODULOS_GESTAO: Record<AdminWorkspaceArea, ModuloGestao> = {
   auditoria: {
     cor: '#4a4a4a',
     ajuda:
-      'Lista de tudo o que foi mudado no Portal: quem mudou, quando e o antes e o depois. Só Administração, Venerável, Secretário e Tesoureiro veem.',
+      'Métricas mostra como o Portal e o Site são usados (só Administração). Auditoria mostra quem mudou o quê, em qual tela e quando, com o antes e o depois; Administração, Venerável, Secretário e Tesoureiro veem. O número no card soma exclusões das últimas 24 horas e logins que falharam acima do normal.',
     numeros: [],
     pendencias: [],
   },

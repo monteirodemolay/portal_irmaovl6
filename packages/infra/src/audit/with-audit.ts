@@ -19,6 +19,37 @@ export interface WithAuditDeps {
   idGenerator: IIdGenerator;
 }
 
+/** De onde veio a ação: quem, de qual aparelho e de qual tela. */
+export interface AuditRequestContext {
+  usuarioId: string | null;
+  ip: string | null;
+  dispositivo: string | null;
+  tela: string | null;
+}
+
+/** `comUsuario`: só a exclusão precisa descobrir quem está logado. */
+type AuditRequestContextProvider = (comUsuario: boolean) => Promise<AuditRequestContext | null>;
+
+let requestContextProvider: AuditRequestContextProvider | null = null;
+
+/**
+ * O app web registra aqui como ler a requisição atual (cabeçalhos e
+ * sessão). Fora de uma requisição (rotinas, scripts) o provedor devolve
+ * `null` e o registro sai sem aparelho e tela, como antes.
+ */
+export function setAuditRequestContextProvider(provider: AuditRequestContextProvider | null) {
+  requestContextProvider = provider;
+}
+
+async function contextoAtual(comUsuario = false): Promise<AuditRequestContext | null> {
+  if (!requestContextProvider) return null;
+  try {
+    return await requestContextProvider(comUsuario);
+  } catch {
+    return null;
+  }
+}
+
 function determineAction(before: BaseEntity | null, after: BaseEntity): AuditAction {
   if (!before) return 'create';
   const wasDeleted = before.deletedAt !== null;
@@ -61,14 +92,16 @@ export function withAudit<T extends BaseEntity, R extends AuditableRepository<T>
       if (prop === 'create') {
         return async (entity: T) => {
           await target.create(entity);
+          const ctx = await contextoAtual();
           await recordAuditEntry.execute({
             tenantId: entity.tenantId,
             entidade,
             entidadeId: entity.id,
             acao: 'create',
             usuarioId: entity.createdBy,
-            ip: null,
-            dispositivo: null,
+            ip: ctx?.ip ?? null,
+            dispositivo: ctx?.dispositivo ?? null,
+            tela: ctx?.tela ?? null,
             valorAnterior: null,
             valorNovo: entity,
           });
@@ -78,17 +111,52 @@ export function withAudit<T extends BaseEntity, R extends AuditableRepository<T>
         return async (entity: T) => {
           const before = await target.findById(entity.id);
           await target.update(entity);
+          const ctx = await contextoAtual();
           await recordAuditEntry.execute({
             tenantId: entity.tenantId,
             entidade,
             entidadeId: entity.id,
             acao: determineAction(before, entity),
             usuarioId: entity.updatedBy,
-            ip: null,
-            dispositivo: null,
+            ip: ctx?.ip ?? null,
+            dispositivo: ctx?.dispositivo ?? null,
+            tela: ctx?.tela ?? null,
             valorAnterior: before,
             valorNovo: entity,
           });
+        };
+      }
+      // Exclusão definitiva (`delete`/`hardDelete`): guarda o registro
+      // inteiro antes de apagar, para a Auditoria mostrar o que saiu.
+      if (
+        (prop === 'delete' || prop === 'hardDelete') &&
+        typeof Reflect.get(target, prop) === 'function'
+      ) {
+        const original = Reflect.get(target, prop) as (
+          id: string,
+          ...rest: unknown[]
+        ) => Promise<unknown>;
+        return async (id: string, ...rest: unknown[]) => {
+          const before = await target.findById(id).catch(() => null);
+          const result = await original.call(target, id, ...rest);
+          if (before) {
+            const ctx = await contextoAtual(true);
+            await recordAuditEntry
+              .execute({
+                tenantId: before.tenantId,
+                entidade,
+                entidadeId: id,
+                acao: 'delete',
+                usuarioId: ctx?.usuarioId ?? before.updatedBy ?? 'desconhecido',
+                ip: ctx?.ip ?? null,
+                dispositivo: ctx?.dispositivo ?? null,
+                tela: ctx?.tela ?? null,
+                valorAnterior: before,
+                valorNovo: null,
+              })
+              .catch(() => undefined);
+          }
+          return result;
         };
       }
       const value = Reflect.get(target, prop, target);

@@ -8,6 +8,8 @@ import { papelEfetivo, perfisDoUsuario } from './perfis-efetivos';
 import { buildAuthContext } from './build-auth-context';
 import { SESSION_COOKIE_NAME, verifySessionCookie } from './session';
 import { isTerminalMemberSituation } from './terminal-situation';
+// Registra como a Auditoria lê aparelho, IP e tela da requisição.
+import '@/lib/audit/audit-request-context';
 
 export interface CurrentSession {
   user: User;

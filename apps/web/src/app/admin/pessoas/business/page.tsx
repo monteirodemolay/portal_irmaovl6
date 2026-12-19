@@ -85,34 +85,6 @@ export default async function AdminBusinessPage() {
       if (a.slice(0, 6) === b.slice(0, 6) || a.includes(b) || b.includes(a))
         parecidas.push([usadas[i]!, usadas[j]!]);
     }
-  const recentes = [
-    ...snap.pages.map((p) => ({
-      quando: p.updatedAt,
-      texto: `${p.atualizadaPorNome ?? 'Alguém'} ${p.createdAt.getTime() === p.updatedAt.getTime() ? 'criou' : 'atualizou'} a página ${p.nome}`,
-      href: `/business/${p.id}`,
-    })),
-    ...snap.jobs.map((j) => ({
-      quando: j.createdAt,
-      texto: `${porId.get(j.publicadaPorMemberId)?.nome ?? 'Irmão'} publicou a vaga ${j.titulo}`,
-      href: `/business/vagas/${j.id}`,
-    })),
-    ...snap.activities
-      .filter((a) => a.encerrada)
-      .map((a) => ({
-        quando: a.updatedAt,
-        texto: `${porId.get(a.memberId)?.nome ?? 'Irmão'} registrou Mudei de trabalho`,
-        href: '/business',
-      })),
-    ...snap.resumes
-      .filter((r) => r.tipo === 'indicado')
-      .map((r) => ({
-        quando: r.createdAt,
-        texto: `${porId.get(r.ownerMemberId)?.nome ?? 'Irmão'} indicou ${r.indicadoNome}`,
-        href: `/business/curriculos/${r.id}`,
-      })),
-  ]
-    .sort((a, b) => b.quando.getTime() - a.quando.getTime())
-    .slice(0, 10);
   const novos = newestPages(snap.pages, now, 7, 5);
   const sorteada = pickRandomPage(vivas);
   const textoSemana = [
@@ -267,21 +239,14 @@ export default async function AdminBusinessPage() {
         </section>
 
         <section className={card}>
-          <h2 className={subtitulo}>Atividade recente</h2>
-          <ul className="mt-3 grid gap-2 text-sm">
-            {recentes.length === 0 && <li>Nada ainda.</li>}
-            {recentes.map((r, i) => (
-              <li key={i}>
-                <Link className="underline" href={r.href}>
-                  {r.texto}
-                </Link>
-                <span className="text-xs text-[#5b6472]">
-                  {' '}
-                  · {r.quando.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <h2 className={subtitulo}>O que mudou</h2>
+          <p className="mt-2 text-sm text-[#5b6472]">
+            Quem criou ou alterou páginas, vagas e indicações fica na{' '}
+            <Link className="underline" href="/admin/configuracoes/auditoria?modulo=businessPages">
+              Auditoria
+            </Link>
+            .
+          </p>
         </section>
       </div>
 

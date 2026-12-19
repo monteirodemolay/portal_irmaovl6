@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import * as Sentry from '@sentry/nextjs';
+import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { errorToLogContext, logger } from '@vl6/shared';
 import {
@@ -175,6 +176,14 @@ export async function AssistedMemberEditor({ memberId }: { memberId: string }) {
               Ver no Diretório
             </Link>
           </Button>
+          {hasPermission(session.authContext, 'auditLog:read') ? (
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/admin/configuracoes/auditoria?modulo=members&registro=${memberId}`}>
+                <ClipboardList size={14} />
+                Histórico deste cadastro
+              </Link>
+            </Button>
+          ) : null}
           {previewResult?.ok && previewResult.value && (
             <PreviewAsOthersDialog previewDto={previewResult.value} />
           )}

@@ -21,6 +21,7 @@ vi.mock('./build-auth-context', () => ({
   buildAuthContext: (d: { uid: string }) => ({ uid: d.uid, tenantId: 't1', permissions: [] }),
 }));
 vi.mock('@vl6/infra', () => ({
+  setAuditRequestContextProvider: () => undefined,
   createServerContainer: () => ({
     repositories: {
       user: { findById: async () => fixture.user },

@@ -1,7 +1,6 @@
 import { Badge, Card, CardContent, CardHeader, CardTitle, DataTable, EmptyState } from '@vl6/ui';
 import type {
   MostViewedArchiveItemView,
-  RecentArchiveActivityView,
   StorageUsageByBoardTermView,
 } from '../actions/metrics-actions';
 
@@ -17,15 +16,8 @@ function formatBytes(bytes: number): string {
   return `${value.toFixed(1)} ${units[unitIndex]}`;
 }
 
-function formatDateTime(value: string): string {
-  return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(
-    new Date(value),
-  );
-}
-
 export interface ArchiveMetricsPanelProps {
   mostViewed: MostViewedArchiveItemView[];
-  recentActivity: RecentArchiveActivityView[];
   storageUsage: StorageUsageByBoardTermView[];
 }
 
@@ -34,11 +26,7 @@ export interface ArchiveMetricsPanelProps {
  * exibição (nenhuma ação de escrita aqui), então fica como componente de
  * servidor puro, sem `'use client'`.
  */
-export function ArchiveMetricsPanel({
-  mostViewed,
-  recentActivity,
-  storageUsage,
-}: ArchiveMetricsPanelProps) {
+export function ArchiveMetricsPanel({ mostViewed, storageUsage }: ArchiveMetricsPanelProps) {
   const maxBytes = Math.max(1, ...storageUsage.map((row) => row.totalBytes));
 
   return (
@@ -72,31 +60,6 @@ export function ArchiveMetricsPanel({
                 </li>
               ))}
             </ol>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Atividade recente</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {recentActivity.length === 0 ? (
-            <EmptyState
-              title="Nenhuma atividade registrada"
-              description="Criações, edições e publicações no Acervo aparecem aqui assim que acontecerem."
-            />
-          ) : (
-            <ul className="flex flex-col gap-3">
-              {recentActivity.map((entry) => (
-                <li key={entry.id} className="flex flex-col gap-0.5 text-sm">
-                  <span>
-                    <strong className="font-medium">{entry.usuarioNome}</strong> {entry.descricao}
-                  </span>
-                  <span className="text-muted text-xs">{formatDateTime(entry.timestamp)}</span>
-                </li>
-              ))}
-            </ul>
           )}
         </CardContent>
       </Card>

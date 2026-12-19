@@ -10,6 +10,7 @@ export interface RecordAuditEntryInput {
   usuarioId: string;
   ip: string | null;
   dispositivo: string | null;
+  tela?: string | null;
   valorAnterior: unknown;
   valorNovo: unknown;
 }

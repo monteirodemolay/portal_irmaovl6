@@ -9,6 +9,8 @@ import { MODULOS_GESTAO } from '@/modules/admin/lib/modulos-gestao';
 import { totalPendente } from '@/modules/admin/lib/painel-numeros';
 import { AjudaBotao } from '@/modules/admin/components/ajuda-botao';
 import { IconeModulo } from '@/modules/admin/components/icone-modulo';
+import { hasPermission } from '@vl6/domain';
+import { carregarAvisosDeSeguranca, totalDeAvisos } from '@/modules/metricas/lib/avisos';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Gestão VL6' };
@@ -29,11 +31,14 @@ export default async function GestaoEntradaPage() {
     loadDashboardOverview(),
   ]);
   const container = createServerContainer();
-  const [membro, podePalavra] = await Promise.all([
+  const [membro, podePalavra, avisos] = await Promise.all([
     container.repositories.member
       .findByUserId(session.authContext.tenantId, session.user.id)
       .catch(() => null),
     podePublicarPalavraDoVeneravel(session.authContext),
+    hasPermission(session.authContext, 'tenant:manage')
+      ? carregarAvisosDeSeguranca(session.authContext.tenantId).catch(() => null)
+      : Promise.resolve(null),
   ]);
   const ehVeneravel = session.perfis.includes('veneravel');
   const nome = primeiroNome(membro?.nomeCompleto);
@@ -90,7 +95,12 @@ export default async function GestaoEntradaPage() {
           </li>
         ) : null}
         {modulos.map((modulo, indice) => {
-          const pendente = totalPendente(dados, modulo.key);
+          const pendente =
+            modulo.key === 'auditoria'
+              ? avisos
+                ? totalDeAvisos(avisos)
+                : 0
+              : totalPendente(dados, modulo.key);
           const unica = modulo.total === 1 ? (modulo.principais[0] ?? modulo.mais[0]) : null;
           const largo = indice === 0 && modulo.key === 'publicar';
           return (

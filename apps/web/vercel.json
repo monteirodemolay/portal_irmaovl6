@@ -31,6 +31,10 @@
     {
       "path": "/api/cron/reconcile-news-archive",
       "schedule": "45 9 * * *"
+    },
+    {
+      "path": "/api/cron/metricas-limpeza",
+      "schedule": "40 6 * * *"
     }
   ]
 }

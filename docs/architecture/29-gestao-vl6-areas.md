@@ -52,3 +52,41 @@ Decisões de Luís, já em vigor, que substituem as "seis áreas" acima:
 - **Contribuições sem moderação**: `/admin/novo/teste-irmao/contribuir`. A foto vai direto para o álbum do evento no Portal do Irmão; o autor corrige a legenda ou apaga (`archive/actions/minhas-contribuicoes-actions.ts`).
 - **Filhos com sexo** (`memberChildSchema.sexo`), usado pelo Chanceler; conferência em `/admin/pessoas/familia`.
 - Manual para os Irmãos: documento "Manual da Gestão VL6" (Claude Doc).
+
+## Atualização de 19/12/2026 (noite): Métricas e Auditoria
+
+Módulo próprio, com card na entrada da Gestão VL6 (área `auditoria`, agora
+"Métricas e Auditoria"). Métricas só para a Administração (`tenant:manage`,
+que o perfil Venerável não recebe); Auditoria para Administração, Venerável,
+Secretário e Tesoureiro (`auditLog:read`).
+
+- **Telas:** `/admin/metricas` (visão geral), `/admin/metricas/acessos`
+  (Portal, com o último acesso e as últimas páginas de cada Irmão),
+  `/admin/metricas/site` (www.vl6.com.br, sem identificar visitante),
+  `/admin/metricas/falhas` (Sentry e logins que falharam),
+  `/admin/configuracoes/auditoria` (filtros por pessoa, módulo, ação e
+  período; antes e depois campo a campo; `?modulo=&registro=` mostra o
+  histórico de um cadastro) e `/admin/acervo/metricas`.
+- **Registro de acessos:** `RegistroDeAcesso` (layout raiz) envia cada
+  página para `/api/metricas/acesso`. Grava o resumo do dia em
+  `accessDaily/{tenant}_{dia}` (contadores) e, para Irmão logado no Portal,
+  `accessLogs` (página, aparelho, hora) e `memberAccess/{uid}` (último
+  acesso). Nenhuma leitura por página. Visita e "primeira vez hoje" são
+  decididas no aparelho (sessionStorage/localStorage), sem identificador.
+- **Logins que falharam:** `loginFailures` (e-mail digitado, motivo,
+  aparelho, IP; nunca a senha), via `/api/metricas/falha-login`.
+- **Auditoria:** `withAudit` também registra `delete`/`hardDelete` (com o
+  registro inteiro antes de apagar) e grava aparelho, IP e tela de origem
+  (`setAuditRequestContextProvider`, registrado em
+  `lib/audit/audit-request-context.ts`). Passaram a ser auditados eventos,
+  obras da Biblioteca, links, Galeria, arquivos e membros de paramaçônicas.
+- **Fora de outros lugares:** saíram "Atividade recente" do Acervo, da
+  Central VL6 e das Métricas do Acervo, e o "Histórico administrativo" da
+  ficha da publicação (que lia 500 registros a cada abertura); no lugar,
+  links para a Auditoria filtrada.
+- **Prazos de guarda:** `/api/cron/metricas-limpeza` (diário): acessos,
+  resumos e falhas de login por 12 meses; Auditoria por 2 anos.
+- **Avisos:** exclusões nas últimas 24 horas e 10 ou mais logins que
+  falharam no dia viram número no card e "Pede atenção" no painel.
+- **Sentry:** leitura com `SENTRY_READ_TOKEN` (ou `SENTRY_AUTH_TOKEN`),
+  `SENTRY_ORG` e `SENTRY_PROJECT`; sem isso, a tela explica que falta a chave.

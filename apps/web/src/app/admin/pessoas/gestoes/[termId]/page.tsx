@@ -1,4 +1,6 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { hasPermission } from '@vl6/domain';
 import {
   BOARD_POSITION_KEYS,
   getBoardPositionHierarchyRank,
@@ -75,7 +77,17 @@ export default async function BoardTermDetailPage({
             {formatDate(term.periodoInicio)} — {formatDate(term.periodoFim)}
           </p>
         </div>
-        <EditBoardTermDialog term={term} />
+        <div className="flex flex-wrap items-center gap-2">
+          {hasPermission(session.authContext, 'auditLog:read') ? (
+            <Link
+              href={`/admin/configuracoes/auditoria?modulo=boardTerms&registro=${termId}`}
+              className="text-sm font-semibold underline"
+            >
+              Histórico
+            </Link>
+          ) : null}
+          <EditBoardTermDialog term={term} />
+        </div>
       </div>
 
       <Card className="max-w-lg">

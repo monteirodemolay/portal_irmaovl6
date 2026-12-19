@@ -47,6 +47,22 @@ function FieldLabel({ htmlFor, children }: { htmlFor: string; children: React.Re
   );
 }
 
+/** Conta a tentativa que falhou nas Métricas (sem guardar a senha). */
+function avisarFalhaDeLogin(email: string, error: unknown): void {
+  const motivo =
+    error && typeof error === 'object' && 'code' in error ? String(error.code) : 'desconhecido';
+  try {
+    void fetch('/api/metricas/falha-login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email, motivo }),
+      keepalive: true,
+    }).catch(() => undefined);
+  } catch {
+    // ignora
+  }
+}
+
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -121,6 +137,7 @@ export function LoginForm() {
         setMfaResolver(getMultiFactorResolver(firebaseAuth, error as MultiFactorError));
         return;
       }
+      avisarFalhaDeLogin(values.email, error);
       setServerError(dictionary.login.errorInvalidCredentials);
     }
   }
@@ -139,7 +156,8 @@ export function LoginForm() {
       const assertion = TotpMultiFactorGenerator.assertionForSignIn(hint.uid, mfaCode);
       const credential = await mfaResolver.resolveSignIn(assertion);
       await finishLogin(credential);
-    } catch {
+    } catch (error) {
+      avisarFalhaDeLogin('(código da 2ª etapa)', error);
       setServerError(dictionary.login.errorInvalidMfaCode);
     } finally {
       setIsVerifyingMfa(false);

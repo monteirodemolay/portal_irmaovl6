@@ -2,7 +2,6 @@ import Link from '@/components/layout/context-link';
 import { createServerContainer } from '@vl6/infra';
 import { Archive, ShieldCheck } from '@vl6/ui';
 import { requirePagePermission } from '@/lib/auth/require-permission';
-import { loadRecentArchiveActivityAction } from '@/modules/archive/actions/metrics-actions';
 
 function Stat({ label, value, detail }: { label: string; value: number; detail: string }) {
   return (
@@ -18,10 +17,9 @@ export default async function AcervoIndexPage() {
   const session = await requirePagePermission('archiveItem:read');
   const container = createServerContainer();
 
-  const [itemsPage, eventsPage, activity] = await Promise.all([
+  const [itemsPage, eventsPage] = await Promise.all([
     container.repositories.archiveItem.findByTenant(session.authContext.tenantId, { limit: 500 }),
     container.useCases.listAllEvents.execute(session.authContext, { limit: 200 }),
-    loadRecentArchiveActivityAction(),
   ]);
 
   const activeItems = itemsPage.items.filter((item) => !item.deletedAt);
@@ -162,47 +160,6 @@ export default async function AcervoIndexPage() {
             silenciosamente a memória.
           </p>
         </Link>
-      </section>
-
-      <section>
-        <div className="mb-4 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-accent text-[11px] font-semibold uppercase tracking-widest">
-              Rastreabilidade
-            </p>
-            <h2 className="font-display text-2xl font-semibold">Atividade recente</h2>
-          </div>
-          <Link
-            href="/admin/configuracoes/auditoria"
-            className="text-muted hover:text-accent text-xs font-semibold"
-          >
-            Ver auditoria completa
-          </Link>
-        </div>
-        <div className="border-border bg-surface divide-border divide-y rounded-2xl border">
-          {activity.slice(0, 8).map((entry) => (
-            <div key={entry.id} className="flex items-start gap-3 p-4">
-              <span className="text-accent mt-0.5 shrink-0" aria-hidden="true">
-                •
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium">{entry.descricao}</p>
-                <p className="text-muted mt-0.5 text-xs">
-                  {entry.usuarioNome} ·{' '}
-                  {new Intl.DateTimeFormat('pt-BR', {
-                    dateStyle: 'short',
-                    timeStyle: 'short',
-                  }).format(new Date(entry.timestamp))}
-                </p>
-              </div>
-            </div>
-          ))}
-          {activity.length === 0 && (
-            <p className="text-muted p-5 text-sm">
-              Ainda não há atividade do Acervo registrada na auditoria.
-            </p>
-          )}
-        </div>
       </section>
     </div>
   );

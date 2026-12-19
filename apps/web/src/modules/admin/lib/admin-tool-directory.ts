@@ -111,8 +111,8 @@ export const ADMIN_AREAS: Record<AdminWorkspaceArea, AdminAreaInfo> = {
   },
   auditoria: {
     key: 'auditoria',
-    title: 'Auditoria',
-    description: 'Quem mudou o quê, com o antes e o depois.',
+    title: 'Métricas e Auditoria',
+    description: 'Acessos do Portal e do Site, quem mudou o quê e as falhas.',
   },
   acessos: {
     key: 'acessos',
@@ -608,16 +608,6 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'avancado',
     section: 'Conferências e saneamento',
   },
-  {
-    href: '/admin/acervo/metricas',
-    label: 'Métricas do Acervo',
-    description: 'Diagnóstico e indicadores.',
-    group: 'Acervo e Biblioteca',
-    permissions: ['archiveMedia:manage'],
-    area: 'acervo',
-    tier: 'avancado',
-    section: 'Diagnóstico',
-  },
 
 
   // ── Conhecimento ───────────────────────────────────────────────────────
@@ -731,14 +721,66 @@ export const ADMIN_TOOLS: AdminTool[] = [
     destaque: true,
     tier: 'rotina',
   },
+  // ── Métricas e Auditoria (19/12/2026) ──────────────────────────────────
+  // Métricas só para a Administração (`tenant:manage`, que o Venerável não
+  // recebe); Auditoria também para Venerável, Secretário e Tesoureiro.
+  {
+    href: '/admin/metricas',
+    label: 'Visão geral',
+    description: 'Acessos, visitas, exclusões e falhas num só lugar.',
+    group: 'Métricas e Auditoria',
+    permissions: ['tenant:manage'],
+    area: 'auditoria',
+    destaque: true,
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/metricas/acessos',
+    label: 'Acessos do Portal',
+    description: 'Telas mais abertas, horários, aparelhos e o último acesso de cada Irmão.',
+    group: 'Métricas e Auditoria',
+    permissions: ['tenant:manage'],
+    area: 'auditoria',
+    destaque: true,
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/metricas/site',
+    label: 'Site vl6.com.br',
+    description: 'Visitas, páginas mais vistas e de onde as pessoas chegam.',
+    group: 'Métricas e Auditoria',
+    permissions: ['tenant:manage'],
+    area: 'auditoria',
+    destaque: true,
+    tier: 'rotina',
+  },
   {
     href: '/admin/configuracoes/auditoria',
     label: 'Auditoria',
-    description: 'Registro de ações administrativas.',
-    group: 'Configurações e Auditoria',
+    description: 'Quem mudou o quê, em qual tela e quando, com o antes e o depois.',
+    group: 'Métricas e Auditoria',
     permissions: ['auditLog:read'],
     area: 'auditoria',
     destaque: true,
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/metricas/falhas',
+    label: 'Falhas',
+    description: 'Erros do sistema e logins que não deram certo.',
+    group: 'Métricas e Auditoria',
+    permissions: ['tenant:manage'],
+    area: 'auditoria',
+    destaque: true,
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/acervo/metricas',
+    label: 'Métricas do Acervo',
+    description: 'Itens mais vistos e espaço ocupado por Gestão.',
+    group: 'Métricas e Auditoria',
+    permissions: ['tenant:manage'],
+    area: 'auditoria',
     tier: 'rotina',
   },
   {

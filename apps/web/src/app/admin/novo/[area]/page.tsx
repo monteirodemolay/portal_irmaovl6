@@ -23,6 +23,7 @@ import { AjudaBotao } from '@/modules/admin/components/ajuda-botao';
 import { PortaPublicar } from '@/modules/admin/components/porta-publicar';
 import { TabelaAgenda } from '@/modules/admin/components/tabela-agenda';
 import { gestaoUi as ui } from '@/modules/admin/components/gestao-ui';
+import { carregarAvisosDeSeguranca, LIMITE_FALHAS_LOGIN_DIA } from '@/modules/metricas/lib/avisos';
 
 export const dynamic = 'force-dynamic';
 
@@ -145,7 +146,7 @@ export default async function GestaoModuloPage({ params }: { params: Promise<{ a
     notFound();
   }
 
-  const [dados, roteiro, agenda] = await Promise.all([
+  const [dados, roteiro, agenda, avisos] = await Promise.all([
     loadDashboardOverview(),
     area === 'irmaos' && pode('member:read')
       ? roteiroNovoIrmao(session.authContext.tenantId)
@@ -154,6 +155,9 @@ export default async function GestaoModuloPage({ params }: { params: Promise<{ a
         : Promise.resolve(null),
     area === 'agenda' && pode('event:read')
       ? carregarAgenda(session.authContext.tenantId)
+      : Promise.resolve(null),
+    area === 'auditoria' && pode('tenant:manage')
+      ? carregarAvisosDeSeguranca(session.authContext.tenantId).catch(() => null)
       : Promise.resolve(null),
   ]);
   const numeros = numerosDoModulo(dados, area);
@@ -211,6 +215,41 @@ export default async function GestaoModuloPage({ params }: { params: Promise<{ a
                 </Link>
               </li>
             ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {avisos && (avisos.exclusoes24h > 0 || avisos.falhasLogin24h >= LIMITE_FALHAS_LOGIN_DIA) ? (
+        <section className={ui.cartao} aria-labelledby="avisos-seguranca">
+          <h2 id="avisos-seguranca" className={ui.subtitulo}>
+            Pede atenção
+          </h2>
+          <ul className="m-0 mt-4 grid list-none gap-3 p-0">
+            {avisos.exclusoes24h > 0 ? (
+              <li>
+                <Link
+                  href="/admin/configuracoes/auditoria?acao=delete"
+                  className={`${ui.link} block`}
+                >
+                  <span className={ui.linkTitulo}>
+                    {avisos.exclusoes24h} exclusão(ões) nas últimas 24 horas
+                  </span>
+                  <span className={ui.linkTexto}>Veja quem excluiu e o que saiu.</span>
+                </Link>
+              </li>
+            ) : null}
+            {avisos.falhasLogin24h >= LIMITE_FALHAS_LOGIN_DIA ? (
+              <li>
+                <Link href="/admin/metricas/falhas" className={`${ui.link} block`}>
+                  <span className={ui.linkTitulo}>
+                    {avisos.falhasLogin24h} logins que falharam nas últimas 24 horas
+                  </span>
+                  <span className={ui.linkTexto}>
+                    Pode ser senha esquecida ou tentativa de invasão.
+                  </span>
+                </Link>
+              </li>
+            ) : null}
           </ul>
         </section>
       ) : null}

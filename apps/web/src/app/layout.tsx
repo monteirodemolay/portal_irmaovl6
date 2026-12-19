@@ -7,6 +7,7 @@ import { getDictionary } from '@/lib/i18n/get-dictionary';
 import { ServiceWorkerRegister } from '@/lib/pwa/service-worker-register';
 import { WebVitalsReporter } from '@/lib/observability/web-vitals-reporter';
 import { Providers } from './providers';
+import { RegistroDeAcesso } from '@/modules/metricas/components/registro-de-acesso';
 import './globals.css';
 
 // O aplicativo instalável é do Portal do Irmão. No domínio público o
@@ -17,8 +18,7 @@ const PUBLIC_HOSTS = new Set(['www.vl6.com.br', 'vl6.com.br']);
 export async function generateMetadata(): Promise<Metadata> {
   const current = await getCurrentTenant();
   const branding = current?.branding;
-  const host =
-    (await headers()).get('host')?.split(':')[0]?.trim().toLowerCase() ?? '';
+  const host = (await headers()).get('host')?.split(':')[0]?.trim().toLowerCase() ?? '';
 
   return {
     title: current ? current.tenant.nome : 'Portal do Irmão',
@@ -91,6 +91,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         <Providers dictionary={dictionary}>{children}</Providers>
+        <RegistroDeAcesso />
         <ServiceWorkerRegister />
         <WebVitalsReporter />
       </body>

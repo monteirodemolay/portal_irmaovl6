@@ -11,6 +11,10 @@ export interface ListAuditLogDeps {
 export interface ListAuditLogInput {
   entidade?: string;
   entidadeId?: string;
+  usuarioId?: string;
+  acao?: string;
+  desde?: Date;
+  ate?: Date;
 }
 
 /** Trilha de auditoria — requer `auditLog:read` (Painel Administrativo). */

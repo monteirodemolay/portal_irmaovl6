@@ -35,7 +35,6 @@ import { ModerateCommentsPanel } from '@/modules/content/components/moderate-com
 import { resolveCommentAuthorNames } from '@/modules/content/lib/resolve-comment-authors';
 import { AnnouncementReachReportCard } from '@/modules/content/components/announcement-reach-report';
 import { PublicationArtGenerator } from '@/modules/communication/components/publication-art-generator';
-import { AUDIT_ACTION_LABELS, AUDIT_ENTITY_LABELS } from '@/lib/audit/audit-action-label';
 
 export const maxDuration = 60;
 export const dynamic = 'force-dynamic';
@@ -260,66 +259,8 @@ export default async function PublicationWorkspacePage({
     ? entities.find((item) => item.id === event.paramasonicEntityId)
     : null;
 
-  const relatedIds = new Set<string>([
-    eventId,
-    ...relatedNews.map((n) => n.id),
-    ...relatedAnnouncements.map((a) => a.id),
-    ...archive.map((a) => a.id),
-    ...archiveMedia.map((m) => m.id),
-    ...publications.map((p) => p.id),
-  ]);
-
-  const audit = can('auditLog:read')
-    ? await load(
-        'Histórico',
-        async () => {
-          const snap = await c.db
-            .collection('auditLogs')
-            .where('tenantId', '==', ctx.tenantId)
-            .orderBy('timestamp', 'desc')
-            .limit(500)
-            .select('timestamp', 'acao', 'entidade', 'entidadeId', 'usuarioId')
-            .get();
-          const relevant = snap.docs
-            .filter((doc) => relatedIds.has(String(doc.get('entidadeId'))))
-            .slice(0, 40);
-          const actorIds = [...new Set(relevant.map((doc) => String(doc.get('usuarioId'))))];
-          const actors = new Map(
-            await Promise.all(
-              actorIds.map(async (id) => {
-                if (id === 'self-claim') return [id, 'Autoatendimento'] as const;
-                const user = await c.repositories.user.findById(id);
-                if (!user || user.tenantId !== ctx.tenantId)
-                  return [id, 'Responsável não identificado'] as const;
-                const member = user.memberId
-                  ? await c.repositories.member.findById(user.memberId)
-                  : null;
-                return [
-                  id,
-                  member?.tenantId === ctx.tenantId ? member.nomeCompleto : user.email,
-                ] as const;
-              }),
-            ),
-          );
-          return relevant.map((doc) => {
-            const action = String(doc.get('acao'));
-            const collection = String(doc.get('entidade'));
-            return {
-              id: doc.id,
-              at: doc.get('timestamp').toDate() as Date,
-              action: (AUDIT_ACTION_LABELS as Record<string, string>)[action] ?? action,
-              entity:
-                collection === 'events'
-                  ? 'Acontecimento'
-                  : (AUDIT_ENTITY_LABELS[collection] ?? collection),
-              entityId: String(doc.get('entidadeId')),
-              actor: actors.get(String(doc.get('usuarioId'))) ?? 'Responsável',
-            };
-          });
-        },
-        [],
-      )
-    : [];
+  // O histórico fica na Auditoria, filtrado por este acontecimento (19/12/2026).
+  const historicoHref = `/admin/configuracoes/auditoria?modulo=events&registro=${encodeURIComponent(event.id)}`;
 
   const newsReady = can('news:read') && !errors.includes('Notícias');
   const announcementsReady = can('announcement:read') && !errors.includes('Avisos');
@@ -508,14 +449,13 @@ export default async function PublicationWorkspacePage({
     },
     {
       key: 'historico',
-      title: 'Histórico e auditoria',
-      description:
-        'Confira alterações, responsáveis e rastreabilidade sem misturar manutenção com o trabalho cotidiano.',
-      href: '#historico',
-      status: audit.length ? `${audit.length} registro(s) recente(s)` : 'Sem alterações recentes',
+      title: 'Histórico deste registro',
+      description: 'Quem mudou este acontecimento, quando e o antes e o depois, na Auditoria.',
+      href: historicoHref,
+      status: 'Abrir na Auditoria',
       detail: 'Verificabilidade',
       visible: can('auditLog:read'),
-      ready: audit.length > 0,
+      ready: true,
     },
   ].filter((card) => card.visible);
 
@@ -1208,68 +1148,6 @@ export default async function PublicationWorkspacePage({
           </div>
         </div>
       </section>
-
-      {can('auditLog:read') && (
-        <section
-          id="historico"
-          className="border-border bg-surface scroll-mt-6 rounded-2xl border p-6"
-        >
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <p className="text-muted text-xs font-semibold uppercase tracking-wide">
-                Rastreabilidade
-              </p>
-              <h2 className="font-display mt-1 text-2xl font-semibold">Histórico administrativo</h2>
-              <p className="text-muted mt-2 text-sm">
-                Exibe as ações mais recentes encontradas na auditoria para o acontecimento e seus
-                registros relacionados.
-              </p>
-            </div>
-            <Link href="/admin/configuracoes/auditoria" className="text-sm underline">
-              Auditoria completa
-            </Link>
-          </div>
-          {audit.length ? (
-            <div className="mt-5 overflow-x-auto">
-              <table className="w-full min-w-[720px] text-left text-sm">
-                <thead className="text-muted border-border border-b text-xs uppercase tracking-wide">
-                  <tr>
-                    <th className="px-3 py-2">Quando</th>
-                    <th className="px-3 py-2">Ação</th>
-                    <th className="px-3 py-2">Registro</th>
-                    <th className="px-3 py-2">Responsável</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {audit.map((item) => (
-                    <tr key={item.id} className="border-border/60 border-b last:border-0">
-                      <td className="whitespace-nowrap px-3 py-3">
-                        {new Intl.DateTimeFormat('pt-BR', {
-                          dateStyle: 'short',
-                          timeStyle: 'short',
-                          timeZone: 'America/Sao_Paulo',
-                        }).format(item.at)}
-                      </td>
-                      <td className="px-3 py-3 font-semibold">{item.action}</td>
-                      <td className="px-3 py-3">
-                        <span>{item.entity}</span>
-                        <span className="text-muted ml-2 font-mono text-xs">
-                          {item.entityId.slice(0, 10)}
-                        </span>
-                      </td>
-                      <td className="px-3 py-3">{item.actor}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="text-muted border-border mt-5 rounded-xl border border-dashed p-5 text-sm">
-              Nenhuma ação relacionada foi encontrada entre os registros recentes consultados.
-            </p>
-          )}
-        </section>
-      )}
 
       <section id="acoes" className="border-border bg-surface scroll-mt-6 rounded-2xl border p-6">
         <p className="text-muted text-xs font-semibold uppercase tracking-wide">Ciclo de vida</p>

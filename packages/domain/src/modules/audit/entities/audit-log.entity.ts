@@ -40,6 +40,8 @@ export interface AuditLog {
   usuarioId: string;
   ip: string | null;
   dispositivo: string | null;
+  /** Tela (endereço) de onde a ação partiu, quando se sabe. */
+  tela?: string | null;
   valorAnterior: unknown;
   valorNovo: unknown;
   timestamp: Date;

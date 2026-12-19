@@ -47,4 +47,21 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   personFraternalRecords: 'Afiliação paramaçônica',
   memberSituationRecords: 'Situação do Irmão',
   legalDocumentVersions: 'Versão de documento legal',
+  libraryItems: 'Obra da Biblioteca',
+  events: 'Evento ou sessão',
+  links: 'Link útil',
+  galleryAlbums: 'Álbum da Galeria',
+  galleryMedia: 'Foto da Galeria',
+  fileAssets: 'Arquivo',
+  paramasonicEntityMembers: 'Membro de paramaçônica',
+  paramasonicEntities: 'Entidade paramaçônica',
+  businessPages: 'Página da Central VL6',
+};
+
+/** Telas onde cada tipo de registro é aberto, para o link "abrir registro". */
+export const AUDIT_ENTITY_HREF: Record<string, (id: string) => string> = {
+  members: (id) => `/admin/pessoas/irmaos/${id}`,
+  boardTerms: (id) => `/admin/pessoas/gestoes/${id}`,
+  news: (id) => `/admin/conteudo/noticias/${id}`,
+  publications: (id) => `/admin/publicacoes/${id}`,
 };
