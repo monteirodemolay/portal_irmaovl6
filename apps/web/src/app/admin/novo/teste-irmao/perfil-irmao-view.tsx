@@ -515,16 +515,19 @@ export function PerfilIrmaoView({
               <circle cx="330" cy="30" r="6" />
             </g>
           </svg>
-          <p className="relative m-0 px-5 pt-4 text-[11px] font-extrabold tracking-[0.18em] text-[#f3d98b] md:px-8 md:pt-6 md:text-xs">
-            {memoriam ? 'IN MEMORIAM · ' : ''}
-            {proprio ? 'MEU PERFIL · ' : ''}LOJA VERDADEIRA LUZ Nº 6
-          </p>
-          <Link
-            href={PERFIL_COMUNIDADE}
-            className="absolute right-4 top-3 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white no-underline hover:bg-white/20 md:right-6 md:top-5"
-          >
-            Comunidade
-          </Link>
+          {/* Texto e botão lado a lado, no fluxo: o botão nunca cobre o texto. */}
+          <div className="relative flex items-start gap-3 px-5 pt-4 md:px-8 md:pt-6">
+            <p className="m-0 min-w-0 flex-1 text-[11px] font-extrabold tracking-[0.18em] text-[#f3d98b] md:text-xs">
+              {memoriam ? 'IN MEMORIAM · ' : ''}
+              {proprio ? 'MEU PERFIL · ' : ''}LOJA VERDADEIRA LUZ Nº 6
+            </p>
+            <Link
+              href={PERFIL_COMUNIDADE}
+              className="-mt-1 shrink-0 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white no-underline hover:bg-white/20"
+            >
+              Comunidade
+            </Link>
+          </div>
         </div>
 
         <div className="px-4 pb-5 md:px-8 md:pb-7">
