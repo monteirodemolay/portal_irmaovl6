@@ -135,6 +135,20 @@ describe('ListUpcomingAnniversariesUseCase', () => {
     expect(result).toHaveLength(0);
   });
 
+  it('só inclui Irmãos ativos e seus familiares (licenciado e suspenso ficam fora)', async () => {
+    const { useCase, memberRepository } = buildUseCase();
+    await memberRepository.create(
+      buildMember({ dataIniciacao: new Date('2015-03-12'), situacao: 'licenciado' }),
+    );
+    await memberRepository.create(
+      buildMember({ id: 'member-2', dataIniciacao: new Date('2016-03-12'), situacao: 'suspenso' }),
+    );
+
+    const result = await useCase.execute(ctx);
+
+    expect(result).toHaveLength(0);
+  });
+
   it('ignora Irmão sem nenhuma data cadastrada', async () => {
     const { useCase, memberRepository } = buildUseCase();
     await memberRepository.create(buildMember());

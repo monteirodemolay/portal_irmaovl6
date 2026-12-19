@@ -1,4 +1,4 @@
-import { TERMINAL_MEMBER_SITUATION_STATUSES, type MemberDegree } from '@vl6/shared';
+import { type MemberDegree } from '@vl6/shared';
 import type { AuthContext } from '../../../shared/auth-context';
 import { requirePermission } from '../../../shared/auth-context';
 import type { IClock } from '../../../shared/ports';
@@ -126,7 +126,10 @@ export class ListUpcomingAnniversariesUseCase {
 
     const entries: UpcomingAnniversaryEntry[] = [];
     for (const member of items) {
-      if (TERMINAL_MEMBER_SITUATION_STATUSES.includes(member.situacao)) continue;
+      // Só Irmãos regulares (situação Ativo) e seus familiares entram nas
+      // comemorações (decisão de Luís, 19/12/2026). Licenciado, suspenso,
+      // desligado e In Memoriam ficam fora, com os respectivos familiares.
+      if (member.situacao !== 'ativo') continue;
 
       for (const [kind, field] of KIND_FIELDS) {
         const data = member[field];
@@ -272,8 +275,8 @@ export class ListUpcomingAnniversariesUseCase {
     // Aceite tácito (decisão de Luís, 19/12/2026, registrada nos Termos de
     // Uso e na Política de Privacidade): dentro do Portal, com login, todo
     // Irmão vê aniversários (com idade quando há ano), Iniciações e
-    // aniversários dos familiares dos outros Irmãos. Situação terminal
-    // continua fora (filtro acima).
+    // aniversários dos familiares dos outros Irmãos. Só situação Ativo
+    // entra (filtro acima).
     const visiveis = entries;
 
     const LOW_PRIORITY_KINDS: AnniversaryKind[] = ['nascimento', 'conjuge', 'filho'];
@@ -291,6 +294,8 @@ export class ListUpcomingAnniversariesUseCase {
 function anoDaOcorrencia(desde: Date, diasAte: number): number {
   const alvo = new Date(desde.getTime() + diasAte * 86_400_000);
   return Number(
-    new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric' }).format(alvo),
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric' }).format(
+      alvo,
+    ),
   );
 }

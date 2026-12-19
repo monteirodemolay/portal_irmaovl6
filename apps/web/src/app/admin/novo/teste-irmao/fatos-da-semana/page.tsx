@@ -78,7 +78,7 @@ function LinhaFato({ fato, podeGerir }: { fato: FatoComMensagem; podeGerir: bool
   const ehIrmao = fato.kind === 'nascimento' || fato.kind === 'iniciacao';
   return (
     <li
-      className={`flex min-w-0 items-center gap-3 py-2 ${fato.momento === 'passou' ? 'opacity-80' : ''} ${fato.momento === 'hoje' ? '-mx-2 rounded-xl bg-[#fbf6e6] px-2' : ''}`}
+      className={`flex min-w-0 items-center gap-2 py-2 ${fato.momento === 'passou' ? 'opacity-80' : ''} ${fato.momento === 'hoje' ? '-mx-2 rounded-xl bg-[#fbf6e6] px-2' : ''}`}
     >
       <span
         className="w-12 shrink-0 border-l-[3px] pl-1 text-center leading-none"
@@ -102,12 +102,14 @@ function LinhaFato({ fato, podeGerir }: { fato: FatoComMensagem; podeGerir: bool
         {ehIrmao ? (
           <Link
             href={perfilHref(fato.memberId)}
-            className="block truncate text-[14.5px] font-extrabold text-[#0b1f3a]"
+            className="block break-words text-[14.5px] font-extrabold leading-snug text-[#0b1f3a]"
           >
             Ir. {fato.nome}
           </Link>
         ) : (
-          <strong className="block truncate text-[14.5px] text-[#0b1f3a]">{fato.nome}</strong>
+          <strong className="block break-words text-[14.5px] leading-snug text-[#0b1f3a]">
+            {fato.nome}
+          </strong>
         )}
         <span className="block text-[12.5px] text-[#43536b]">
           {ehIrmao ? (

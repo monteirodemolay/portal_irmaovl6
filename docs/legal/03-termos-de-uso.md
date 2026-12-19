@@ -20,7 +20,7 @@ O uso de qualquer funcionalidade do Portal implica a aceitação integral e irre
 - Identificador único do usuário;
 - Hash (identificador único e verificável) da versão aceita.
 
-**Comemorações (aceite tácito).** Ao usar o Portal, o Irmão aceita que os demais Irmãos logados vejam o seu aniversário (com a idade, quando o ano estiver cadastrado), o aniversário da sua Iniciação e os aniversários do cônjuge e dos filhos que ele cadastrou, e que a Loja lhes envie mensagens de parabéns. Ao cadastrar dados e o WhatsApp de familiares, o Irmão declara ter autorização deles para esse uso.
+**Comemorações (aceite tácito).** Ao usar o Portal, o Irmão aceita que os demais Irmãos logados vejam o seu aniversário (com a idade, quando o ano estiver cadastrado), o aniversário da sua Iniciação e os aniversários do cônjuge e dos filhos que ele cadastrou, e que a Loja lhes envie mensagens de parabéns. Essa exibição vale enquanto a situação do Irmão for Ativo. Ao cadastrar dados e o WhatsApp de familiares, o Irmão declara ter autorização deles para esse uso.
 
 **Não é possível criar ou manter uma conta ativa no Portal sem esse aceite.** Sempre que os Termos ou a Política forem alterados de forma relevante, um novo aceite poderá ser exigido, conforme `docs/legal/04-sistema-de-versionamento.md`.
 

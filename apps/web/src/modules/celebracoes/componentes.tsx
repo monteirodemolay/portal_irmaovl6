@@ -20,8 +20,8 @@ function IconeWhatsapp() {
   return (
     <svg
       aria-hidden="true"
-      width="20"
-      height="20"
+      width="18"
+      height="18"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -312,7 +312,7 @@ export function MensagemChanceler({
         type="button"
         onClick={dialogo.abrir}
         aria-label={`Escrever mensagem para ${nome}`}
-        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 text-lg ${exclusiva ? 'border-[#c9a227] bg-[#c9a227] text-[#0b1f3a]' : 'border-[#c9a227] bg-[#fff8e2] text-[#8a6d12]'}`}
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-base ${exclusiva ? 'border-[#c9a227] bg-[#c9a227] text-[#0b1f3a]' : 'border-[#c9a227] bg-[#fff8e2] text-[#8a6d12]'}`}
       >
         ✎
       </button>
@@ -385,7 +385,7 @@ export function BotaoWhatsapp({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={rotulo}
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e8f5ec] text-[#1f7a43]"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#e8f5ec] text-[#1f7a43]"
     >
       <IconeWhatsapp />
     </a>
@@ -428,7 +428,7 @@ export function EnvioFamiliar({
         type="button"
         onClick={dialogo.abrir}
         aria-label={`Enviar parabéns para ${nome}`}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e8f5ec] text-[#1f7a43]"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#e8f5ec] text-[#1f7a43]"
       >
         <IconeWhatsapp />
       </button>

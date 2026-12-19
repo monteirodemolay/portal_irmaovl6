@@ -345,5 +345,5 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Classificação:** `alteracao_relevante` (amplia quem vê dado pessoal entre os Irmãos, inclui dado de terceiro na exibição e cria campo novo opcional de contato de familiar).
 - **Motivo:** decisão de Luís em 19/12/2026, com o mock-up aprovado: card "Aniversários de Iniciação", faixa de parabéns do Irmão, tela "Fatos da semana", Roteiro do Chanceler e envio de parabéns pelo WhatsApp. A regra de autorização por bloco de 18/12 sai; vale o aceite tácito. Elevação e Exaltação saem das comemorações.
 - **Itens alterados:** inventário de dados (datas comemorativas, WhatsApp de familiar, mensagem exclusiva); Política de Privacidade (seção 8.4); Termos de Uso (seção 2, parágrafo "Comemorações").
+- **Ajuste no mesmo dia (informativo):** só Irmãos com situação Ativo e seus familiares entram nas comemorações; licenciado, suspenso, desligado e In Memoriam ficam fora. Restringe a exibição, não exige aceite próprio.
 - **Novo aceite:** recomendado quando o sistema de aceite registrar versões, por ampliar a exibição. Até lá, o aceite tácito fica registrado nestes documentos, conforme a decisão institucional.
-

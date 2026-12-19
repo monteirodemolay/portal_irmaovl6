@@ -334,7 +334,7 @@ export default async function PortalIrmaoInicioPage() {
                 <span className="min-w-0 flex-1 text-[14px]">
                   <Link
                     href={perfilHref(fato.memberId)}
-                    className="block truncate font-bold text-[#0b1f3a]"
+                    className="block break-words font-bold leading-snug text-[#0b1f3a]"
                   >
                     {fato.kind === 'nascimento' || fato.kind === 'iniciacao'
                       ? `Ir. ${fato.nome}`
@@ -391,7 +391,7 @@ export default async function PortalIrmaoInicioPage() {
                 <span className="min-w-0 flex-1">
                   <Link
                     href={perfilHref(fato.memberId)}
-                    className="block truncate text-[14.5px] font-extrabold text-[#0b1f3a]"
+                    className="block break-words text-[14.5px] font-extrabold leading-snug text-[#0b1f3a]"
                   >
                     Ir. {fato.nome}
                   </Link>
