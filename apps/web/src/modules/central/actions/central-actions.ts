@@ -567,28 +567,6 @@ export interface MigrateMemberEmpresaToNegociosRowResult {
   acao: 'criado' | 'ja_existia_negocio_com_mesmo_nome' | 'sem_empresa_preenchida';
 }
 
-/**
- * Migração única do antigo "Empresa atual" pra "Empresas e negócios" —
- * disparada manualmente pelo Administrador em `/admin/pessoas/central`
- * depois do merge desta feature. Idempotente: pode rodar mais de uma vez
- * sem duplicar (ver `MigrateMemberEmpresaToNegociosUseCase`).
- */
-export async function migrateMemberEmpresaToNegociosAction(): Promise<
-  MigrateMemberEmpresaToNegociosRowResult[]
-> {
-  const session = await requireSession();
-  const container = createServerContainer();
-  const result = await container.useCases.migrateMemberEmpresaToNegocios.execute(
-    session.authContext,
-  );
-  if (!result.ok) {
-    throw new Error(result.error.message);
-  }
-
-  revalidatePath('/irmaos', 'layout');
-  return result.value;
-}
-
 export async function reviewBusinessSubmissionAction(
   memberId: string,
   businessId: string,

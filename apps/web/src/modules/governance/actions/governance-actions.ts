@@ -26,48 +26,6 @@ export interface BackfillArchiveBoardTermLinksState {
   result: BackfillArchiveBoardTermLinksResult | null;
 }
 
-/**
- * Correção em massa, um clique: recalcula `boardTermId` de Eventos/itens do
- * Acervo VL6 que ficaram com `null` — acontece quando a data de
- * iniciação/elevação/exaltação de um Irmão é registrada antes de a Gestão
- * do ano corrente existir no Portal (`findByDate` não achava nada na hora).
- * Sem isso, "Iniciados/Elevados/Exaltados nesta Gestão" na página da Gestão
- * nunca mostra esse Irmão, mesmo a Gestão certa já cadastrada depois.
- */
-export async function backfillArchiveBoardTermLinksAction(): Promise<BackfillArchiveBoardTermLinksState> {
-  const session = await requireSession();
-  const container = createServerContainer();
-
-  const result = await container.useCases.backfillArchiveBoardTermLinks.execute(
-    session.authContext,
-  );
-  if (!result.ok) return { error: result.error.message, result: null };
-
-  revalidatePath('/admin/pessoas/gestoes');
-  revalidateTag(TAG_GESTAO_VIGENTE);
-  revalidatePath('/acervo/gestoes');
-  invalidarSitePublico();
-  return { error: null, result: result.value };
-}
-
-/**
- * Correção em massa, um clique: tira o prefixo "Gestão " redundante do
- * nome de toda gestão já cadastrada (a UI já antepõe essa palavra sozinha
- * em vários lugares — pedido direto do Administrador).
- */
-export async function normalizeBoardTermNamesAction(): Promise<NormalizeBoardTermNamesState> {
-  const session = await requireSession();
-  const container = createServerContainer();
-
-  const result = await container.useCases.normalizeBoardTermNames.execute(session.authContext);
-  if (!result.ok) return { error: result.error.message, result: null };
-
-  revalidatePath('/admin/pessoas/gestoes');
-  revalidateTag(TAG_GESTAO_VIGENTE);
-  invalidarSitePublico();
-  return { error: null, result: result.value };
-}
-
 export async function createBoardTermAction(
   _prevState: GovernanceActionState,
   formData: FormData,

@@ -18,14 +18,9 @@ import { requirePermission, type AnnouncementPriority, type News } from '@vl6/do
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import { notifyAllActiveUsers } from '@/modules/notification/lib/notify-all-active-users';
-import { scrapeNewsMetadata } from '@/lib/content/scrape-news-metadata';
 import { syncNewsMediaToArchive } from '@/lib/content/sync-news-media-to-archive';
-import { importNewsFromUrl, type ImportNewsResult } from '@/lib/content/import-news-from-url';
 import { syncWixNews } from '@/lib/content/sync-wix-news';
-import {
-  revertNewsFromPublicPortal,
-  syncNewsToPublicPortal,
-} from '@/lib/content/wix-public-sync';
+import { revertNewsFromPublicPortal, syncNewsToPublicPortal } from '@/lib/content/wix-public-sync';
 
 /**
  * Destino Portal público (vl6.com.br): roda depois que a notícia já está
@@ -65,31 +60,6 @@ function slugify(value: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-export type { ImportNewsResult };
-
-/**
- * Importa uma not\u00edcia do site institucional (vl6.com.br) como rascunho,
- * a partir do link de uma not\u00edcia j\u00e1 publicada l\u00e1. A regra fica em
- * `importNewsFromUrl`, compartilhada com a sincroniza\u00e7\u00e3o autom\u00e1tica do
- * blog do Wix.
- */
-export async function importNewsFromUrlAction(url: string): Promise<ImportNewsResult> {
-  const session = await requireSession();
-  const container = createServerContainer();
-  const result = await importNewsFromUrl(container, session.authContext, url);
-  if (result.ok) revalidatePath('/admin/conteudo/noticias');
-  return result;
 }
 
 export interface SyncWixNewsActionResult {
@@ -162,174 +132,6 @@ export interface ReimportImportedNewsResult {
   url: string | null;
   ok: boolean;
   error: string | null;
-}
-
-/**
- * Reimporta, em lote, todas as notícias que possuem vínculo com uma matéria
- * original de vl6.com.br. Mantém o ID, slug, status de publicação, categoria
- * e hierarquia editorial já existentes, mas atualiza título, subtítulo, capa,
- * corpo completo, imagens e data original com o conteúdo atual da fonte.
- *
- * O link da fonte é sempre preservado de forma integral no rodapé da matéria.
- */
-export async function reimportImportedNewsAction(): Promise<ReimportImportedNewsResult[]> {
-  const session = await requireSession();
-  const container = createServerContainer();
-  const page = await container.useCases.listAllNews.execute(session.authContext, { limit: 500 });
-  const results: ReimportImportedNewsResult[] = [];
-
-  for (const news of page.items) {
-    const match = news.conteudoHtml.match(IMPORTED_FROM_URL_REGEX);
-    if (!match?.[1]) continue;
-
-    const url = match[1].replace(/&amp;/g, '&');
-    const scraped = await scrapeNewsMetadata(url);
-
-    if (!scraped.ok) {
-      results.push({
-        newsId: news.id,
-        titulo: news.titulo,
-        url,
-        ok: false,
-        error: scraped.error,
-      });
-      continue;
-    }
-
-    let imagemCapaUrl: string | null = news.imagemCapaUrl;
-    if (scraped.image) {
-      try {
-        imagemCapaUrl = new URL(scraped.image).toString();
-      } catch {
-        imagemCapaUrl = news.imagemCapaUrl;
-      }
-    }
-
-    const sourceNote = `<p><em>Fonte original: <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(url)}</a>.</em></p>`;
-
-    try {
-      const input = newsSchema.parse({
-        titulo: scraped.title,
-        subtitulo: scraped.description?.trim() || null,
-        slug: news.slug,
-        imagemCapaUrl,
-        conteudoHtml: `${scraped.contentHtml}\n${sourceNote}`,
-        categoria: news.categoria,
-        destaque: Boolean(news.destaque),
-        destaquePrincipal: Boolean(news.destaquePrincipal),
-        eventId: news.eventId ?? null,
-        dataPublicacao: scraped.publishedAt ?? news.dataPublicacao,
-      });
-
-      const result = await container.useCases.updateNews.execute(
-        session.authContext,
-        news.id,
-        input,
-      );
-
-      if (result.ok && result.value.eventId) {
-        await syncNewsMediaToArchive({
-          container,
-          authContext: session.authContext,
-          news: result.value,
-          previousEventId: news.eventId ?? null,
-          sourceUrl: url,
-          scrapedMedia: scraped.media,
-        });
-      }
-
-      results.push({
-        newsId: news.id,
-        titulo: result.ok ? result.value.titulo : news.titulo,
-        url,
-        ok: result.ok,
-        error: result.ok ? null : result.error.message,
-      });
-    } catch (error) {
-      results.push({
-        newsId: news.id,
-        titulo: news.titulo,
-        url,
-        ok: false,
-        error: error instanceof Error ? error.message : 'Falha ao validar os dados importados.',
-      });
-    }
-  }
-
-  if (results.some((item) => item.ok)) {
-    revalidatePath('/admin/conteudo/noticias');
-    revalidatePath('/noticias');
-    revalidatePath('/dashboard');
-    invalidarSitePublico();
-  }
-
-  return results;
-}
-
-/**
- * Corrige retroativamente a `dataPublicacao` de not\u00edcias importadas do site
- * VL6 antes deste campo existir \u2014 na \u00e9poca, `CreateNewsUseCase` sempre
- * gravava `null` e `PublishNewsUseCase` carimbava "agora" ao publicar, ent\u00e3o
- * toda not\u00edcia importada mostrava a data em que entrou no Portal, n\u00e3o a
- * data real de veicula\u00e7\u00e3o no site original.
- *
- * Identifica as not\u00edcias importadas pelo link que `importNewsFromUrlAction`
- * sempre grava no rodap\u00e9 do conte\u00fado ("Importado de <a href=...>"), busca
- * cada p\u00e1gina de novo e, quando a p\u00e1gina emite `article:published_time`,
- * atualiza a data. Not\u00edcias criadas manualmente (sem esse link) n\u00e3o s\u00e3o
- * tocadas; not\u00edcias importadas cuja p\u00e1gina de origem n\u00e3o emite a tag tamb\u00e9m
- * ficam como est\u00e3o (nada para corrigir automaticamente).
- */
-export async function backfillNewsPublishedDatesAction(): Promise<
-  BackfillNewsPublishedDateResult[]
-> {
-  const session = await requireSession();
-  const container = createServerContainer();
-
-  const page = await container.useCases.listAllNews.execute(session.authContext, { limit: 500 });
-  const results: BackfillNewsPublishedDateResult[] = [];
-
-  for (const news of page.items) {
-    const match = news.conteudoHtml.match(IMPORTED_FROM_URL_REGEX);
-    if (!match) continue;
-    const url = match[1]!.replace(/&amp;/g, '&');
-
-    const scraped = await scrapeNewsMetadata(url);
-    if (!scraped.ok || !scraped.publishedAt) continue;
-    if (news.dataPublicacao && news.dataPublicacao.getTime() === scraped.publishedAt.getTime()) {
-      continue;
-    }
-
-    const input = newsSchema.parse({
-      titulo: news.titulo,
-      subtitulo: news.subtitulo,
-      slug: news.slug,
-      imagemCapaUrl: news.imagemCapaUrl,
-      conteudoHtml: news.conteudoHtml,
-      categoria: news.categoria,
-      destaque: Boolean(news.destaque),
-      destaquePrincipal: Boolean(news.destaquePrincipal),
-      eventId: news.eventId ?? null,
-      dataPublicacao: scraped.publishedAt,
-    });
-    const result = await container.useCases.updateNews.execute(session.authContext, news.id, input);
-    results.push({
-      newsId: news.id,
-      titulo: news.titulo,
-      ok: result.ok,
-      dataAnterior: news.dataPublicacao,
-      dataNova: scraped.publishedAt,
-      error: result.ok ? null : result.error.message,
-    });
-  }
-
-  if (results.some((r) => r.ok)) {
-    revalidatePath('/admin/conteudo/noticias');
-    revalidatePath('/noticias');
-    invalidarSitePublico();
-  }
-
-  return results;
 }
 
 async function validateNewsEventLink(

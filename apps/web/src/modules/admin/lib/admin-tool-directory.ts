@@ -417,16 +417,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'avancado',
     section: 'Conferências e saneamento',
   },
-  {
-    href: '/admin/pessoas/irmaos/reconciliar-ativos',
-    label: 'Reconciliação de Irmãos ativos',
-    description: 'Conferir quem está ativo.',
-    group: 'Manutenção',
-    permissions: ['member:manage'],
-    area: 'irmaos',
-    tier: 'avancado',
-    section: 'Conferências e saneamento',
-  },
+
 
   // ── Acervo e Biblioteca ────────────────────────────────────────────────
   {
@@ -627,16 +618,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'avancado',
     section: 'Diagnóstico',
   },
-  {
-    href: '/admin/acervo/migracao',
-    label: 'Migração do Acervo',
-    description: 'Galeria e documentos legados para o Acervo.',
-    group: 'Manutenção',
-    permissions: ['archiveItem:create'],
-    area: 'acervo',
-    tier: 'avancado',
-    section: 'Migrações e reconciliações',
-  },
+
 
   // ── Conhecimento ───────────────────────────────────────────────────────
   {

@@ -17,9 +17,6 @@ import { toggleNewsPublishedWithArchiveAction } from '@/modules/content/actions/
 import { PublishToggleButton } from '@/components/admin/publish-toggle-button';
 import { DeleteButton } from '@/components/admin/delete-button';
 import { ConcludedTabNav } from '@/components/admin/concluded-tab-nav';
-import { ImportNewsPanel } from '@/modules/content/components/import-news-panel';
-import { BackfillNewsDatesPanel } from '@/modules/content/components/backfill-news-dates-panel';
-import { ReimportNewsPanel } from '@/modules/content/components/reimport-news-panel';
 import { SyncWixNewsPanel } from '@/modules/content/components/sync-wix-news-panel';
 
 const BASE_PATH = '/admin/conteudo/noticias';
@@ -169,12 +166,7 @@ export default async function NewsPage({
         </Button>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
-        <ImportNewsPanel />
-        <SyncWixNewsPanel />
-        <ReimportNewsPanel />
-        <BackfillNewsDatesPanel />
-      </div>
+      <SyncWixNewsPanel />
 
       <div className="border-border bg-surface rounded-xl border p-4 text-sm">
         <p className="font-medium">Como funcionam os destaques</p>
