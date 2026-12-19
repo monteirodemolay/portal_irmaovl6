@@ -194,7 +194,7 @@ export default async function PublicationsPage() {
   // A criação é única: "Nova publicação" explica cada tipo e leva à tela certa.
   const createLinks =
     visiblePublishTypes((permission) => can(permission)).length > 0
-      ? [{ href: '/admin/publicar', label: 'Nova publicação' }]
+      ? [{ href: '/admin/novo/publicar', label: 'Publicar' }]
       : [];
 
   return (

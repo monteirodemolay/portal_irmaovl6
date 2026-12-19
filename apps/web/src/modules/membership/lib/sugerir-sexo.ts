@@ -47,6 +47,9 @@ const MASCULINOS = new Set(
 const AMBIGUOS = new Set(['ariel', 'darci', 'darcy', 'juraci', 'jaci', 'alison', 'allison', 'andrea', 'andréa', 'eli', 'sacha', 'sasha', 'dominique', 'cris', 'chris', 'kim', 'jean', 'gil', 'iris', 'íris']);
 
 export function sugerirSexo(nome: string): 'M' | 'F' | null {
+  const partes = nome.trim().toLocaleLowerCase('pt-BR').split(/\s+/);
+  if (partes.some((p) => ['filho', 'júnior', 'junior', 'neto', 'sobrinho'].includes(p))) return 'M';
+  if (partes.some((p) => ['filha', 'neta', 'sobrinha'].includes(p))) return 'F';
   const primeiro = nome.trim().split(/\s+/)[0]?.toLocaleLowerCase('pt-BR') ?? '';
   if (!primeiro || AMBIGUOS.has(primeiro)) return null;
   if (FEMININOS.has(primeiro) && !MASCULINOS.has(primeiro)) return 'F';

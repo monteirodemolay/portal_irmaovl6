@@ -58,9 +58,9 @@ export interface PassoTrilha {
 }
 
 const AREA_DE_ROTA_DA_GESTAO: Record<string, { area: AdminWorkspaceArea; titulo: string }> = {
-  '/admin/novo/evento': { area: 'publicar', titulo: 'Publicar pelo Evento' },
+  '/admin/novo/evento': { area: 'publicar', titulo: 'Contar como foi' },
   '/admin/novo/administracao/usuario-teste': {
-    area: 'portal-sistema',
+    area: 'sistema',
     titulo: 'Conta teste do Irmão comum',
   },
 };
@@ -115,7 +115,7 @@ export async function CascaGestao({
   const areas = buildGestaoAreas(session.authContext, session.role);
   const podePalavra = await podePublicarPalavraDoVeneravel(session.authContext);
   const itens: ItemMenuGestao[] = [
-    { href: '/admin/novo', titulo: 'Hoje', sub: 'Atenção, próximos e atalhos' },
+    { href: '/admin/novo', titulo: 'Início', sub: 'Todos os módulos' },
     ...areas.map((item) => ({ href: item.href, titulo: item.title, sub: item.description })),
     ...(podePalavra
       ? [{ href: '/palavra-do-veneravel/publicar', titulo: 'Palavra', sub: 'Publicar a Palavra' }]

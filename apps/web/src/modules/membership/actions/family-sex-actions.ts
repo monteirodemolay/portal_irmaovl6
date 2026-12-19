@@ -8,6 +8,8 @@ import { requireSession } from '@/lib/auth/require-session';
 export interface SexoFilhosState {
   error: string | null;
   success?: string;
+  /** Marca do último salvamento, para a lista recomeçar com os valores gravados. */
+  salvoEm?: number;
 }
 
 /**
@@ -59,6 +61,7 @@ export async function salvarSexoDosFilhosAction(
   revalidatePath('/admin/novo/teste-irmao/fatos-da-semana');
   return {
     error: null,
+    salvoEm: Date.now(),
     success:
       alterados === 0
         ? 'Nada mudou.'

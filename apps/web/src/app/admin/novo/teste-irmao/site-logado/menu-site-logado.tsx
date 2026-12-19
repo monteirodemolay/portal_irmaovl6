@@ -102,7 +102,7 @@ function itensGestaoPermitidos(permissoes: PermissoesGestaoSiteLogado): Item[] {
     ...(permissoes.guardarMemoria
       ? [
           {
-            href: '/admin/novo/memoria',
+            href: '/admin/novo/acervo',
             titulo: 'Guardar na Memória',
             sub: 'Acervo e arquivos',
           },

@@ -1,14 +1,23 @@
 import type { PermissionKey } from '@vl6/shared';
 
 /**
- * Áreas da Gestão VL6 (19/12/2026). Substituem os cinco menus da antiga
- * Central de Administração: cada área tem uma página própria em
- * `/admin/novo/<área>`, montada a partir deste registro, sem abas e sem
- * menu lateral. "Hoje" é a página inicial (`/admin/novo`) e não é área de
- * ferramentas.
+ * Módulos da Gestão VL6 (19/12/2026, segunda versão). A entrada da Gestão
+ * mostra um card por módulo que o Irmão pode usar, conforme os perfis
+ * dele; cada módulo tem um painel próprio em `/admin/novo/<módulo>`,
+ * montado a partir deste registro. O nome do tipo segue `Area` por
+ * compatibilidade com o código que já o usa.
  */
 export type AdminWorkspaceArea =
-  'publicar' | 'sessao' | 'irmaos' | 'memoria' | 'comunicacao' | 'portal-sistema';
+  | 'publicar'
+  | 'irmaos'
+  | 'agenda'
+  | 'comunicacao'
+  | 'biblioteca'
+  | 'acervo'
+  | 'conhecimento'
+  | 'auditoria'
+  | 'acessos'
+  | 'sistema';
 
 /**
  * - `rotina`: operação do dia a dia; aparece na página da área.
@@ -50,47 +59,78 @@ export interface AdminAreaInfo {
   description: string;
 }
 
-/** Ordem das áreas no menu e na página inicial da Gestão VL6. */
+/** Ordem dos módulos nos cards de entrada e no menu da Gestão VL6. */
 export const ADMIN_AREA_ORDER: AdminWorkspaceArea[] = [
   'publicar',
-  'sessao',
   'irmaos',
-  'memoria',
+  'agenda',
   'comunicacao',
-  'portal-sistema',
+  'biblioteca',
+  'acervo',
+  'conhecimento',
+  'auditoria',
+  'acessos',
+  'sistema',
 ];
 
 export const ADMIN_AREAS: Record<AdminWorkspaceArea, AdminAreaInfo> = {
   publicar: {
     key: 'publicar',
     title: 'Publicar',
-    description: 'Acontecimentos e notícias que os Irmãos e o Site leem.',
-  },
-  sessao: {
-    key: 'sessao',
-    title: 'Sessão e agenda',
-    description: 'Calendário, presença e conferência das sessões registradas.',
+    description: 'Evento, notícia, aviso, fotos ou arte, por um caminho só.',
   },
   irmaos: {
     key: 'irmaos',
-    title: 'Irmãos e Gestões',
-    description: 'Cadastros, Gestões, acessos, permissões, honrarias e paramaçônicas.',
+    title: 'Irmãos',
+    description: 'Cadastro, família, Gestões, honrarias e paramaçônicas.',
   },
-  memoria: {
-    key: 'memoria',
-    title: 'Memória e acervo',
-    description: 'Acervo, Biblioteca, documentos, fotografias e Conhecimento.',
+  agenda: {
+    key: 'agenda',
+    title: 'Agenda e sessões',
+    description: 'Sessões e eventos que vêm aí e os que já passaram.',
   },
   comunicacao: {
     key: 'comunicacao',
     title: 'Comunicação',
-    description: 'Avisos, aviso do topo do Site, artes, frases, links e notificações.',
+    description: 'Notícias, avisos, aviso do topo do Site, artes, frases e links.',
   },
-  'portal-sistema': {
-    key: 'portal-sistema',
+  biblioteca: {
+    key: 'biblioteca',
+    title: 'Biblioteca',
+    description: 'Obras, empréstimos, estantes e etiquetas.',
+  },
+  acervo: {
+    key: 'acervo',
+    title: 'Acervo',
+    description: 'Documentos, fotografias, coleções, exposições e contribuições.',
+  },
+  conhecimento: {
+    key: 'conhecimento',
+    title: 'Conhecimento',
+    description: 'Formações, revisões e relatórios.',
+  },
+  auditoria: {
+    key: 'auditoria',
+    title: 'Auditoria',
+    description: 'Quem mudou o quê, com o antes e o depois.',
+  },
+  acessos: {
+    key: 'acessos',
+    title: 'Acessos e perfis',
+    description: 'Contas de login, perfis da Gestão e permissões.',
+  },
+  sistema: {
+    key: 'sistema',
     title: 'Portal e Sistema',
-    description: 'Cripta, configurações, integrações, termos e auditoria.',
+    description: 'Cripta, configurações, integrações e termos.',
   },
+};
+
+/** Endereços das áreas antigas, que levam ao módulo novo. */
+export const AREA_ANTIGA: Record<string, AdminWorkspaceArea> = {
+  sessao: 'agenda',
+  memoria: 'acervo',
+  'portal-sistema': 'sistema',
 };
 
 export function adminAreaHref(area: AdminWorkspaceArea): string {
@@ -115,25 +155,6 @@ const EDITORIAL_READ: PermissionKey[] = [
  */
 export const ADMIN_TOOLS: AdminTool[] = [
   // ── Publicar ───────────────────────────────────────────────────────────
-  {
-    href: '/admin/publicar',
-    label: 'Nova publicação',
-    group: 'Publicar',
-    description: 'Escolha o tipo, veja onde aparece no Portal e como publicar.',
-    permissions: [
-      'event:create',
-      'announcement:create',
-      'news:create',
-      'archiveItem:create',
-      'file:create',
-      'quote:create',
-      'link:create',
-    ],
-    area: 'publicar',
-    destaque: true,
-    tier: 'rotina',
-    entry: true,
-  },
   {
     href: '/admin/publicacoes',
     label: 'Publicações',
@@ -162,7 +183,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Visão cronológica e controle de presença.',
     group: 'Publicações e Agenda',
     permissions: ['event:read'],
-    area: 'sessao',
+    area: 'agenda',
     destaque: true,
     tier: 'rotina',
   },
@@ -192,7 +213,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Textos editoriais vinculados ao acontecimento.',
     group: 'Publicações e Agenda',
     permissions: ['news:read'],
-    area: 'publicar',
+    area: 'comunicacao',
     destaque: true,
     tier: 'rotina',
   },
@@ -241,7 +262,6 @@ export const ADMIN_TOOLS: AdminTool[] = [
     group: 'Publicações e Agenda',
     permissions: ['notification:manage'],
     area: 'comunicacao',
-    destaque: true,
     tier: 'rotina',
   },
   {
@@ -259,7 +279,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Sessões com dados incompletos.',
     group: 'Publicações e Agenda',
     permissions: ['event:manage'],
-    area: 'sessao',
+    area: 'agenda',
     destaque: true,
     tier: 'rotina',
   },
@@ -336,7 +356,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Contas de login.',
     group: 'Pessoas e Loja',
     permissions: ['user:read'],
-    area: 'irmaos',
+    area: 'acessos',
     destaque: true,
     tier: 'rotina',
   },
@@ -346,7 +366,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Papéis e permissões.',
     group: 'Pessoas e Loja',
     permissions: ['role:read'],
-    area: 'irmaos',
+    area: 'acessos',
     destaque: true,
     tier: 'rotina',
   },
@@ -357,6 +377,15 @@ export const ADMIN_TOOLS: AdminTool[] = [
     group: 'Pessoas e Loja',
     permissions: ['member:read'],
     area: 'irmaos',
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/pessoas/perfis',
+    label: 'Perfis da Gestão',
+    description: 'Quem cuida de cada módulo: Secretário, Comunicação, Biblioteca, Acervo e outros.',
+    group: 'Pessoas e Loja',
+    permissions: ['tenant:manage'],
+    area: 'acessos',
     tier: 'rotina',
   },
   {
@@ -406,7 +435,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Painel do Acervo.',
     group: 'Acervo e Biblioteca',
     permissions: ['archiveItem:read'],
-    area: 'memoria',
+    area: 'acervo',
     destaque: true,
     tier: 'rotina',
   },
@@ -416,7 +445,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Enviar mídias e documentos de um acontecimento.',
     group: 'Acervo e Biblioteca',
     permissions: ['archiveItem:create'],
-    area: 'memoria',
+    area: 'acervo',
     destaque: true,
     tier: 'rotina',
     entry: true,
@@ -427,7 +456,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Catálogo da Biblioteca.',
     group: 'Acervo e Biblioteca',
     permissions: ['libraryItem:read'],
-    area: 'memoria',
+    area: 'biblioteca',
     destaque: true,
     tier: 'rotina',
   },
@@ -437,7 +466,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Fichas de catalogação.',
     group: 'Acervo e Biblioteca',
     permissions: ['archiveCatalog:read'],
-    area: 'memoria',
+    area: 'acervo',
     tier: 'rotina',
   },
   {
@@ -446,7 +475,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Agrupamentos temáticos.',
     group: 'Acervo e Biblioteca',
     permissions: ['archiveCollection:read'],
-    area: 'memoria',
+    area: 'acervo',
     tier: 'rotina',
   },
   {
@@ -455,7 +484,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Mostras virtuais.',
     group: 'Acervo e Biblioteca',
     permissions: ['archiveExhibition:read'],
-    area: 'memoria',
+    area: 'acervo',
     tier: 'rotina',
   },
   {
@@ -464,7 +493,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Envios dos Irmãos para revisar.',
     group: 'Acervo e Biblioteca',
     permissions: ['archiveContribution:manage'],
-    area: 'memoria',
+    area: 'acervo',
     tier: 'rotina',
   },
   {
@@ -473,7 +502,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Ligações entre itens e pessoas.',
     group: 'Acervo e Biblioteca',
     permissions: ['archiveRelation:read'],
-    area: 'memoria',
+    area: 'acervo',
     tier: 'rotina',
   },
   {
@@ -482,7 +511,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Documentos institucionais.',
     group: 'Acervo e Biblioteca',
     permissions: ['file:read'],
-    area: 'memoria',
+    area: 'acervo',
     tier: 'rotina',
   },
   {
@@ -491,7 +520,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Álbuns da galeria.',
     group: 'Acervo e Biblioteca',
     permissions: ['gallery:read'],
-    area: 'memoria',
+    area: 'acervo',
     tier: 'rotina',
   },
   {
@@ -500,7 +529,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Circulação e devoluções.',
     group: 'Acervo e Biblioteca',
     permissions: ['libraryItem:manage'],
-    area: 'memoria',
+    area: 'biblioteca',
     destaque: true,
     tier: 'rotina',
   },
@@ -510,7 +539,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Atendimento de balcão.',
     group: 'Acervo e Biblioteca',
     permissions: ['libraryItem:manage'],
-    area: 'memoria',
+    area: 'biblioteca',
     tier: 'rotina',
   },
   {
@@ -519,7 +548,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Localização física das obras.',
     group: 'Acervo e Biblioteca',
     permissions: ['libraryItem:manage'],
-    area: 'memoria',
+    area: 'biblioteca',
     tier: 'rotina',
   },
   {
@@ -528,7 +557,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Impressão de etiquetas.',
     group: 'Acervo e Biblioteca',
     permissions: ['libraryItem:manage'],
-    area: 'memoria',
+    area: 'biblioteca',
     tier: 'rotina',
   },
   {
@@ -537,7 +566,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Exemplares baixados.',
     group: 'Acervo e Biblioteca',
     permissions: ['libraryItem:manage'],
-    area: 'memoria',
+    area: 'biblioteca',
     tier: 'rotina',
   },
   {
@@ -546,7 +575,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Danos, perdas e reposições.',
     group: 'Acervo e Biblioteca',
     permissions: ['libraryItem:manage'],
-    area: 'memoria',
+    area: 'biblioteca',
     tier: 'rotina',
   },
   {
@@ -555,7 +584,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Obras digitais baixadas.',
     group: 'Acervo e Biblioteca',
     permissions: ['libraryItem:manage'],
-    area: 'memoria',
+    area: 'biblioteca',
     tier: 'rotina',
   },
   {
@@ -564,7 +593,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Restaurar itens excluídos.',
     group: 'Acervo e Biblioteca',
     permissions: ['archiveItem:delete'],
-    area: 'memoria',
+    area: 'acervo',
     tier: 'avancado',
     section: 'Lixeiras',
   },
@@ -574,7 +603,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Restaurar obras excluídas.',
     group: 'Acervo e Biblioteca',
     permissions: ['libraryItem:manage'],
-    area: 'memoria',
+    area: 'biblioteca',
     tier: 'avancado',
     section: 'Lixeiras',
   },
@@ -584,7 +613,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Arquivos repetidos no Acervo.',
     group: 'Acervo e Biblioteca',
     permissions: ['archiveMedia:manage'],
-    area: 'memoria',
+    area: 'acervo',
     tier: 'avancado',
     section: 'Conferências e saneamento',
   },
@@ -594,7 +623,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Diagnóstico e indicadores.',
     group: 'Acervo e Biblioteca',
     permissions: ['archiveMedia:manage'],
-    area: 'memoria',
+    area: 'acervo',
     tier: 'avancado',
     section: 'Diagnóstico',
   },
@@ -604,7 +633,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Galeria e documentos legados para o Acervo.',
     group: 'Manutenção',
     permissions: ['archiveItem:create'],
-    area: 'memoria',
+    area: 'acervo',
     tier: 'avancado',
     section: 'Migrações e reconciliações',
   },
@@ -616,7 +645,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Páginas, trilhas e materiais.',
     group: 'Conhecimento',
     permissions: ['knowledge:manage', 'tenant:manage'],
-    area: 'memoria',
+    area: 'conhecimento',
     destaque: true,
     tier: 'rotina',
   },
@@ -626,7 +655,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Conteúdos aguardando revisão.',
     group: 'Conhecimento',
     permissions: ['knowledge:manage', 'tenant:manage'],
-    area: 'memoria',
+    area: 'conhecimento',
     tier: 'rotina',
   },
   {
@@ -635,7 +664,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Indicadores de estudo.',
     group: 'Conhecimento',
     permissions: ['knowledge:manage', 'tenant:manage'],
-    area: 'memoria',
+    area: 'conhecimento',
     tier: 'rotina',
   },
 
@@ -646,7 +675,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Assistente do ciclo da cerimônia.',
     group: 'Cripta',
     permissions: ['tenant:manage'],
-    area: 'portal-sistema',
+    area: 'sistema',
     destaque: true,
     tier: 'rotina',
   },
@@ -656,7 +685,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Exibição em sessão.',
     group: 'Cripta',
     permissions: ['tenant:manage'],
-    area: 'portal-sistema',
+    area: 'sistema',
     tier: 'rotina',
   },
   {
@@ -665,7 +694,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Entrega a um Irmão.',
     group: 'Cripta',
     permissions: ['tenant:manage'],
-    area: 'portal-sistema',
+    area: 'sistema',
     tier: 'rotina',
   },
   {
@@ -674,7 +703,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Renovação, restauração e limpeza.',
     group: 'Manutenção',
     permissions: ['tenant:manage'],
-    area: 'portal-sistema',
+    area: 'sistema',
     tier: 'avancado',
     section: 'Ensaios da Cripta',
   },
@@ -684,7 +713,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Ensaio sem dados reais.',
     group: 'Manutenção',
     permissions: ['tenant:manage'],
-    area: 'portal-sistema',
+    area: 'sistema',
     tier: 'avancado',
     section: 'Ensaios da Cripta',
   },
@@ -694,7 +723,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Conferência técnica.',
     group: 'Manutenção',
     permissions: ['tenant:manage'],
-    area: 'portal-sistema',
+    area: 'sistema',
     tier: 'avancado',
     section: 'Ensaios da Cripta',
   },
@@ -706,7 +735,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Dados e parâmetros do Portal.',
     group: 'Configurações e Auditoria',
     permissions: [],
-    area: 'portal-sistema',
+    area: 'sistema',
     destaque: true,
     tier: 'rotina',
   },
@@ -716,7 +745,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Serviços conectados.',
     group: 'Configurações e Auditoria',
     permissions: ['tenant:manage'],
-    area: 'portal-sistema',
+    area: 'sistema',
     destaque: true,
     tier: 'rotina',
   },
@@ -726,7 +755,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Registro de ações administrativas.',
     group: 'Configurações e Auditoria',
     permissions: ['auditLog:read'],
-    area: 'portal-sistema',
+    area: 'auditoria',
     destaque: true,
     tier: 'rotina',
   },
@@ -736,7 +765,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Documentos legais e aceites.',
     group: 'Configurações e Auditoria',
     permissions: ['legalDocument:manage'],
-    area: 'portal-sistema',
+    area: 'sistema',
     destaque: true,
     tier: 'rotina',
   },
@@ -746,7 +775,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Rotinas técnicas de reconciliação.',
     group: 'Configurações e Auditoria',
     permissions: [],
-    area: 'portal-sistema',
+    area: 'sistema',
     tier: 'avancado',
     section: 'Sistema',
   },
@@ -759,7 +788,6 @@ export const ADMIN_TOOLS: AdminTool[] = [
  * realmente aponta para a filha.
  */
 export const ADMIN_CHILD_ROUTES: { href: string; parent: string }[] = [
-  { href: '/admin/publicar/agora', parent: '/admin/publicar' },
   { href: '/admin/conteudo/agenda/novo', parent: '/admin/conteudo/agenda' },
   { href: '/admin/conteudo/avisos/novo', parent: '/admin/conteudo/avisos' },
   { href: '/admin/conteudo/noticias/nova', parent: '/admin/conteudo/noticias' },
@@ -780,6 +808,8 @@ export const ADMIN_CHILD_ROUTES: { href: string; parent: string }[] = [
 /** Raízes de área e endereços antigos que só redirecionam. */
 export const ADMIN_REDIRECT_ROUTES: string[] = [
   '/admin',
+  '/admin/publicar',
+  '/admin/publicar/agora',
   '/admin/avancado',
   '/admin/enviar',
   '/admin/conteudo',
@@ -791,7 +821,7 @@ export const ADMIN_REDIRECT_ROUTES: string[] = [
 ];
 
 /** Páginas de navegação da Gestão VL6. */
-export const ADMIN_HUB_ROUTES: string[] = ['/admin/novo', '/admin/publicar'];
+export const ADMIN_HUB_ROUTES: string[] = ['/admin/novo'];
 
 export const ADMIN_ADVANCED_SECTIONS: AdminAdvancedSection[] = [
   'Migrações e reconciliações',

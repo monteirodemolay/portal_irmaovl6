@@ -5,5 +5,5 @@ import { redirect } from 'next/navigation';
  * de publicação em "Nova publicação"; o endereço antigo continua funcionando.
  */
 export default function EnviarArquivosPage() {
-  redirect('/admin/publicar');
+  redirect('/admin/novo/publicar');
 }

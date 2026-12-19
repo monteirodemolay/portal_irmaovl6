@@ -25,7 +25,7 @@ export function FormularioSexoFilhos({ linhas }: { linhas: LinhaFilho[] }) {
   }
   return (
     <form action={action} className="flex min-w-0 flex-col gap-4">
-      <ul className="m-0 grid list-none gap-2 p-0">
+      <ul key={state.salvoEm ?? 0} className="m-0 grid list-none gap-2 p-0">
         {linhas.map((linha) => {
           const marca = linha.salvo ? 'Salvo' : linha.sugestao ? 'Sugestão' : 'Dúvida';
           return (
