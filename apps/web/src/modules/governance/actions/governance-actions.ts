@@ -1,7 +1,8 @@
 'use server';
 
 import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
+import { TAG_GESTAO_VIGENTE } from '@/lib/auth/perfis-efetivos';
 import { redirect } from 'next/navigation';
 import type {
   BackfillArchiveBoardTermLinksResult,
@@ -43,6 +44,7 @@ export async function backfillArchiveBoardTermLinksAction(): Promise<BackfillArc
   if (!result.ok) return { error: result.error.message, result: null };
 
   revalidatePath('/admin/pessoas/gestoes');
+  revalidateTag(TAG_GESTAO_VIGENTE);
   revalidatePath('/acervo/gestoes');
   invalidarSitePublico();
   return { error: null, result: result.value };
@@ -61,6 +63,7 @@ export async function normalizeBoardTermNamesAction(): Promise<NormalizeBoardTer
   if (!result.ok) return { error: result.error.message, result: null };
 
   revalidatePath('/admin/pessoas/gestoes');
+  revalidateTag(TAG_GESTAO_VIGENTE);
   invalidarSitePublico();
   return { error: null, result: result.value };
 }
@@ -91,6 +94,7 @@ export async function createBoardTermAction(
   }
 
   revalidatePath('/admin/pessoas/gestoes');
+  revalidateTag(TAG_GESTAO_VIGENTE);
   invalidarSitePublico();
   redirect(`/admin/pessoas/gestoes/${result.value.id}`);
 }
@@ -123,6 +127,7 @@ export async function updateBoardTermAction(
 
   revalidatePath(`/admin/pessoas/gestoes/${termId}`);
   revalidatePath('/admin/pessoas/gestoes');
+  revalidateTag(TAG_GESTAO_VIGENTE);
   invalidarSitePublico();
   return { error: null };
 }
@@ -155,6 +160,7 @@ export async function assignBoardPositionAction(
   }
 
   revalidatePath(`/admin/pessoas/gestoes/${gestaoId}`);
+  revalidateTag(TAG_GESTAO_VIGENTE);
   invalidarSitePublico();
   return { error: null };
 }
@@ -180,6 +186,7 @@ export async function removeBoardPositionAction(
   }
 
   revalidatePath(`/admin/pessoas/gestoes/${gestaoId}`);
+  revalidateTag(TAG_GESTAO_VIGENTE);
   invalidarSitePublico();
 }
 
@@ -211,6 +218,7 @@ export async function renameBoardPositionCargoAction(
   }
 
   revalidatePath(`/admin/pessoas/gestoes/${gestaoId}`);
+  revalidateTag(TAG_GESTAO_VIGENTE);
   invalidarSitePublico();
   return { error: null };
 }
@@ -241,6 +249,7 @@ export async function createCommitteeAction(
   }
 
   revalidatePath(`/admin/pessoas/gestoes/${gestaoId}`);
+  revalidateTag(TAG_GESTAO_VIGENTE);
   invalidarSitePublico();
   return { error: null };
 }
@@ -275,6 +284,7 @@ export async function updateCommitteeAction(
   }
 
   revalidatePath(`/admin/pessoas/gestoes/${gestaoId}`);
+  revalidateTag(TAG_GESTAO_VIGENTE);
   invalidarSitePublico();
   return { error: null };
 }

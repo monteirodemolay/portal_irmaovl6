@@ -3,14 +3,19 @@ import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { createServerContainer } from '@vl6/infra';
 import type { Role, User } from '@vl6/domain';
+import { somarPermissoes, type PerfilGestaoKey } from '@vl6/shared';
+import { papelEfetivo, perfisDoUsuario } from './perfis-efetivos';
 import { buildAuthContext } from './build-auth-context';
 import { SESSION_COOKIE_NAME, verifySessionCookie } from './session';
 import { isTerminalMemberSituation } from './terminal-situation';
 
 export interface CurrentSession {
   user: User;
+  /** Papel efetivo: o papel do Irmão com os perfis da Gestão somados. */
   role: Role | null;
   authContext: ReturnType<typeof buildAuthContext>;
+  /** Perfis da Gestão VL6 do Irmão (dados à mão e do cargo vigente). */
+  perfis: PerfilGestaoKey[];
 }
 
 /**
@@ -67,5 +72,11 @@ async function loadCurrentSession(): Promise<CurrentSession | null> {
   // cookie ainda válido de antes do registro da situação.
   if (member && isTerminalMemberSituation(member.situacao)) return null;
 
-  return { user, role, authContext: buildAuthContext(decoded) };
+  const perfis = await perfisDoUsuario(user);
+  const base = buildAuthContext(decoded);
+  const authContext =
+    perfis.length > 0
+      ? { ...base, permissions: somarPermissoes(base.permissions, perfis) }
+      : base;
+  return { user, role: papelEfetivo(role, perfis), authContext, perfis };
 }

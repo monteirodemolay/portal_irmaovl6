@@ -3,6 +3,7 @@ export * from './enums/rbac';
 export * from './enums/honors';
 export * from './enums/membership';
 export * from './enums/governance';
+export * from './enums/perfis-gestao';
 export * from './enums/document-management';
 export * from './enums/agenda';
 export * from './enums/notification';

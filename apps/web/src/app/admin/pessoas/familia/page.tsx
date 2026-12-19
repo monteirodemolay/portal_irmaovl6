@@ -1,23 +1,9 @@
-import type { Member } from '@vl6/domain';
-import { createServerContainer } from '@vl6/infra';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import { sugerirSexo } from '@/modules/membership/lib/sugerir-sexo';
+import { todosOsIrmaos } from '@/modules/membership/lib/todos-os-irmaos';
 import { FormularioSexoFilhos, type LinhaFilho } from './formulario';
 
 export const metadata = { title: 'Filhos: filho ou filha · Gestão VL6' };
-
-async function todosOsIrmaos(tenantId: string): Promise<Member[]> {
-  const container = createServerContainer();
-  const itens: Member[] = [];
-  let cursor: string | undefined;
-  for (let volta = 0; volta < 20; volta += 1) {
-    const page = await container.repositories.member.search({ tenantId }, { cursor, limit: 100 });
-    itens.push(...page.items);
-    if (!page.hasMore || !page.nextCursor) break;
-    cursor = page.nextCursor;
-  }
-  return itens;
-}
 
 export default async function SexoDosFilhosPage() {
   const session = await requirePagePermission('member:update');
