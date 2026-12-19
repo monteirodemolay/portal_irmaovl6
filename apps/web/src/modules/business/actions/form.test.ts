@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { link, lista, str, youtube } from './form';
+import { link, lista, str, ufDe, youtube } from './form';
 
 describe('formulários do VL6 Business', () => {
   it('link só aceita http(s) e completa o protocolo', () => {
@@ -20,5 +20,13 @@ describe('formulários do VL6 Business', () => {
     ]);
     f.set('x', '{quebrado');
     expect(lista(f, 'x', () => ({}))).toEqual([]);
+  });
+
+  it('UF só aceita as 27 siglas do IBGE', () => {
+    const f = new FormData();
+    f.set('uf', 'go');
+    expect(ufDe(f)).toBe('GO');
+    f.set('uf', 'XX');
+    expect(ufDe(f)).toBeNull();
   });
 });

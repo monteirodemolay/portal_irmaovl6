@@ -43,6 +43,7 @@ import {
   paginaVazia,
   str,
   texto,
+  ufDe,
   youtube,
 } from './form';
 
@@ -156,6 +157,7 @@ function lerPagina(form: FormData, atual: BusinessPage | null): BusinessPageInpu
     tipo,
     nome: obrigatorio(form, 'nome', 140),
     categoria: texto(form, 'categoria', 80),
+    uf: ufDe(form),
     cidade: texto(form, 'cidade', 80),
     endereco: texto(form, 'endereco', 200),
     telefone: texto(form, 'telefone', 30),
@@ -419,6 +421,7 @@ export async function salvarAtividadeAction(
               : 'empresa';
       const nova = await business.savePage(ctx, actor, {
         ...paginaVazia(tipoPagina, novoLocal),
+        uf: ufDe(form),
         cidade: texto(form, 'cidade', 80),
       });
       pageId = nova.id;
@@ -428,6 +431,7 @@ export async function salvarAtividadeAction(
       const membro = await container.repositories.member.findById(memberId);
       const nova = await business.savePage(ctx, actor, {
         ...paginaVazia('profissional', `${membro?.nomeCompleto ?? actor.nome} · ${ocupacao}`),
+        uf: ufDe(form),
         cidade: texto(form, 'cidade', 80),
       });
       pageId = nova.id;
@@ -558,6 +562,7 @@ export async function salvarVagaAction(
         pageId: page?.id ?? null,
         empresaNome: page?.nome ?? obrigatorio(form, 'empresaNome', 140),
         titulo: obrigatorio(form, 'titulo', 140),
+        uf: ufDe(form) ?? page?.uf ?? null,
         cidade: texto(form, 'cidade', 80) ?? page?.cidade ?? null,
         modalidade: umDe<JobMode>(texto(form, 'modalidade'), JOB_MODES, 'presencial'),
         tipoVaga: umDe<JobType>(texto(form, 'tipoVaga'), JOB_TYPES, 'efetivo'),
@@ -932,7 +937,9 @@ export async function ligarProfissaoCboAction(
 /** Preenchimento pelo CNPJ: busca na base pública; o Irmão confere antes de salvar. */
 export async function consultarCnpjAction(
   cnpj: string,
-): Promise<{ ok: true; nome: string; cidade: string | null } | { ok: false; erro: string }> {
+): Promise<
+  { ok: true; nome: string; cidade: string | null; uf: string | null } | { ok: false; erro: string }
+> {
   await requireSession();
   const { lookupCnpj } = await import('@/lib/central/cnpj-lookup');
   const r = await lookupCnpj(cnpj);
@@ -947,5 +954,5 @@ export async function consultarCnpjAction(
             : 'Consulta indisponível agora. Preencha à mão.',
     };
   }
-  return { ok: true, nome: r.nomeEmpresa, cidade: r.cidade };
+  return { ok: true, nome: r.nomeEmpresa, cidade: r.cidade, uf: r.uf ?? null };
 }

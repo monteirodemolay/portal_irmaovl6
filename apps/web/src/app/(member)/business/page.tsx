@@ -82,6 +82,13 @@ export default async function BusinessInicioPage({
   const categorias = mergeCategories(
     snap.categories.filter((c) => c.deletedAt === null).map((c) => c.nome),
   );
+  const cidadesComPagina = [
+    ...new Set(
+      snap.pages
+        .filter((p) => p.deletedAt === null && p.cidade)
+        .map((p) => (p.cidade ?? '').trim()),
+    ),
+  ].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   const tipo = (BUSINESS_PAGE_KINDS as readonly string[]).includes(params.tipo ?? '')
     ? (params.tipo as BusinessPageKind)
     : 'todos';
@@ -202,12 +209,14 @@ export default async function BusinessInicioPage({
               </label>
               <label className="grid min-w-0 gap-1 text-xs font-bold text-[#43536b]">
                 Cidade
-                <input
-                  name="cidade"
-                  defaultValue={params.cidade ?? ''}
-                  className={campo}
-                  placeholder="Rio Verde"
-                />
+                <select name="cidade" defaultValue={params.cidade ?? ''} className={campo}>
+                  <option value="">Todas</option>
+                  {cidadesComPagina.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
               </label>
               <div className="grid min-w-0 content-end gap-1 text-sm font-bold text-[#43536b]">
                 <label className="flex min-h-9 items-center gap-2">

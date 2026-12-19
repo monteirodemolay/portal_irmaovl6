@@ -14,6 +14,7 @@ import { CboInput } from './cbo-input';
 import { FormBusiness } from './form-status';
 import { ListEditor } from './list-editor';
 import { PagePicker } from './page-picker';
+import { UfCidade } from './uf-cidade';
 import { ajuda, campo, grade2, rotulo } from './ui';
 
 /**
@@ -51,7 +52,9 @@ export function ActivityForm({ irmaos }: { irmaos?: Array<{ id: string; nome: st
 
       <p className="text-sm font-extrabold text-[#0b1f3a]">2. Onde?</p>
       <PagePicker />
-      <input type="hidden" name="cidade" value="Rio Verde" />
+      <div className={grade2}>
+        <UfCidade uf="GO" cidade="Rio Verde" />
+      </div>
 
       <p className="text-sm font-extrabold text-[#0b1f3a]">3. Como?</p>
       <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3">

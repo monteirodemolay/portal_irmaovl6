@@ -13,6 +13,7 @@ import {
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import { resolverActor } from '@/lib/business/actor';
+import { areasDeVaga } from '@/lib/business/areas-vaga';
 import { getBusinessSnapshot } from '@/lib/business/snapshot';
 import {
   encerrarAtividadeAction,
@@ -245,6 +246,7 @@ export default async function MeuEspacoBusiness() {
             paginas={minhasPaginas
               .filter((p) => p.tipo !== 'orgao')
               .map((p) => ({ id: p.id, nome: p.nome }))}
+            areas={areasDeVaga(snap.jobs.map((j) => j.area))}
           />
           {minhasVagas.length > 0 && (
             <div className="grid gap-2">

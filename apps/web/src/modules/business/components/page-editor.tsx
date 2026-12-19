@@ -17,6 +17,8 @@ import {
 } from '../actions/business-actions';
 import { FormBusiness } from './form-status';
 import { ListEditor } from './list-editor';
+import { SeletorOutro } from './seletor-outro';
+import { EVENTO_UF_CIDADE, UfCidade } from './uf-cidade';
 import { ajuda, botaoSecundario, campo, card, grade2, rotulo, subtitulo } from './ui';
 
 type PaginaEditavel = Omit<BusinessPage, 'createdAt' | 'updatedAt' | 'deletedAt'>;
@@ -87,10 +89,13 @@ export function PageEditor({
     const r = await consultarCnpjAction(input.value);
     if (!r.ok) return setCnpjMsg(r.erro);
     const razao = document.querySelector<HTMLInputElement>('input[name="razaoSocial"]');
-    const cidade = document.querySelector<HTMLInputElement>('input[name="cidade"]');
     const nome = document.querySelector<HTMLInputElement>('input[name="nome"]');
     if (razao) razao.value = r.nome;
-    if (cidade && r.cidade && !cidade.value) cidade.value = r.cidade;
+    if (r.cidade || r.uf) {
+      window.dispatchEvent(
+        new CustomEvent(EVENTO_UF_CIDADE, { detail: { uf: r.uf, cidade: r.cidade } }),
+      );
+    }
     if (nome && !nome.value) nome.value = r.nome;
     setCnpjMsg('Dados encontrados. Confira antes de salvar.');
   }
@@ -123,23 +128,15 @@ export function PageEditor({
               </select>
             </label>
             <Campo nome="nome" label="Nome" valor={page?.nome} obrigatorio />
-            <label className={rotulo}>
-              Categoria
-              <input
-                name="categoria"
-                list="vl6b-categorias"
-                defaultValue={page?.categoria ?? ''}
-                className={campo}
-                placeholder="Escolha ou escreva uma nova"
-              />
-              <datalist id="vl6b-categorias">
-                {categorias.map((c) => (
-                  <option key={c} value={c} />
-                ))}
-              </datalist>
-              <span className={ajuda}>Não achou? Escreva a nova; ela entra na lista na hora.</span>
-            </label>
-            <Campo nome="cidade" label="Cidade" valor={page?.cidade} placeholder="Rio Verde" />
+            <SeletorOutro
+              nome="categoria"
+              label="Categoria"
+              opcoes={categorias}
+              valor={page?.categoria}
+              vazio="Escolha a categoria"
+              dica="Não achou? Escolha Outro (cadastrar) e digite; ela entra na lista."
+            />
+            <UfCidade uf={page?.uf} cidade={page?.cidade} />
             {!publico && (
               <label className={rotulo}>
                 CNPJ (opcional)
