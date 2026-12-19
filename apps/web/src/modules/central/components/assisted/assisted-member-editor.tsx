@@ -38,7 +38,6 @@ import { CollapsibleSection } from '@/components/forms/collapsible-section';
 import { PreviewAsOthersDialog } from '../meu-espaco/preview-as-others-dialog';
 import { AssistedContentSections } from './assisted-content-sections';
 import { ConsentActionsPanel } from './consent-actions-panel';
-import { HistoryPanel } from './history-panel';
 import {
   ReactivateCentralProfileButton,
   SuspendCentralProfileButton,
@@ -120,29 +119,6 @@ export async function AssistedMemberEditor({ memberId }: { memberId: string }) {
       .catch(() => null),
   ]);
   const isSelf = accessUser?.id === session.authContext.uid;
-
-  const [profileAudit, settingsAudit] = await Promise.all([
-    profile
-      ? container.repositories.auditLog.search(
-          {
-            tenantId: session.authContext.tenantId,
-            entidade: 'memberCentralProfiles',
-            entidadeId: profile.id,
-          },
-          { limit: 50 },
-        )
-      : Promise.resolve({ items: [], nextCursor: null, hasMore: false }),
-    settings
-      ? container.repositories.auditLog.search(
-          {
-            tenantId: session.authContext.tenantId,
-            entidade: 'publicationSettings',
-            entidadeId: settings.id,
-          },
-          { limit: 50 },
-        )
-      : Promise.resolve({ items: [], nextCursor: null, hasMore: false }),
-  ]);
 
   const boundUpdateProfile = updateMemberProfileAction.bind(null, memberId);
   const boundUpdateIdentity = updateMemberIdentityAction.bind(null, memberId);
@@ -330,11 +306,6 @@ export async function AssistedMemberEditor({ memberId }: { memberId: string }) {
           )}
         </div>
       </CollapsibleSection>
-
-      <HistoryPanel
-        auditEntries={[...profileAudit.items, ...settingsAudit.items]}
-        consentHistory={consentHistory}
-      />
 
       <CollapsibleSection
         icon={UserCog}
