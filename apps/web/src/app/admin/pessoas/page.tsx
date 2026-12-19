@@ -1,5 +1,5 @@
-import { redirectToFirstVisibleTab } from '@/lib/auth/redirect-to-first-visible-tab';
+import { redirect } from 'next/navigation';
 
-export default async function PessoasIndexPage() {
-  await redirectToFirstVisibleTab('pessoas');
+export default function PessoasIndexPage() {
+  redirect('/admin/novo/irmaos');
 }

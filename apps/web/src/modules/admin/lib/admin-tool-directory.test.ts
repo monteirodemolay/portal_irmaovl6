@@ -8,7 +8,7 @@ import {
   ADMIN_HUB_ROUTES,
   ADMIN_REDIRECT_ROUTES,
   ADMIN_TOOLS,
-  ADMIN_UPLOAD_DESTINATIONS,
+  ADMIN_AREA_ORDER,
 } from './admin-tool-directory';
 
 const APP_DIR = fileURLToPath(new URL('../../../app', import.meta.url));
@@ -97,15 +97,12 @@ describe('Central de Administração: nenhuma tela sem entrada', () => {
     }
   });
 
-  it('cada área com casca própria tem ao menos uma aba', () => {
-    for (const area of ['publicar', 'pessoas', 'acervo', 'portal', 'sistema'] as const) {
-      expect(ADMIN_TOOLS.some((tool) => tool.area === area && tool.tab)).toBe(true);
-    }
-  });
-
-  it('destinos de envio apontam para telas existentes', () => {
-    for (const destination of ADMIN_UPLOAD_DESTINATIONS) {
-      expect(existsSync(pageFile(destination.href)), destination.href).toBe(true);
+  it('cada área da Gestão VL6 tem ao menos uma tela principal', () => {
+    for (const area of ADMIN_AREA_ORDER) {
+      expect(
+        ADMIN_TOOLS.some((tool) => tool.area === area && tool.destaque),
+        area,
+      ).toBe(true);
     }
   });
 
@@ -116,13 +113,31 @@ describe('Central de Administração: nenhuma tela sem entrada', () => {
   });
 });
 
-describe('abas enxutas', () => {
-  it('cada área tem no máximo 5 abas e nenhuma aba é só porta de entrada', () => {
+describe('Gestão VL6 enxuta', () => {
+  it('cada área tem no máximo 5 telas principais e nenhuma tela avançada é principal', () => {
     const counts = new Map<string, number>();
     for (const tool of ADMIN_TOOLS) {
-      if (tool.entry) expect(tool.tab, tool.href).toBeFalsy();
-      if (tool.tab) counts.set(tool.area, (counts.get(tool.area) ?? 0) + 1);
+      if (tool.tier === 'avancado') expect(tool.destaque, tool.href).toBeFalsy();
+      if (tool.destaque) counts.set(tool.area, (counts.get(tool.area) ?? 0) + 1);
     }
     for (const [area, total] of counts) expect(total, area).toBeLessThanOrEqual(5);
+  });
+
+  it('a Gestão VL6 não tem mais casca com abas nem menu lateral da antiga Central', () => {
+    const removidos = [
+      'components/layout/admin-area-workspace.tsx',
+      'components/layout/admin-workspace-shell.tsx',
+      'components/layout/admin-navigation.tsx',
+      'modules/admin/components/admin-control-center.tsx',
+      'modules/admin/components/new-backend-home.tsx',
+    ];
+    const SRC_DIR = fileURLToPath(new URL('../../../', import.meta.url));
+    for (const arquivo of removidos)
+      expect(existsSync(join(SRC_DIR, arquivo)), arquivo).toBe(false);
+    const layouts = listPages(ADMIN_DIR).map((page) => page.replace(/page\.tsx$/, 'layout.tsx'));
+    for (const layout of layouts) {
+      if (!existsSync(layout)) continue;
+      expect(readFileSync(layout, 'utf8').includes('AdminAreaWorkspace'), layout).toBe(false);
+    }
   });
 });

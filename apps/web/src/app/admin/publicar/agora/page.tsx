@@ -6,7 +6,7 @@ import { isAdminPathAllowed } from '@/lib/auth/is-admin-tier';
 import { requireSession } from '@/lib/auth/require-session';
 import { visiblePublishTypes } from '@/modules/admin/lib/publish-types';
 
-export const metadata = { title: 'Publicar agora · Administração VL6' };
+export const metadata = { title: 'Publicar agora · Gestão VL6' };
 
 /**
  * Assistente único "Publicar agora".
@@ -43,9 +43,21 @@ export default async function PublishNowPage({
       <ol className="border-border bg-surface grid grid-cols-1 gap-3 rounded-2xl border p-4 text-sm shadow-sm sm:grid-cols-4 sm:p-5">
         {[
           ['Passo 1', 'Escolha o tipo', 'Sessão, aviso, notícia, fotos ou documento.'],
-          ['Passo 2', 'Preencha uma vez', 'O acontecimento é o centro; nada é cadastrado duas vezes.'],
-          ['Passo 3', 'Revise onde aparece', 'Confira abaixo onde os Irmãos vão ver e o que faz valer.'],
-          ['Passo 4', 'Publique e confira', 'Acompanhe, edite ou encerre em Publicações e na Ficha Única.'],
+          [
+            'Passo 2',
+            'Preencha uma vez',
+            'O acontecimento é o centro; nada é cadastrado duas vezes.',
+          ],
+          [
+            'Passo 3',
+            'Revise onde aparece',
+            'Confira abaixo onde os Irmãos vão ver e o que faz valer.',
+          ],
+          [
+            'Passo 4',
+            'Publique e confira',
+            'Acompanhe, edite ou encerre em Publicações e na Ficha Única.',
+          ],
         ].map(([step, title, detail]) => (
           <li key={step} className="min-w-0 break-words">
             <span className="vl6-eyebrow">{step}</span>
@@ -127,13 +139,16 @@ export default async function PublishNowPage({
         className="border-border bg-surface space-y-3 rounded-2xl border p-5 shadow-sm sm:p-6"
       >
         <span className="vl6-eyebrow">4. Publicar e conferir</span>
-        <h2 id="publicar-agora-conferir" className="font-display text-xl font-semibold leading-snug">
+        <h2
+          id="publicar-agora-conferir"
+          className="font-display text-xl font-semibold leading-snug"
+        >
           Depois de salvar, confira aqui
         </h2>
         <p className="text-muted text-sm leading-6">
           Em Publicações você vê tudo o que já existe numa lista só, abre a Ficha Única do
-          acontecimento e completa notícia, aviso, fotos, documentos e Acervo sem começar do
-          zero. Pendências aparecem em linguagem simples na Central de Controle.
+          acontecimento e completa notícia, aviso, fotos, documentos e Acervo sem começar do zero.
+          Pendências aparecem em linguagem simples na página Hoje da Gestão VL6.
         </p>
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap [&>*]:min-w-0 [&>*]:max-w-full [&>*]:whitespace-normal [&>*]:break-words">
           <Link
@@ -143,10 +158,10 @@ export default async function PublishNowPage({
             Abrir Publicações
           </Link>
           <Link
-            href="/admin"
+            href="/admin/novo"
             className="border-border hover:border-primary/40 focus-visible:ring-accent inline-flex min-h-11 items-center rounded-xl border px-4 py-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2"
           >
-            Voltar à Central de Controle
+            Voltar à Gestão VL6
           </Link>
         </div>
       </section>

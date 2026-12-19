@@ -1,0 +1,39 @@
+# 29. Gestão VL6: uma casca, seis áreas e a página Hoje
+
+Data: 19/12/2026. Pedido de Luís: juntar toda a antiga Administração dentro da Gestão VL6, no padrão institucional do Site Novo, sem resquícios da Central antiga. **Em vigor.** Substitui o documento 20 no que toca a menu, abas, página inicial e organização das telas. As normas de publicação do documento 20 (itens 3 a 7) continuam valendo.
+
+## O que mudou
+
+- **Uma casca só** (`app/admin/novo/casca-gestao.tsx`), aplicada pelo `app/admin/layout.tsx` a toda tela de `/admin`, inclusive à página inicial e às áreas. Topo e rodapé do Site Novo, fontes Cormorant Garamond e Manrope, creme, azul-marinho e dourado. Os tokens antigos (`--color-primary`, `--font-display`, `--font-body` e afins) são redefinidos dentro da casca, então as telas antigas passam a usar as mesmas fontes e cores sem reescrever cada uma. Números de títulos usam algarismos alinhados.
+- **Página Hoje** (`/admin/novo`): busca de telas, "Precisa de atenção", "Próximos", oito atalhos (Publicar Evento, Publicar a Palavra, Avisos, Agenda e presença, Irmãos, Acervo, Aviso do topo do Site e Ver o Site) e as áreas. Cada item aparece só para quem tem a permissão.
+- **Seis áreas** (`/admin/novo/<área>`): Publicar, Sessão e agenda, Irmãos e Gestões, Memória e acervo, Comunicação, Portal e Sistema. Cada página mostra Principais (no máximo cinco), Mais nesta área e Uso eventual (fechado, no fim).
+- **Publicar pelo Evento** ganhou endereço próprio: `/admin/novo/evento`. O assistente em quatro passos não mudou.
+- **Caminho no topo** de toda tela: Gestão VL6 › Área › Tela, calculado pelo registro.
+- **Menu** (hambúrguer à direita, como no Site): Hoje, as áreas liberadas, Palavra (se puder publicar) e Portal do Irmão.
+
+## O que saiu
+
+| Saiu                                                                                                                                      | No lugar                                                                                                                          |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Central de Controle (`/admin`, `AdminControlCenter`)                                                                                      | Redireciona para a página Hoje                                                                                                    |
+| Administração avançada (`/admin/avancado`)                                                                                                | Uso eventual no fim de cada área; o endereço redireciona para Portal e Sistema                                                    |
+| Administração VL6 (`/admin/novo/administracao`)                                                                                           | Página Hoje e áreas; a conta teste do Irmão comum segue em `/admin/novo/administracao/usuario-teste`, listada em Portal e Sistema |
+| Página inicial longa da Gestão (`NewBackendHome`, 960 linhas)                                                                             | Página Hoje                                                                                                                       |
+| Abas e menu lateral das áreas (`AdminAreaWorkspace`, `AdminWorkspaceShell`, `area-tabs`, `area-tab-nav`, `redirect-to-first-visible-tab`) | Páginas de área e caminho no topo                                                                                                 |
+| Menu lateral da Central e paleta de comandos (`admin-navigation`, `AdminCommandPalette`)                                                  | Menu da Gestão e busca da página Hoje                                                                                             |
+| Mapa de áreas paralelo (`new-backend-intentions`) e painel de superfícies sem uso (`portal-surfaces`)                                     | Campo `area` do registro                                                                                                          |
+| Pílulas "← Administração · Gestão VL6 · Portal do Irmão"                                                                                  | Caminho no topo e menu                                                                                                            |
+
+Nenhuma tela de trabalho foi apagada: as 63 telas do registro continuam nos mesmos endereços, com as mesmas permissões, agora dentro das áreas. Os filtros "Em andamento" e "Concluídos" das listas continuam, porque filtram a lista e não navegam.
+
+## Normas permanentes
+
+1. **Seis áreas e nada de abas.** Toda tela de `/admin` pertence a uma área da Gestão VL6 pelo campo `area` de `ADMIN_TOOLS`. Não se criam abas, menu lateral nem segunda barra de navegação dentro da página.
+2. **Toda tela entra pelo registro único.** Tela nova vai em `ADMIN_TOOLS` com área, classe (`rotina` ou `avancado`), permissões e, se for das principais, `destaque: true`. No máximo cinco principais por área; tela avançada nunca é principal. Criação aberta pela tela-mãe vai em `ADMIN_CHILD_ROUTES`; redirecionamento em `ADMIN_REDIRECT_ROUTES`. Teste: `admin-tool-directory.test.ts`.
+3. **Padrão institucional.** Telas novas usam as classes de `modules/admin/components/gestao-ui.ts`. Nada de cores ou fontes fora do padrão do Site Novo.
+4. **Navegação não concede permissão.** Página Hoje, áreas e menu só mostram o que a sessão pode usar; cada página e ação mantém a verificação no servidor (`requireAdminAreaPage` e as permissões de cada ação).
+5. **Antes de concluir**, rodar `npx tsc --noEmit -p .`, `npx eslint` nos arquivos mexidos e `TZ=UTC npx vitest run` em `apps/web`, atualizar este documento se uma norma mudar e dizer se `docs/legal/` precisou de atualização.
+
+## Termos de Uso e Política de Privacidade
+
+Sem impacto. A mudança é de navegação e apresentação. Não há novo dado pessoal, finalidade, terceiro, retenção nem mudança de quem acessa dado pessoal. `docs/legal/` não foi alterado e não exige novo aceite.

@@ -6,7 +6,7 @@ import { isAdminPathAllowed } from '@/lib/auth/is-admin-tier';
 import { requireSession } from '@/lib/auth/require-session';
 import { visiblePublishTypes, type PublishType } from '@/modules/admin/lib/publish-types';
 
-export const metadata = { title: 'Nova publicação · Administração VL6' };
+export const metadata = { title: 'Nova publicação · Gestão VL6' };
 
 function TypeCard({ type, primary }: { type: PublishType; primary: boolean }) {
   return (
@@ -68,8 +68,8 @@ export default async function NewPublicationPage() {
           <span className="vl6-eyebrow">Passo 2</span>
           <p className="mt-1 font-semibold">Preencha uma vez</p>
           <p className="text-muted mt-0.5">
-            O acontecimento é o centro: aviso, notícia e fotos se ligam a ele, sem cadastrar
-            duas vezes.
+            O acontecimento é o centro: aviso, notícia e fotos se ligam a ele, sem cadastrar duas
+            vezes.
           </p>
         </li>
         <li>

@@ -2,7 +2,7 @@
 
 Portal autenticado da **Loja Maçônica Verdadeira Luz nº 06**, construído em monorepo multi-tenant (preparado para outras Lojas), com gestão institucional, serviços ao Irmão e preservação da memória da Loja. O site institucional público `www.vl6.com.br` permanece externo (Wix); o Portal opera em `portal.vl6.com.br`.
 
-**Referência técnica atualizada:** [Estado implementado e operação](./docs/architecture/13-estado-atual-e-operacao.md) · [Ficha Única Administrativa](./docs/architecture/15-ficha-unica-administrativa.md) · [Mapa de unificação do Back-office](./docs/architecture/16-mapa-unificacao-backoffice.md) · [Painel administrativo e normas do /admin](./docs/architecture/20-painel-admin-cinco-menus.md) · [Índice de arquitetura](./docs/architecture/00-README.md) · [Acervo VL6](./docs/architecture/11-acervo-vl6.md).
+**Referência técnica atualizada:** [Estado implementado e operação](./docs/architecture/13-estado-atual-e-operacao.md) · [Ficha Única Administrativa](./docs/architecture/15-ficha-unica-administrativa.md) · [Mapa de unificação do Back-office](./docs/architecture/16-mapa-unificacao-backoffice.md) · [Gestão VL6 e normas do /admin](./docs/architecture/29-gestao-vl6-areas.md) · [Índice de arquitetura](./docs/architecture/00-README.md) · [Acervo VL6](./docs/architecture/11-acervo-vl6.md).
 
 ## Regra operacional da Administração
 
@@ -10,7 +10,7 @@ A Administração adota o **Acontecimento (`Event`) como registro central** para
 
 `Acontecimento → Comunicação → Mídias → Acervo → Memória`
 
-- `/admin` é a **Central de Controle**, com cinco menus (Publicar, Irmãos, Acervo, Portal, Sistema) e sem abas;
+- `/admin/novo` é a **Gestão VL6**: página Hoje e seis áreas (Publicar, Sessão e agenda, Irmãos e Gestões, Memória e acervo, Comunicação, Portal e Sistema), sem abas e sem menu lateral; `/admin` redireciona para ela;
 - `/admin/publicar` é **Nova publicação**, a porta única de criação: cada tipo mostra onde aparece e como publica;
 - `/admin/publicacoes` acompanha acontecimentos e registros editoriais;
 - `/admin/publicacoes/novo` é a entrada normal para novos fatos;
@@ -23,18 +23,18 @@ A política de unificação do Back-office é: **cadastrar uma vez, relacionar s
 
 ## O que existe no repositório
 
-| Núcleo | Funcionalidades e rotas |
-| --- | --- |
-| Identidade e Loja | Login Firebase, recuperação de acesso, reivindicação em `/reivindicar`, perfil/diretório de Irmãos, administração de membros, gestões, usuários e papéis RBAC; painel multi-tenant `/plataforma`. |
-| Administração | `/admin`: Central de Controle, pendências, indicadores e auditoria; `/admin/publicacoes/[eventId]`: Ficha Única para conduzir o ciclo completo de um acontecimento sem repetir cadastros. |
-| Agenda | `/agenda`: sessões, eventos, aniversariantes, paramaçônicas, recessos, compromissos/notas/tarefas pessoais, arquivos iCalendar e integração opcional com Google Calendar por OAuth. |
-| Conteúdo | Notícias `/noticias` e `/noticias/todas`, avisos, notificações, administração editorial, destaques, filtros/paginação, importação e reimportação de notícias de `vl6.com.br`. |
-| Acervo VL6 | `/acervo`: arquivos, biblioteca física/digital, fotografias, vídeos, documentos, coleções, eventos, gestões, pessoas, exposições, linha do tempo, contribuição/catálogo e experiências de descoberta. |
-| Constelação | `/acervo/constelacao`: central automática de lembranças por ano; apenas eventos ligados a **fotos ou vídeos publicados e acessíveis**; reprodução automática e `Surpreenda-me`, sem exigir montagem de trilhas. |
-| Biblioteca | Catálogo, capas, exemplares, estantes, tombo/QR, carrinho, empréstimos, avaliações, circulação, devolução e baixas. |
-| Comunidade Paramaçônica | `/paramaconicas`, perfis e autorizações específicas, com recorte de dados separado da área privativa dos Irmãos. |
-| Termos e Privacidade | Aceite autenticado, versões, histórico e publicação administrativa com possibilidade de solicitar novo aceite. |
-| Cripta | `/cripta` e `/cripta-administracao`: experiência **piloto restrita** para cartas, rascunhos, anexos e Wix privado; a custódia institucional anual e recuperação de chaves **não estão concluídas**. |
+| Núcleo                  | Funcionalidades e rotas                                                                                                                                                                                                            |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identidade e Loja       | Login Firebase, recuperação de acesso, reivindicação em `/reivindicar`, perfil/diretório de Irmãos, administração de membros, gestões, usuários e papéis RBAC; painel multi-tenant `/plataforma`.                                  |
+| Gestão VL6              | `/admin/novo`: página Hoje (pendências, próximos, atalhos) e seis áreas com todas as telas de administração; `/admin/publicacoes/[eventId]`: Ficha Única para conduzir o ciclo completo de um acontecimento sem repetir cadastros. |
+| Agenda                  | `/agenda`: sessões, eventos, aniversariantes, paramaçônicas, recessos, compromissos/notas/tarefas pessoais, arquivos iCalendar e integração opcional com Google Calendar por OAuth.                                                |
+| Conteúdo                | Notícias `/noticias` e `/noticias/todas`, avisos, notificações, administração editorial, destaques, filtros/paginação, importação e reimportação de notícias de `vl6.com.br`.                                                      |
+| Acervo VL6              | `/acervo`: arquivos, biblioteca física/digital, fotografias, vídeos, documentos, coleções, eventos, gestões, pessoas, exposições, linha do tempo, contribuição/catálogo e experiências de descoberta.                              |
+| Constelação             | `/acervo/constelacao`: central automática de lembranças por ano; apenas eventos ligados a **fotos ou vídeos publicados e acessíveis**; reprodução automática e `Surpreenda-me`, sem exigir montagem de trilhas.                    |
+| Biblioteca              | Catálogo, capas, exemplares, estantes, tombo/QR, carrinho, empréstimos, avaliações, circulação, devolução e baixas.                                                                                                                |
+| Comunidade Paramaçônica | `/paramaconicas`, perfis e autorizações específicas, com recorte de dados separado da área privativa dos Irmãos.                                                                                                                   |
+| Termos e Privacidade    | Aceite autenticado, versões, histórico e publicação administrativa com possibilidade de solicitar novo aceite.                                                                                                                     |
+| Cripta                  | `/cripta` e `/cripta-administracao`: experiência **piloto restrita** para cartas, rascunhos, anexos e Wix privado; a custódia institucional anual e recuperação de chaves **não estão concluídas**.                                |
 
 Detalhes, decisões, restrições e próximos trabalhos constam em [13-estado-atual-e-operacao.md](./docs/architecture/13-estado-atual-e-operacao.md), [15-ficha-unica-administrativa.md](./docs/architecture/15-ficha-unica-administrativa.md) e [16-mapa-unificacao-backoffice.md](./docs/architecture/16-mapa-unificacao-backoffice.md). A existência de código não substitui testes autenticados em produção; o histórico do roadmap não deve ser lido como uma lista integral de entregas concluídas.
 

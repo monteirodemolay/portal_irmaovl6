@@ -3,12 +3,12 @@ import type { PermissionKey } from '@vl6/shared';
 import { isAdminPathAllowed } from '@/lib/auth/is-admin-tier';
 import {
   ADMIN_ADVANCED_SECTIONS,
+  ADMIN_AREA_ORDER,
   ADMIN_AREAS,
   ADMIN_TOOLS,
-  ADMIN_UPLOAD_DESTINATIONS,
+  adminAreaHref,
   type AdminAdvancedSection,
   type AdminTool,
-  type AdminUploadDestination,
   type AdminWorkspaceArea,
 } from './admin-tool-directory';
 
@@ -16,7 +16,6 @@ export interface AdminLink {
   href: string;
   label: string;
   description?: string;
-  exact?: boolean;
 }
 
 /** Lista vazia de permissões = qualquer sessão administrativa. */
@@ -35,57 +34,67 @@ export function canUseAdminTool(tool: AdminTool, ctx: AuthContext, role: Role | 
 }
 
 function toLink(tool: AdminTool): AdminLink {
-  return { href: tool.href, label: tool.label, description: tool.description, exact: tool.exact };
+  return { href: tool.href, label: tool.label, description: tool.description };
 }
 
-export interface AdminAreaNavigation {
+export interface GestaoAreaPage {
+  key: AdminWorkspaceArea;
   title: string;
   description: string;
-  /** Abas de rotina, na ordem do registro. */
-  tabs: AdminLink[];
-  /** Rotina que não cabe em aba: aparece em "Mais nesta área". */
-  more: AdminLink[];
-  /** Quantas ferramentas desta área estão em Administração avançada. */
-  advancedCount: number;
+  href: string;
+  /** Telas principais da área (até cinco). */
+  principais: AdminLink[];
+  /** Demais telas de rotina. */
+  mais: AdminLink[];
+  /** Uso eventual: migrações, conferências, lixeiras, diagnóstico, ensaios e sistema. */
+  eventual: { section: AdminAdvancedSection; items: AdminLink[] }[];
+  /** Total de telas liberadas para a sessão nesta área. */
+  total: number;
 }
 
-export function buildAreaNavigation(
+/** Página de uma área da Gestão VL6, filtrada pela sessão. */
+export function buildGestaoArea(
   area: AdminWorkspaceArea,
   ctx: AuthContext,
   role: Role | null,
-): AdminAreaNavigation {
+): GestaoAreaPage {
   const tools = ADMIN_TOOLS.filter(
     (tool) => tool.area === area && canUseAdminTool(tool, ctx, role),
   );
+  const rotina = tools.filter((tool) => tool.tier === 'rotina');
+  const avancado = tools.filter((tool) => tool.tier === 'avancado');
   return {
+    key: area,
     title: ADMIN_AREAS[area].title,
     description: ADMIN_AREAS[area].description,
-    tabs: tools.filter((tool) => tool.tab).map(toLink),
-    more: tools.filter((tool) => !tool.tab && !tool.entry && tool.tier === 'rotina').map(toLink),
-    advancedCount: tools.filter((tool) => tool.tier === 'avancado' && !tool.tab).length,
+    href: adminAreaHref(area),
+    principais: rotina.filter((tool) => tool.destaque).map(toLink),
+    mais: rotina.filter((tool) => !tool.destaque && !tool.entry).map(toLink),
+    eventual: ADMIN_ADVANCED_SECTIONS.map((section) => ({
+      section,
+      items: avancado.filter((tool) => tool.section === section).map(toLink),
+    })).filter((group) => group.items.length > 0),
+    total: tools.length,
   };
 }
 
-export interface AdminAdvancedGroup {
-  section: AdminAdvancedSection;
-  items: (AdminLink & { areaTitle: string })[];
-}
-
-export function buildAdvancedGroups(ctx: AuthContext, role: Role | null): AdminAdvancedGroup[] {
-  return ADMIN_ADVANCED_SECTIONS.map((section) => ({
-    section,
-    items: ADMIN_TOOLS.filter(
-      (tool) =>
-        tool.tier === 'avancado' && tool.section === section && canUseAdminTool(tool, ctx, role),
-    ).map((tool) => ({ ...toLink(tool), areaTitle: ADMIN_AREAS[tool.area].title })),
-  })).filter((group) => group.items.length > 0);
-}
-
-export function visibleUploadDestinations(
-  ctx: AuthContext,
-  role: Role | null,
-): AdminUploadDestination[] {
-  return ADMIN_UPLOAD_DESTINATIONS.filter((destination) =>
-    canAccessAdminHref(destination.href, destination.permissions, ctx, role),
+/** Áreas com ao menos uma tela liberada para a sessão, na ordem do menu. */
+export function buildGestaoAreas(ctx: AuthContext, role: Role | null): GestaoAreaPage[] {
+  return ADMIN_AREA_ORDER.map((area) => buildGestaoArea(area, ctx, role)).filter(
+    (area) => area.total > 0,
   );
+}
+
+/**
+ * Tela do registro que corresponde a um endereço (o prefixo mais longo),
+ * usada no caminho "Gestão VL6 › Área › Tela" do topo de cada tela.
+ */
+export function findAdminToolForPath(pathname: string): AdminTool | null {
+  let best: AdminTool | null = null;
+  for (const tool of ADMIN_TOOLS) {
+    if (pathname === tool.href || pathname.startsWith(`${tool.href}/`)) {
+      if (!best || tool.href.length > best.href.length) best = tool;
+    }
+  }
+  return best;
 }

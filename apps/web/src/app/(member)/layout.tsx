@@ -27,7 +27,7 @@ import {
   type PendingLegalDoc,
 } from '@/modules/legal/components/first-access-welcome-overlay';
 import { PATHNAME_HEADER } from '@/middleware';
-import { canSeeAdministracao } from '@/lib/auth/is-admin-tier';
+import { canSeeGestao } from '@/lib/auth/is-admin-tier';
 import { CascaIrmaoNovo, ehDestinoIrmaoEmoldurado } from '../admin/novo/casca-nova';
 
 const TERMOS_E_PRIVACIDADE_PATH = '/irmaos/configuracoes/termos-e-privacidade';
@@ -148,7 +148,7 @@ export default async function MemberLayout({ children }: { children: React.React
           <CascaIrmaoNovo
             nomeIrmao={displayName}
             fotoUrl={member?.fotoUrl ?? null}
-            ehAdmin={canSeeAdministracao(session.role)}
+            ehAdmin={canSeeGestao(session.role)}
             podePublicarPalavra={hasPermission(session.authContext, 'news:create')}
             extras={extras}
           >

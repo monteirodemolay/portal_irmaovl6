@@ -1,6 +1,6 @@
 # 20. Painel administrativo em cinco menus
 
-Data: 06/12/2026. Refação do painel `/admin`, pedida para concentrar a publicação e acabar com telas repetidas. **Em vigor.** Substitui, no que toca ao menu lateral, às abas das áreas e ao botão "Enviar arquivos", o que o documento 16 (seção 16.15) descrevia em 11/10/2026.
+Data: 06/12/2026. Refação do painel `/admin`, pedida para concentrar a publicação e acabar com telas repetidas. **Substituído em 19/12/2026 pelo documento 29 (Gestão VL6)** no que toca a menu, abas e página inicial; as normas 3 a 7 continuam valendo. Registro histórico abaixo. Substitui, no que toca ao menu lateral, às abas das áreas e ao botão "Enviar arquivos", o que o documento 16 (seção 16.15) descrevia em 11/10/2026.
 
 ## Normas permanentes do painel
 

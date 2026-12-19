@@ -82,10 +82,10 @@ export interface PermissoesGestaoSiteLogado {
 function itensGestaoPermitidos(permissoes: PermissoesGestaoSiteLogado): Item[] {
   return [
     ...(permissoes.administracao
-      ? [{ href: '/admin/novo/administracao', titulo: 'Administração', sub: 'Fila e tarefas' }]
+      ? [{ href: '/admin/novo', titulo: 'Gestão VL6', sub: 'Hoje, áreas e atalhos' }]
       : []),
     ...(permissoes.evento
-      ? [{ href: '/admin/novo#evento', titulo: 'Evento', sub: 'Registrar e publicar' }]
+      ? [{ href: '/admin/novo/evento', titulo: 'Evento', sub: 'Registrar e publicar' }]
       : []),
     ...(permissoes.publicacoes
       ? [{ href: '/admin/publicacoes', titulo: 'Publicações', sub: 'Notícias e avisos' }]
@@ -93,7 +93,7 @@ function itensGestaoPermitidos(permissoes: PermissoesGestaoSiteLogado): Item[] {
     ...(permissoes.cuidarIrmaos
       ? [
           {
-            href: '/admin/novo#vinculos-memoria',
+            href: '/admin/novo/irmaos',
             titulo: 'Cuidar dos Irmãos',
             sub: 'Cadastros e vínculos',
           },
@@ -102,7 +102,7 @@ function itensGestaoPermitidos(permissoes: PermissoesGestaoSiteLogado): Item[] {
     ...(permissoes.guardarMemoria
       ? [
           {
-            href: '/admin/novo#portal-fechado',
+            href: '/admin/novo/memoria',
             titulo: 'Guardar na Memória',
             sub: 'Acervo e arquivos',
           },

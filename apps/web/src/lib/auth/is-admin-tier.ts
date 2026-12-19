@@ -38,9 +38,16 @@ export function isAdminTier(role: Role | null): boolean {
 // `/admin/`), anulando a própria restrição. A raiz `/admin` (o dashboard)
 // é tratada à parte, como igualdade exata, dentro da função.
 const RESTRICTED_ADMIN_SUBTREES: Partial<Record<string, string[]>> = {
-  // `/admin/enviar` e `/admin/avancado` são só portas de navegação: listam
-  // destinos já filtrados por permissão e por este mesmo gate de caminho.
-  bibliotecario: ['/admin/novo', '/admin/acervo', '/admin/configuracoes', '/admin/enviar', '/admin/avancado'],
+  // `/admin/novo` é a Gestão VL6 (Hoje e áreas): lista só destinos já
+  // filtrados por permissão e por este mesmo gate de caminho.
+  // `/admin/enviar` e `/admin/avancado` só redirecionam para a Gestão VL6.
+  bibliotecario: [
+    '/admin/novo',
+    '/admin/acervo',
+    '/admin/configuracoes',
+    '/admin/enviar',
+    '/admin/avancado',
+  ],
 };
 
 // Permissão pessoal de todo Irmão (editar o próprio perfil na Central).
@@ -65,7 +72,7 @@ export function canSeeGestao(role: Role | null): boolean {
 }
 
 /**
- * Quem vê e entra na Administração geral (`/admin/novo/administracao`,
+ * Quem vê e entra na Administração geral (conta teste em `/admin/novo/administracao`,
  * fila e tarefas da Loja inteira): só administração da Loja. Bibliotecário
  * e papel customizado com uma escrita qualquer (publicar notícia, cuidar
  * da Biblioteca, comunicação) não veem essa porta; o trabalho deles

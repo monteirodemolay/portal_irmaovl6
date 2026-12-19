@@ -15,7 +15,7 @@ import {
 import { visiblePublishTypes } from '@/modules/admin/lib/publish-types';
 
 export const metadata = {
-  title: 'Acontecimentos · Central de Administração VL6',
+  title: 'Acontecimentos · Gestão VL6',
 };
 export const dynamic = 'force-dynamic';
 

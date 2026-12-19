@@ -7,9 +7,8 @@ import { createServerContainer } from '@vl6/infra';
 import { hasPermission } from '@vl6/domain';
 import { PATHNAME_HEADER } from '@/middleware';
 import { requireSession } from '@/lib/auth/require-session';
-import { canSeeAdministracao, canSeeGestao } from '@/lib/auth/is-admin-tier';
+import { canSeeGestao } from '@/lib/auth/is-admin-tier';
 import { MenuIrmaoTopo, type ItemMenuIrmao } from './teste-irmao/menu-irmao';
-import { MenuGestao } from './menu-gestao';
 import '../../inicio/inicio.css';
 
 // Gestão VL6 em rota paralela no padrão do Site Novo (www.vl6.com.br):
@@ -168,16 +167,6 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
       ...(canSeeGestao(session.role)
         ? [{ href: '/admin/novo', titulo: 'Gestão VL6', icone: '▦', grupo: 'Trabalho' }]
         : []),
-      ...(canSeeAdministracao(session.role)
-        ? [
-            {
-              href: '/admin/novo/administracao',
-              titulo: 'Administração VL6',
-              icone: '⚖',
-              grupo: 'Trabalho',
-            },
-          ]
-        : []),
       ...(hasPermission(session.authContext, 'libraryItem:manage')
         ? [
             {
@@ -231,41 +220,6 @@ export default async function GestaoNovoLayout({ children }: { children: ReactNo
     );
   }
 
-  const session = await requireSession();
-  return (
-    <div className={`vl6pub gestao-novo ${manrope.variable} ${cormorant.variable}`}>
-      <style>{`.gestao-novo .font-display{font-family:var(--font-publico-serif),'Cormorant Garamond',serif}.gestao-novo{font-family:var(--font-publico-sans),Manrope,system-ui,sans-serif}.gestao-novo .vl6-marca-nome,.gestao-novo .vl6-marca-sub{white-space:normal}.gestao-novo .vl6-header-in,.gestao-novo .vl6-wrap{padding-inline:max(16px,5%)}`}</style>
-      <header className="vl6-header" style={{ position: 'static' }}>
-        <div className="vl6-header-in">
-          <Link
-            href="#topo"
-            className="vl6-marca"
-            style={{ flex: '1 1 auto', minWidth: 0 }}
-            aria-label="Gestão VL6, início"
-          >
-            <img src={BRASAO_URL} alt="Brasão da Verdadeira Luz nº 06" />
-            <span className="min-w-0">
-              <span className="vl6-marca-nome">Verdadeira Luz nº 06</span>
-              <span className="vl6-marca-sub">Portal do Irmão · Gestão VL6</span>
-            </span>
-          </Link>
-          <MenuGestao
-            podeAdministracao={canSeeAdministracao(session.role)}
-            podePublicarPalavra={await podePublicarPalavraDoVeneravel(session.authContext)}
-          />
-        </div>
-      </header>
-      <main id="topo" className="vl6-wrap scroll-mt-6 py-6 sm:py-10">
-        {children}
-      </main>
-      <footer className="vl6-footer">
-        <div className="vl6-wrap flex flex-wrap items-center justify-between gap-3 py-8">
-          <p className="m-0">Loja Maçônica Verdadeira Luz nº 06 · Rio Verde, Goiás</p>
-          <Link href="#topo" className="font-bold">
-            Voltar ao topo
-          </Link>
-        </div>
-      </footer>
-    </div>
-  );
+  // Gestão VL6: a casca única vem do admin/layout (casca-gestao.tsx).
+  return <>{children}</>;
 }

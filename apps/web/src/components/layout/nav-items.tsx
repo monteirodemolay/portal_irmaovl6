@@ -122,11 +122,21 @@ export function buildNavSections(
     title: ACERVO_ITEM.label,
     description: 'Memória e conhecimento',
     links: [
-      ...(hasPermission(authContext, 'file:read') ? [{ href: '/acervo/documentos', label: 'Documentos', activePaths: ['/arquivos'] }] : []),
-      ...(hasPermission(authContext, 'libraryItem:read') ? [{ href: '/acervo/biblioteca', label: 'Biblioteca', activePaths: ['/biblioteca'] }] : []),
-      ...(hasPermission(authContext, 'gallery:read') ? [{ href: '/acervo/fotografias', label: 'Fotos e vídeos', activePaths: ['/galeria'] }] : []),
-      ...(hasPermission(authContext, 'boardTerm:read') ? [{ href: '/acervo/gestoes', label: 'Gestões' }] : []),
-      ...(hasPermission(authContext, 'libraryItem:read') ? [{ href: '/downloads', label: 'Favoritos' }] : []),
+      ...(hasPermission(authContext, 'file:read')
+        ? [{ href: '/acervo/documentos', label: 'Documentos', activePaths: ['/arquivos'] }]
+        : []),
+      ...(hasPermission(authContext, 'libraryItem:read')
+        ? [{ href: '/acervo/biblioteca', label: 'Biblioteca', activePaths: ['/biblioteca'] }]
+        : []),
+      ...(hasPermission(authContext, 'gallery:read')
+        ? [{ href: '/acervo/fotografias', label: 'Fotos e vídeos', activePaths: ['/galeria'] }]
+        : []),
+      ...(hasPermission(authContext, 'boardTerm:read')
+        ? [{ href: '/acervo/gestoes', label: 'Gestões' }]
+        : []),
+      ...(hasPermission(authContext, 'libraryItem:read')
+        ? [{ href: '/downloads', label: 'Favoritos' }]
+        : []),
       { href: '/acervo/pesquisar', label: 'Pesquisar tudo' },
     ],
     overview: { href: ACERVO_ITEM.href, label: 'Visão geral' },
@@ -147,12 +157,20 @@ export function buildNavSections(
     ),
     navigation: item.href === '/irmaos' ? irmaosNavigation : undefined,
   });
-  const lojaHrefs = ['/dashboard', '/agenda', '/avisos', '/irmaos', '/paramaconicas', '/palavra-do-veneravel', '/noticias'];
+  const lojaHrefs = [
+    '/dashboard',
+    '/agenda',
+    '/avisos',
+    '/irmaos',
+    '/paramaconicas',
+    '/palavra-do-veneravel',
+    '/noticias',
+  ];
   const sections: AppShellNavSection[] = [];
   if (isAdminTier(role)) {
     sections.push({
-      title: 'Administração',
-      items: [{ href: '/admin', content: navContent(LayoutDashboard, 'Central de Administração') }],
+      title: 'Gestão',
+      items: [{ href: '/admin/novo', content: navContent(LayoutDashboard, 'Gestão VL6') }],
     });
   }
   sections.push({
@@ -181,7 +199,15 @@ export function buildNavSections(
         overview: { href: '/conhecimento', label: 'Visão geral' },
         links: [
           { href: '/conhecimento/minha-jornada', label: 'Minha jornada' },
-          { href: '/conhecimento/formacoes', label: 'Formações', activePaths: ['/conhecimento/formacao', '/conhecimento/aula', '/conhecimento/certificado'] },
+          {
+            href: '/conhecimento/formacoes',
+            label: 'Formações',
+            activePaths: [
+              '/conhecimento/formacao',
+              '/conhecimento/aula',
+              '/conhecimento/certificado',
+            ],
+          },
           { href: '/conhecimento/rapido', label: 'Conhecimento rápido' },
           { href: '/conhecimento/atividades', label: 'Atividades' },
           { href: '/conhecimento/progresso', label: 'Meu progresso' },
@@ -213,7 +239,7 @@ export function buildNavSections(
           navigation: {
             title: 'Painel da Plataforma',
             description: 'Gestão multi-tenant',
-        links: [{ href: '/plataforma/lojas/nova', label: 'Cadastrar nova Loja' }],
+            links: [{ href: '/plataforma/lojas/nova', label: 'Cadastrar nova Loja' }],
             overview: { href: '/plataforma', label: 'Abrir Painel da Plataforma' },
           },
         },

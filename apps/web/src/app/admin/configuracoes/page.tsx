@@ -1,5 +1,5 @@
-import { redirectToFirstVisibleTab } from '@/lib/auth/redirect-to-first-visible-tab';
+import { redirect } from 'next/navigation';
 
-export default async function ConfiguracoesIndexPage() {
-  await redirectToFirstVisibleTab('configuracoes');
+export default function ConfiguracoesIndexPage() {
+  redirect('/admin/novo/portal-sistema');
 }

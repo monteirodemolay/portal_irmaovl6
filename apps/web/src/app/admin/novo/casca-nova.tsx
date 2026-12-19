@@ -2,7 +2,6 @@ import { Cormorant_Garamond, Manrope } from 'next/font/google';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { MenuIrmaoTopo, type ItemMenuIrmao } from './teste-irmao/menu-irmao';
-import { MenuGestao } from './menu-gestao';
 import '../../inicio/inicio.css';
 
 // Casca nova compartilhada para os destinos internos antigos abertos a
@@ -69,21 +68,6 @@ const CSS_CASCA = `
  */
 export function ehDestinoIrmaoEmoldurado(pathname: string): boolean {
   return !(pathname === '/cripta-projetor' || pathname.startsWith('/cripta-projetor/'));
-}
-
-/**
- * Destinos da Administração que ganham a casca da Gestão nova. É toda a
- * Central (/admin/* fora de /admin/novo, que já tem casca própria),
- * porque a Administração nova lista fila e ferramentas de todas as áreas
- * (Irmãos, Memória, Biblioteca, Formação, Avisos, Auditoria e as demais
- * ferramentas permitidas). Única exceção: o palco do projetor da Cripta.
- * Os gates de papel e de caminho continuam no admin/layout, antes daqui.
- */
-export function ehDestinoGestaoEmoldurado(pathname: string): boolean {
-  if (pathname === '/admin/novo' || pathname.startsWith('/admin/novo/')) {
-    return false;
-  }
-  return !(pathname === '/admin/cripta/projetor' || pathname.startsWith('/admin/cripta/projetor/'));
 }
 
 // Mesmo menu do clone (admin/novo/layout), para o Irmão não perceber
@@ -209,8 +193,8 @@ export function CascaIrmaoNovo({
                 ...(ehAdmin
                   ? [
                       {
-                        href: '/admin/novo/administracao',
-                        titulo: 'Administração VL6',
+                        href: '/admin/novo',
+                        titulo: 'Gestão VL6',
                         icone: '⚖',
                       },
                     ]
@@ -229,83 +213,6 @@ export function CascaIrmaoNovo({
       </main>
       <footer className="vl6-footer casca-rodape">
         <div className="vl6-wrap mx-auto flex w-full flex-wrap items-center justify-between gap-3 py-8">
-          <p className="m-0">Loja Maçônica Verdadeira Luz nº 06 · Rio Verde, Goiás</p>
-          <Link href="#topo" className="font-bold">
-            Voltar ao topo
-          </Link>
-        </div>
-      </footer>
-    </div>
-  );
-}
-
-export function CascaGestaoNova({
-  podeAdministracao,
-  podePublicarPalavra,
-  children,
-}: {
-  podeAdministracao: boolean;
-  podePublicarPalavra: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div className={`casca-nova ${manrope.variable} ${cormorant.variable}`}>
-      <style>{`${CSS_CASCA}.casca-nova .vl6-marca-nome,.casca-nova .vl6-marca-sub{white-space:normal}`}</style>
-      <a
-        href="#portal-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-3"
-      >
-        Ir para o conteúdo
-      </a>
-      <header id="topo" className="vl6-header casca-topo" style={{ position: 'static' }}>
-        <div className="vl6-header-in">
-          <Link
-            href="/admin/novo"
-            className="vl6-marca"
-            style={{ flex: '1 1 auto', minWidth: 0 }}
-            aria-label="Gestão VL6, início"
-          >
-            <img src={BRASAO_URL} alt="Brasão da Verdadeira Luz nº 06" />
-            <span className="min-w-0">
-              <span className="vl6-marca-nome">Verdadeira Luz nº 06</span>
-              <span className="vl6-marca-sub">Portal do Irmão · Gestão VL6</span>
-            </span>
-          </Link>
-          <MenuGestao
-            podeAdministracao={podeAdministracao}
-            podePublicarPalavra={podePublicarPalavra}
-          />
-        </div>
-      </header>
-      <main
-        id="portal-content"
-        tabIndex={-1}
-        className="vl6-wrap w-full py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:py-10"
-      >
-        <nav aria-label="Voltar" className="mb-5 flex min-w-0 flex-wrap gap-2 print:hidden">
-          <Link
-            href="/admin/novo/administracao"
-            className="inline-flex min-h-10 items-center rounded-full border border-[#d8c98f] bg-white/70 px-4 text-sm font-extrabold text-[#0b1f3a] hover:bg-[#f7f1df]"
-          >
-            ← Administração
-          </Link>
-          <Link
-            href="/admin/novo"
-            className="inline-flex min-h-10 items-center rounded-full border border-[#d8c98f] bg-white/70 px-4 text-sm font-extrabold text-[#0b1f3a] hover:bg-[#f7f1df]"
-          >
-            Gestão VL6
-          </Link>
-          <Link
-            href="/admin/novo/teste-irmao"
-            className="inline-flex min-h-10 items-center rounded-full border border-[#d8c98f] bg-white/70 px-4 text-sm font-extrabold text-[#0b1f3a] hover:bg-[#f7f1df]"
-          >
-            Portal do Irmão
-          </Link>
-        </nav>
-        {children}
-      </main>
-      <footer className="vl6-footer casca-rodape">
-        <div className="vl6-wrap flex flex-wrap items-center justify-between gap-3 py-8">
           <p className="m-0">Loja Maçônica Verdadeira Luz nº 06 · Rio Verde, Goiás</p>
           <Link href="#topo" className="font-bold">
             Voltar ao topo

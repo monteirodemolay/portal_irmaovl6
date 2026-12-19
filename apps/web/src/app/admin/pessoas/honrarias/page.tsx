@@ -5,7 +5,7 @@ import { HonorsAdminList } from '@/modules/honors/components/honors-admin-list';
 import type { HonorRow } from '@/modules/honors/lib/honor-admin-view';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Honrarias · Administração VL6' };
+export const metadata = { title: 'Honrarias · Gestão VL6' };
 
 export default async function HonorsAdminPage() {
   const session = await requirePagePermission('honor:read');
