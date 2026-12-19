@@ -15,6 +15,7 @@ import { MODULOS_GESTAO } from '@/modules/admin/lib/modulos-gestao';
 import { numerosDoModulo, pendenciasDoModulo } from '@/modules/admin/lib/painel-numeros';
 import {
   carregarAgenda,
+  roteiroEmprestimo,
   roteiroNovoIrmao,
   type Roteiro,
 } from '@/modules/admin/lib/acompanhamentos';
@@ -148,7 +149,9 @@ export default async function GestaoModuloPage({ params }: { params: Promise<{ a
     loadDashboardOverview(),
     area === 'irmaos' && pode('member:read')
       ? roteiroNovoIrmao(session.authContext.tenantId)
-      : Promise.resolve(null),
+      : area === 'biblioteca' && pode('libraryItem:manage')
+        ? roteiroEmprestimo(session.authContext.tenantId)
+        : Promise.resolve(null),
     area === 'agenda' && pode('event:read')
       ? carregarAgenda(session.authContext.tenantId)
       : Promise.resolve(null),

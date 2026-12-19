@@ -85,6 +85,60 @@ export async function roteiroNovoIrmao(tenantId: string, limite = 8): Promise<Ro
   };
 }
 
+/**
+ * Empréstimo da Biblioteca: pedido, retirada e devolução. Cuida o
+ * Bibliotecário. Atrasado quando passa da data de devolver, ou quando o
+ * pedido aprovado fica 7 dias sem retirada.
+ */
+export async function roteiroEmprestimo(tenantId: string, limite = 8): Promise<Roteiro> {
+  const c = createServerContainer();
+  const abertos = (
+    await c.repositories.libraryCirculation.listLoansByTenant(tenantId).catch(() => [])
+  )
+    .filter((l) => ['solicitado', 'aprovado', 'retirado', 'atrasado'].includes(l.statusEmprestimo))
+    .sort((a, b) => a.dueAt.getTime() - b.dueAt.getTime());
+  const itens = await Promise.all(
+    abertos.slice(0, limite).map(async (l) => {
+      const livro = await c.repositories.libraryItem.findById(l.libraryItemId).catch(() => null);
+      return { l, livro };
+    }),
+  );
+  const agora = Date.now();
+  const dataBr = (d: Date) =>
+    new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }).format(d);
+  return {
+    titulo: 'Empréstimo',
+    responsavel: 'Bibliotecário',
+    explicacao:
+      'Cada empréstimo passa por três passos: pedido aprovado, livro retirado e livro devolvido. Atrasado quando passa da data de devolver, ou quando o pedido aprovado fica 7 dias sem retirada.',
+    total: abertos.length,
+    itens: itens.map(({ l, livro }) => {
+      const retirado = l.statusEmprestimo === 'retirado' || l.statusEmprestimo === 'atrasado';
+      const aprovado = retirado || l.statusEmprestimo === 'aprovado';
+      const atrasado = retirado
+        ? l.dueAt.getTime() < agora
+        : aprovado && l.approvedAt !== null && agora - l.approvedAt.getTime() > 7 * DIA;
+      return {
+        id: l.id,
+        titulo: `${livro?.titulo ?? 'Livro'} · ${l.borrowerName}`,
+        detalhe: retirado
+          ? `Devolver até ${dataBr(l.dueAt)}`
+          : aprovado
+            ? 'Aprovado, aguardando retirada'
+            : 'Pedido aguardando aprovação',
+        passos: [
+          { nome: 'Aprovado', feito: aprovado },
+          { nome: 'Retirado', feito: retirado },
+          { nome: 'Devolvido', feito: false },
+        ],
+        atrasado,
+        href: '/admin/acervo/biblioteca/emprestimos',
+        acao: retirado ? 'Registrar devolução' : aprovado ? 'Registrar retirada' : 'Aprovar pedido',
+      };
+    }),
+  };
+}
+
 export interface LinhaSessao {
   id: string;
   tipo: string;
