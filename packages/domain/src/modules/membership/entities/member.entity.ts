@@ -26,6 +26,8 @@ export interface MemberChild {
    * Loja enviar a mensagem de aniversário; não aparece para outros Irmãos.
    */
   whatsapp?: string | null;
+  /** Sexo do filho (19/12/2026): `M` filho, `F` filha, `null` sem informação. */
+  sexo?: 'M' | 'F' | null;
 }
 
 /** Cadastro de Irmão — docs/architecture/03-modelo-dados.md. */

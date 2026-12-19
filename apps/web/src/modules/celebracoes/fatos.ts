@@ -33,6 +33,13 @@ export interface Fato {
   whatsappIrmao: string | null;
   whatsappFamiliar: string | null;
   filhoId: string | null;
+  /** Sexo do filho, para escrever filho ou filha. */
+  filhoSexo: 'M' | 'F' | null;
+}
+
+/** Palavra para o filho conforme o sexo cadastrado; sem informação, `filho(a)`. */
+export function palavraFilho(sexo: 'M' | 'F' | null | undefined): string {
+  return sexo === 'F' ? 'filha' : sexo === 'M' ? 'filho' : 'filho(a)';
 }
 
 function primeiroNome(nome: string): string {
@@ -74,7 +81,11 @@ export function montarFatos(
     } else {
       grupo = 'familias';
       nome = e.filhoNome ?? 'Filho';
-      detalhe = proprio ? 'Seu filho(a)' : `Filho(a) do Ir. ${e.nomeCompleto}`;
+      const palavra = palavraFilho(e.filhoSexo);
+      const maiuscula = palavra.charAt(0).toUpperCase() + palavra.slice(1);
+      detalhe = proprio
+        ? `${e.filhoSexo === 'F' ? 'Sua' : 'Seu'} ${palavra}`
+        : `${maiuscula} do Ir. ${e.nomeCompleto}`;
     }
     if ((e.kind === 'conjuge' || e.kind === 'filho') && anos) detalhe += ` · ${anos} anos`;
     fatos.push({
@@ -97,6 +108,7 @@ export function montarFatos(
       whatsappIrmao: e.whatsapp,
       whatsappFamiliar: e.familiarWhatsapp,
       filhoId: e.filhoId,
+      filhoSexo: e.filhoSexo ?? null,
     });
   }
   // Dentro de cada grupo, a ordem é pelo dia; a família do próprio Irmão vem primeiro.
@@ -160,7 +172,7 @@ export function montarRoteiro(fatos: Fato[], rotuloSemana: string): string {
       `Famílias: ${fam
         .map(
           (f) =>
-            `${f.nome}, ${f.kind === 'conjuge' ? 'esposa' : 'filho(a)'} do Ir. ${primeiroNome(f.irmaoNome)}, na ${dia(f)}`,
+            `${f.nome}, ${f.kind === 'conjuge' ? 'esposa' : palavraFilho(f.filhoSexo)} do Ir. ${primeiroNome(f.irmaoNome)}, na ${dia(f)}`,
         )
         .join('; ')}.`,
     );

@@ -27,6 +27,7 @@ function entrada(o: Partial<UpcomingAnniversaryEntry>): UpcomingAnniversaryEntry
     filhoNome: null,
     familiarWhatsapp: null,
     filhoId: null,
+    filhoSexo: null,
     ...o,
   };
 }

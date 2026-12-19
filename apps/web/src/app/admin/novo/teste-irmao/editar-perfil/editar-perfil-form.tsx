@@ -40,7 +40,14 @@ export interface EditarPerfilDados {
   cunhadaVisivelIrmaos: boolean;
   conjugeDataNascimento: string;
   dataCasamento: string;
-  filhos: Array<{ id: string; nome: string; aniversarioDia: number; aniversarioMes: number; whatsapp?: string | null }>;
+  filhos: Array<{
+    id: string;
+    nome: string;
+    aniversarioDia: number;
+    aniversarioMes: number;
+    whatsapp?: string | null;
+    sexo?: 'M' | 'F' | null;
+  }>;
   conjugeWhatsapp: string;
   endereco: Record<string, string>;
   autorizaDivulgacaoExterna: boolean;
@@ -60,11 +67,14 @@ export interface EditarPerfilDados {
   linksVisibilidade: Record<string, boolean> | null;
 }
 
-const card = 'min-w-0 rounded-3xl border border-[#e7dfca] bg-white/90 p-5 shadow-[0_18px_45px_rgba(11,31,58,0.08)]';
+const card =
+  'min-w-0 rounded-3xl border border-[#e7dfca] bg-white/90 p-5 shadow-[0_18px_45px_rgba(11,31,58,0.08)]';
 const label = 'grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 text-sm font-bold text-[#0b1f3a]';
-const input = 'min-h-11 w-full min-w-0 rounded-xl border border-[#d8cfb4] bg-white px-3 py-2 text-[15px] font-normal text-[#24344d]';
+const input =
+  'min-h-11 w-full min-w-0 rounded-xl border border-[#d8cfb4] bg-white px-3 py-2 text-[15px] font-normal text-[#24344d]';
 const btn = 'min-h-11 rounded-full bg-[#0b1f3a] px-5 py-2 text-sm font-extrabold text-[#f3d98b]';
-const btnGhost = 'min-h-11 rounded-full border border-[#c9a227] px-5 py-2 text-sm font-extrabold text-[#0b1f3a]';
+const btnGhost =
+  'min-h-11 rounded-full border border-[#c9a227] px-5 py-2 text-sm font-extrabold text-[#0b1f3a]';
 
 function Campo({ nome, children }: { nome: string; children: ReactNode }) {
   return (
@@ -111,7 +121,9 @@ function Secao({
       }}
     >
       <h2 className="font-display m-0 text-2xl font-bold text-[#0b1f3a]">{titulo}</h2>
-      <div className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:[grid-template-columns:repeat(2,minmax(0,1fr))]">{children}</div>
+      <div className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:[grid-template-columns:repeat(2,minmax(0,1fr))]">
+        {children}
+      </div>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <button type="submit" disabled={salvando} className={btn}>
           {salvando ? 'Salvando…' : 'Salvar seção'}
@@ -176,18 +188,25 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       {/* Foto com ícone discreto e pop-up de ajuste */}
-      <section id="foto" className="relative scroll-mt-20 overflow-hidden rounded-[2rem] bg-[#0b1f3a]">
+      <section
+        id="foto"
+        className="relative scroll-mt-20 overflow-hidden rounded-[2rem] bg-[#0b1f3a]"
+      >
         {previa ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={previa}
             alt=""
             referrerPolicy="no-referrer"
-            style={{ objectPosition: `${posX}% ${posY}%`, transform: zoom > 1 ? `scale(${zoom})` : undefined }}
+            style={{
+              objectPosition: `${posX}% ${posY}%`,
+              transform: zoom > 1 ? `scale(${zoom})` : undefined,
+            }}
             className="h-[300px] w-full max-w-full object-cover [mask-image:linear-gradient(to_bottom,#000_62%,transparent_100%)]"
           />
         ) : (
-          <div className="flex h-[220px] items-center justify-center text-[#f3d98b]">Sem foto de perfil</div>
+          <div className="flex h-[220px] items-center justify-center text-[#f3d98b]">
+            Sem foto de perfil
+          </div>
         )}
         <button
           type="button"
@@ -205,7 +224,11 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
       </section>
 
       {popupFoto ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-3 sm:items-center" role="dialog" aria-label="Ajustar foto de perfil">
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-3 sm:items-center"
+          role="dialog"
+          aria-label="Ajustar foto de perfil"
+        >
           <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5">
             <h2 className="font-display m-0 text-2xl font-bold text-[#0b1f3a]">Ajustar foto</h2>
             <p className="mt-1 text-sm leading-relaxed text-[#43536b]">
@@ -213,7 +236,6 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
             </p>
             <div className="relative mt-4 overflow-hidden rounded-2xl bg-[#0b1f3a]">
               {previa ? (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={previa}
                   alt=""
@@ -236,17 +258,38 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
                 />
               </Campo>
               <Campo nome="Zoom">
-                <input type="range" min="1" max="3" step="0.05" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} />
+                <input
+                  type="range"
+                  min="1"
+                  max="3"
+                  step="0.05"
+                  value={zoom}
+                  onChange={(e) => setZoom(Number(e.target.value))}
+                />
               </Campo>
               <Campo nome="Movimentar para os lados">
-                <input type="range" min="0" max="100" value={posX} onChange={(e) => setPosX(Number(e.target.value))} />
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={posX}
+                  onChange={(e) => setPosX(Number(e.target.value))}
+                />
               </Campo>
               <Campo nome="Movimentar para cima e para baixo">
-                <input type="range" min="0" max="100" value={posY} onChange={(e) => setPosY(Number(e.target.value))} />
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={posY}
+                  onChange={(e) => setPosY(Number(e.target.value))}
+                />
               </Campo>
             </div>
             <div className="mt-5 flex flex-wrap gap-3">
-              <button type="button" className={btn} onClick={usarFoto}>Usar esta foto</button>
+              <button type="button" className={btn} onClick={usarFoto}>
+                Usar esta foto
+              </button>
               <button
                 type="button"
                 className={btnGhost}
@@ -260,7 +303,9 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
               >
                 Restaurar ajuste
               </button>
-              <button type="button" className={btnGhost} onClick={() => setPopupFoto(false)}>Cancelar</button>
+              <button type="button" className={btnGhost} onClick={() => setPopupFoto(false)}>
+                Cancelar
+              </button>
             </div>
             {msgFoto ? <p className="mt-3 text-sm font-bold text-[#43536b]">{msgFoto}</p> : null}
           </div>
@@ -269,7 +314,12 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
 
       <Secao titulo="Apresentação" action={(fd) => updateCentralProfileAction({ error: null }, fd)}>
         <Campo nome="Apresentação">
-          <textarea name="apresentacao" defaultValue={dados.apresentacao} rows={4} className={`${input} sm:col-span-2`} />
+          <textarea
+            name="apresentacao"
+            defaultValue={dados.apresentacao}
+            rows={4}
+            className={`${input} sm:col-span-2`}
+          />
         </Campo>
         <Campo nome="Interesses">
           <input name="interesses" defaultValue={dados.interesses} className={input} />
@@ -288,7 +338,12 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
           <input name="nomeCompleto" defaultValue={dados.nomeCompleto} required className={input} />
         </Campo>
         <Campo nome="Data de nascimento">
-          <input name="dataNascimento" type="date" defaultValue={dados.dataNascimento} className={input} />
+          <input
+            name="dataNascimento"
+            type="date"
+            defaultValue={dados.dataNascimento}
+            className={input}
+          />
         </Campo>
         <Campo nome="E-mail">
           <input name="email" type="email" defaultValue={dados.email} className={input} />
@@ -303,7 +358,12 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
 
       <Secao titulo="Endereço" action={(fd) => updateMyProfileAction({ error: null }, fd)}>
         <Campo nome="CEP">
-          <input name="cep" inputMode="numeric" defaultValue={dados.endereco.cep} className={input} />
+          <input
+            name="cep"
+            inputMode="numeric"
+            defaultValue={dados.endereco.cep}
+            className={input}
+          />
         </Campo>
         <Campo nome="Rua ou avenida">
           <input name="logradouro" defaultValue={dados.endereco.logradouro} className={input} />
@@ -329,7 +389,9 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
           const cadastro = await updateMyProfileAction({ error: null }, fd);
           if (cadastro.error) return cadastro;
           const cunhada = await salvarCunhadaAction({ error: null }, fd);
-          return cunhada.error ? cunhada : { error: null, success: cunhada.success ?? cadastro.success ?? null };
+          return cunhada.error
+            ? cunhada
+            : { error: null, success: cunhada.success ?? cadastro.success ?? null };
         }}
       >
         <Campo nome="Estado civil">
@@ -347,11 +409,15 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
           <input name="conjugeNome" defaultValue={dados.conjugeNome} className={input} />
         </Campo>
         <Campo nome="Nascimento da cunhada">
-          <input name="conjugeDataNascimento" type="date" defaultValue={dados.conjugeDataNascimento} className={input} />
+          <input
+            name="conjugeDataNascimento"
+            type="date"
+            defaultValue={dados.conjugeDataNascimento}
+            className={input}
+          />
         </Campo>
         <div className="flex min-w-0 items-center gap-3 sm:col-span-2">
           {dados.fotoCunhadaUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={dados.fotoCunhadaUrl}
               alt="Foto da cunhada"
@@ -364,36 +430,88 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
             </span>
           )}
           <div className="min-w-0 flex-1">
-            <Campo nome={dados.fotoCunhadaUrl ? 'Trocar foto da cunhada' : 'Foto da cunhada, opcional'}>
-              <input name="fotoCunhada" type="file" accept="image/jpeg,image/png,image/webp" className={input} />
+            <Campo
+              nome={dados.fotoCunhadaUrl ? 'Trocar foto da cunhada' : 'Foto da cunhada, opcional'}
+            >
+              <input
+                name="fotoCunhada"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className={input}
+              />
             </Campo>
           </div>
         </div>
         <label className="flex min-h-11 items-center gap-2 text-[15px] font-bold text-[#0b1f3a] sm:col-span-2">
-          <input type="checkbox" name="mostrarCunhadaIrmaos" defaultChecked={dados.cunhadaVisivelIrmaos} className="h-5 w-5" />
+          <input
+            type="checkbox"
+            name="mostrarCunhadaIrmaos"
+            defaultChecked={dados.cunhadaVisivelIrmaos}
+            className="h-5 w-5"
+          />
           Mostrar a cunhada, com foto, aos Irmãos no meu perfil
         </label>
         <Campo nome="Data de casamento">
-          <input name="dataCasamento" type="date" defaultValue={dados.dataCasamento} className={input} />
+          <input
+            name="dataCasamento"
+            type="date"
+            defaultValue={dados.dataCasamento}
+            className={input}
+          />
         </Campo>
         <Campo nome="WhatsApp da cunhada, opcional">
-          <input name="conjugeWhatsapp" type="tel" inputMode="tel" defaultValue={dados.conjugeWhatsapp} placeholder="(64) 9 0000-0000" className={input} />
+          <input
+            name="conjugeWhatsapp"
+            type="tel"
+            inputMode="tel"
+            defaultValue={dados.conjugeWhatsapp}
+            placeholder="(64) 9 0000-0000"
+            className={input}
+          />
         </Campo>
         {dados.filhos.map((filho) => (
-          <Campo key={filho.id} nome={`WhatsApp de ${filho.nome}, opcional`}>
-            <input name={`filhoWhatsapp_${filho.id}`} type="tel" inputMode="tel" defaultValue={filho.whatsapp ?? ''} placeholder="(64) 9 0000-0000" className={input} />
-          </Campo>
+          <div key={filho.id} className="contents">
+            <Campo nome={`WhatsApp de ${filho.nome}, opcional`}>
+              <input
+                name={`filhoWhatsapp_${filho.id}`}
+                type="tel"
+                inputMode="tel"
+                defaultValue={filho.whatsapp ?? ''}
+                placeholder="(64) 9 0000-0000"
+                className={input}
+              />
+            </Campo>
+            <Campo nome={`${filho.nome}: filho ou filha?`}>
+              <select
+                name={`filhoSexo_${filho.id}`}
+                defaultValue={filho.sexo ?? ''}
+                className={input}
+              >
+                <option value="">Não informado</option>
+                <option value="M">Filho</option>
+                <option value="F">Filha</option>
+              </select>
+            </Campo>
+          </div>
         ))}
         <p className="m-0 text-[13px] text-[#687386] sm:col-span-2">
-          Os números da família servem só para a Loja enviar os parabéns no aniversário. Não aparecem para os outros Irmãos.
+          Os números da família servem só para a Loja enviar os parabéns no aniversário. Não
+          aparecem para os outros Irmãos.
         </p>
         <input type="hidden" name="filhos" value={JSON.stringify(dados.filhos)} />
       </Secao>
 
-      <Secao titulo="Redes sociais" action={(fd) => updateCentralProfileAction({ error: null }, fd)}>
+      <Secao
+        titulo="Redes sociais"
+        action={(fd) => updateCentralProfileAction({ error: null }, fd)}
+      >
         {(['instagram', 'facebook', 'linkedin', 'lattes', 'site'] as const).map((rede) => (
           <Campo key={rede} nome={rede[0]!.toUpperCase() + rede.slice(1)}>
-            <input name={`link${rede[0]!.toUpperCase()}${rede.slice(1)}`} defaultValue={dados.links[rede]} className={input} />
+            <input
+              name={`link${rede[0]!.toUpperCase()}${rede.slice(1)}`}
+              defaultValue={dados.links[rede]}
+              className={input}
+            />
           </Campo>
         ))}
       </Secao>
@@ -404,7 +522,15 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
           // Competências e serviços: o Irmão digita separado por vírgula.
           for (const campo of ['competencias', 'servicos'] as const) {
             const texto = String(fd.get(`${campo}Texto`) ?? '');
-            fd.set(campo, JSON.stringify(texto.split(',').map((item) => item.trim()).filter(Boolean)));
+            fd.set(
+              campo,
+              JSON.stringify(
+                texto
+                  .split(',')
+                  .map((item) => item.trim())
+                  .filter(Boolean),
+              ),
+            );
           }
           const cadastro = await updateMyProfileAction({ error: null }, fd);
           if (cadastro.error) return cadastro;
@@ -421,21 +547,36 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
           <input name="formacao" defaultValue={dados.formacao} className={input} />
         </Campo>
         <Campo nome="Resumo profissional">
-          <textarea name="resumoProfissional" defaultValue={dados.resumoProfissional} rows={3} className={input} />
+          <textarea
+            name="resumoProfissional"
+            defaultValue={dados.resumoProfissional}
+            rows={3}
+            className={input}
+          />
         </Campo>
         <Campo nome="Competências">
-          <input name="competenciasTexto" defaultValue={dados.competencias} placeholder="Separe por vírgula" className={input} />
+          <input
+            name="competenciasTexto"
+            defaultValue={dados.competencias}
+            placeholder="Separe por vírgula"
+            className={input}
+          />
         </Campo>
         <Campo nome="Serviços">
-          <input name="servicosTexto" defaultValue={dados.servicos} placeholder="Separe por vírgula" className={input} />
+          <input
+            name="servicosTexto"
+            defaultValue={dados.servicos}
+            placeholder="Separe por vírgula"
+            className={input}
+          />
         </Campo>
         <input type="hidden" name="negocios" value={dados.negociosJson} />
         <input type="hidden" name="historicoProfissional" value={dados.historicoJson} />
         <input type="hidden" name="formacaoAcademica" value={dados.formacaoAcademicaJson} />
         <input type="hidden" name="afiliacoes" value={dados.afiliacoesJson} />
         <p className="text-sm leading-relaxed text-[#43536b] sm:col-span-2">
-          Empresa, negócio, histórico, formação acadêmica e afiliações já
-          cadastrados ficam vinculados e preservados ao salvar esta seção.
+          Empresa, negócio, histórico, formação acadêmica e afiliações já cadastrados ficam
+          vinculados e preservados ao salvar esta seção.
         </p>
       </Secao>
 
@@ -444,13 +585,28 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
           <input value={MEMBER_DEGREE_LABELS[dados.grau]} readOnly className={input} />
         </Campo>
         <Campo nome="Data de Iniciação">
-          <input name="dataIniciacao" type="date" defaultValue={dados.dataIniciacao} className={input} />
+          <input
+            name="dataIniciacao"
+            type="date"
+            defaultValue={dados.dataIniciacao}
+            className={input}
+          />
         </Campo>
         <Campo nome="Data de Elevação">
-          <input name="dataElevacao" type="date" defaultValue={dados.dataElevacao} className={input} />
+          <input
+            name="dataElevacao"
+            type="date"
+            defaultValue={dados.dataElevacao}
+            className={input}
+          />
         </Campo>
         <Campo nome="Data de Exaltação">
-          <input name="dataExaltacao" type="date" defaultValue={dados.dataExaltacao} className={input} />
+          <input
+            name="dataExaltacao"
+            type="date"
+            defaultValue={dados.dataExaltacao}
+            className={input}
+          />
         </Campo>
         {ehMestre ? (
           <>
@@ -471,11 +627,15 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
             </Campo>
             <div className="flex items-center gap-3">
               {grauSel ? (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img src={iconeGrau(Number(grauSel))} alt="" className="h-14 w-14 object-contain" />
               ) : null}
               <label className="flex min-h-11 items-center gap-2 text-[15px] font-bold text-[#0b1f3a]">
-                <input type="checkbox" name="mostrarGrauFilosofico" defaultChecked={dados.mostrarGrauFilosofico} className="h-5 w-5" />
+                <input
+                  type="checkbox"
+                  name="mostrarGrauFilosofico"
+                  defaultChecked={dados.mostrarGrauFilosofico}
+                  className="h-5 w-5"
+                />
                 Mostrar no meu perfil
               </label>
             </div>
@@ -487,7 +647,10 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
         )}
       </Secao>
 
-      <Secao titulo="Privacidade e avisos" action={(fd) => updatePublicationSettingsAction({ error: null }, fd)}>
+      <Secao
+        titulo="Privacidade e avisos"
+        action={(fd) => updatePublicationSettingsAction({ error: null }, fd)}
+      >
         <input type="hidden" name="blocks.__present" value="1" />
         <input type="hidden" name="contacts.__present" value="1" />
         <input type="hidden" name="externalLinks.__present" value="1" />
@@ -502,8 +665,8 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
         ))}
         {Object.keys(blocks).length === 0 ? (
           <p className="text-sm leading-relaxed text-[#43536b] sm:col-span-2">
-            Perfil ainda não publicado para os Irmãos. Salvar aqui guarda a
-            configuração de visibilidade.
+            Perfil ainda não publicado para os Irmãos. Salvar aqui guarda a configuração de
+            visibilidade.
           </p>
         ) : null}
       </Secao>

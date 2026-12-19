@@ -360,6 +360,15 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'rotina',
   },
   {
+    href: '/admin/pessoas/familia',
+    label: 'Filhos: filho ou filha',
+    description: 'Sexo dos filhos, para o Chanceler escrever filho ou filha nos aniversários.',
+    group: 'Pessoas e Loja',
+    permissions: ['member:update'],
+    area: 'irmaos',
+    tier: 'rotina',
+  },
+  {
     href: '/admin/pessoas/honrarias',
     label: 'Honrarias',
     description: 'Galeria de Honra: o que está lançado e o que falta completar.',

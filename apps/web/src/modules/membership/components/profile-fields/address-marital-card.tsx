@@ -212,7 +212,7 @@ export function AddressMaritalCard({
             Só dia/mês do aniversário — sem o ano, mesmo motivo da cônjuge acima.
           </p>
           {filhos.map((filho, index) => (
-            <div key={filho.id} className="flex items-end gap-3">
+            <div key={filho.id} className="flex flex-wrap items-end gap-3">
               <div className="flex-1">
                 <FormField label="Nome" htmlFor={`filho-nome-${index}`}>
                   <Input
@@ -243,6 +243,25 @@ export function AddressMaritalCard({
                     onChange={(mes) => updateFilho(index, { aniversarioMes: mes })}
                   />
                 </div>
+              </FormField>
+              <FormField label="Sexo" htmlFor={`filho-sexo-${index}`}>
+                <select
+                  id={`filho-sexo-${index}`}
+                  value={filho.sexo ?? ''}
+                  onChange={(event) =>
+                    updateFilho(index, {
+                      sexo:
+                        event.target.value === 'M' || event.target.value === 'F'
+                          ? event.target.value
+                          : null,
+                    })
+                  }
+                  className="border-border bg-surface h-10 w-32 rounded-xl border px-3 text-sm"
+                >
+                  <option value="">Não informado</option>
+                  <option value="M">Masculino</option>
+                  <option value="F">Feminino</option>
+                </select>
               </FormField>
               <button
                 type="button"
@@ -324,8 +343,14 @@ export function AddressMaritalCard({
             />
           </FormField>
         </div>
-        {state.error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
-        {state.success && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">✓ {state.success}</p>}
+        {state.error && (
+          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>
+        )}
+        {state.success && (
+          <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">
+            ✓ {state.success}
+          </p>
+        )}
         <SubmitButton />
       </form>
     </FormSectionCard>

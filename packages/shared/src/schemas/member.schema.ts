@@ -38,6 +38,8 @@ const memberChildSchema = z.object({
   aniversarioDia: z.number().int().min(1).max(31),
   aniversarioMes: z.number().int().min(1).max(12),
   whatsapp: z.string().max(30).nullable().optional(),
+  /** Sexo do filho (19/12/2026), para o Chanceler escrever filho ou filha. */
+  sexo: z.enum(['M', 'F']).nullable().optional(),
 });
 export type MemberChildValues = z.infer<typeof memberChildSchema>;
 

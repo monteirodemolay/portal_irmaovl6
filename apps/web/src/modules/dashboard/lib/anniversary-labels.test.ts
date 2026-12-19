@@ -21,6 +21,7 @@ function buildEntry(overrides: Partial<UpcomingAnniversaryEntry> = {}): Upcoming
     filhoNome: null,
     familiarWhatsapp: null,
     filhoId: null,
+    filhoSexo: null,
     ...overrides,
   };
 }

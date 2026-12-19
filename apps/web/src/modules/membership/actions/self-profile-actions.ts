@@ -121,9 +121,17 @@ export async function updateMyProfileAction(
         // parabéns no aniversário.
         filhos: jsonArrayOrCurrent(formData, 'filhos', member.filhos).map((filho) => {
           const chave = `filhoWhatsapp_${filho.id}`;
-          if (!formData.has(chave)) return filho;
-          const valor = String(formData.get(chave) ?? '').trim();
-          return { ...filho, whatsapp: valor || null };
+          const chaveSexo = `filhoSexo_${filho.id}`;
+          let atualizado = filho;
+          if (formData.has(chave)) {
+            const valor = String(formData.get(chave) ?? '').trim();
+            atualizado = { ...atualizado, whatsapp: valor || null };
+          }
+          if (formData.has(chaveSexo)) {
+            const sexo = String(formData.get(chaveSexo) ?? '');
+            atualizado = { ...atualizado, sexo: sexo === 'M' || sexo === 'F' ? sexo : null };
+          }
+          return atualizado;
         }),
       }),
     );
@@ -170,7 +178,12 @@ export async function updateMyPhotoAction(
 
   let fotoUrl: string;
   try {
-    fotoUrl = await uploadMemberPhoto(file, session.authContext.tenantId, member.id, member.nomeCompleto);
+    fotoUrl = await uploadMemberPhoto(
+      file,
+      session.authContext.tenantId,
+      member.id,
+      member.nomeCompleto,
+    );
   } catch (error) {
     logger.error('Falha ao enviar foto do Irmão (autoatendimento) para o storage', {
       route: 'updateMyPhotoAction',
@@ -250,8 +263,10 @@ export async function updateMyIdentityAction(
     email: textOrCurrent(formData, 'email', member.email),
     dataNascimento,
     // Uma fonte só: com a data completa, dia e mês do aniversário seguem ela.
-    aniversarioDia: dataNascimento ? dataNascimento.getUTCDate() : member.aniversarioDia ?? null,
-    aniversarioMes: dataNascimento ? dataNascimento.getUTCMonth() + 1 : member.aniversarioMes ?? null,
+    aniversarioDia: dataNascimento ? dataNascimento.getUTCDate() : (member.aniversarioDia ?? null),
+    aniversarioMes: dataNascimento
+      ? dataNascimento.getUTCMonth() + 1
+      : (member.aniversarioMes ?? null),
     dataIniciacao: dataOuNull(formData, 'dataIniciacao', member.dataIniciacao),
     dataElevacao: dataOuNull(formData, 'dataElevacao', member.dataElevacao),
     dataExaltacao: dataOuNull(formData, 'dataExaltacao', member.dataExaltacao),

@@ -61,6 +61,8 @@ export interface UpcomingAnniversaryEntry {
   familiarWhatsapp: string | null;
   /** Id do filho em `Member.filhos`, para salvar o WhatsApp dele. */
   filhoId: string | null;
+  /** Sexo do filho (`M`/`F`), para escrever filho ou filha; `null` fora de filho ou sem informação. */
+  filhoSexo: 'M' | 'F' | null;
 }
 
 /**
@@ -156,6 +158,7 @@ export class ListUpcomingAnniversariesUseCase {
           filhoNome: null,
           familiarWhatsapp: kind === 'conjuge' ? (member.conjugeWhatsapp ?? null) : null,
           filhoId: null,
+          filhoSexo: null,
         });
       }
 
@@ -194,6 +197,7 @@ export class ListUpcomingAnniversariesUseCase {
             filhoNome: null,
             familiarWhatsapp: null,
             filhoId: null,
+            filhoSexo: null,
           });
         }
       }
@@ -237,6 +241,7 @@ export class ListUpcomingAnniversariesUseCase {
             filhoNome: null,
             familiarWhatsapp: member.conjugeWhatsapp ?? null,
             filhoId: null,
+            filhoSexo: null,
           });
         }
       }
@@ -268,6 +273,7 @@ export class ListUpcomingAnniversariesUseCase {
           filhoNome: filho.nome,
           familiarWhatsapp: filho.whatsapp ?? null,
           filhoId: filho.id ?? null,
+          filhoSexo: filho.sexo ?? null,
         });
       }
     }
