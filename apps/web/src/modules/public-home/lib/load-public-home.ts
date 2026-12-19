@@ -654,6 +654,42 @@ const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public
 });
 
 /** Leitura pública de uma matéria pelo slug, na editoria certa. */
+export interface AssinaturaDaPalavra {
+  veneravelNome: string;
+  gestaoNome: string | null;
+  /** Foto oficial do Venerável da época, para o topo da leitura. */
+  fotoUrl: string | null;
+}
+
+/**
+ * Quem assina a Palavra pela data de publicação (Luís, 16/12/2026): o
+ * Venerável e a Gestão da época, com a foto oficial. Sem Gestão da época
+ * vale a vigente; sem cadastro, quem chama usa a assinatura guardada no
+ * texto como reserva.
+ */
+export async function assinaturaDaPalavra(
+  dataPublicacao: string | Date | null | undefined,
+  vigente?: PublicGestao | null,
+): Promise<AssinaturaDaPalavra | null> {
+  const gestoes = await safe(loadPublicGestoes(), [] as PublicGestao[]);
+  const publicadaEm = dataPublicacao ? new Date(dataPublicacao).getTime() : null;
+  const daEpoca =
+    publicadaEm === null
+      ? null
+      : (gestoes.find(
+          (gestao) =>
+            new Date(gestao.periodoInicio).getTime() <= publicadaEm &&
+            publicadaEm <= new Date(gestao.periodoFim).getTime(),
+        ) ?? null);
+  const gestao = daEpoca ?? vigente ?? gestoes.find((item) => item.vigente) ?? null;
+  if (!gestao?.veneravelNome) return null;
+  return {
+    veneravelNome: gestao.veneravelNome,
+    gestaoNome: gestao.nome,
+    fotoUrl: gestao.veneravelFotoUrl,
+  };
+}
+
 export async function loadPublicEditorialDetail(
   slug: string,
   categoria: 'Notícias' | 'Palavra do Venerável',
@@ -667,23 +703,10 @@ export async function loadPublicEditorialDetail(
   // Venerável e o nome da Gestão da época da Palavra, sem logo embaixo.
   // Sem Gestão da época resolvida, vale a vigente; sem cadastro, a
   // página usa a assinatura guardada no texto como reserva.
-  let assinatura: { veneravelNome: string; gestaoNome: string | null } | null = null;
-  if (categoria === 'Palavra do Venerável') {
-    const gestoes = await safe(loadPublicGestoes(), [] as PublicGestao[]);
-    const publicadaEm = detail.item.dataPublicacao ? new Date(detail.item.dataPublicacao).getTime() : null;
-    const daEpoca =
-      publicadaEm === null
-        ? null
-        : (gestoes.find(
-            (gestao) =>
-              new Date(gestao.periodoInicio).getTime() <= publicadaEm &&
-              publicadaEm <= new Date(gestao.periodoFim).getTime(),
-          ) ?? null);
-    const gestao = daEpoca ?? data.gestaoVigente;
-    if (gestao?.veneravelNome) {
-      assinatura = { veneravelNome: gestao.veneravelNome, gestaoNome: gestao.nome };
-    }
-  }
+  const assinatura =
+    categoria === 'Palavra do Venerável'
+      ? await assinaturaDaPalavra(detail.item.dataPublicacao, data.gestaoVigente)
+      : null;
   return { data, item: detail.item, conteudoHtml: detail.conteudoHtml, assinatura };
 }
 

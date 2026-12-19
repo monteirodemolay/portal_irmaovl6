@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { palavraPresentation } from '../lib/public-home';
+import { PalavraLeitura } from './palavra-leitura';
 import { PublicShare } from './public-share';
 
 /**
@@ -39,8 +40,8 @@ export function PublicPalavraPopup({
 }) {
   const portal = variante === 'portal';
   const [aberto, setAberto] = useState(false);
-  // Mesma apresentação única da página: tema e subtítulo no cabeçalho,
-  // corpo a partir da saudação, autor uma vez e assinatura ao final.
+  // Só o tema, para o título do compartilhamento; a leitura fica na
+  // PalavraLeitura, a mesma tela da página de cada Palavra.
   const apresentacao = conteudoHtml ? palavraPresentation(conteudoHtml) : null;
   useEffect(() => {
     if (!aberto) return;
@@ -121,116 +122,17 @@ export function PublicPalavraPopup({
             >
               ×
             </button>
-            {fotoUrl && (
-              <div
-                style={{
-                  position: 'relative',
-                  overflow: 'hidden',
-                  isolation: 'isolate',
-                  background: 'linear-gradient(180deg,#f3ead7 0%,#ece6d6 58%,#fffaf0 100%)',
-                }}
-              >
-                <img
-                  src={fotoUrl}
-                  alt=""
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    objectPosition: '50% 8%',
-                    transform: 'scale(1.16)',
-                    filter: 'blur(18px) saturate(.82)',
-                    opacity: 0.52,
-                    display: 'block',
-                  }}
-                />
-                <img
-                  src={fotoUrl}
-                  alt={`Foto oficial de ${veneravelNome}`}
-                  width={1000}
-                  height={1250}
-                  style={{
-                    position: 'relative',
-                    zIndex: 1,
-                    width: '100%',
-                    height: 'clamp(340px, 48dvh, 480px)',
-                    objectFit: 'cover',
-                    objectPosition: '50% 8%',
-                    transform: 'scale(1.03)',
-                    display: 'block',
-                  }}
-                />
-                <div
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    zIndex: 2,
-                    pointerEvents: 'none',
-                    background:
-                      'linear-gradient(90deg,rgba(255,250,240,.72) 0%,rgba(255,250,240,.22) 9%,transparent 22%,transparent 78%,rgba(255,250,240,.22) 91%,rgba(255,250,240,.72) 100%),linear-gradient(0deg,#fffaf0 0%,rgba(255,250,240,.82) 16%,rgba(255,250,240,.28) 34%,transparent 56%),radial-gradient(ellipse at 8% 100%,rgba(255,250,240,.96),transparent 58%),radial-gradient(ellipse at 92% 100%,rgba(255,250,240,.96),transparent 58%)',
-                  }}
-                />
-              </div>
-            )}
-            <div style={{ padding: '28px clamp(22px,5vw,48px) 40px' }}>
-              <p className="vl6-eyebrow">Palavra do Venerável · {dataLabel}</p>
-              <h2
-                className={portal ? 'font-display text-3xl font-semibold leading-tight' : 'vl6-h2'}
-                style={{ marginTop: 12, color: '#13234f' }}
-              >
-                {apresentacao?.tema ?? titulo}
-              </h2>
-              {apresentacao?.subtitulo && (
-                <p
-                  style={{
-                    marginTop: 10,
-                    fontFamily: "var(--font-publico-serif), 'Cormorant Garamond', serif",
-                    fontStyle: 'italic',
-                    fontSize: 21,
-                    lineHeight: 1.45,
-                    color: '#5d4c22',
-                  }}
-                >
-                  {apresentacao.subtitulo}
-                </p>
-              )}
-              {apresentacao ? (
-                <div
-                  className={
-                    portal
-                      ? 'prose prose-slate max-w-none text-[17px] leading-relaxed'
-                      : 'vl6-artigo vl6-palavra-texto'
-                  }
-                  style={{ marginTop: 24 }}
-                  dangerouslySetInnerHTML={{ __html: apresentacao.corpoHtml }}
-                />
-              ) : (
-                excerpt && <p style={{ marginTop: 20, fontSize: 18, lineHeight: 1.7 }}>{excerpt}</p>
-              )}
-              <footer style={{ marginTop: 44 }}>
-                <p
-                  style={{
-                    margin: 0,
-                    fontFamily: "var(--font-publico-serif), 'Cormorant Garamond', serif",
-                    fontSize: 24,
-                    fontWeight: 700,
-                    color: '#13234f',
-                  }}
-                >
-                  {veneravelNome}
-                </p>
-                <p style={{ margin: '2px 0 0', color: '#5d4c22' }}>
-                  Venerável Mestre
-                  {gestaoNome
-                    ? ` · ${/^gest[aã]o\b/i.test(gestaoNome) ? gestaoNome : `Gestão ${gestaoNome}`}`
-                    : ''}
-                </p>
-              </footer>
-              <div className="mt-8 flex flex-wrap gap-3">
+            <PalavraLeitura
+              titulo={titulo}
+              conteudoHtml={conteudoHtml}
+              excerpt={excerpt}
+              veneravelNome={veneravelNome}
+              gestaoNome={gestaoNome}
+              fotoUrl={fotoUrl}
+              dataLabel={dataLabel}
+              variante={variante}
+            >
+              <div className="flex flex-wrap gap-3">
                 <Link
                   href={href}
                   className={
@@ -253,7 +155,7 @@ export function PublicPalavraPopup({
                 </Link>
               </div>
               {!portal && <PublicShare path={href} titulo={apresentacao?.tema ?? titulo} />}
-            </div>
+            </PalavraLeitura>
           </article>
         </div>
       )}

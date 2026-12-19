@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { createServerContainer } from '@vl6/infra';
-import { Badge, Card } from '@vl6/ui';
+import { Card } from '@vl6/ui';
 import Link from '@/components/layout/context-link';
 import { requireSession } from '@/lib/auth/require-session';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
@@ -9,7 +9,9 @@ import { isPalavraDoVeneravel } from '@/modules/content/lib/palavra-do-veneravel
 import { resolvePalavraDoVeneravelAccess } from '@/modules/content/lib/palavra-do-veneravel-access';
 import { DeleteButton } from '@/components/admin/delete-button';
 import { deletePalavraDoVeneravelAction } from '@/modules/content/actions/palavra-do-veneravel-actions';
-import { palavraPresentation, palavraTituloPadrao } from '@/modules/public-home/lib/public-home';
+import { palavraPresentation } from '@/modules/public-home/lib/public-home';
+import { assinaturaDaPalavra } from '@/modules/public-home/lib/load-public-home';
+import { PalavraLeitura } from '@/modules/public-home/components/palavra-leitura';
 
 export const metadata: Metadata = { title: 'Palavra do Venerável · Portal do Irmão VL6' };
 
@@ -44,20 +46,16 @@ export default async function PalavraDoVeneravelDetailPage({
     container.useCases.listPublishedNews.execute(current.tenant.id, { limit: 500 }),
     resolvePalavraDoVeneravelAccess(session.authContext),
   ]);
-  // Mesma apresentação única do Site (Luís, 16/12 e 19/12/2026): tema e
-  // subtítulo do texto uma vez no topo, sem resumo repetido, sem galeria
-  // ou imagem repetindo a capa, sem "Fonte original" do Wix e com a
-  // assinatura uma só vez, ao final, vinda da Gestão.
-  const apresentacao = palavraPresentation(palavra.conteudoHtml);
-  const capa = palavra.imagemCapaUrl;
-  const corpoHtml = capa
-    ? apresentacao.corpoHtml.replace(/<img\b[^>]*>/gi, (tag) => (tag.includes(capa) ? '' : tag))
-    : apresentacao.corpoHtml;
-  // Quem assinou o texto vale mais que a Gestão de hoje: Palavras antigas
-  // continuam com o Venerável da época.
-  const guardada = apresentacao.assinaturaGuardada;
-  const assinaturaNome = guardada?.veneravelNome ?? access.veneravelNome ?? null;
-  const gestaoNome = guardada ? guardada.gestaoNome : access.gestaoNome;
+  // Tela única da Palavra (Luís, 19/12/2026): a mesma do pop-up, para
+  // todas as Palavras. Assinatura e foto do Venerável da época; sem
+  // cadastro da época, vale a assinatura guardada no texto e a Gestão
+  // vigente.
+  const epoca = await assinaturaDaPalavra(palavra.dataPublicacao);
+  const guardada = palavra.conteudoHtml
+    ? palavraPresentation(palavra.conteudoHtml).assinaturaGuardada
+    : null;
+  const assinaturaNome = epoca?.veneravelNome ?? guardada?.veneravelNome ?? access.veneravelNome;
+  const gestaoNome = epoca ? epoca.gestaoNome : guardada ? guardada.gestaoNome : access.gestaoNome;
   const anteriores = page.items
     .filter((item) => item.id !== palavra.id && isPalavraDoVeneravel(item))
     .slice(0, 8);
@@ -71,47 +69,21 @@ export default async function PalavraDoVeneravelDetailPage({
         ← Palavra do Venerável
       </Link>
 
-      <header className="mt-5">
-        <Badge variant="accent">Palavra do Venerável</Badge>
-        <h1 className="font-display mt-4 text-balance text-4xl font-semibold leading-tight sm:text-5xl">
-          {apresentacao.tema ?? palavraTituloPadrao(palavra.titulo)}
-        </h1>
-        {apresentacao.subtitulo && (
-          <p className="font-display mt-3 text-xl italic text-[#5d4c22]">
-            {apresentacao.subtitulo}
-          </p>
-        )}
-        {palavra.dataPublicacao && (
-          <p className="text-muted mt-4 text-sm">{formatDate(palavra.dataPublicacao)}</p>
-        )}
-      </header>
-
-      {palavra.imagemCapaUrl && (
-        <img
-          src={palavra.imagemCapaUrl}
-          alt=""
-          className="mt-7 max-h-[520px] w-full rounded-3xl object-cover"
+      <div className="mt-5 overflow-hidden rounded-[28px] border border-[#e7dfca] bg-gradient-to-b from-[#fffaf0] to-[#f6efe0] text-[#10233f] shadow-sm">
+        <PalavraLeitura
+          variante="portal"
+          titulo={palavra.titulo}
+          conteudoHtml={palavra.conteudoHtml}
+          veneravelNome={assinaturaNome}
+          gestaoNome={gestaoNome}
+          fotoUrl={epoca?.fotoUrl ?? palavra.imagemCapaUrl ?? null}
+          dataLabel={
+            palavra.dataPublicacao
+              ? new Intl.DateTimeFormat('pt-BR').format(new Date(palavra.dataPublicacao))
+              : ''
+          }
         />
-      )}
-
-      <div
-        className="prose prose-slate prose-headings:font-display mx-auto mt-8 max-w-3xl"
-        dangerouslySetInnerHTML={{
-          __html: corpoHtml,
-        }}
-      />
-
-      <footer className="mx-auto mt-10 max-w-3xl border-t border-[#e7dfca] pt-6">
-        <p className="font-display m-0 text-2xl font-semibold text-[#13234f]">
-          {assinaturaNome ?? 'Venerável Mestre'}
-        </p>
-        <p className="m-0 mt-1 text-[#5d4c22]">
-          Venerável Mestre
-          {gestaoNome
-            ? ` · ${/^gest[aã]o\b/i.test(gestaoNome) ? gestaoNome : `Gestão ${gestaoNome}`}`
-            : ''}
-        </p>
-      </footer>
+      </div>
 
       {access.podePublicar && (
         <Card className="mx-auto mt-10 w-full min-w-0 max-w-3xl border-red-200 p-4 shadow-sm sm:p-6">

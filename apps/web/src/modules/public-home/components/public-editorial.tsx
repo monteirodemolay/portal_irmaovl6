@@ -7,6 +7,7 @@ import {
 } from '../lib/public-home';
 import type { PublicGestao } from '../lib/load-public-home';
 import { PublicNewsBrowser, PublicNewsCard } from './public-news-pager';
+import { PalavraLeitura } from './palavra-leitura';
 import { PublicShare } from './public-share';
 import { PublicPalavraArchive, PublicPalavraAutorProfile } from './public-palavra-archive';
 import { formatPublicDate, PublicPageHeader } from './public-shell';
@@ -15,7 +16,9 @@ function seloData(iso: string | null): { dia: string; mes: string } {
   if (!iso) return { dia: '—', mes: '' };
   const data = new Date(iso);
   return {
-    dia: new Intl.DateTimeFormat('pt-BR', { day: '2-digit', timeZone: 'America/Sao_Paulo' }).format(data),
+    dia: new Intl.DateTimeFormat('pt-BR', { day: '2-digit', timeZone: 'America/Sao_Paulo' }).format(
+      data,
+    ),
     mes: new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'America/Sao_Paulo' })
       .format(data)
       .replace('.', ''),
@@ -23,7 +26,10 @@ function seloData(iso: string | null): { dia: string; mes: string } {
 }
 
 function tempoLeitura(html: string): number {
-  const palavras = html.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length;
+  const palavras = html
+    .replace(/<[^>]*>/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean).length;
   return Math.max(1, Math.round(palavras / 200));
 }
 
@@ -142,7 +148,9 @@ export function PublicPalavraList({
                       ? `Foto de ${nomeVigente}, Venerável Mestre`
                       : 'Brasão da Verdadeira Luz nº 06'
                   }
-                  className={gestaoVigente?.veneravelFotoUrl ? undefined : 'vl6-palavra-medalhao-brasao'}
+                  className={
+                    gestaoVigente?.veneravelFotoUrl ? undefined : 'vl6-palavra-medalhao-brasao'
+                  }
                 />
               </div>
             )}
@@ -247,7 +255,7 @@ export function PublicEditorialDetail({
   voltarLabel: string;
   relacionadas?: PublicEditorialItem[];
   /** Assinatura do cadastro da Gestão: Venerável e nome da Gestão. */
-  assinatura?: { veneravelNome: string; gestaoNome: string | null } | null;
+  assinatura?: { veneravelNome: string; gestaoNome: string | null; fotoUrl?: string | null } | null;
 }) {
   const ehPalavra = item.categoria === 'Palavra do Venerável';
   const apresentacao = ehPalavra ? palavraPresentation(conteudoHtml) : null;
@@ -259,6 +267,57 @@ export function PublicEditorialDetail({
       ),
     ),
   ).slice(0, 12);
+  if (ehPalavra) {
+    // Tela única da Palavra (Luís, 19/12/2026): a mesma do pop-up, para
+    // todas as Palavras, com a foto e a assinatura do Venerável da época.
+    return (
+      <>
+        <section style={{ paddingBlock: 32 }}>
+          <div className="vl6-wrap" style={{ maxWidth: 820 }}>
+            <p className="vl6-crumb">
+              <Link href="/inicio">Início</Link> › <Link href={voltarHref}>{voltarLabel}</Link>
+            </p>
+            <article
+              style={{
+                marginTop: 16,
+                overflow: 'hidden',
+                borderRadius: 28,
+                background: 'linear-gradient(180deg,#fffaf0,#f6efe0)',
+                color: '#10233f',
+                boxShadow: '0 18px 50px rgba(16,35,63,.14)',
+              }}
+            >
+              <PalavraLeitura
+                titulo={item.titulo}
+                conteudoHtml={conteudoHtml}
+                excerpt={item.excerpt}
+                veneravelNome={assinatura?.veneravelNome ?? null}
+                gestaoNome={assinatura?.gestaoNome ?? null}
+                fotoUrl={assinatura?.fotoUrl ?? item.imagemCapaUrl ?? null}
+                dataLabel={formatPublicDate(item.dataPublicacao)}
+              >
+                <Link href={voltarHref} className="vl6-btn vl6-btn-ghost">
+                  Palavras anteriores
+                </Link>
+                <PublicShare path={item.href} titulo={apresentacao?.tema ?? item.titulo} />
+              </PalavraLeitura>
+            </article>
+          </div>
+        </section>
+        {relacionadas.length > 0 && (
+          <section className="vl6-sec" style={{ background: '#ece6d6', paddingTop: 64 }}>
+            <div className="vl6-wrap" style={{ maxWidth: 980 }}>
+              <PublicPalavraArchive
+                items={relacionadas}
+                veneravelNome={null}
+                titulo="Palavras anteriores"
+              />
+            </div>
+          </section>
+        )}
+      </>
+    );
+  }
   return (
     <>
       <section className="vl6-head" style={{ paddingBottom: 40 }}>
@@ -311,9 +370,7 @@ export function PublicEditorialDetail({
             </p>
           )}
           <div
-            className={
-              ehPalavra ? 'vl6-artigo vl6-palavra-texto' : 'vl6-artigo'
-            }
+            className={ehPalavra ? 'vl6-artigo vl6-palavra-texto' : 'vl6-artigo'}
             dangerouslySetInnerHTML={{ __html: corpoHtml }}
           />
 
@@ -334,7 +391,9 @@ export function PublicEditorialDetail({
                 Venerável Mestre
                 {(assinatura ?? apresentacao!.assinaturaGuardada)!.gestaoNome
                   ? ` · ${
-                      /^gest[aã]o\b/i.test((assinatura ?? apresentacao!.assinaturaGuardada)!.gestaoNome!)
+                      /^gest[aã]o\b/i.test(
+                        (assinatura ?? apresentacao!.assinaturaGuardada)!.gestaoNome!,
+                      )
                         ? (assinatura ?? apresentacao!.assinaturaGuardada)!.gestaoNome
                         : `Gestão ${(assinatura ?? apresentacao!.assinaturaGuardada)!.gestaoNome}`
                     }`
@@ -344,17 +403,15 @@ export function PublicEditorialDetail({
           )}
 
           {!ehPalavra && (
-          <div className="mt-14 border-t border-[#e6dfcf] pt-8 text-center">
-            <p
-              className="text-[22px] font-semibold text-[#13234f]"
-              style={{ fontFamily: "var(--font-publico-serif), 'Cormorant Garamond', serif" }}
-            >
-              Loja Maçônica Verdadeira Luz nº 06
-            </p>
-            <p className="mt-1 text-sm text-[#6b6656]">
-              Gestão 2026/2027 · “{GESTAO_LEMA}”
-            </p>
-          </div>
+            <div className="mt-14 border-t border-[#e6dfcf] pt-8 text-center">
+              <p
+                className="text-[22px] font-semibold text-[#13234f]"
+                style={{ fontFamily: "var(--font-publico-serif), 'Cormorant Garamond', serif" }}
+              >
+                Loja Maçônica Verdadeira Luz nº 06
+              </p>
+              <p className="mt-1 text-sm text-[#6b6656]">Gestão 2026/2027 · “{GESTAO_LEMA}”</p>
+            </div>
           )}
 
           {!ehPalavra && galeria.length > 1 && (
@@ -395,14 +452,21 @@ export function PublicEditorialDetail({
         <section className="vl6-sec" style={{ background: '#ece6d6', paddingTop: 64 }}>
           <div className="vl6-wrap" style={{ maxWidth: 980 }}>
             {ehPalavra ? (
-              <PublicPalavraArchive items={relacionadas} veneravelNome={null} titulo="Palavras anteriores" />
+              <PublicPalavraArchive
+                items={relacionadas}
+                veneravelNome={null}
+                titulo="Palavras anteriores"
+              />
             ) : (
               <>
                 <p className="vl6-eyebrow">Leia também</p>
                 <h2 className="vl6-h2" style={{ marginBottom: 36 }}>
                   Mais notícias
                 </h2>
-                <ul className="vl6-c3 vl6-rail" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                <ul
+                  className="vl6-c3 vl6-rail"
+                  style={{ listStyle: 'none', margin: 0, padding: 0 }}
+                >
                   {relacionadas.slice(0, 3).map((relacionada) => (
                     <li key={relacionada.slug} className="min-w-0">
                       <PublicNewsCard item={relacionada} />
