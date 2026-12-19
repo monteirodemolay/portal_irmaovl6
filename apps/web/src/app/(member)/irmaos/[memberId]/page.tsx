@@ -6,6 +6,7 @@ import { ArrowLeft, Card, CardContent, EmptyState, Lock } from '@vl6/ui';
 import { requireSession } from '@/lib/auth/require-session';
 import { BusinessNoPerfil } from '@/modules/business/components/business-no-perfil';
 import { PublicMemberProfileView } from '@/modules/central/components/public-member-profile-view';
+import { DadosDaAdministracao } from '@/modules/central/components/dados-da-administracao';
 import type { ParamasonicAffiliationDisplay } from '@/modules/central/components/profile-trajectory-tab';
 import { RelationsSection } from '@/modules/archive/components/relations-section';
 import { isAccessLevelVisible } from '@/modules/archive/lib/access-level-visibility';
@@ -38,6 +39,12 @@ export default async function IrmaoProfilePage({
   );
   const profile = result.ok ? result.value : null;
   const canViewAcervo = hasPermission(session.authContext, 'member:read');
+  // Administração (quem edita Irmãos) consulta o cadastro inteiro no
+  // perfil, além do que o Irmão autorizou mostrar aos outros.
+  const memberForAdmin =
+    profile && hasPermission(session.authContext, 'member:update')
+      ? await container.repositories.member.findById(memberId)
+      : null;
 
   // "Editar meu perfil" só aparece quando a sessão é dona deste cadastro —
   // uma leitura barata (documento único) pra comparar `memberId` da rota
@@ -150,6 +157,8 @@ export default async function IrmaoProfilePage({
         <ArrowLeft size={16} />
         Voltar à Comunidade VL6
       </Link>
+
+      {memberForAdmin && <DadosDaAdministracao member={memberForAdmin} />}
 
       {profile && (
         <section className="min-w-0 rounded-3xl border border-[#e7dfca] bg-white/90 p-5">
