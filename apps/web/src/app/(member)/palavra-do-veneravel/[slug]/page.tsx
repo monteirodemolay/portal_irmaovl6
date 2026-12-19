@@ -61,7 +61,7 @@ export default async function PalavraDoVeneravelDetailPage({
     .slice(0, 8);
 
   return (
-    <article className="mx-auto w-full min-w-0 max-w-5xl [&>*]:min-w-0">
+    <article className="mx-auto w-full min-w-0 max-w-[768px] [&>*]:min-w-0">
       <Link
         href="/palavra-do-veneravel"
         className="text-primary text-sm font-semibold hover:underline"
@@ -69,7 +69,7 @@ export default async function PalavraDoVeneravelDetailPage({
         ← Palavra do Venerável
       </Link>
 
-      <div className="mt-5 overflow-hidden rounded-[28px] border border-[#e7dfca] bg-gradient-to-b from-[#fffaf0] to-[#f6efe0] text-[#10233f] shadow-sm">
+      <div className="mx-auto mt-5 max-w-[760px] overflow-hidden rounded-[28px] border border-[#e7dfca] bg-gradient-to-b from-[#fffaf0] to-[#f6efe0] text-[#10233f] shadow-sm">
         <PalavraLeitura
           variante="portal"
           titulo={palavra.titulo}

@@ -273,7 +273,7 @@ export function PublicEditorialDetail({
     return (
       <>
         <section style={{ paddingBlock: 32 }}>
-          <div className="vl6-wrap" style={{ maxWidth: 820 }}>
+          <div className="vl6-wrap" style={{ maxWidth: 808 }}>
             <p className="vl6-crumb">
               <Link href="/inicio">Início</Link> › <Link href={voltarHref}>{voltarLabel}</Link>
             </p>
