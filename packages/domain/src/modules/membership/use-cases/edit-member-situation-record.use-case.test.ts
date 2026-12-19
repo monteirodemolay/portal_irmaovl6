@@ -140,7 +140,7 @@ describe('EditMemberSituationRecordUseCase', () => {
     expect(stored?.documentoNumero).toBe('012/2023');
   });
 
-  it('exige justificativa', async () => {
+  it('aceita correção sem justificativa, com texto padrão', async () => {
     const { useCase } = buildUseCase([buildRecord()]);
 
     const result = await useCase.execute(ctx, 'rec-1', {
@@ -148,9 +148,11 @@ describe('EditMemberSituationRecordUseCase', () => {
       justificativa: '',
     });
 
-    expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.error.code).toBe('validation');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.justificativaEdicaoRetroativa).toBe(
+      'Correção sem justificativa; ver Auditoria.',
+    );
   });
 
   it('recalcula a dataFim do registro anterior ao corrigir a dataInicio', async () => {

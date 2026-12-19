@@ -35,7 +35,7 @@ export const MEMBER_PORTAL_MODULES: MemberPortalModule[] = [
     href: '/agenda',
     description: 'Sessões e acontecimentos, presença e compromissos pessoais.',
     subpages: ['Detalhe do acontecimento', 'Enviar fotos do acontecimento'],
-    feedsFrom: 'Registrar acontecimento e Calendário e presença',
+    feedsFrom: 'Agendar e Agenda',
     data: 'Lê events; presença grava em eventAttendance; itens pessoais nas coleções próprias da agenda',
     destination: 'Fechado',
   },

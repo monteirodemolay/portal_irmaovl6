@@ -179,7 +179,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
   },
   {
     href: '/admin/conteudo/agenda',
-    label: 'Calendário e presença',
+    label: 'Agenda',
     description: 'Visão cronológica e controle de presença.',
     group: 'Publicações e Agenda',
     permissions: ['event:read'],

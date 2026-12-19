@@ -27,6 +27,9 @@ function withDefaults(event: Event): Event {
     grau: event.grau ?? null,
     agendaContext: event.agendaContext ?? 'loja',
     paramasonicEntityId: event.paramasonicEntityId ?? null,
+    // Sessão não pede "vou / não vou" (decisão de Luís, 19/12/2026): a
+    // presença é controlada no portal da GLEG. Só eventos com vaga pedem.
+    exigeConfirmacaoPresenca: event.tipo === 'sessao' ? false : event.exigeConfirmacaoPresenca,
   };
 }
 

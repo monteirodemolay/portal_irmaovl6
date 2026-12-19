@@ -76,6 +76,12 @@ const IRMAO_NAV: ItemMenuIrmao[] = [
     grupo: 'Estudo e memória',
   },
   {
+    href: '/admin/novo/teste-irmao/contribuir',
+    titulo: 'Contribuir com fotos',
+    icone: '✚',
+    grupo: 'Estudo e memória',
+  },
+  {
     href: '/admin/novo/teste-irmao/cartas',
     titulo: 'Minhas cartas',
     icone: '✉',

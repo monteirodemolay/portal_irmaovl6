@@ -79,9 +79,9 @@ export default async function MemoriaIrmaoPage({
       texto: 'Percursos de memória preparados para visita.',
     },
     {
-      href: '/acervo/contribuir',
-      titulo: 'Contribuir com a Memória',
-      texto: 'Enviar foto ou documento para conferência.',
+      href: '/admin/novo/teste-irmao/contribuir',
+      titulo: 'Contribuir com fotos',
+      texto: 'Mandar fotos de uma sessão ou evento direto para o álbum.',
     },
     {
       href: '/admin/novo/teste-irmao/comunidade?filtro=in-memoriam',
@@ -97,8 +97,7 @@ export default async function MemoriaIrmaoPage({
         <p className={texto}>
           Documento, fotografia, coleção, exposição e história em uma busca única, tudo vinculado.
         </p>
-        <div className="mt-4">
-        </div>
+        <div className="mt-4"></div>
         <form method="get" className="mt-4 flex min-w-0 flex-wrap gap-2">
           <input
             type="search"

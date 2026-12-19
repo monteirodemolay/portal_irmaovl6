@@ -1,5 +1,7 @@
 'use server';
 
+import { hasPermission } from '@vl6/domain';
+
 import { revalidatePath } from 'next/cache';
 import * as Sentry from '@sentry/nextjs';
 import {
@@ -254,6 +256,7 @@ export async function updateMyIdentityAction(
   }
 
   const dataNascimento = dataOuNull(formData, 'dataNascimento', member.dataNascimento);
+  const podeDatasMaconicas = hasPermission(session.authContext, 'member:update');
   const nome = textOrCurrent(formData, 'nomeCompleto', member.nomeCompleto);
   if (!nome) return { error: 'Nome completo é obrigatório.' };
 
@@ -267,9 +270,17 @@ export async function updateMyIdentityAction(
     aniversarioMes: dataNascimento
       ? dataNascimento.getUTCMonth() + 1
       : (member.aniversarioMes ?? null),
-    dataIniciacao: dataOuNull(formData, 'dataIniciacao', member.dataIniciacao),
-    dataElevacao: dataOuNull(formData, 'dataElevacao', member.dataElevacao),
-    dataExaltacao: dataOuNull(formData, 'dataExaltacao', member.dataExaltacao),
+    // Datas maçônicas travadas para o próprio Irmão (decisão de Luís,
+    // 19/12/2026): só quem altera cadastros (Secretário, Administração).
+    dataIniciacao: podeDatasMaconicas
+      ? dataOuNull(formData, 'dataIniciacao', member.dataIniciacao)
+      : member.dataIniciacao,
+    dataElevacao: podeDatasMaconicas
+      ? dataOuNull(formData, 'dataElevacao', member.dataElevacao)
+      : member.dataElevacao,
+    dataExaltacao: podeDatasMaconicas
+      ? dataOuNull(formData, 'dataExaltacao', member.dataExaltacao)
+      : member.dataExaltacao,
     autorizaDivulgacaoExterna: formData.has('autorizaDivulgacaoExterna')
       ? formData.get('autorizaDivulgacaoExterna') === 'on'
       : member.autorizaDivulgacaoExterna,

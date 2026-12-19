@@ -14,14 +14,12 @@ const MAX_PHOTOS = 20;
 
 /**
  * Envio de fotos do celular para um evento específico. Seleção múltipla
- * com prévia; cada foto entra como contribuição pendente e só aparece no
- * álbum do evento depois da curadoria da Administração.
+ * com prévia; cada foto vai direto para o álbum do evento no Portal do
+ * Irmão, sem moderação (decisão de Luís, 19/12/2026).
  */
 export function EventPhotoContributionForm({ eventId }: { eventId: string }) {
   const [attempt, setAttempt] = useState(0);
-  return (
-    <FormAttempt key={attempt} eventId={eventId} onRestart={() => setAttempt((n) => n + 1)} />
-  );
+  return <FormAttempt key={attempt} eventId={eventId} onRestart={() => setAttempt((n) => n + 1)} />;
 }
 
 function FormAttempt({ eventId, onRestart }: { eventId: string; onRestart: () => void }) {
@@ -38,8 +36,7 @@ function FormAttempt({ eventId, onRestart }: { eventId: string; onRestart: () =>
       <div className="border-border bg-surface rounded-[16px] border p-6 text-center">
         <p className="font-display text-lg font-semibold">Fotos enviadas, obrigado, Irmão!</p>
         <p className="text-muted mt-1 text-sm leading-6">
-          A Administração vai conferir se as fotos são deste evento e publicar as aprovadas no
-          álbum. Acompanhe o status das suas fotos abaixo.
+          As fotos já estão no álbum do evento no Portal do Irmão. Elas aparecem na lista abaixo.
         </p>
         <Button className="mt-4" onClick={onRestart}>
           Enviar mais fotos
@@ -84,7 +81,6 @@ function FormAttempt({ eventId, onRestart }: { eventId: string; onRestart: () =>
           <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
             {previews.map((url, index) => (
               // Prévia local do arquivo escolhido, antes do envio.
-              // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={url}
                 src={url}
@@ -115,7 +111,7 @@ function SubmitButton({ disabled }: { disabled: boolean }) {
   return (
     <Button type="submit" disabled={disabled || pending} className="w-full sm:w-fit">
       <Camera size={16} />
-      {pending ? 'Enviando fotos…' : 'Enviar fotos para curadoria'}
+      {pending ? 'Enviando fotos…' : 'Enviar para o álbum'}
     </Button>
   );
 }

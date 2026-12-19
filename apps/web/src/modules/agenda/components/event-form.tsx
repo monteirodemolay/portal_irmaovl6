@@ -470,15 +470,17 @@ export function EventForm({
           defaultValue={event ? toDatetimeLocalValue(event.dataFim) : undefined}
         />
       </FormField>
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          name="exigeConfirmacaoPresenca"
-          className="h-4 w-4"
-          defaultChecked={event?.exigeConfirmacaoPresenca}
-        />
-        Exigir confirmação de presença
-      </label>
+      {isSessao ? null : (
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            name="exigeConfirmacaoPresenca"
+            className="h-4 w-4"
+            defaultChecked={event?.exigeConfirmacaoPresenca}
+          />
+          Pedir &quot;vou / não vou&quot; (eventos com vaga limitada, como almoço ou jantar)
+        </label>
+      )}
 
       <details
         data-mais-opcoes

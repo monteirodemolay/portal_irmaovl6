@@ -25,6 +25,8 @@ import { listUsedProfessions } from '@/modules/membership/lib/list-used-professi
 import { listUsedCompanies } from '@/modules/membership/lib/list-used-companies';
 import { MemberAvatar } from '@/components/membership/member-avatar';
 import { MemberDegreeBadge } from '@/components/membership/member-degree-badge';
+import { faltasDaFicha } from '@/modules/admin/lib/acompanhamentos';
+import { SecaoFicha } from '@/modules/membership/components/secao-ficha';
 
 /**
  * Corpo completo de edição de um Irmão (permissão + fetch + os 9 cartões) —
@@ -67,6 +69,7 @@ export async function MemberEditPanel({ memberId }: { memberId: string }) {
     container.useCases.listPhilosophicalJourneys.execute(session.authContext, memberId),
   ]);
   const isSelf = accessUser?.id === session.authContext.uid;
+  const faltas = faltasDaFicha(member);
 
   const boundUpdateProfile = updateMemberProfileAction.bind(null, memberId);
   const boundUpdateIdentity = updateMemberIdentityAction.bind(null, memberId);
@@ -85,87 +88,134 @@ export async function MemberEditPanel({ memberId }: { memberId: string }) {
         <DeleteMemberButton memberId={member.id} memberName={member.nomeCompleto} />
       </div>
 
-      <SituacaoMaconicaCard
-        member={member}
-        vigente={situacaoVigente}
-        historico={situacaoHistorico}
-      />
+      <p className="m-0 text-sm text-[#5b687d]">
+        Esta é a mesma ficha que o Secretário e a Administração usam. Toque em cada parte para
+        abrir. Toda mudança fica registrada na Auditoria.
+      </p>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Acesso ao Portal</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <AccessCard
-            memberId={member.id}
-            roles={roles}
-            accessUser={accessUser}
-            isSelf={isSelf}
-            isInMemoriam={member.situacao === 'falecido'}
+      <div className="flex max-w-3xl flex-col gap-3">
+        <SecaoFicha
+          titulo="Situação e acesso"
+          resumo="Situação na Loja e login no Portal."
+          faltas={member.userId ? [] : ['acesso ao Portal']}
+          ajuda="Mude a situação (ativo, licenciado...) pelo botão da própria situação. O acesso mostra se o Irmão já entra no Portal e com qual papel."
+          aberta
+        >
+          <SituacaoMaconicaCard
+            member={member}
+            vigente={situacaoVigente}
+            historico={situacaoHistorico}
           />
-        </CardContent>
-      </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Acesso ao Portal</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <AccessCard
+                memberId={member.id}
+                roles={roles}
+                accessUser={accessUser}
+                isSelf={isSelf}
+                isInMemoriam={member.situacao === 'falecido'}
+              />
+            </CardContent>
+          </Card>
+        </SecaoFicha>
 
-      <div className="flex max-w-3xl flex-col gap-4">
         {/*
-          `key={member.updatedAt.getTime()}` em todo cartão abaixo — mesmo
-          motivo de `AssistedMemberEditor`: cada um guarda seu próprio
-          rascunho em `useState`/`defaultValue` a partir de `member`, lido só
-          na montagem, então sem essa `key` um salvamento (com
-          `revalidatePath` trazendo o `member` atualizado) não bastava pra
-          atualizar a tela — só um F5 mostrava o valor certo.
+          `key={member.updatedAt.getTime()}` nos cartões que guardam
+          rascunho lido só na montagem: sem ela, um salvamento não
+          atualizava a tela. O cartão de família se ressincroniza sozinho
+          e fica sem `key` de propósito (remontar travava o botão).
         */}
-        {member.situacao === 'falecido' && (
-          <MemberMemorialCard
+        <SecaoFicha
+          titulo="Identidade e dados maçônicos"
+          resumo="Nome, foto, CIM, grau e datas."
+          faltas={faltas.filter((f) =>
+            ['CIM', 'nascimento', 'iniciação', 'elevação', 'exaltação', 'foto'].includes(f),
+          )}
+          ajuda="Nome completo, foto, nascimento, CIM, grau e as datas de Iniciação, Elevação e Exaltação. O próprio Irmão pode corrigir o nome; grau, CIM e datas maçônicas só aqui."
+        >
+          {member.situacao === 'falecido' && (
+            <MemberMemorialCard
+              key={member.updatedAt.getTime()}
+              member={member}
+              action={boundUpdateMemorialMessage}
+            />
+          )}
+          <MemberIdentityCard
             key={member.updatedAt.getTime()}
             member={member}
-            action={boundUpdateMemorialMessage}
+            action={boundUpdateIdentity}
           />
-        )}
-        <MemberIdentityCard
-          key={member.updatedAt.getTime()}
-          member={member}
-          action={boundUpdateIdentity}
-        />
-        <MemberMasonicDataCard
-          key={member.updatedAt.getTime()}
-          member={member}
-          action={boundUpdateIdentity}
-        />
-        <MemberTitlesCard memberId={member.id} titles={memberTitles} />
-        <HonorsCard memberId={member.id} honors={honors} />
-        <PhilosophicalJourneyCard memberId={member.id} journeys={philosophicalJourneys} />
-        {/*
-          Sem `key` aqui de propósito — diferente dos cartões acima, o
-          `AddressMaritalCard` se ressincroniza com o `member` mais recente
-          via `useEffect` interno, sem remontar. Remontar no meio do próprio
-          salvamento (`useActionState` com `pending: true`) travava o botão
-          em "Salvando…" pra sempre, mesmo já salvo no servidor (bug
-          relatado pelo Administrador).
-        */}
-        <AddressMaritalCard member={member} action={boundUpdateProfile} />
-        <ProfessionalCard
-          key={member.updatedAt.getTime()}
-          member={member}
-          action={boundUpdateProfile}
-          customProfessions={customProfessions}
-        />
-        <CompanyCard
-          key={member.updatedAt.getTime()}
-          member={member}
-          action={boundUpdateProfile}
-          knownCompanies={customCompanies}
-        />
-        <ContactsCard
-          key={member.updatedAt.getTime()}
-          member={member}
-          action={boundUpdateProfile}
-        />
-        <MemberNotesCard
-          key={member.updatedAt.getTime()}
-          member={member}
-          action={boundUpdateIdentity}
-        />
+          <MemberMasonicDataCard
+            key={member.updatedAt.getTime()}
+            member={member}
+            action={boundUpdateIdentity}
+          />
+        </SecaoFicha>
+
+        <SecaoFicha
+          titulo="Contatos"
+          resumo="WhatsApp, telefone, e-mail e redes."
+          faltas={faltas.filter((f) => ['WhatsApp', 'e-mail'].includes(f))}
+          ajuda="WhatsApp e e-mail são usados pela Loja para avisos e parabéns."
+        >
+          <ContactsCard
+            key={member.updatedAt.getTime()}
+            member={member}
+            action={boundUpdateProfile}
+          />
+        </SecaoFicha>
+
+        <SecaoFicha
+          titulo="Família e endereço"
+          resumo="Estado civil, cunhada, filhos e endereço."
+          ajuda="Cunhada e filhos aparecem nos aniversários do Chanceler. Em cada filho, marque se é filho ou filha."
+        >
+          <AddressMaritalCard member={member} action={boundUpdateProfile} />
+        </SecaoFicha>
+
+        <SecaoFicha
+          titulo="Profissão e empresa"
+          resumo="Profissão, situação profissional e empresa."
+          ajuda="Profissão e empresa ajudam a Loja a saber com quem contar. Não aparecem fora do Portal."
+        >
+          <ProfessionalCard
+            key={member.updatedAt.getTime()}
+            member={member}
+            action={boundUpdateProfile}
+            customProfessions={customProfessions}
+          />
+          <CompanyCard
+            key={member.updatedAt.getTime()}
+            member={member}
+            action={boundUpdateProfile}
+            knownCompanies={customCompanies}
+          />
+        </SecaoFicha>
+
+        <SecaoFicha
+          titulo="Honrarias e títulos"
+          resumo="Títulos, honrarias e graus filosóficos."
+          ajuda="O que entra aqui aparece na Galeria de Honra do Portal."
+        >
+          <MemberTitlesCard memberId={member.id} titles={memberTitles} />
+          <HonorsCard memberId={member.id} honors={honors} />
+          <PhilosophicalJourneyCard memberId={member.id} journeys={philosophicalJourneys} />
+        </SecaoFicha>
+
+        <SecaoFicha
+          titulo="Observações da Secretaria"
+          resumo="Anotações internas, que o Irmão não vê."
+          ajuda="Use para lembretes da Secretaria. Só quem cuida de cadastros vê."
+        >
+          <MemberNotesCard
+            key={member.updatedAt.getTime()}
+            member={member}
+            action={boundUpdateIdentity}
+          />
+        </SecaoFicha>
       </div>
     </div>
   );

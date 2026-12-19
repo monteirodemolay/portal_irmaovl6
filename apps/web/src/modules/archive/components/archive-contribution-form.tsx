@@ -36,7 +36,7 @@ function ContributionFormAttempt({ onRestart }: { onRestart: () => void }) {
       <div className="border-border bg-surface rounded-[16px] border p-6 text-center">
         <p className="font-display text-lg font-semibold">Contribuição enviada!</p>
         <p className="text-muted mt-1 text-sm">
-          Um Administrador vai analisar o seu envio. Acompanhe o status na lista abaixo.
+          Seu envio já está registrado. Ele aparece na lista abaixo.
         </p>
         <Button className="mt-4" onClick={onRestart}>
           Enviar outra contribuição

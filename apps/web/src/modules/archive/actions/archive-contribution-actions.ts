@@ -204,9 +204,30 @@ export async function submitArchiveContributionAction(
           : result.error.message;
       return { ...EMPTY_STATE, error: friendlyError };
     }
+    // Sem moderação (decisão de Luís, 19/12/2026): a contribuição do Irmão
+    // vai direto para o Portal do Irmão. A aprovação é feita aqui, pelo
+    // servidor, só para esta contribuição recém-enviada pelo próprio autor.
+    // Fica no Portal, com o nível de acesso do evento; o Site público não
+    // recebe contribuições.
+    const autoAprovacao = await container.useCases.moderateArchiveContribution.execute(
+      {
+        ...session.authContext,
+        permissions: [...session.authContext.permissions, 'archiveContribution:manage'],
+      },
+      result.value.id,
+      true,
+      null,
+    );
+    if (!autoAprovacao.ok) {
+      logger.error('Falha ao publicar contribuição automaticamente', {
+        route: 'submitArchiveContributionAction',
+        contributionId: result.value.id,
+      });
+    }
   }
 
   revalidatePath('/acervo/contribuir');
+  revalidatePath('/admin/novo/teste-irmao/contribuir');
   if (eventId) {
     revalidatePath(`/eventos/${eventId}/enviar-fotos`);
     revalidatePath('/admin/acervo/contribuicoes');

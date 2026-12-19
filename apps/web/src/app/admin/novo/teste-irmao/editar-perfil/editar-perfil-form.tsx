@@ -584,29 +584,18 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
         <Campo nome="Grau na Loja Simbólica">
           <input value={MEMBER_DEGREE_LABELS[dados.grau]} readOnly className={input} />
         </Campo>
+        <p className="m-0 text-[13px] text-[#687386] sm:col-span-2">
+          Grau, CIM e datas maçônicas são alterados pelo Secretário. Se algo estiver errado, fale
+          com ele.
+        </p>
         <Campo nome="Data de Iniciação">
-          <input
-            name="dataIniciacao"
-            type="date"
-            defaultValue={dados.dataIniciacao}
-            className={input}
-          />
+          <input type="date" value={dados.dataIniciacao} readOnly className={input} />
         </Campo>
         <Campo nome="Data de Elevação">
-          <input
-            name="dataElevacao"
-            type="date"
-            defaultValue={dados.dataElevacao}
-            className={input}
-          />
+          <input type="date" value={dados.dataElevacao} readOnly className={input} />
         </Campo>
         <Campo nome="Data de Exaltação">
-          <input
-            name="dataExaltacao"
-            type="date"
-            defaultValue={dados.dataExaltacao}
-            className={input}
-          />
+          <input type="date" value={dados.dataExaltacao} readOnly className={input} />
         </Campo>
         {ehMestre ? (
           <>

@@ -153,8 +153,8 @@ export function EditSituationRecordDialog({ record }: { record: MemberSituationR
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`justificativa-${record.id}`}>Justificativa da correção</Label>
-              <Textarea id={`justificativa-${record.id}`} name="justificativa" rows={2} required />
+              <Label htmlFor={`justificativa-${record.id}`}>Observação, opcional</Label>
+              <Textarea id={`justificativa-${record.id}`} name="justificativa" rows={2} />
             </div>
 
             {state.error && <p className="text-destructive text-sm">{state.error}</p>}

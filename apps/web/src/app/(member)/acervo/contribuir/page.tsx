@@ -22,8 +22,8 @@ export default async function ArchiveContributePage() {
 
       <div>
         <p className="text-muted max-w-xl text-sm leading-6">
-          Tem um documento, foto, vídeo ou memória sobre a história da Loja? Envie aqui — um
-          Administrador vai analisar antes de qualquer coisa aparecer publicamente no Acervo.
+          Tem um documento, foto, vídeo ou memória sobre a história da Loja? Envie aqui. Seu envio
+          fica registrado na hora, sem conferência, e só os Irmãos veem.
         </p>
         <div className="mt-6">
           <ArchiveContributionForm />
@@ -61,7 +61,6 @@ export default async function ArchiveContributePage() {
                 </div>
                 {contribution.arquivoUrl && contribution.tipo === 'fotografia' && (
                   // Miniatura da própria foto enviada pelo Irmão.
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={contribution.arquivoUrl}
                     alt="Foto enviada por você"

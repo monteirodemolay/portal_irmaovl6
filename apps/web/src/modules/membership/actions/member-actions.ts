@@ -24,11 +24,7 @@ import {
   syncUserClaims,
   type ServerContainer,
 } from '@vl6/infra';
-import {
-  requirePermission,
-  type Member,
-  type MemberSituationAttachment,
-} from '@vl6/domain';
+import { requirePermission, type Member, type MemberSituationAttachment } from '@vl6/domain';
 import { generateTemporaryPassword } from '@/lib/auth/generate-temporary-password';
 import { requireSession } from '@/lib/auth/require-session';
 import { isTerminalMemberSituation } from '@/lib/auth/terminal-situation';
@@ -226,7 +222,12 @@ export async function createMemberAction(
   let fotoError: string | null = null;
   if (fotoFile instanceof File && fotoFile.size > 0) {
     try {
-      fotoUrl = await uploadMemberPhoto(fotoFile, session.authContext.tenantId, member.id, member.nomeCompleto);
+      fotoUrl = await uploadMemberPhoto(
+        fotoFile,
+        session.authContext.tenantId,
+        member.id,
+        member.nomeCompleto,
+      );
     } catch (error) {
       logger.error('Falha ao enviar foto do Irmão para o storage', {
         route: 'createMemberAction',
@@ -1015,12 +1016,6 @@ export async function editMemberSituationRecordAction(
   const session = await requireSession();
 
   const justificativa = String(formData.get('justificativa') ?? '').trim();
-  if (!justificativa) {
-    return {
-      error: 'Justificativa obrigatória para editar um registro do histórico.',
-      success: false,
-    };
-  }
 
   const memberId = String(formData.get('memberId') ?? '');
   const uploadResult = await uploadSituationAttachments(

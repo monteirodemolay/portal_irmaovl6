@@ -124,8 +124,8 @@ export function PublishEventTest({ canCreate }: { canCreate: boolean }) {
   const destinations = [
     {
       key: 'agenda' as const,
-      label: 'Agenda e presença no Portal',
-      text: 'O Evento entra na agenda dos Irmãos, com confirmação de presença.',
+      label: 'Agenda no Portal',
+      text: 'O Evento entra na agenda dos Irmãos.',
     },
     {
       key: 'noticia' as const,

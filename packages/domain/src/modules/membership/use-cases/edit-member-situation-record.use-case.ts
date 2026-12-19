@@ -55,11 +55,10 @@ export class EditMemberSituationRecordUseCase {
   ): Promise<Result<MemberSituationRecord>> {
     requirePermission(ctx, 'member:update');
 
-    if (!input.justificativa?.trim()) {
-      return err(
-        new ValidationError('Justificativa obrigatória para editar um registro do histórico.'),
-      );
-    }
+    // Justificativa opcional (decisão de Luís, 19/12/2026): quem corrige
+    // não precisa explicar; a Auditoria guarda o antes e o depois.
+    const justificativa =
+      input.justificativa?.trim() || 'Correção sem justificativa; ver Auditoria.';
 
     const record = await this.deps.situationRecordRepository.findById(recordId);
     if (!record || record.tenantId !== ctx.tenantId) {
@@ -139,7 +138,7 @@ export class EditMemberSituationRecordUseCase {
       observacoes: input.observacoes !== undefined ? input.observacoes : record.observacoes,
       anexos: input.anexos ?? record.anexos,
       dataInicioEstimada: input.dataInicio ? false : record.dataInicioEstimada,
-      justificativaEdicaoRetroativa: input.justificativa.trim(),
+      justificativaEdicaoRetroativa: justificativa,
       updatedAt: now,
       updatedBy: ctx.uid,
     };

@@ -18,8 +18,8 @@ function formatDateTime(date: Date): string {
 
 /**
  * Contribuição de fotos de um evento específico: o Irmão envia fotos do
- * celular, elas ficam pendentes de curadoria e, aprovadas, entram no
- * álbum do evento no Acervo. O Irmão acompanha aqui o status das próprias
+ * celular, e elas entram direto no álbum do evento no Portal do Irmão,
+ * sem moderação (decisão de Luís, 19/12/2026). O Irmão acompanha aqui o status das próprias
  * fotos enviadas para este evento.
  */
 export default async function SendEventPhotosPage({
@@ -54,9 +54,8 @@ export default async function SendEventPhotosPage({
           {event.local ? ` · ${event.local}` : ''}
         </p>
         <p className="text-muted mt-3 max-w-xl text-sm leading-6">
-          Tem fotos deste evento no celular? Envie aqui. A Administração confere se são mesmo
-          deste evento e publica as aprovadas no álbum, com seu nome como autor. Nada aparece
-          antes dessa conferência.
+          Tem fotos deste evento no celular? Envie aqui. Elas entram direto no álbum do evento no
+          Portal do Irmão, com seu nome como autor.
         </p>
       </div>
 
@@ -69,9 +68,7 @@ export default async function SendEventPhotosPage({
           Minhas fotos deste evento
         </h2>
         {myContributions.length === 0 ? (
-          <p className="text-muted mt-2 text-sm">
-            Você ainda não enviou fotos para este evento.
-          </p>
+          <p className="text-muted mt-2 text-sm">Você ainda não enviou fotos para este evento.</p>
         ) : (
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {myContributions.map((contribution) => (
@@ -81,7 +78,6 @@ export default async function SendEventPhotosPage({
               >
                 {contribution.arquivoUrl && (
                   // Miniatura da própria foto enviada pelo Irmão.
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={contribution.arquivoUrl}
                     alt="Foto enviada por você"
@@ -111,12 +107,11 @@ export default async function SendEventPhotosPage({
                       Ver no álbum do evento
                     </Link>
                   )}
-                  {contribution.moderacaoStatus === 'rejeitada' &&
-                    contribution.motivoRejeicao && (
-                      <p className="mt-1 text-sm text-red-700">
-                        <strong>Motivo:</strong> {contribution.motivoRejeicao}
-                      </p>
-                    )}
+                  {contribution.moderacaoStatus === 'rejeitada' && contribution.motivoRejeicao && (
+                    <p className="mt-1 text-sm text-red-700">
+                      <strong>Motivo:</strong> {contribution.motivoRejeicao}
+                    </p>
+                  )}
                 </div>
               </li>
             ))}
