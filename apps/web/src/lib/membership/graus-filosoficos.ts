@@ -80,3 +80,35 @@ export function nomeGrauFilosofico(grau: number): string {
 export function iconeGrauSimbolico(grau: string): string {
   return iconeGrau(grau === 'aprendiz' ? 1 : grau === 'companheiro' ? 2 : 3);
 }
+
+export interface SeloDoGrau {
+  numero: number;
+  icone: string;
+  nome: string;
+  oficial: boolean;
+}
+
+const NOMES_SIMBOLICOS: Record<string, [number, string]> = {
+  aprendiz: [1, 'Aprendiz Maçom'],
+  companheiro: [2, 'Companheiro Maçom'],
+  mestre: [3, 'Mestre Maçom'],
+};
+
+/**
+ * Selo exibido no perfil: o grau filosófico quando o Irmão é Mestre e
+ * autorizou mostrar (quem chama já deve passar `null` sem autorização), senão
+ * o grau simbólico colocado pela Loja. `oficial` diz se o ícone é do kit;
+ * os demais usam o selo numerado VL6 de reserva.
+ */
+export function seloDoGrau(grauSimbolico: string, grauFilosofico: number | null): SeloDoGrau {
+  if (grauSimbolico === 'mestre' && grauFilosoficoValido(grauFilosofico)) {
+    return {
+      numero: grauFilosofico,
+      icone: iconeGrau(grauFilosofico),
+      nome: `${grauFilosofico}º ${nomeGrauFilosofico(grauFilosofico)}`,
+      oficial: grauFilosofico in KIT,
+    };
+  }
+  const [numero, nome] = NOMES_SIMBOLICOS[grauSimbolico] ?? NOMES_SIMBOLICOS.mestre!;
+  return { numero, icone: iconeGrau(numero), nome, oficial: true };
+}

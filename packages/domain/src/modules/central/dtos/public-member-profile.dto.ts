@@ -17,6 +17,11 @@ export interface PublicMemberProfileDTO {
   fotoUrl: string | null;
   grau: Member['grau'];
   /**
+   * Grau filosófico (4 a 33) informado pelo próprio Irmão, só quando ele é
+   * Mestre e marcou "Mostrar no meu perfil". Sem autorização, `null`.
+   */
+  grauFilosofico: number | null;
+  /**
    * CIM (Carteira de Identidade Maçônica) — espelho direto de `Member.cim`,
    * registro institucional (mesmo tratamento de `grau`/`dataIniciacao`:
    * nunca passa pelos blocos de `PublicationSettings`). Card de identidade
@@ -273,6 +278,8 @@ export function buildPublicMemberProfileDTO(
     nomeCompleto: member.nomeCompleto,
     fotoUrl: member.fotoUrl,
     grau: member.grau,
+    grauFilosofico:
+      member.grau === 'mestre' && member.mostrarGrauFilosofico ? (member.grauFilosofico ?? null) : null,
     cim: member.cim,
     potencia: member.potencia,
     // Preenchidos depois, pelo use case (precisam do `Tenant`, que esta

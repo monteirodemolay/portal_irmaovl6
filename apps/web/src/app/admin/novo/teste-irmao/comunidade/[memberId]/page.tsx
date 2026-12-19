@@ -4,6 +4,7 @@ import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import { FotoIrmao } from '../../foto-irmao';
+import { GrauSelo } from '../../grau-selo';
 import {
   card,
   formatarData,
@@ -84,19 +85,24 @@ export default async function PerfilIrmaoPage({
           <FotoIrmao fotoUrl={perfil.fotoUrl} nome={perfil.nomeCompleto} tamanho="hero" esmaecida />
           <div className="min-w-0 p-5 sm:p-7">
             <span className={selo}>{memoriam ? 'In Memoriam' : 'Perfil do Irmão'}</span>
-            <h1 className="font-display mt-3 text-3xl font-bold leading-tight text-white [overflow-wrap:anywhere]">
-              {perfil.nomeCompleto}
-            </h1>
-            <p className="mt-2 text-[15px] font-bold text-[#f3d98b]">
-              {cargoAtual
-                ? `${cargoAtual.cargo} · ${cargoAtual.gestaoNome}`
-                : MEMBER_DEGREE_LABELS[perfil.grau]}
-            </p>
-            <p className="mt-2 text-[15px] leading-relaxed text-[#d8e0ee]">
-              {MEMBER_DEGREE_LABELS[perfil.grau]}
-              {iniciacao ? ` · Iniciação em ${iniciacao}` : ''}
-              {perfil.loja ? ` · ${perfil.loja}` : ''}
-            </p>
+            <div className="mt-3 flex min-w-0 items-center gap-3 sm:gap-5">
+              <div className="min-w-0 flex-1">
+                <h1 className="font-display m-0 text-3xl font-bold leading-tight text-white [overflow-wrap:anywhere]">
+                  {perfil.nomeCompleto}
+                </h1>
+                {cargoAtual ? (
+                  <p className="m-0 mt-2 text-[15px] font-bold text-[#f3d98b]">
+                    {`${cargoAtual.cargo} · ${cargoAtual.gestaoNome}`}
+                  </p>
+                ) : null}
+                <p className="m-0 mt-2 text-[15px] leading-relaxed text-[#d8e0ee]">
+                  {MEMBER_DEGREE_LABELS[perfil.grau]}
+                  {iniciacao ? ` · Iniciação em ${iniciacao}` : ''}
+                  {perfil.loja ? ` · ${perfil.loja}` : ''}
+                </p>
+              </div>
+              <GrauSelo grau={perfil.grau} grauFilosofico={perfil.grauFilosofico} tema="escuro" />
+            </div>
             {perfil.profissional?.profissao ? (
               <p className="mt-2 text-[15px] leading-relaxed text-[#d8e0ee]">
                 {perfil.profissional.profissao}

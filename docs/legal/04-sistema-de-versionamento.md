@@ -330,3 +330,11 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido de Luís em 18/12/2026 ("Bota pra funcionar"), conforme a especificação consolidada v3 do VL6 Business. Área fechada aos Irmãos logados, sem fila de aprovação, sem avaliações, com regras de uso aceitas no primeiro cadastro.
 - **Itens alterados:** inventário de dados (seção "VL6 Business"); Política de Privacidade (seção "VL6 Business"); Termos de Uso (seção 9, regras do VL6 Business).
 - **Novo aceite:** recomendado. Há dado novo (currículos, indicados, locais de atendimento) e dado de terceiro. Enquanto o sistema de aceite não registrar a nova versão, o aceite das regras de uso no primeiro cadastro de atividade cobre a área para quem a usar.
+
+### Selo do grau no perfil
+
+- **Classificação:** `ajuste_informativo` (o grau filosófico já tinha exibição condicionada à ativação do Irmão, como diz a Política, seção do perfil maçônico; agora o perfil visto pelos Irmãos passa a aplicar essa mesma regra).
+- **Motivo:** pedido de Luís em 19/12/2026: ícone do grau maior, ao lado do nome, com o nome do grau embaixo.
+- **Itens alterados:** inventário de dados ("Selo do grau no perfil"). Política de Privacidade e Termos de Uso: sem alteração, o texto atual já prevê a ativação voluntária.
+- **Novo aceite:** não.
+

@@ -7,13 +7,9 @@ import { requireSession } from '@/lib/auth/require-session';
 import { findSpouseFamilyPerson } from '@/lib/family-legacy/find-spouse-family-person';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import { BusinessNoPerfil } from '@/modules/business/components/business-no-perfil';
-import {
-  grauFilosoficoValido,
-  iconeGrau,
-  iconeGrauSimbolico,
-  nomeGrauFilosofico,
-} from '@/lib/membership/graus-filosoficos';
+import { grauFilosoficoValido } from '@/lib/membership/graus-filosoficos';
 import { FotoIrmao } from '../foto-irmao';
+import { GrauSelo } from '../grau-selo';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Meu perfil · Portal do Irmão · Verdadeira Luz nº 06' };
@@ -183,53 +179,50 @@ export default async function MeuPerfilPage() {
           tamanho="quadrada"
           ajuste={member.fotoAjuste ?? null}
         />
-        <h1 className="font-display m-0 mt-2 text-[28px] font-bold leading-tight text-[#0b1f3a]">
-          Ir. {nome}
-        </h1>
-        <div className="flex min-w-0 items-center justify-center gap-2 text-sm text-[#43536b]">
-          <img
-            src={grauFilosofico ? iconeGrau(grauFilosofico) : iconeGrauSimbolico(member.grau)}
-            alt=""
-            referrerPolicy="no-referrer"
-            className="h-8 w-8 shrink-0 object-contain"
-          />
-          <span>
-            {grauFilosofico ? `${grauFilosofico}º · ${nomeGrauFilosofico(grauFilosofico)}` : grau}
-            {' · Verdadeira Luz nº 06'}
-          </span>
-        </div>
-        {nascimento ? (
-          <p className="m-0 text-sm text-[#43536b]">
-            Aniversário: {nascimento}
-            {idade !== null ? ` · ${idade} anos` : ''}
-            {soDiaMes ? (
-              <>
-                {' · '}
+        <div className="mt-2 flex w-full min-w-0 items-center justify-center gap-3 text-left sm:gap-5">
+          <div className="grid min-w-0 flex-1 justify-items-start gap-1.5 sm:flex-none">
+            <h1 className="font-display m-0 text-[26px] font-bold leading-tight text-[#0b1f3a] sm:text-[28px]">
+              Ir. {nome}
+            </h1>
+            <p className="m-0 text-sm font-bold text-[#43536b]">
+              {grauFilosofico ? `Mestre Maçom · ${grauFilosofico}º grau` : grau} · Verdadeira Luz nº
+              06
+            </p>
+            {nascimento ? (
+              <p className="m-0 text-sm text-[#43536b]">
+                Aniversário: {nascimento}
+                {idade !== null ? ` · ${idade} anos` : ''}
+                {soDiaMes ? (
+                  <>
+                    {' · '}
+                    <Link
+                      href="/admin/novo/teste-irmao/editar-perfil#dados-pessoais"
+                      className="font-bold text-[#0b1f3a] underline"
+                    >
+                      informar o ano
+                    </Link>
+                  </>
+                ) : null}
+              </p>
+            ) : (
+              <p className="m-0 text-sm text-[#687386]">
+                Aniversário não informado.{' '}
                 <Link
                   href="/admin/novo/teste-irmao/editar-perfil#dados-pessoais"
                   className="font-bold text-[#0b1f3a] underline"
                 >
-                  informar o ano
+                  Informar
                 </Link>
-              </>
+              </p>
+            )}
+            {cargoAtual ? (
+              <span className="rounded-full bg-[#f3ead0] px-3 py-1 text-xs font-extrabold text-[#8a6d12]">
+                {getBoardPositionLabel(cargoAtual.assignment.cargo)}
+              </span>
             ) : null}
-          </p>
-        ) : (
-          <p className="m-0 text-sm text-[#687386]">
-            Aniversário não informado.{' '}
-            <Link
-              href="/admin/novo/teste-irmao/editar-perfil#dados-pessoais"
-              className="font-bold text-[#0b1f3a] underline"
-            >
-              Informar
-            </Link>
-          </p>
-        )}
-        {cargoAtual ? (
-          <span className="rounded-full bg-[#f3ead0] px-3 py-1 text-xs font-extrabold text-[#8a6d12]">
-            {getBoardPositionLabel(cargoAtual.assignment.cargo)}
-          </span>
-        ) : null}
+          </div>
+          <GrauSelo grau={member.grau} grauFilosofico={grauFilosofico ?? null} />
+        </div>
         <Link
           href="/admin/novo/teste-irmao/editar-perfil"
           className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-[#0b1f3a] px-5 font-extrabold text-white"
