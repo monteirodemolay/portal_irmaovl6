@@ -100,7 +100,8 @@ export function EventLocationRow({
           <input type="hidden" name="id" value={location.id} />
           <Campos location={location} />
           <p className="text-xs text-[#43536b]">
-            Se mudar o nome, os eventos que usam este local passam a mostrar o nome novo.
+            Se mudar o nome, os eventos que usam este local passam a mostrar o nome novo. Se o nome
+            for o de outro local da lista, os dois são juntados.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <Salvar texto="Salvar" enviando="Salvando…" />

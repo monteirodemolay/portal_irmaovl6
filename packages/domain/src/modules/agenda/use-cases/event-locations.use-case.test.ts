@@ -117,12 +117,29 @@ describe('Locais dos eventos', () => {
     expect(evento!.updatedAt).toEqual(new Date('2026-01-01'));
   });
 
-  it('recusa nome que já existe em outro local', async () => {
+  it('não junta o Templo padrão a outro local', async () => {
     const t = build();
     await t.eventRepository.create(buildEvent('e1', 'Clube'));
     const [templo] = await t.list.execute(admin);
     const result = await t.update.execute(admin, { id: templo!.id, nome: 'clube', endereco: null });
     expect(result.ok).toBe(false);
+  });
+
+  it('nome de outro local junta os dois: eventos passam ao que existe e este é arquivado', async () => {
+    const t = build();
+    await t.eventRepository.create(buildEvent('e1', 'Templo da Loja nº 6'));
+    await t.eventRepository.create(buildEvent('e2', VL6_TEMPLE_LOCATION));
+    const lista = await t.list.execute(admin);
+    const repetido = lista.find((l) => l.nome === 'Templo da Loja nº 6')!;
+    const result = await t.update.execute(admin, {
+      id: repetido.id,
+      nome: VL6_TEMPLE_LOCATION,
+      endereco: null,
+    });
+    expect(result.ok && result.value.juntadoA).toBe(VL6_TEMPLE_LOCATION);
+    expect(result.ok && result.value.eventosAtualizados).toBe(1);
+    expect((await t.eventRepository.findById('e1'))!.local).toBe(VL6_TEMPLE_LOCATION);
+    expect((await t.list.execute(admin)).map((l) => l.nome)).toEqual([VL6_TEMPLE_LOCATION]);
   });
 
   it('arquiva local comum, mas não o Templo', async () => {

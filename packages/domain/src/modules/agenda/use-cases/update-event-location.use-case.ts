@@ -23,6 +23,8 @@ export interface UpdateEventLocationDeps {
 /**
  * Corrige nome ou endereço de um local. Quando o nome muda, os eventos que
  * usam o nome antigo passam a mostrar o novo (decisão de Luís, 19/12/2026).
+ * Se o nome novo for o de outro local da lista, os dois são juntados: os
+ * eventos passam ao local que já existe e este é arquivado (20/12/2026).
  */
 export class UpdateEventLocationUseCase {
   constructor(private readonly deps: UpdateEventLocationDeps) {}
@@ -30,7 +32,7 @@ export class UpdateEventLocationUseCase {
   async execute(
     ctx: AuthContext,
     input: UpdateEventLocationInput,
-  ): Promise<Result<{ location: EventLocation; eventosAtualizados: number }>> {
+  ): Promise<Result<{ location: EventLocation; eventosAtualizados: number; juntadoA?: string }>> {
     requirePermission(ctx, 'event:update');
     const current = await this.deps.eventLocationRepository.findById(input.id);
     if (!current || current.tenantId !== ctx.tenantId || current.deletedAt !== null) {
@@ -43,12 +45,40 @@ export class UpdateEventLocationUseCase {
     const renamed = nome !== current.nome;
     if (renamed && eventLocationKey(nome) !== eventLocationKey(current.nome)) {
       const others = await this.deps.eventLocationRepository.listByTenant(ctx.tenantId);
-      if (
-        others.some(
-          (o) => o.id !== current.id && eventLocationKey(o.nome) === eventLocationKey(nome),
-        )
-      ) {
-        return err(new ConflictError(`Já existe o local “${nome}” na lista.`));
+      const target = others.find(
+        (o) => o.id !== current.id && eventLocationKey(o.nome) === eventLocationKey(nome),
+      );
+      if (target) {
+        // Mesmo local com dois nomes: junta neste que já existe. Os eventos
+        // passam ao nome dele e este sai da lista (fica arquivado).
+        if (current.padrao) {
+          return err(
+            new ConflictError(
+              `Já existe o local “${target.nome}”. O Templo padrão não pode ser juntado a outro local.`,
+            ),
+          );
+        }
+        const now = this.deps.clock.now();
+        const restoredTarget: EventLocation =
+          target.status === 'archived'
+            ? { ...target, status: 'active', ativo: true, updatedAt: now, updatedBy: ctx.uid }
+            : target;
+        if (restoredTarget !== target) {
+          await this.deps.eventLocationRepository.update(restoredTarget);
+        }
+        await this.deps.eventLocationRepository.update({
+          ...current,
+          status: 'archived',
+          ativo: false,
+          updatedAt: now,
+          updatedBy: ctx.uid,
+        });
+        const eventosAtualizados = await this.deps.eventRepository.renameLocation(
+          ctx.tenantId,
+          current.nome,
+          target.nome,
+        );
+        return ok({ location: restoredTarget, eventosAtualizados, juntadoA: target.nome });
       }
     }
 

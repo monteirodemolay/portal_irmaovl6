@@ -67,11 +67,13 @@ export async function updateEventLocationAction(
     revalidateLocations();
     const n = result.value.eventosAtualizados;
     const { id, nome, endereco, padrao } = result.value.location;
+    const eventos = n === 1 ? '1 evento passou' : `${n} eventos passaram`;
     return {
       error: null,
-      success:
-        n > 0
-          ? `Local salvo. ${n === 1 ? '1 evento passou' : `${n} eventos passaram`} a mostrar o nome novo.`
+      success: result.value.juntadoA
+        ? `Local juntado a “${result.value.juntadoA}”. ${eventos} a mostrar esse nome.`
+        : n > 0
+          ? `Local salvo. ${eventos} a mostrar o nome novo.`
           : 'Local salvo.',
       location: { id, nome, endereco, padrao },
     };
