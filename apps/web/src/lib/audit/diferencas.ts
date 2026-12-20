@@ -1,3 +1,5 @@
+import { getBoardPositionLabel } from '@vl6/shared';
+
 /**
  * Antes e depois, campo a campo, de um registro da Auditoria. Ignora os
  * campos de controle (datas de criação, quem atualizou etc.).
@@ -119,8 +121,14 @@ export function calcularDiferencas(antes: unknown, depois: unknown): Diferenca[]
     lista.push({
       campo,
       rotulo: rotuloDe(campo),
-      antes: mostrarValor(a[campo]),
-      depois: mostrarValor(d[campo]),
+      antes:
+        campo === 'cargo' && typeof a[campo] === 'string'
+          ? getBoardPositionLabel(a[campo])
+          : mostrarValor(a[campo]),
+      depois:
+        campo === 'cargo' && typeof d[campo] === 'string'
+          ? getBoardPositionLabel(d[campo])
+          : mostrarValor(d[campo]),
     });
   }
   return lista.sort((x, y) => x.rotulo.localeCompare(y.rotulo, 'pt-BR'));
@@ -132,7 +140,8 @@ export function nomeDoRegistro(antes: unknown, depois: unknown): string | null {
     if (v && typeof v === 'object') {
       const o = v as Record<string, unknown>;
       for (const campo of ['nomeCompleto', 'nome', 'titulo', 'title', 'cargo', 'email']) {
-        if (typeof o[campo] === 'string' && o[campo]) return String(o[campo]);
+        if (typeof o[campo] === 'string' && o[campo])
+          return campo === 'cargo' ? getBoardPositionLabel(String(o[campo])) : String(o[campo]);
       }
     }
   }

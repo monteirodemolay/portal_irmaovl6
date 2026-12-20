@@ -18,5 +18,6 @@ describe('calcularDiferencas', () => {
   it('acha o nome do registro', () => {
     expect(nomeDoRegistro(null, { nomeCompleto: 'Ivan' })).toBe('Ivan');
     expect(nomeDoRegistro({ titulo: 'Notícia' }, null)).toBe('Notícia');
+    expect(nomeDoRegistro({ cargo: 'veneravel_mestre' }, null)).toBe('Venerável Mestre');
   });
 });

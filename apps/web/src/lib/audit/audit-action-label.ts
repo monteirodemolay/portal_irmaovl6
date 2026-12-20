@@ -25,6 +25,7 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   roles: 'Papel',
   boardTerms: 'Gestão',
   boardPositionAssignments: 'Cargo da Diretoria',
+  memberPositionHistory: 'Histórico de cargo',
   committees: 'Comissão',
   news: 'Notícia',
   announcements: 'Aviso',
