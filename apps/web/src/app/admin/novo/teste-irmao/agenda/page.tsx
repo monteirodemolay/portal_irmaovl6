@@ -3,6 +3,7 @@ import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import { AttendanceButtons } from '@/modules/agenda/components/attendance-buttons';
+import { findOwnMember } from '@/lib/membership/find-own-member';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Agenda · Portal do Irmão · Verdadeira Luz nº 06' };
@@ -61,7 +62,7 @@ export default async function AgendaIrmaoPage() {
     podeLer
       ? safe(() => container.useCases.listEventsInRange.execute(ctx, { from: de, to: ate }))
       : Promise.resolve(null),
-    safe(() => container.repositories.member.findByUserId(ctx.tenantId, ctx.uid)),
+    findOwnMember(session),
   ]);
 
   const lista = [...(events ?? [])].sort(

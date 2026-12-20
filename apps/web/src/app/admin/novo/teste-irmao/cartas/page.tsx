@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { hasPermission } from '@vl6/domain';
-import { createServerContainer, getAdminFirestore } from '@vl6/infra';
+import { getAdminFirestore } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import { isOnlineOpen } from '@/modules/cripta/lib/online-opening';
 import { card, linkAcao, linkPrimario, safe, selo, texto, titulo, vazio } from '../etapa2-ui';
+import { findOwnMember } from '@/lib/membership/find-own-member';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -16,9 +17,7 @@ export const metadata = {
 export default async function CartasIrmaoPage() {
   const session = await requireSession();
   const tenantId = session.authContext.tenantId;
-  const member = await safe(() =>
-    createServerContainer().repositories.member.findByUserId(tenantId, session.user.id),
-  );
+  const member = await findOwnMember(session);
   const ativo = member?.situacao === 'ativo';
   const podeEnsaiar = hasPermission(session.authContext, 'tenant:manage');
   const resumo = ativo

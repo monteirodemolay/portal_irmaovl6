@@ -10,6 +10,7 @@ import { GoogleConnectionCard } from '@/modules/integrations/components/google-c
 import { NotificationPreferenceForm } from '@/modules/notification/components/notification-preference-form';
 import { EDITAR_PERFIL_PATH } from '@/lib/membership/portal-paths';
 import { card, linkAcao, linkPrimario, safe, selo, texto, titulo, vazio } from '../etapa2-ui';
+import { findOwnMember } from '@/lib/membership/find-own-member';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Conta e privacidade · Portal do Irmão · Verdadeira Luz nº 06' };
@@ -59,9 +60,7 @@ export default async function ContaIrmaoPage() {
   const ctx = session.authContext;
   const container = createServerContainer();
 
-  const member = await safe(() =>
-    container.repositories.member.findByUserId(ctx.tenantId, ctx.uid),
-  );
+  const member = await findOwnMember(session);
   const settings = member
     ? await safe(() =>
         container.repositories.publicationSettings.findByMemberId(ctx.tenantId, member.id),

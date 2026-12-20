@@ -6,6 +6,7 @@ import { requireSession } from '@/lib/auth/require-session';
 import { getBusinessSnapshot } from '@/lib/business/snapshot';
 import { card, linkAcaoClaro, safe, selo, vazio } from '../../etapa2-ui';
 import { PERFIL_COMUNIDADE, PerfilIrmaoView } from '../../perfil-irmao-view';
+import { findOwnMember } from '@/lib/membership/find-own-member';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Perfil do Irmão · Portal do Irmão · Verdadeira Luz nº 06' };
@@ -24,11 +25,7 @@ export default async function PerfilIrmaoPage({
 
   const [resultado, visitante, snap] = await Promise.all([
     safe(() => container.useCases.getPublicMemberProfile.execute(ctx, memberId)),
-    safe(
-      async () =>
-        (await container.repositories.member.findByUserId(ctx.tenantId, session.user.id)) ??
-        (await container.repositories.member.findByUserId(ctx.tenantId, ctx.uid)),
-    ),
+    findOwnMember(session),
     safe(() => getBusinessSnapshot(ctx.tenantId)),
   ]);
   const perfil = resultado?.ok ? resultado.value : null;

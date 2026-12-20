@@ -5,6 +5,7 @@ import { EVENT_KIND_LABELS } from '@vl6/shared';
 import { requireSession } from '@/lib/auth/require-session';
 import { card, formatarData, linkAcao, safe, selo, texto, titulo, vazio } from '../etapa2-ui';
 import { EnviarFotos, MinhaContribuicao } from './formularios';
+import { findOwnMember } from '@/lib/membership/find-own-member';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -34,11 +35,7 @@ export default async function ContribuirPage({
     safe(() =>
       c.repositories.event.listInRange(tenantId, new Date(agora.getTime() - 365 * DIA), agora),
     ),
-    safe(
-      async () =>
-        (await c.repositories.member.findByUserId(tenantId, session.user.id)) ??
-        (await c.repositories.member.findByUserId(tenantId, session.authContext.uid)),
-    ),
+    findOwnMember(session),
   ]);
   const passados = (eventos ?? [])
     .filter((e: Event) => !e.deletedAt && e.dataInicio <= agora)

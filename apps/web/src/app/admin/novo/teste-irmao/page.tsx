@@ -12,6 +12,7 @@ import { PublicPalavraPopup } from '@/modules/public-home/components/public-pala
 import { carregarComemoracoes, type FatoComMensagem } from '@/modules/celebracoes/carregar';
 import { BotaoWhatsapp, FaixaParabens, type ItemFaixa } from '@/modules/celebracoes/componentes';
 import { hojeCivil, rotuloSemana, segundaDaSemana } from '@/modules/celebracoes/semana';
+import { findOwnMember } from '@/lib/membership/find-own-member';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Portal do Irmão · Verdadeira Luz nº 06' };
@@ -112,9 +113,7 @@ export default async function PortalIrmaoInicioPage() {
   const container = createServerContainer();
   const pode = (permissao: Parameters<typeof hasPermission>[1]) => hasPermission(ctx, permissao);
 
-  const member =
-    (await safe(() => container.repositories.member.findByUserId(tenantId, session.user.id))) ??
-    (await safe(() => container.repositories.member.findByUserId(tenantId, ctx.uid)));
+  const member = await findOwnMember(session);
 
   const segunda = segundaDaSemana(hojeCivil());
   const [board, events, announcements, newsPage, comemoracoes] = await Promise.all([

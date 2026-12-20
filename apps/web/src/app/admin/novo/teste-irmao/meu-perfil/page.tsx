@@ -8,6 +8,7 @@ import { grauFilosoficoValido } from '@/lib/membership/graus-filosoficos';
 import { FotoIrmao } from '../foto-irmao';
 import { PerfilIrmaoView, linkOuro } from '../perfil-irmao-view';
 import { getBusinessSnapshot } from '@/lib/business/snapshot';
+import { findOwnMember } from '@/lib/membership/find-own-member';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Meu perfil · Portal do Irmão · Verdadeira Luz nº 06' };
@@ -51,9 +52,7 @@ export default async function MeuPerfilPage() {
   const tenantId = ctx.tenantId;
   const container = createServerContainer();
 
-  const member =
-    (await safe(() => container.repositories.member.findByUserId(tenantId, session.user.id))) ??
-    (await safe(() => container.repositories.member.findByUserId(tenantId, ctx.uid)));
+  const member = await findOwnMember(session);
 
   if (!member) {
     return (
