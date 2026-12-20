@@ -5,9 +5,8 @@ Pedido e aprovação de Luís em 20/12/2026: "o mesmo site sem login e com login
 ## Como fica
 
 - **Sem login:** o site em www.vl6.com.br continua igual. "Portal do Irmão" (botão e item do menu) abre o login em pop-up na própria página, com a mesma autenticação de antes (Firebase, MFA quando ativado, recuperação por e-mail).
-- **Com login:** a mesma página, o mesmo topo e o mesmo menu. O item "Portal do Irmão" abre o painel das áreas exclusivas e a foto do Irmão aparece à direita, com o número de avisos não lidos.
-- **Painel do Portal do Irmão** (`modules/public-home/lib/portal-menu.ts`): Início do Portal; A Loja (Agenda e presença, Avisos); Irmãos (Comunidade, VL6 Business, Galeria de Honra); Estudo e memória (Biblioteca, Conhecimento, Memória da Loja, Contribuir com fotos); Minha conta (Meu perfil, Cartas, Conta e privacidade, Sair); Gestão por último, só com a permissão de cada porta.
-- **Notícias e Palavra:** sem item repetido. Com login, Notícias e Palavra do Venerável do menu do site levam à leitura completa do Portal.
+- **Com login (ajuste de Luís em 20/12/2026):** a mesma página, o mesmo topo e o mesmo menu, com todos os itens do site na mesma ordem e com os mesmos destinos. Ao final do menu, no mesmo formato, entram as áreas do Irmão; a foto do Irmão aparece à direita, com o número de avisos não lidos. No computador, com login, o topo deixa de acompanhar a rolagem, porque o menu fica mais longo.
+- **Áreas acrescentadas** (`modules/public-home/lib/portal-menu.ts`), sob "Portal do Irmão · Ir∴ Nome": Início do Portal; Agenda e presença, Avisos, Palavra e Notícias; Comunidade, VL6 Business, Galeria de Honra; Biblioteca, Conhecimento, Memória da Loja, Contribuir com fotos; Meu perfil, Cartas, Conta e privacidade; Sair. Depois, sob "Gestão", só as portas que cada um tem permissão para abrir.
 - **Telas do Portal do Irmão:** usam o mesmo topo (`SiteHeader`) e o mesmo rodapé (`PublicFooter`) do site.
 
 ## Endereços

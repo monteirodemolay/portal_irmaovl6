@@ -1,10 +1,8 @@
 /**
  * Menu do Portal do Irmão dentro do Site (site único, aprovado por Luís
- * em 20/12/2026). O Site é o mesmo com e sem login; com login, o item
- * "Portal do Irmão" do menu abre estas áreas exclusivas, nos grupos do
- * mock-up de 18/12/2026. Palavra e Notícias não se repete aqui: com
- * login, os itens Notícias e Palavra do Venerável do próprio Site levam
- * à leitura completa do Portal.
+ * em 20/12/2026). O Site é o mesmo com e sem login: com login, o menu
+ * mantém todos os itens do site, na mesma ordem, e só acrescenta ao
+ * final estas áreas do Irmão, nos grupos do mock-up de 18/12/2026.
  *
  * Os endereços são os limpos (`/portal/...`). No www eles são servidos
  * pelo próprio Site; no portal.vl6.com.br o alias leva à rota atual.
@@ -28,14 +26,17 @@ export const PORTAL_INICIO: ItemPortal = {
   sub: 'Boas-vindas, agenda e avisos',
 };
 
-export const PORTAL_LEITURA_COMPLETA = '/portal/palavra-e-noticias';
-
 export const PORTAL_GRUPOS: GrupoPortal[] = [
   {
     titulo: 'A Loja',
     itens: [
       { href: '/portal/agenda', titulo: 'Agenda e presença', sub: 'Sessões e eventos' },
       { href: '/portal/avisos', titulo: 'Avisos', sub: 'O que pede atenção' },
+      {
+        href: '/portal/palavra-e-noticias',
+        titulo: 'Palavra e Notícias',
+        sub: 'Também as só para Irmãos',
+      },
     ],
   },
   {

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { PORTAL_LOGIN_HREF } from '@/lib/auth/portal-routes';
 
 // Menu unificado do site público: cada item com título e subtítulo,
@@ -37,7 +37,7 @@ export function PublicMenu({
   onPortalClick,
   portalSub = 'Área fechada do Irmão',
   portalAberto,
-  leituraCompletaHref,
+  extra,
 }: {
   onPortalClick?: () => void;
   /** Subtítulo do item Portal do Irmão (com login: áreas exclusivas). */
@@ -45,11 +45,11 @@ export function PublicMenu({
   /** Com login, o item Portal do Irmão abre o painel das áreas exclusivas. */
   portalAberto?: boolean;
   /**
-   * Site único (20/12/2026): com login, Notícias e Palavra do Venerável
-   * levam à leitura completa do Portal, que inclui o que é só para
-   * Irmãos, sem repetir o item no menu.
+   * Site único (20/12/2026, ajuste de Luís): com login o menu é o mesmo
+   * do site, item por item, e só acrescenta ao final o que o Irmão tem
+   * no Portal. `extra` entra no lugar do item Portal do Irmão.
    */
-  leituraCompletaHref?: string;
+  extra?: ReactNode;
 } = {}) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname() ?? '/inicio';
@@ -76,15 +76,10 @@ export function PublicMenu({
       >
         {PUBLIC_MENU.map((item) => {
           const active = isActive(pathname, item.href);
-          const href =
-            leituraCompletaHref &&
-            (item.href === '/inicio/noticias' || item.href === '/inicio/palavra-do-veneravel')
-              ? leituraCompletaHref
-              : item.href;
           return (
             <Link
               key={item.href}
-              href={href}
+              href={item.href}
               aria-current={active ? 'page' : undefined}
               onClick={() => setOpen(false)}
             >
@@ -93,7 +88,9 @@ export function PublicMenu({
             </Link>
           );
         })}
-        {onPortalClick ? (
+        {extra ? (
+          extra
+        ) : onPortalClick ? (
           <button
             type="button"
             aria-expanded={portalAberto}
