@@ -374,6 +374,7 @@ export async function updateCentralProfileAction(
   }
 
   revalidatePath('/irmaos', 'layout');
+  revalidatePath('/admin/novo/teste-irmao', 'layout');
   return { error: null, success: 'Alterações salvas com sucesso.' };
 }
 
@@ -485,6 +486,7 @@ export async function updatePublicationSettingsAction(
   }
 
   revalidatePath('/irmaos', 'layout');
+  revalidatePath('/admin/novo/teste-irmao', 'layout');
   return { error: null, success: 'Alterações salvas com sucesso.' };
 }
 
@@ -497,6 +499,7 @@ export async function withdrawFromDirectoryAction(): Promise<void> {
   }
 
   revalidatePath('/irmaos', 'layout');
+  revalidatePath('/admin/novo/teste-irmao', 'layout');
 }
 
 export async function suspendCentralProfileAction(memberId: string, motivo: string): Promise<void> {
@@ -513,6 +516,7 @@ export async function suspendCentralProfileAction(memberId: string, motivo: stri
 
   revalidatePath('/admin/pessoas/central');
   revalidatePath('/irmaos', 'layout');
+  revalidatePath('/admin/novo/teste-irmao', 'layout');
 }
 
 export async function reactivateCentralProfileAction(memberId: string): Promise<void> {
@@ -528,6 +532,7 @@ export async function reactivateCentralProfileAction(memberId: string): Promise<
 
   revalidatePath('/admin/pessoas/central');
   revalidatePath('/irmaos', 'layout');
+  revalidatePath('/admin/novo/teste-irmao', 'layout');
 }
 
 export interface ColleagueByCnpjResult {
@@ -587,4 +592,5 @@ export async function reviewBusinessSubmissionAction(
   revalidatePath('/admin/pessoas/negocios');
   revalidatePath('/irmaos/negocios');
   revalidatePath('/irmaos', 'layout');
+  revalidatePath('/admin/novo/teste-irmao', 'layout');
 }

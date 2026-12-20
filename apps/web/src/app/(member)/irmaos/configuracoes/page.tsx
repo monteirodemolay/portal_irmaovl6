@@ -8,5 +8,5 @@ import { redirect } from 'next/navigation';
  * está — não é afetada por este redirect, que só cobre o segmento exato.
  */
 export default function ConfiguracoesRedirectPage() {
-  redirect('/configuracoes');
+  redirect('/admin/novo/teste-irmao/conta');
 }

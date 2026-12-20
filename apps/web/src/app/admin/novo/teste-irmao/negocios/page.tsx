@@ -53,11 +53,10 @@ export default async function NegociosIrmaoPage({
         <span className={selo}>Possibilidades entre Irmãos</span>
         <h1 className={`${titulo} mt-3`}>Negócios dos Irmãos</h1>
         <p className={texto}>
-          Empresas, serviços e possibilidades publicados pelo próprio Irmão,
-          vinculados ao perfil dele.
+          Empresas, serviços e possibilidades publicados pelo próprio Irmão, vinculados ao perfil
+          dele.
         </p>
-        <div className="mt-4">
-        </div>
+        <div className="mt-4"></div>
         <form method="get" className="mt-4 flex min-w-0 flex-wrap gap-2">
           <input
             type="search"
@@ -110,11 +109,14 @@ export default async function NegociosIrmaoPage({
         <section className={card}>
           <h2 className={titulo}>Diretório pronto para receber</h2>
           <p className={vazio}>
-            Os negócios publicados e aprovados aparecerão aqui, com contato
-            somente quando autorizado.
+            Os negócios publicados e aprovados aparecerão aqui, com contato somente quando
+            autorizado.
           </p>
           <p className="m-0 mt-4">
-            <Link href="/irmaos/meu-espaco#empresa" className={linkPrimario}>
+            <Link
+              href="/admin/novo/teste-irmao/editar-perfil#trabalho-e-formacao"
+              className={linkPrimario}
+            >
               Cadastrar meu negócio
             </Link>
           </p>
@@ -135,7 +137,8 @@ export default async function NegociosIrmaoPage({
                 {negocio.descricao ? <p className={texto}>{negocio.descricao}</p> : null}
                 {negocio.ofereceDescontoIrmaos ? (
                   <p className="m-0 mt-2 text-sm font-extrabold text-[#8a6d12]">
-                    Benefício ao Irmão{negocio.descontoDescricao ? `: ${negocio.descontoDescricao}` : ''}
+                    Benefício ao Irmão
+                    {negocio.descontoDescricao ? `: ${negocio.descontoDescricao}` : ''}
                   </p>
                 ) : null}
                 <Link
@@ -151,7 +154,9 @@ export default async function NegociosIrmaoPage({
                     {negocio.responsavel.nomeCompleto}
                   </span>
                 </Link>
-                {negocio.telefoneComercial || negocio.whatsappComercial || negocio.emailComercial ? (
+                {negocio.telefoneComercial ||
+                negocio.whatsappComercial ||
+                negocio.emailComercial ? (
                   <p className={texto}>
                     {[negocio.telefoneComercial, negocio.whatsappComercial, negocio.emailComercial]
                       .filter(Boolean)
@@ -162,7 +167,10 @@ export default async function NegociosIrmaoPage({
             ))}
           </div>
           <p className="m-0 mt-4">
-            <Link href="/irmaos/meu-espaco#empresa" className={linkPrimario}>
+            <Link
+              href="/admin/novo/teste-irmao/editar-perfil#trabalho-e-formacao"
+              className={linkPrimario}
+            >
               Cadastrar meu negócio
             </Link>
           </p>
@@ -180,14 +188,13 @@ export default async function NegociosIrmaoPage({
           </p>
         ) : (
           <p className={vazio}>
-            Seu vínculo profissional ainda não está preenchido. Ele pode ser
-            editado ou removido no Editar Perfil.
+            Seu vínculo profissional ainda não está preenchido. Ele pode ser editado ou removido no
+            Editar Perfil.
           </p>
         )}
         <p className={texto}>
-          Cadastrar, editar, divulgar ou remover fica no mesmo caminho.
-          Negócio de Irmão falecido permanece apenas como registro histórico,
-          sem contato presumido.
+          Cadastrar, editar, divulgar ou remover fica no mesmo caminho. Negócio de Irmão falecido
+          permanece apenas como registro histórico, sem contato presumido.
         </p>
         <p className="m-0 mt-3">
           <Link href="/admin/novo/teste-irmao/editar-perfil" className={linkAcao}>

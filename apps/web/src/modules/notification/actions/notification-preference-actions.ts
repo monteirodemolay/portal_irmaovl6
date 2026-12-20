@@ -25,4 +25,5 @@ export async function updateMyNotificationChannelsAction(formData: FormData): Pr
 
   revalidatePath('/configuracoes');
   revalidatePath('/admin/novo/teste-irmao/avisos');
+  revalidatePath('/admin/novo/teste-irmao/conta');
 }

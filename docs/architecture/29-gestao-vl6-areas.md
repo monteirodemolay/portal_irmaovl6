@@ -90,3 +90,10 @@ Secretário e Tesoureiro (`auditLog:read`).
   falharam no dia viram número no card e "Pede atenção" no painel.
 - **Sentry:** leitura com `SENTRY_READ_TOKEN` (ou `SENTRY_AUTH_TOKEN`),
   `SENTRY_ORG` e `SENTRY_PROJECT`; sem isso, a tela explica que falta a chave.
+
+## Atualização de 20/12/2026: ficha única do Irmão
+
+- O cadastro do Irmão tem uma ficha só (`modules/membership/components/member-edit-panel.tsx`), aberta pela lista (painel lateral), pelo link direto `/admin/pessoas/irmaos/[id]` e pelo botão "Abrir a ficha" do perfil. A antiga página cheia (`AssistedMemberEditor`) saiu.
+- As dez seções, na mesma ordem do Editar perfil do Irmão: Foto e identificação, Dados pessoais, Contatos e redes, Endereço, Família, Maçonaria, Trabalho e formação, Apresentação, Privacidade, Só a Administração. Para o Irmão, CIM, situação, grau, datas maçônicas, cargo e honrarias aparecem travados.
+- Norma: campo novo do cadastro entra nas duas telas, na mesma seção. Dado que já existe em outro lugar não ganha segundo campo; campos com opções fixas usam lista suspensa.
+- Fontes únicas: WhatsApp no cadastro; família em Família e Legado com a escolha `familiaVisivelIrmaos`; grau filosófico pelas Jornadas da Secretaria; empresas e atividades no VL6 Business. Telas antigas (`/irmaos`, `/irmaos/[id]`, `/irmaos/meu-espaco`, `/configuracoes`) redirecionam para o Portal novo (`lib/membership/portal-paths.ts`).

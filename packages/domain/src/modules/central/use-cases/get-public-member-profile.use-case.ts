@@ -30,6 +30,8 @@ import type { ITenantRepository } from '../../tenancy/repositories/tenant.reposi
 import { buildPublicFamiliaLegado } from '../lib/build-public-familia-legado';
 import { resolveImmediateFamilyAffiliations } from '../lib/resolve-immediate-family-affiliations';
 
+import type { IPhilosophicalJourneyRepository } from '../../honors/repositories/philosophical-journey.repository';
+
 export interface GetPublicMemberProfileDeps {
   memberRepository: IMemberRepository;
   tenantRepository: ITenantRepository;
@@ -46,6 +48,28 @@ export interface GetPublicMemberProfileDeps {
   familyRelationshipRepository: IFamilyRelationshipRepository;
   familyPersonRepository: IFamilyPersonRepository;
   personFraternalRecordRepository: IPersonFraternalRecordRepository;
+  /**
+   * Jornadas filosóficas lançadas pela Secretaria (20/12/2026): quando há
+   * lançamento visível, o grau filosófico do perfil é o maior deles, e o
+   * que o Irmão declarou vale só sem lançamento. Opcional para não quebrar
+   * montagens antigas (sem ele, vale o declarado).
+   */
+  philosophicalJourneyRepository?: IPhilosophicalJourneyRepository;
+}
+
+/** Maior grau REAA (4 a 33) entre as jornadas visíveis, ou `null`. */
+export function grauFilosoficoDasJornadas(
+  jornadas: ReadonlyArray<{ grau: string | null; visivel: boolean; deletedAt?: Date | null }>,
+): number | null {
+  let maior: number | null = null;
+  for (const jornada of jornadas) {
+    if (!jornada.visivel || jornada.deletedAt) continue;
+    const numero = Number((jornada.grau ?? '').match(/\d+/)?.[0]);
+    if (Number.isInteger(numero) && numero >= 4 && numero <= 33) {
+      maior = maior === null ? numero : Math.max(maior, numero);
+    }
+  }
+  return maior;
 }
 
 /**
@@ -95,7 +119,15 @@ export class GetPublicMemberProfileUseCase {
       ctx.tenantId,
       targetMemberId,
     );
-    const dto = buildPublicMemberProfileDTO(member, profile, settings);
+    const dtoBase = buildPublicMemberProfileDTO(member, profile, settings);
+    const jornadas = this.deps.philosophicalJourneyRepository
+      ? await this.deps.philosophicalJourneyRepository
+          .listByMemberId(ctx.tenantId, targetMemberId)
+          .catch(() => [])
+      : [];
+    const grauDaSecretaria = grauFilosoficoDasJornadas(jornadas);
+    const dto =
+      grauDaSecretaria !== null ? { ...dtoBase, grauFilosofico: grauDaSecretaria } : dtoBase;
 
     // Trajetória institucional — mesmo recorte do Acervo VL6 (registro da
     // Loja, não preferência pessoal), por isso não passa pelos blocos de
@@ -176,6 +208,33 @@ export class GetPublicMemberProfileUseCase {
           };
         })
         .filter((entry): entry is { id: string; src: string; caption: string } => entry !== null);
+    }
+
+    // Escolha única do Irmão (20/12/2026): sem autorização, cunhada, filhos
+    // e Família e Legado não aparecem para os outros Irmãos. O próprio
+    // Irmão continua vendo; a Administração vê no bloco Dados do cadastro.
+    if (member.familiaVisivelIrmaos === false && member.userId !== ctx.uid) {
+      return ok({
+        ...dto,
+        loja: tenant?.nome ?? null,
+        oriente: tenant?.endereco
+          ? [tenant.endereco.cidade, tenant.endereco.estado].filter(Boolean).join(' — ') || null
+          : null,
+        conjuge: null,
+        filhos: [],
+        trajetoria: {
+          dataIniciacao: member.dataIniciacao,
+          dataElevacao: member.dataElevacao,
+          dataExaltacao: member.dataExaltacao,
+          ceremonyEventIds,
+          cargos,
+          comissoes,
+          encerramento,
+        },
+        memoriaFotografica,
+        familia: null,
+        irmaosGemeos,
+      });
     }
 
     return ok({

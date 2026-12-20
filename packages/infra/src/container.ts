@@ -1027,6 +1027,7 @@ export function createServerContainer() {
       familyRelationshipRepository: repositories.familyRelationship,
       familyPersonRepository: repositories.familyPerson,
       personFraternalRecordRepository: repositories.personFraternalRecord,
+      philosophicalJourneyRepository: repositories.philosophicalJourney,
     }),
     searchDirectory: new SearchDirectoryUseCase({
       memberRepository: repositories.member,

@@ -113,6 +113,12 @@ export interface Member extends BaseEntity {
   /** Lembretes de aniversário dos filhos — ver `MemberChild`. */
   filhos: MemberChild[];
   /**
+   * Escolha do Irmão (20/12/2026): mostrar a cunhada e os filhos aos outros
+   * Irmãos no perfil. `undefined`/`null` vale "mostrar" (comportamento
+   * anterior); só `false` esconde. A Administração sempre vê.
+   */
+  familiaVisivelIrmaos?: boolean | null;
+  /**
    * @deprecated Nunca apareceu no Perfil público — que sempre usou
    * `MemberCentralProfile.apresentacao` (um texto voluntário separado,
    * editado pelo próprio Irmão em Meu Espaço). Mantido só pra não perder o

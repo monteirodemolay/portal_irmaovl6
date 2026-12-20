@@ -2,33 +2,49 @@ import Link from 'next/link';
 import { resolveEffectivePublication } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
-import {
-  card,
-  linkAcao,
-  linkPrimario,
-  safe,
-  selo,
-  texto,
-  titulo,
-  vazio,
-} from '../etapa2-ui';
+import { ChangePasswordForm } from '@/modules/identity-access/components/change-password-form';
+import { DeleteAccountSection } from '@/modules/identity-access/components/delete-account-section';
+import { MfaEnrollmentPanel } from '@/modules/identity-access/components/mfa-enrollment-panel';
+import { PersonalizationPreferences } from '@/modules/identity-access/components/personalization-preferences';
+import { GoogleConnectionCard } from '@/modules/integrations/components/google-connection-card';
+import { NotificationPreferenceForm } from '@/modules/notification/components/notification-preference-form';
+import { EDITAR_PERFIL_PATH } from '@/lib/membership/portal-paths';
+import { card, linkAcao, linkPrimario, safe, selo, texto, titulo, vazio } from '../etapa2-ui';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Conta e privacidade · Portal do Irmão · Verdadeira Luz nº 06' };
 
-// Conta e privacidade no clone: o estado real da autorização do Irmão, campo
-// por campo, lido da mesma fonte que o perfil usa. Alterar continua no
-// caminho existente de Configurações, sem botão decorativo que não grava.
+// Conta e privacidade: o estado real da autorização do Irmão, campo por
+// campo, lido da mesma fonte que o perfil usa. Desde 20/12/2026 (ficha
+// única) a Conta reúne também o que ficava nas Configurações antigas:
+// senha, verificação em duas etapas, avisos, Google Agenda, termos,
+// exclusão da conta e aparência. A privacidade se altera no Editar perfil.
 const BLOCOS: { chave: string; rotulo: string; detalhe: string }[] = [
   { chave: 'apresentacao', rotulo: 'Apresentação', detalhe: 'Texto de apresentação no perfil' },
-  { chave: 'profissional', rotulo: 'Profissão e vínculo', detalhe: 'Profissão, empresa e formação' },
+  {
+    chave: 'profissional',
+    rotulo: 'Profissão e vínculo',
+    detalhe: 'Profissão, empresa e formação',
+  },
   { chave: 'empresa', rotulo: 'Negócios', detalhe: 'Empresas e serviços publicados' },
-  { chave: 'informacoesPessoais', rotulo: 'Informações pessoais', detalhe: 'Interesses e cidade de exibição' },
+  {
+    chave: 'informacoesPessoais',
+    rotulo: 'Informações pessoais',
+    detalhe: 'Interesses e cidade de exibição',
+  },
   { chave: 'competencias', rotulo: 'Competências', detalhe: 'Competências declaradas' },
   { chave: 'servicos', rotulo: 'Serviços', detalhe: 'Serviços oferecidos' },
   { chave: 'afiliacoes', rotulo: 'Afiliações', detalhe: 'Associações e vínculos voluntários' },
-  { chave: 'informacoesMaconicas', rotulo: 'Vivência maçônica', detalhe: 'Datas maçônicas e caminho na Loja' },
-  { chave: 'memoriaFotografica', rotulo: 'Memória fotográfica', detalhe: 'Fotografias do Acervo identificadas' },
+  {
+    chave: 'informacoesMaconicas',
+    rotulo: 'Vivência maçônica',
+    detalhe: 'Datas maçônicas e caminho na Loja',
+  },
+  {
+    chave: 'memoriaFotografica',
+    rotulo: 'Memória fotográfica',
+    detalhe: 'Fotografias do Acervo identificadas',
+  },
 ];
 
 const RESTRITOS = [
@@ -43,11 +59,20 @@ export default async function ContaIrmaoPage() {
   const ctx = session.authContext;
   const container = createServerContainer();
 
-  const member = await safe(() => container.repositories.member.findByUserId(ctx.tenantId, ctx.uid));
+  const member = await safe(() =>
+    container.repositories.member.findByUserId(ctx.tenantId, ctx.uid),
+  );
   const settings = member
-    ? await safe(() => container.repositories.publicationSettings.findByMemberId(ctx.tenantId, member.id))
+    ? await safe(() =>
+        container.repositories.publicationSettings.findByMemberId(ctx.tenantId, member.id),
+      )
     : null;
   const efetivo = resolveEffectivePublication(settings);
+  const [preference, connection] = await Promise.all([
+    safe(() => container.repositories.notificationPreference.findByUserId(ctx.tenantId, ctx.uid)),
+    safe(() => container.repositories.googleCalendarConnection.findByUserId(ctx.tenantId, ctx.uid)),
+  ]);
+  const channels = preference?.canaisHabilitados ?? ['interno'];
 
   const canais: { rotulo: string; visivel: boolean }[] = [
     { rotulo: 'Telefone', visivel: efetivo.contacts.telefone },
@@ -77,20 +102,17 @@ export default async function ContaIrmaoPage() {
       <section className={card}>
         <span className={selo}>Minha conta</span>
         <h1 className={`${titulo} mt-3`}>Conta e privacidade</h1>
-        <p className={texto}>
-          Você decide, campo por campo, o que outro Irmão logado pode ver.
-        </p>
-        <div className="mt-4">
-        </div>
+        <p className={texto}>Você decide, campo por campo, o que outro Irmão logado pode ver.</p>
+        <div className="mt-4"></div>
         {!member ? (
           <p className={vazio}>
-            Sua conta ainda não está vinculada a um cadastro de Irmão. Fale
-            com a Secretaria da Loja para vincular seu usuário ao seu registro.
+            Sua conta ainda não está vinculada a um cadastro de Irmão. Fale com a Secretaria da Loja
+            para vincular seu usuário ao seu registro.
           </p>
         ) : !efetivo.open ? (
           <p className={vazio}>
-            Seu perfil voluntário está fechado para outros Irmãos neste
-            momento. Os dados institucionais da Loja continuam no cadastro.
+            Seu perfil voluntário está fechado para outros Irmãos neste momento. Os dados
+            institucionais da Loja continuam no cadastro.
           </p>
         ) : null}
       </section>
@@ -126,10 +148,10 @@ export default async function ContaIrmaoPage() {
           ))}
         </ul>
         <p className="m-0 mt-4 flex flex-wrap gap-2">
-          <Link href="/configuracoes#perfil-diretorio" className={linkPrimario}>
+          <Link href={`${EDITAR_PERFIL_PATH}#privacidade`} className={linkPrimario}>
             Alterar privacidade
           </Link>
-          <Link href="/admin/novo/teste-irmao/editar-perfil" className={linkAcao}>
+          <Link href={EDITAR_PERFIL_PATH} className={linkAcao}>
             Editar Perfil
           </Link>
         </p>
@@ -157,24 +179,78 @@ export default async function ContaIrmaoPage() {
       </section>
 
       <section className={card}>
-        <span className={selo}>Avisos</span>
-        <h2 className={`${titulo} mt-3`}>Preferências e acesso</h2>
+        <span className={selo}>Acesso</span>
+        <h2 className={`${titulo} mt-3`}>Conta e segurança</h2>
         <p className={texto}>
-          Preferências de avisos importantes no mesmo lugar da conta, sem
-          telas espalhadas. Senha, sessões, termos de uso e privacidade
-          reunidos na Conta.
+          E-mail de entrar no Portal: <strong className="break-all">{session.user.email}</strong>
         </p>
+        <details className="mt-4 rounded-2xl border border-[#e7dfca] p-4">
+          <summary className="cursor-pointer text-[15px] font-extrabold text-[#0b1f3a]">
+            Alterar senha
+          </summary>
+          <div className="pt-4">
+            <ChangePasswordForm />
+          </div>
+        </details>
+        <details className="mt-3 rounded-2xl border border-[#e7dfca] p-4">
+          <summary className="cursor-pointer text-[15px] font-extrabold text-[#0b1f3a]">
+            Verificação em duas etapas
+          </summary>
+          <div className="pt-4">
+            <MfaEnrollmentPanel />
+          </div>
+        </details>
+      </section>
+
+      <section className={card}>
+        <span className={selo}>Avisos</span>
+        <h2 className={`${titulo} mt-3`}>Por onde receber os avisos</h2>
+        <div className="mt-4">
+          <NotificationPreferenceForm canaisHabilitados={channels} />
+        </div>
         <p className="m-0 mt-4 flex flex-wrap gap-2">
-          <Link href="/admin/novo/teste-irmao/avisos" className={linkPrimario}>
-            Configurar avisos
+          <Link href="/admin/novo/teste-irmao/avisos" className={linkAcao}>
+            Ver avisos
           </Link>
-          <Link href="/configuracoes" className={linkAcao}>
-            Abrir acesso e termos
-          </Link>
+        </p>
+      </section>
+
+      <section className={card}>
+        <span className={selo}>Agenda</span>
+        <h2 className={`${titulo} mt-3`}>Google Agenda</h2>
+        <div className="mt-4">
+          <GoogleConnectionCard connection={connection} />
+        </div>
+      </section>
+
+      <section className={card}>
+        <span className={selo}>Seus dados</span>
+        <h2 className={`${titulo} mt-3`}>Termos, privacidade e exclusão</h2>
+        <p className="m-0 mt-4 flex flex-wrap gap-2">
           <Link href="/irmaos/configuracoes/termos-e-privacidade" className={linkAcao}>
             Termos e privacidade
           </Link>
         </p>
+        <details className="mt-4 rounded-2xl border border-[#e7dfca] p-4">
+          <summary className="cursor-pointer text-[15px] font-extrabold text-[#0b1f3a]">
+            Excluir a conta de acesso
+          </summary>
+          <p className={texto}>
+            Remove o acesso e os dados pessoais ligados à conta, preservando os registros
+            institucionais que precisam permanecer.
+          </p>
+          <div className="pt-4">
+            <DeleteAccountSection email={session.user.email} />
+          </div>
+        </details>
+      </section>
+
+      <section className={card}>
+        <span className={selo}>Aparência</span>
+        <h2 className={`${titulo} mt-3`}>Aparência e acessibilidade</h2>
+        <div className="mt-4">
+          <PersonalizationPreferences />
+        </div>
       </section>
     </div>
   );

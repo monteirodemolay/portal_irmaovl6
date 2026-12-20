@@ -30,7 +30,14 @@ function Linha({ rotulo, valor }: { rotulo: string; valor: string | null | undef
  * Irmão sem abrir a ficha. Só aparece para quem pode editar Irmãos
  * (`member:update`), independente do que o Irmão autorizou mostrar aos outros.
  */
-export function DadosDaAdministracao({ member }: { member: Member }) {
+export function DadosDaAdministracao({
+  member,
+  podeEditar = true,
+}: {
+  member: Member;
+  /** Tesoureiro consulta o bloco, mas não abre a ficha para editar. */
+  podeEditar?: boolean;
+}) {
   const e = member.endereco;
   const endereco = e
     ? [
@@ -53,18 +60,20 @@ export function DadosDaAdministracao({ member }: { member: Member }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <span className="inline-flex items-center rounded-full bg-[#0b1f3a] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#f3d98b]">
-            Só a Administração vê
+            Só Venerável, Secretário, Tesoureiro e Administração veem
           </span>
           <h2 className="font-display mt-2 text-xl font-semibold text-[#0b1f3a]">
             Dados do cadastro
           </h2>
         </div>
-        <Link
-          href={`/admin/pessoas/irmaos/${member.id}`}
-          className="rounded-full border border-[#0b1f3a] px-3 py-1.5 text-sm font-semibold text-[#0b1f3a] hover:bg-[#0b1f3a] hover:text-white"
-        >
-          Abrir a ficha
-        </Link>
+        {podeEditar ? (
+          <Link
+            href={`/admin/pessoas/irmaos/${member.id}`}
+            className="rounded-full border border-[#0b1f3a] px-3 py-1.5 text-sm font-semibold text-[#0b1f3a] hover:bg-[#0b1f3a] hover:text-white"
+          >
+            Abrir a ficha
+          </Link>
+        ) : null}
       </div>
 
       <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -89,6 +98,14 @@ export function DadosDaAdministracao({ member }: { member: Member }) {
         <Linha rotulo="Aniversário da cônjuge" valor={conjugeAniversario} />
         <Linha rotulo="WhatsApp da cônjuge" valor={member.conjugeWhatsapp} />
         <Linha rotulo="Casamento" valor={data(member.dataCasamento)} />
+        <Linha
+          rotulo="Família no perfil"
+          valor={
+            member.familiaVisivelIrmaos === false
+              ? 'O Irmão escolheu não mostrar'
+              : 'Mostrada aos Irmãos'
+          }
+        />
       </dl>
 
       {member.filhos.length > 0 && (

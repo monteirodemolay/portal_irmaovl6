@@ -14,6 +14,7 @@ import {
 import { salvarCunhadaAction } from '@/modules/family-legacy/actions/cunhada-actions';
 import { GRAUS_FILOSOFICOS, iconeGrau } from '@/lib/membership/graus-filosoficos';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
+import { UFS } from '@/lib/business/ufs';
 import type { MemberDegree } from '@vl6/shared';
 
 export interface EditarPerfilDados {
@@ -65,6 +66,17 @@ export interface EditarPerfilDados {
   blocks: Record<string, boolean> | null;
   contacts: Record<string, boolean> | null;
   linksVisibilidade: Record<string, boolean> | null;
+  /** Campos que só a Secretaria altera, mostrados com cadeado (ficha única, 20/12/2026). */
+  cim: string;
+  situacaoRotulo: string;
+  cidadeExibicao: string;
+  lojasVisitadas: string;
+  interessesMaconicos: string;
+  /** Escolha única de quem vê a família; ausente vale mostrar. */
+  familiaVisivel: boolean;
+  /** Grau filosófico lançado pela Secretaria nas Jornadas, se houver. */
+  grauDaSecretaria: number | null;
+  temHonrarias: boolean;
 }
 
 const card =
@@ -85,9 +97,72 @@ function Campo({ nome, children }: { nome: string; children: ReactNode }) {
   );
 }
 
+function dataBr(iso: string): string {
+  if (!iso) return '';
+  const [ano, mes, dia] = iso.split('-');
+  return ano && mes && dia ? `${dia}/${mes}/${ano}` : iso;
+}
+
+/** Campo que só a Secretaria altera: aparece travado, com cadeado. */
+function CampoTravado({ nome, valor }: { nome: string; valor: string }) {
+  return (
+    <div className={label}>
+      <span className="flex flex-wrap items-center gap-2">
+        {nome}
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#8a6a1f]">
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+          Só a Secretaria altera
+        </span>
+      </span>
+      <input
+        aria-label={nome}
+        value={valor || 'Não informado'}
+        readOnly
+        className={`${input} bg-[#f2ecdc]`}
+      />
+    </div>
+  );
+}
+
+const ROTULOS_PRIVACIDADE: Record<string, string> = {
+  'blocks.apresentacao': 'Mostrar a apresentação',
+  'blocks.informacoesPessoais': 'Mostrar informações pessoais (aniversário e cidade)',
+  'blocks.profissional': 'Mostrar trabalho e formação',
+  'blocks.empresa': 'Mostrar empresas',
+  'blocks.informacoesMaconicas': 'Mostrar informações maçônicas',
+  'blocks.competencias': 'Mostrar competências',
+  'blocks.servicos': 'Mostrar serviços',
+  'blocks.afiliacoes': 'Mostrar afiliações',
+  'blocks.endereco': 'Mostrar o endereço completo',
+  'blocks.memoriaFotografica': 'Mostrar minhas fotos do Acervo',
+  'contacts.telefone': 'Mostrar o telefone',
+  'contacts.whatsapp': 'Mostrar o WhatsApp',
+  'contacts.email': 'Mostrar o e-mail',
+  'externalLinks.whatsapp': 'Mostrar o WhatsApp nas redes',
+  'externalLinks.instagram': 'Mostrar o Instagram',
+  'externalLinks.facebook': 'Mostrar o Facebook',
+  'externalLinks.linkedin': 'Mostrar o LinkedIn',
+  'externalLinks.lattes': 'Mostrar o Currículo Lattes',
+  'externalLinks.site': 'Mostrar o site',
+};
+
 /** Âncora estável por seção (ex.: #familia, #privacidade-e-avisos) para links vindos do Meu perfil. */
 function ancoraDe(titulo: string): string {
+  // O número da seção ("5. Família") não entra na âncora: links antigos
+  // como #familia continuam funcionando.
   return titulo
+    .replace(/^\d+\.\s*/, '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
@@ -181,7 +256,7 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
   const check = (nome: string, valor: boolean | undefined) => (
     <label className="flex min-h-11 items-center gap-2 text-[15px] font-bold text-[#0b1f3a]">
       <input type="checkbox" name={nome} defaultChecked={valor ?? false} className="h-5 w-5" />
-      {nome.split('.').pop()}
+      {ROTULOS_PRIVACIDADE[nome] ?? nome.split('.').pop()}
     </label>
   );
 
@@ -312,31 +387,27 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
         </div>
       ) : null}
 
-      <Secao titulo="Apresentação" action={(fd) => updateCentralProfileAction({ error: null }, fd)}>
-        <Campo nome="Apresentação">
-          <textarea
-            name="apresentacao"
-            defaultValue={dados.apresentacao}
-            rows={4}
-            className={`${input} sm:col-span-2`}
-          />
-        </Campo>
-        <Campo nome="Interesses">
-          <input name="interesses" defaultValue={dados.interesses} className={input} />
-        </Campo>
-      </Secao>
-
       <Secao
-        titulo="Dados pessoais"
-        action={async (fd) => {
-          const identidade = await updateMyIdentityAction({ error: null }, fd);
-          if (identidade.error) return identidade;
-          return updateMyProfileAction({ error: null }, fd);
-        }}
+        titulo="1. Foto e identificação"
+        action={(fd) => updateMyIdentityAction({ error: null }, fd)}
       >
         <Campo nome="Nome completo">
           <input name="nomeCompleto" defaultValue={dados.nomeCompleto} required className={input} />
         </Campo>
+        <Campo nome="E-mail de contato">
+          <input name="email" type="email" defaultValue={dados.email} className={input} />
+        </Campo>
+        <CampoTravado nome="CIM" valor={dados.cim} />
+        <CampoTravado nome="Situação na Loja" valor={dados.situacaoRotulo} />
+        <p className="m-0 text-[13px] text-[#687386] sm:col-span-2">
+          A foto você troca pelo ícone da câmera, no alto da página.
+        </p>
+      </Secao>
+
+      <Secao
+        titulo="2. Dados pessoais"
+        action={(fd) => updateMyIdentityAction({ error: null }, fd)}
+      >
         <Campo nome="Data de nascimento">
           <input
             name="dataNascimento"
@@ -345,18 +416,55 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
             className={input}
           />
         </Campo>
-        <Campo nome="E-mail">
-          <input name="email" type="email" defaultValue={dados.email} className={input} />
-        </Campo>
-        <Campo nome="WhatsApp principal">
+      </Secao>
+
+      <Secao
+        titulo="3. Contatos e redes"
+        action={async (fd) => {
+          const cadastro = await updateMyProfileAction({ error: null }, fd);
+          if (cadastro.error) return cadastro;
+          return updateCentralProfileAction({ error: null }, fd);
+        }}
+      >
+        <Campo nome="WhatsApp">
           <input name="whatsapp" inputMode="tel" defaultValue={dados.whatsapp} className={input} />
         </Campo>
         <Campo nome="Outro telefone, opcional">
           <input name="telefone" inputMode="tel" defaultValue={dados.telefone} className={input} />
         </Campo>
+        {(['instagram', 'facebook', 'linkedin', 'lattes', 'site'] as const).map((rede) => (
+          <Campo
+            key={rede}
+            nome={
+              {
+                instagram: 'Instagram',
+                facebook: 'Facebook',
+                linkedin: 'LinkedIn',
+                lattes: 'Currículo Lattes',
+                site: 'Site',
+              }[rede]
+            }
+          >
+            <input
+              name={`link${rede[0]!.toUpperCase()}${rede.slice(1)}`}
+              defaultValue={dados.links[rede]}
+              className={input}
+            />
+          </Campo>
+        ))}
+        <p className="m-0 text-[13px] text-[#687386] sm:col-span-2">
+          O WhatsApp fica só aqui. Quem vê cada contato você escolhe na Privacidade.
+        </p>
       </Secao>
 
-      <Secao titulo="Endereço" action={(fd) => updateMyProfileAction({ error: null }, fd)}>
+      <Secao
+        titulo="4. Endereço"
+        action={async (fd) => {
+          const cadastro = await updateMyProfileAction({ error: null }, fd);
+          if (cadastro.error) return cadastro;
+          return updateCentralProfileAction({ error: null }, fd);
+        }}
+      >
         <Campo nome="CEP">
           <input
             name="cep"
@@ -378,16 +486,37 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
           <input name="cidade" defaultValue={dados.endereco.cidade} className={input} />
         </Campo>
         <Campo nome="Estado">
-          <input name="estado" defaultValue={dados.endereco.estado} className={input} />
+          <select name="estado" defaultValue={dados.endereco.estado} className={input}>
+            <option value="">Selecione</option>
+            {dados.endereco.estado && !UFS.some((uf) => uf.sigla === dados.endereco.estado) ? (
+              <option value={dados.endereco.estado}>{dados.endereco.estado}</option>
+            ) : null}
+            {UFS.map((uf) => (
+              <option key={uf.sigla} value={uf.sigla}>
+                {uf.sigla} · {uf.nome}
+              </option>
+            ))}
+          </select>
+        </Campo>
+        <Campo nome="Cidade mostrada no perfil">
+          <input
+            name="cidadeExibicao"
+            defaultValue={dados.cidadeExibicao}
+            placeholder="Ex.: Rio Verde, GO"
+            className={input}
+          />
         </Campo>
         <input type="hidden" name="pais" value={dados.endereco.pais || 'Brasil'} />
       </Secao>
 
       <Secao
-        titulo="Família"
+        titulo="5. Família"
         action={async (fd) => {
           const cadastro = await updateMyProfileAction({ error: null }, fd);
           if (cadastro.error) return cadastro;
+          // Uma escolha só para a família: a mesma caixa decide a cunhada
+          // com foto (Família e Legado) e os filhos (cadastro).
+          if (fd.get('mostrarFamiliaIrmaos') === 'on') fd.set('mostrarCunhadaIrmaos', 'on');
           const cunhada = await salvarCunhadaAction({ error: null }, fd);
           return cunhada.error
             ? cunhada
@@ -442,15 +571,6 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
             </Campo>
           </div>
         </div>
-        <label className="flex min-h-11 items-center gap-2 text-[15px] font-bold text-[#0b1f3a] sm:col-span-2">
-          <input
-            type="checkbox"
-            name="mostrarCunhadaIrmaos"
-            defaultChecked={dados.cunhadaVisivelIrmaos}
-            className="h-5 w-5"
-          />
-          Mostrar a cunhada, com foto, aos Irmãos no meu perfil
-        </label>
         <Campo nome="Data de casamento">
           <input
             name="dataCasamento"
@@ -498,26 +618,76 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
           Os números da família servem só para a Loja enviar os parabéns no aniversário. Não
           aparecem para os outros Irmãos.
         </p>
+        <label className="flex min-h-11 items-center gap-2 text-[15px] font-bold text-[#0b1f3a] sm:col-span-2">
+          <input
+            type="checkbox"
+            name="mostrarFamiliaIrmaos"
+            defaultChecked={dados.familiaVisivel}
+            className="h-5 w-5"
+          />
+          Mostrar a cunhada (com foto) e os filhos aos Irmãos no meu perfil
+        </label>
+        <input type="hidden" name="familiaVisivel.__present" value="1" />
         <input type="hidden" name="filhos" value={JSON.stringify(dados.filhos)} />
       </Secao>
 
-      <Secao
-        titulo="Redes sociais"
-        action={(fd) => updateCentralProfileAction({ error: null }, fd)}
-      >
-        {(['instagram', 'facebook', 'linkedin', 'lattes', 'site'] as const).map((rede) => (
-          <Campo key={rede} nome={rede[0]!.toUpperCase() + rede.slice(1)}>
-            <input
-              name={`link${rede[0]!.toUpperCase()}${rede.slice(1)}`}
-              defaultValue={dados.links[rede]}
-              className={input}
-            />
-          </Campo>
-        ))}
+      <Secao titulo="6. Maçonaria" action={(fd) => updateMyIdentityAction({ error: null }, fd)}>
+        <CampoTravado nome="Grau na Loja Simbólica" valor={MEMBER_DEGREE_LABELS[dados.grau]} />
+        <CampoTravado nome="CIM" valor={dados.cim} />
+        <CampoTravado nome="Data de Iniciação" valor={dataBr(dados.dataIniciacao)} />
+        <CampoTravado nome="Data de Elevação" valor={dataBr(dados.dataElevacao)} />
+        <CampoTravado nome="Data de Exaltação" valor={dataBr(dados.dataExaltacao)} />
+        {dados.grauDaSecretaria ? (
+          <CampoTravado
+            nome="Grau filosófico (lançado pela Secretaria)"
+            valor={`${dados.grauDaSecretaria}º`}
+          />
+        ) : ehMestre ? (
+          <>
+            <Campo nome="Grau filosófico, opcional">
+              <select
+                name="grauFilosofico"
+                value={grauSel}
+                onChange={(e) => setGrauSel(e.target.value ? Number(e.target.value) : '')}
+                className={input}
+              >
+                <option value="">Não selecionar</option>
+                {GRAUS_FILOSOFICOS.map((item) => (
+                  <option key={item.grau} value={item.grau}>
+                    {item.grau}º · {item.nome} · {item.corpo}
+                  </option>
+                ))}
+              </select>
+            </Campo>
+            <div className="flex items-center gap-3">
+              {grauSel ? (
+                <img src={iconeGrau(Number(grauSel))} alt="" className="h-14 w-14 object-contain" />
+              ) : null}
+              <label className="flex min-h-11 items-center gap-2 text-[15px] font-bold text-[#0b1f3a]">
+                <input
+                  type="checkbox"
+                  name="mostrarGrauFilosofico"
+                  defaultChecked={dados.mostrarGrauFilosofico}
+                  className="h-5 w-5"
+                />
+                Mostrar no meu perfil
+              </label>
+            </div>
+          </>
+        ) : (
+          <p className="text-sm leading-relaxed text-[#43536b] sm:col-span-2">
+            Grau filosófico é liberado para Mestre Maçom.
+          </p>
+        )}
+        <p className="m-0 text-[13px] text-[#687386] sm:col-span-2">
+          Grau, CIM, datas maçônicas, cargo e honrarias são lançados pelo Secretário. Se algo
+          estiver errado, fale com ele.
+          {dados.temHonrarias ? ' Suas honrarias e títulos aparecem no Meu perfil.' : ''}
+        </p>
       </Secao>
 
       <Secao
-        titulo="Trabalho e negócios"
+        titulo="7. Trabalho e formação"
         action={async (fd) => {
           // Competências e serviços: o Irmão digita separado por vírgula.
           for (const campo of ['competencias', 'servicos'] as const) {
@@ -580,65 +750,40 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
         </p>
       </Secao>
 
-      <Secao titulo="Maçonaria" action={(fd) => updateMyIdentityAction({ error: null }, fd)}>
-        <Campo nome="Grau na Loja Simbólica">
-          <input value={MEMBER_DEGREE_LABELS[dados.grau]} readOnly className={input} />
+      <Secao
+        titulo="8. Apresentação"
+        action={(fd) => updateCentralProfileAction({ error: null }, fd)}
+      >
+        <Campo nome="Apresentação">
+          <textarea
+            name="apresentacao"
+            defaultValue={dados.apresentacao}
+            rows={4}
+            className={`${input} sm:col-span-2`}
+          />
         </Campo>
-        <p className="m-0 text-[13px] text-[#687386] sm:col-span-2">
-          Grau, CIM e datas maçônicas são alterados pelo Secretário. Se algo estiver errado, fale
-          com ele.
-        </p>
-        <Campo nome="Data de Iniciação">
-          <input type="date" value={dados.dataIniciacao} readOnly className={input} />
+        <Campo nome="Interesses">
+          <input name="interesses" defaultValue={dados.interesses} className={input} />
         </Campo>
-        <Campo nome="Data de Elevação">
-          <input type="date" value={dados.dataElevacao} readOnly className={input} />
+        <Campo nome="Lojas visitadas">
+          <input name="lojasVisitadas" defaultValue={dados.lojasVisitadas} className={input} />
         </Campo>
-        <Campo nome="Data de Exaltação">
-          <input type="date" value={dados.dataExaltacao} readOnly className={input} />
+        <Campo nome="Interesses maçônicos">
+          <input
+            name="interessesMaconicos"
+            defaultValue={dados.interessesMaconicos}
+            className={input}
+          />
         </Campo>
-        {ehMestre ? (
-          <>
-            <Campo nome="Grau filosófico, opcional">
-              <select
-                name="grauFilosofico"
-                value={grauSel}
-                onChange={(e) => setGrauSel(e.target.value ? Number(e.target.value) : '')}
-                className={input}
-              >
-                <option value="">Não selecionar</option>
-                {GRAUS_FILOSOFICOS.map((item) => (
-                  <option key={item.grau} value={item.grau}>
-                    {item.grau}º · {item.nome} · {item.corpo}
-                  </option>
-                ))}
-              </select>
-            </Campo>
-            <div className="flex items-center gap-3">
-              {grauSel ? (
-                <img src={iconeGrau(Number(grauSel))} alt="" className="h-14 w-14 object-contain" />
-              ) : null}
-              <label className="flex min-h-11 items-center gap-2 text-[15px] font-bold text-[#0b1f3a]">
-                <input
-                  type="checkbox"
-                  name="mostrarGrauFilosofico"
-                  defaultChecked={dados.mostrarGrauFilosofico}
-                  className="h-5 w-5"
-                />
-                Mostrar no meu perfil
-              </label>
-            </div>
-          </>
-        ) : (
-          <p className="text-sm leading-relaxed text-[#43536b] sm:col-span-2">
-            Grau filosófico é liberado para Mestre Maçom.
-          </p>
-        )}
       </Secao>
 
       <Secao
-        titulo="Privacidade e avisos"
-        action={(fd) => updatePublicationSettingsAction({ error: null }, fd)}
+        titulo="9. Privacidade"
+        action={async (fd) => {
+          const visibilidade = await updatePublicationSettingsAction({ error: null }, fd);
+          if (visibilidade.error) return visibilidade;
+          return updateMyIdentityAction({ error: null }, fd);
+        }}
       >
         <input type="hidden" name="blocks.__present" value="1" />
         <input type="hidden" name="contacts.__present" value="1" />
@@ -652,6 +797,20 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
         {Object.keys(linksVis).map((key) => (
           <span key={key}>{check(`externalLinks.${key}`, linksVis[key])}</span>
         ))}
+        <label className="flex min-h-11 items-start gap-2 text-[15px] font-bold text-[#0b1f3a] sm:col-span-2">
+          <input
+            type="checkbox"
+            name="autorizaDivulgacaoExterna"
+            defaultChecked={dados.autorizaDivulgacaoExterna}
+            className="mt-0.5 h-5 w-5"
+          />
+          <span>
+            Autorizo aparecer em publicações da Loja no Instagram e no WhatsApp (nome, foto e
+            aniversário)
+          </span>
+          {/* Desmarcada, a caixa não vai no envio: este campo depois dela grava "não". */}
+          <input type="hidden" name="autorizaDivulgacaoExterna" value="off" />
+        </label>
         {Object.keys(blocks).length === 0 ? (
           <p className="text-sm leading-relaxed text-[#43536b] sm:col-span-2">
             Perfil ainda não publicado para os Irmãos. Salvar aqui guarda a configuração de

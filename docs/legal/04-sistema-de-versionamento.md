@@ -354,3 +354,12 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido de Luís em 19/12/2026: tirar "Confirmar presença" e "Não poderei ir" dos eventos comuns, manter só nos de presença indispensável, e permitir confirmar por link enviado no grupo de WhatsApp, onde a Loja costuma mandar a lista.
 - **Itens alterados:** inventário de dados (seção 3.6, "Presença indispensável e link de confirmação"); Política de Privacidade (parágrafo de confirmação de presença). Termos de Uso: sem alteração, a seção 3 já prevê a confirmação de presença.
 - **Novo aceite:** não.
+
+## Registro de alteração, 20/12/2026
+
+### Ficha única do Irmão
+
+- **Classificação:** `ajuste_informativo` (nenhum dado novo além da escolha de visibilidade da família, que só restringe; o Secretário passa a editar conteúdo do perfil que já editava no cadastro, sob a mesma finalidade e com registro na Auditoria; o grau filosófico exibido passa a seguir o registro da Secretaria já marcado como visível).
+- **Motivo:** pedido e aprovação de Luís em 20/12/2026: unificar o cadastro do Irmão numa ficha só, com fonte única para WhatsApp, família, grau filosófico e campos antigos, e telas antigas levando às novas.
+- **Itens alterados:** inventário de dados ("Ficha única do Irmão"); Política de Privacidade, seção 8.4 ("Quem vê a família no perfil"). Termos de Uso: sem alteração, o dever de autorização para dado de terceiro já consta.
+- **Novo aceite:** não.

@@ -216,6 +216,7 @@ export async function updateMemberCentralProfileAssistedAction(
 
   revalidatePath(`/admin/pessoas/irmaos/${memberId}`);
   revalidatePath('/irmaos', 'layout');
+  revalidatePath('/admin/novo/teste-irmao', 'layout');
   return { error: null };
 }
 
@@ -321,6 +322,7 @@ export async function publishMemberProfileBlocksAction(
 
   revalidatePath(`/admin/pessoas/irmaos/${memberId}`);
   revalidatePath('/irmaos', 'layout');
+  revalidatePath('/admin/novo/teste-irmao', 'layout');
   return { error: null };
 }
 
@@ -349,5 +351,6 @@ export async function revokeMemberProfileConsentAction(
 
   revalidatePath(`/admin/pessoas/irmaos/${memberId}`);
   revalidatePath('/irmaos', 'layout');
+  revalidatePath('/admin/novo/teste-irmao', 'layout');
   return { error: null };
 }

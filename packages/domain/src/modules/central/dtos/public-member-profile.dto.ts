@@ -279,7 +279,9 @@ export function buildPublicMemberProfileDTO(
     fotoUrl: member.fotoUrl,
     grau: member.grau,
     grauFilosofico:
-      member.grau === 'mestre' && member.mostrarGrauFilosofico ? (member.grauFilosofico ?? null) : null,
+      member.grau === 'mestre' && member.mostrarGrauFilosofico
+        ? (member.grauFilosofico ?? null)
+        : null,
     cim: member.cim,
     potencia: member.potencia,
     // Preenchidos depois, pelo use case (precisam do `Tenant`, que esta
@@ -311,7 +313,11 @@ export function buildPublicMemberProfileDTO(
       // Preenchido depois, pelo use case — ver comentário no campo da interface.
       afiliacaoParamaconica: null,
     })),
-    apresentacao: blocks.apresentacao ? { texto: profile?.apresentacao ?? null } : null,
+    // A biografia antiga do cadastro só aparece enquanto não houver
+    // apresentação (20/12/2026): o texto fica guardado, sem campo próprio.
+    apresentacao: blocks.apresentacao
+      ? { texto: profile?.apresentacao || member.biografia || null }
+      : null,
     informacoesPessoais: blocks.informacoesPessoais
       ? {
           interesses: profile?.interesses ?? null,
@@ -340,27 +346,36 @@ export function buildPublicMemberProfileDTO(
     competencias: blocks.competencias ? (profile?.competencias ?? []) : null,
     servicos: blocks.servicos ? (profile?.servicos ?? []) : null,
     afiliacoes: blocks.afiliacoes ? (profile?.afiliacoes ?? []) : null,
+    // WhatsApp em um lugar só (20/12/2026): o do cadastro, com o antigo das
+    // redes sociais como reserva enquanto o cadastro estiver vazio. Vale a
+    // autorização dada em qualquer um dos dois lugares.
     contatos:
-      effective.contacts.telefone || effective.contacts.whatsapp || effective.contacts.email
+      effective.contacts.telefone ||
+      effective.contacts.whatsapp ||
+      effective.externalLinks.whatsapp ||
+      effective.contacts.email
         ? {
             telefone: effective.contacts.telefone ? member.telefone : null,
-            whatsapp: effective.contacts.whatsapp ? member.whatsapp : null,
+            whatsapp:
+              effective.contacts.whatsapp || effective.externalLinks.whatsapp
+                ? member.whatsapp || profile?.externalLinks.whatsapp || null
+                : null,
             email: effective.contacts.email ? member.email : null,
           }
         : null,
     redes: Object.values(effective.externalLinks).some(Boolean)
       ? {
-          whatsapp: effective.externalLinks.whatsapp
-            ? (profile?.externalLinks.whatsapp ?? null)
-            : null,
+          // O WhatsApp aparece só em `contatos` (fonte única, 20/12/2026).
+          whatsapp: null,
+          // Redes antigas do cadastro (`redesSociais`) só como reserva.
           instagram: effective.externalLinks.instagram
-            ? (profile?.externalLinks.instagram ?? null)
+            ? profile?.externalLinks.instagram || member.redesSociais?.instagram || null
             : null,
           facebook: effective.externalLinks.facebook
-            ? (profile?.externalLinks.facebook ?? null)
+            ? profile?.externalLinks.facebook || member.redesSociais?.facebook || null
             : null,
           linkedin: effective.externalLinks.linkedin
-            ? (profile?.externalLinks.linkedin ?? null)
+            ? profile?.externalLinks.linkedin || member.redesSociais?.linkedin || null
             : null,
           lattes: effective.externalLinks.lattes ? (profile?.externalLinks.lattes ?? null) : null,
           site: effective.externalLinks.site ? (profile?.externalLinks.site ?? null) : null,

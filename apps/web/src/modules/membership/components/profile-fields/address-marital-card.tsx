@@ -9,6 +9,7 @@ import { FormField } from '@/components/forms/form-field';
 import { FormSectionCard } from '@/components/forms/section-card';
 import { MonthSelect } from '@/components/forms/month-select';
 import { useCepLookup } from '@/lib/address/use-cep-lookup';
+import { UFS } from '@/lib/business/ufs';
 import {
   MARITAL_STATUS_LABELS,
   maritalStatusHasSpouse,
@@ -33,10 +34,19 @@ function emptyFilho(): MemberChildValues {
 export function AddressMaritalCard({
   member,
   action,
+  partes = ['familia', 'endereco'],
 }: {
   member: Member;
   action: ProfileFieldAction;
+  /**
+   * Ficha única (20/12/2026): Família e Endereço são seções separadas da
+   * ficha. A ação grava só os campos presentes, então mostrar uma parte
+   * não apaga a outra.
+   */
+  partes?: ('familia' | 'endereco')[];
 }) {
+  const mostraFamilia = partes.includes('familia');
+  const mostraEndereco = partes.includes('endereco');
   const [state, formAction] = useActionState<ProfileFieldActionState, FormData>(action, {
     error: null,
   });
@@ -115,86 +125,101 @@ export function AddressMaritalCard({
   return (
     <FormSectionCard
       icon={Heart}
-      title="Estado civil e endereço"
-      description="Cônjuge e filhos aparecem no Perfil do Irmão (Diretório), independente de publicação. Estado civil e endereço continuam de uso interno da Secretaria."
+      title={
+        mostraFamilia && mostraEndereco
+          ? 'Estado civil e endereço'
+          : mostraFamilia
+            ? 'Estado civil, cunhada e filhos'
+            : 'Endereço'
+      }
+      description={
+        mostraFamilia
+          ? 'Quem vê a cunhada e os filhos segue a escolha do Irmão na Privacidade. Estado civil e data de casamento são de uso interno da Secretaria.'
+          : 'Endereço completo, de uso interno da Secretaria. Aparece aos Irmãos só se o Irmão autorizar.'
+      }
     >
       <form action={formAction} className="flex flex-col gap-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField label="Estado civil" htmlFor="estadoCivil">
-            <Select
-              id="estadoCivil"
-              name="estadoCivil"
-              value={estadoCivil}
-              onChange={(event) => setEstadoCivil(event.target.value as MaritalStatus)}
-            >
-              <option value="">Selecione</option>
-              {MARITAL_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {MARITAL_STATUS_LABELS[status]}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-          {maritalStatusHasSpouse(estadoCivil || null) && (
-            <>
-              <FormField label="Nome da cônjuge" htmlFor="conjugeNome">
-                <Input
-                  id="conjugeNome"
-                  name="conjugeNome"
-                  value={conjugeNome}
-                  onChange={(event) => setConjugeNome(event.target.value)}
-                />
+        {mostraFamilia && (
+          <>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Estado civil" htmlFor="estadoCivil">
+                <Select
+                  id="estadoCivil"
+                  name="estadoCivil"
+                  value={estadoCivil}
+                  onChange={(event) => setEstadoCivil(event.target.value as MaritalStatus)}
+                >
+                  <option value="">Selecione</option>
+                  {MARITAL_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {MARITAL_STATUS_LABELS[status]}
+                    </option>
+                  ))}
+                </Select>
               </FormField>
-              <FormField label="Data de nascimento da cônjuge" htmlFor="conjugeDataNascimento">
-                <Input
-                  id="conjugeDataNascimento"
-                  name="conjugeDataNascimento"
-                  type="date"
-                  value={conjugeDataNascimento}
-                  onChange={(event) => setConjugeDataNascimento(event.target.value)}
-                />
-              </FormField>
-              {!conjugeDataNascimento && (
+              {maritalStatusHasSpouse(estadoCivil || null) && (
                 <>
-                  <FormField
-                    label="Dia do aniversário da cônjuge"
-                    htmlFor="conjugeAniversarioDia"
-                    description="Quando não se sabe o ano, dá pra guardar só o dia/mês."
-                  >
+                  <FormField label="Nome da cônjuge" htmlFor="conjugeNome">
                     <Input
-                      id="conjugeAniversarioDia"
-                      name="conjugeAniversarioDia"
-                      type="number"
-                      min={1}
-                      max={31}
-                      value={conjugeAniversarioDia}
-                      onChange={(event) => setConjugeAniversarioDia(Number(event.target.value))}
+                      id="conjugeNome"
+                      name="conjugeNome"
+                      value={conjugeNome}
+                      onChange={(event) => setConjugeNome(event.target.value)}
                     />
                   </FormField>
-                  <FormField label="Mês do aniversário da cônjuge" htmlFor="conjugeAniversarioMes">
-                    <MonthSelect
-                      id="conjugeAniversarioMes"
-                      name="conjugeAniversarioMes"
-                      value={conjugeAniversarioMes}
-                      onChange={setConjugeAniversarioMes}
+                  <FormField label="Data de nascimento da cônjuge" htmlFor="conjugeDataNascimento">
+                    <Input
+                      id="conjugeDataNascimento"
+                      name="conjugeDataNascimento"
+                      type="date"
+                      value={conjugeDataNascimento}
+                      onChange={(event) => setConjugeDataNascimento(event.target.value)}
+                    />
+                  </FormField>
+                  {!conjugeDataNascimento && (
+                    <>
+                      <FormField
+                        label="Dia do aniversário da cônjuge"
+                        htmlFor="conjugeAniversarioDia"
+                        description="Quando não se sabe o ano, dá pra guardar só o dia/mês."
+                      >
+                        <Input
+                          id="conjugeAniversarioDia"
+                          name="conjugeAniversarioDia"
+                          type="number"
+                          min={1}
+                          max={31}
+                          value={conjugeAniversarioDia}
+                          onChange={(event) => setConjugeAniversarioDia(Number(event.target.value))}
+                        />
+                      </FormField>
+                      <FormField
+                        label="Mês do aniversário da cônjuge"
+                        htmlFor="conjugeAniversarioMes"
+                      >
+                        <MonthSelect
+                          id="conjugeAniversarioMes"
+                          name="conjugeAniversarioMes"
+                          value={conjugeAniversarioMes}
+                          onChange={setConjugeAniversarioMes}
+                        />
+                      </FormField>
+                    </>
+                  )}
+                  <FormField label="Data de casamento" htmlFor="dataCasamento">
+                    <Input
+                      id="dataCasamento"
+                      name="dataCasamento"
+                      type="date"
+                      value={dataCasamento}
+                      onChange={(event) => setDataCasamento(event.target.value)}
                     />
                   </FormField>
                 </>
               )}
-              <FormField label="Data de casamento" htmlFor="dataCasamento">
-                <Input
-                  id="dataCasamento"
-                  name="dataCasamento"
-                  type="date"
-                  value={dataCasamento}
-                  onChange={(event) => setDataCasamento(event.target.value)}
-                />
-              </FormField>
-            </>
-          )}
-        </div>
+            </div>
 
-        {/*
+            {/*
           Fora do `maritalStatusHasSpouse` de propósito — filhos existem
           independente do estado civil ATUAL do Irmão (solteiro, viúvo ou
           divorciado também podem ter filhos cadastrados), diferente de
@@ -203,146 +228,182 @@ export function AddressMaritalCard({
           zerava a possibilidade de cadastrar filhos pra quem não estava
           casado/em união estável (bug relatado pelo Administrador).
         */}
-        <div className="border-border-soft flex flex-col gap-3 border-t pt-4">
-          <div className="flex items-center gap-2">
-            <Baby size={16} strokeWidth={1.75} className="text-muted" />
-            <p className="text-sm font-medium">Filhos</p>
-          </div>
-          <p className="text-muted -mt-1 text-xs">
-            Só dia/mês do aniversário — sem o ano, mesmo motivo da cônjuge acima.
-          </p>
-          {filhos.map((filho, index) => (
-            <div key={filho.id} className="flex flex-wrap items-end gap-3">
-              <div className="flex-1">
-                <FormField label="Nome" htmlFor={`filho-nome-${index}`}>
-                  <Input
-                    id={`filho-nome-${index}`}
-                    value={filho.nome}
-                    onChange={(event) => updateFilho(index, { nome: event.target.value })}
-                  />
-                </FormField>
+            <div className="border-border-soft flex flex-col gap-3 border-t pt-4">
+              <div className="flex items-center gap-2">
+                <Baby size={16} strokeWidth={1.75} className="text-muted" />
+                <p className="text-sm font-medium">Filhos</p>
               </div>
-              <FormField label="Dia" htmlFor={`filho-dia-${index}`}>
-                <Input
-                  id={`filho-dia-${index}`}
-                  type="number"
-                  min={1}
-                  max={31}
-                  className="w-20"
-                  value={filho.aniversarioDia}
-                  onChange={(event) =>
-                    updateFilho(index, { aniversarioDia: Number(event.target.value) })
-                  }
-                />
-              </FormField>
-              <FormField label="Mês" htmlFor={`filho-mes-${index}`}>
-                <div className="w-36">
-                  <MonthSelect
-                    id={`filho-mes-${index}`}
-                    value={filho.aniversarioMes}
-                    onChange={(mes) => updateFilho(index, { aniversarioMes: mes })}
-                  />
+              <p className="text-muted -mt-1 text-xs">
+                Só dia/mês do aniversário — sem o ano, mesmo motivo da cônjuge acima.
+              </p>
+              {filhos.map((filho, index) => (
+                <div key={filho.id} className="flex flex-wrap items-end gap-3">
+                  <div className="flex-1">
+                    <FormField label="Nome" htmlFor={`filho-nome-${index}`}>
+                      <Input
+                        id={`filho-nome-${index}`}
+                        value={filho.nome}
+                        onChange={(event) => updateFilho(index, { nome: event.target.value })}
+                      />
+                    </FormField>
+                  </div>
+                  <FormField label="Dia" htmlFor={`filho-dia-${index}`}>
+                    <Input
+                      id={`filho-dia-${index}`}
+                      type="number"
+                      min={1}
+                      max={31}
+                      className="w-20"
+                      value={filho.aniversarioDia}
+                      onChange={(event) =>
+                        updateFilho(index, { aniversarioDia: Number(event.target.value) })
+                      }
+                    />
+                  </FormField>
+                  <FormField label="Mês" htmlFor={`filho-mes-${index}`}>
+                    <div className="w-36">
+                      <MonthSelect
+                        id={`filho-mes-${index}`}
+                        value={filho.aniversarioMes}
+                        onChange={(mes) => updateFilho(index, { aniversarioMes: mes })}
+                      />
+                    </div>
+                  </FormField>
+                  <FormField label="Sexo" htmlFor={`filho-sexo-${index}`}>
+                    <select
+                      id={`filho-sexo-${index}`}
+                      value={filho.sexo ?? ''}
+                      onChange={(event) =>
+                        updateFilho(index, {
+                          sexo:
+                            event.target.value === 'M' || event.target.value === 'F'
+                              ? event.target.value
+                              : null,
+                        })
+                      }
+                      className="border-border bg-surface h-10 w-32 rounded-xl border px-3 text-sm"
+                    >
+                      <option value="">Não informado</option>
+                      <option value="M">Masculino</option>
+                      <option value="F">Feminino</option>
+                    </select>
+                  </FormField>
+                  <button
+                    type="button"
+                    aria-label={`Remover ${filho.nome || 'filho(a)'}`}
+                    onClick={() => setFilhos((current) => current.filter((_, i) => i !== index))}
+                    className="text-muted hover:text-foreground hover:bg-background mb-1.5 rounded-full p-2 transition-colors"
+                  >
+                    <X size={16} />
+                  </button>
                 </div>
-              </FormField>
-              <FormField label="Sexo" htmlFor={`filho-sexo-${index}`}>
-                <select
-                  id={`filho-sexo-${index}`}
-                  value={filho.sexo ?? ''}
-                  onChange={(event) =>
-                    updateFilho(index, {
-                      sexo:
-                        event.target.value === 'M' || event.target.value === 'F'
-                          ? event.target.value
-                          : null,
-                    })
-                  }
-                  className="border-border bg-surface h-10 w-32 rounded-xl border px-3 text-sm"
+              ))}
+              {filhos.length < MAX_FILHOS && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-fit"
+                  onClick={() => setFilhos((current) => [...current, emptyFilho()])}
                 >
-                  <option value="">Não informado</option>
-                  <option value="M">Masculino</option>
-                  <option value="F">Feminino</option>
-                </select>
-              </FormField>
-              <button
-                type="button"
-                aria-label={`Remover ${filho.nome || 'filho(a)'}`}
-                onClick={() => setFilhos((current) => current.filter((_, i) => i !== index))}
-                className="text-muted hover:text-foreground hover:bg-background mb-1.5 rounded-full p-2 transition-colors"
-              >
-                <X size={16} />
-              </button>
+                  Adicionar filho(a)
+                </Button>
+              )}
+              <input type="hidden" name="filhos" value={JSON.stringify(filhos)} />
             </div>
-          ))}
-          {filhos.length < MAX_FILHOS && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="w-fit"
-              onClick={() => setFilhos((current) => [...current, emptyFilho()])}
-            >
-              Adicionar filho(a)
-            </Button>
-          )}
-          <input type="hidden" name="filhos" value={JSON.stringify(filhos)} />
-        </div>
+            <label className="flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                name="mostrarFamiliaIrmaos"
+                defaultChecked={member.familiaVisivelIrmaos !== false}
+                className="mt-0.5 h-4 w-4"
+              />
+              <span>
+                <span className="font-medium">
+                  Mostrar a cunhada e os filhos aos Irmãos no perfil
+                </span>
+                <span className="text-muted block text-xs">
+                  Escolha do próprio Irmão. A Administração sempre vê.
+                </span>
+              </span>
+            </label>
+            <input type="hidden" name="familiaVisivel.__present" value="1" />
+          </>
+        )}
 
-        <div className="border-border-soft grid grid-cols-1 gap-4 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3">
-          <FormField
-            label="CEP"
-            htmlFor="cep"
-            description={cepLoading ? 'Consultando…' : (cepError ?? undefined)}
+        {mostraEndereco && (
+          <div
+            className={
+              mostraFamilia
+                ? 'border-border-soft grid grid-cols-1 gap-4 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3'
+                : 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'
+            }
           >
-            <Input
-              id="cep"
-              name="cep"
-              value={cep}
-              onChange={(event) => setCep(event.target.value)}
-              onBlur={handleCepBlur}
-            />
-          </FormField>
-          <FormField label="Logradouro" htmlFor="logradouro">
-            <Input
-              id="logradouro"
-              name="logradouro"
-              value={logradouro}
-              onChange={(event) => setLogradouro(event.target.value)}
-            />
-          </FormField>
-          <FormField label="Número" htmlFor="enderecoNumero">
-            <Input
-              id="enderecoNumero"
-              name="enderecoNumero"
-              value={enderecoNumero}
-              onChange={(event) => setEnderecoNumero(event.target.value)}
-            />
-          </FormField>
-          <FormField label="Bairro" htmlFor="bairro">
-            <Input
-              id="bairro"
-              name="bairro"
-              value={bairro}
-              onChange={(event) => setBairro(event.target.value)}
-            />
-          </FormField>
-          <FormField label="Cidade" htmlFor="cidade">
-            <Input
-              id="cidade"
-              name="cidade"
-              value={cidade}
-              onChange={(event) => setCidade(event.target.value)}
-            />
-          </FormField>
-          <FormField label="Estado" htmlFor="estado">
-            <Input
-              id="estado"
-              name="estado"
-              maxLength={2}
-              value={estado}
-              onChange={(event) => setEstado(event.target.value)}
-            />
-          </FormField>
-        </div>
+            <FormField
+              label="CEP"
+              htmlFor="cep"
+              description={cepLoading ? 'Consultando…' : (cepError ?? undefined)}
+            >
+              <Input
+                id="cep"
+                name="cep"
+                value={cep}
+                onChange={(event) => setCep(event.target.value)}
+                onBlur={handleCepBlur}
+              />
+            </FormField>
+            <FormField label="Logradouro" htmlFor="logradouro">
+              <Input
+                id="logradouro"
+                name="logradouro"
+                value={logradouro}
+                onChange={(event) => setLogradouro(event.target.value)}
+              />
+            </FormField>
+            <FormField label="Número" htmlFor="enderecoNumero">
+              <Input
+                id="enderecoNumero"
+                name="enderecoNumero"
+                value={enderecoNumero}
+                onChange={(event) => setEnderecoNumero(event.target.value)}
+              />
+            </FormField>
+            <FormField label="Bairro" htmlFor="bairro">
+              <Input
+                id="bairro"
+                name="bairro"
+                value={bairro}
+                onChange={(event) => setBairro(event.target.value)}
+              />
+            </FormField>
+            <FormField label="Cidade" htmlFor="cidade">
+              <Input
+                id="cidade"
+                name="cidade"
+                value={cidade}
+                onChange={(event) => setCidade(event.target.value)}
+              />
+            </FormField>
+            <FormField label="Estado" htmlFor="estado">
+              <Select
+                id="estado"
+                name="estado"
+                value={estado}
+                onChange={(event) => setEstado(event.target.value)}
+              >
+                <option value="">Selecione</option>
+                {estado && !UFS.some((u) => u.sigla === estado) && (
+                  <option value={estado}>{estado}</option>
+                )}
+                {UFS.map((uf) => (
+                  <option key={uf.sigla} value={uf.sigla}>
+                    {uf.sigla} · {uf.nome}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+          </div>
+        )}
         {state.error && (
           <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>
         )}

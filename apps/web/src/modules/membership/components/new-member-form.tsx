@@ -60,9 +60,9 @@ function PhotoField({ nome }: { nome: string }) {
  * Cadastro de um novo Irmão — formulário único cobrindo todos os campos de
  * uma vez, sem equivalente de autoatendimento (um Irmão que ainda não
  * existe não tem como editar o próprio cadastro). A edição de um Irmão já
- * cadastrado usa os cartões de `profile-fields/`/`admin-only/`
- * (`/admin/pessoas/irmaos/[memberId]`), reaproveitados também pelo próprio
- * Irmão no Meu Espaço.
+ * cadastrado usa a ficha única (`/admin/pessoas/irmaos/[memberId]`,
+ * 20/12/2026). Biografia e redes antigas saíram daqui: apresentação e
+ * redes ficam na ficha.
  */
 export function NewMemberForm({
   action,
@@ -272,7 +272,7 @@ export function NewMemberForm({
         <summary className="cursor-pointer text-lg font-semibold">
           Perfil
           <span className="text-muted ml-2 text-xs font-normal">
-            profissão, redes sociais, biografia e observações (opcional)
+            profissão, estado civil e observações (opcional)
           </span>
         </summary>
         <div className="mt-4 flex flex-col gap-4">
@@ -331,24 +331,17 @@ export function NewMemberForm({
                 </FormField>
               </>
             )}
-            <FormField label="Instagram" htmlFor="instagram">
-              <Input id="instagram" name="instagram" />
-            </FormField>
-            <FormField label="Facebook" htmlFor="facebook">
-              <Input id="facebook" name="facebook" />
-            </FormField>
-            <FormField label="LinkedIn" htmlFor="linkedin">
-              <Input id="linkedin" name="linkedin" />
-            </FormField>
           </div>
-          <FormField label="Biografia" htmlFor="biografia">
-            <Textarea id="biografia" name="biografia" />
-          </FormField>
           <FormField label="Observações" htmlFor="observacoes">
             <Textarea id="observacoes" name="observacoes" />
           </FormField>
         </div>
       </details>
+
+      <p className="text-muted m-0 text-sm">
+        Depois de salvar, abra a ficha do Irmão para completar contatos, endereço, família,
+        trabalho, apresentação e privacidade. É a mesma ficha que o Irmão vê no Portal.
+      </p>
 
       {roles.length > 0 && (
         <section className="border-border flex flex-col gap-4 rounded-lg border p-4">

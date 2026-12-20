@@ -1,5 +1,9 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import * as Sentry from '@sentry/nextjs';
+import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
+import { errorToLogContext, logger } from '@vl6/shared';
 import { Card, CardContent, CardHeader, CardTitle } from '@vl6/ui';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import {
@@ -23,61 +27,120 @@ import { HonorsCard } from '@/modules/honors/components/honors-card';
 import { PhilosophicalJourneyCard } from '@/modules/honors/components/philosophical-journey-card';
 import { listUsedProfessions } from '@/modules/membership/lib/list-used-professions';
 import { listUsedCompanies } from '@/modules/membership/lib/list-used-companies';
+import { listUsedInstitutions } from '@/modules/membership/lib/list-used-institutions';
 import { MemberAvatar } from '@/components/membership/member-avatar';
 import { MemberDegreeBadge } from '@/components/membership/member-degree-badge';
 import { faltasDaFicha } from '@/modules/admin/lib/acompanhamentos';
 import { SecaoFicha } from '@/modules/membership/components/secao-ficha';
+import { AssistedContentSections } from '@/modules/central/components/assisted/assisted-content-sections';
+import { ConsentActionsPanel } from '@/modules/central/components/assisted/consent-actions-panel';
+import { PreviewAsOthersDialog } from '@/modules/central/components/meu-espaco/preview-as-others-dialog';
+import {
+  ReactivateCentralProfileButton,
+  SuspendCentralProfileButton,
+} from '@/modules/central/components/central-moderation-actions';
+import { PERFIL_IRMAO_PATH } from '@/lib/membership/portal-paths';
 
 /**
- * Corpo completo de edição de um Irmão (permissão + fetch + os 9 cartões) —
- * compartilhado entre a página cheia (`/admin/pessoas/irmaos/[memberId]`) e
- * o painel lateral aberto a partir da listagem (rota interceptada
- * `@drawer/(.)[memberId]`). Nenhuma das duas telas duplica essa lógica;
- * a única diferença é o wrapper visual (página vs. `DrawerContent`).
+ * Ficha única do Irmão na Gestão (decisão de Luís, 20/12/2026). A mesma
+ * ficha abre pela lista (painel lateral, rota interceptada
+ * `@drawer/(.)[memberId]`), pelo link direto e pelo botão "Abrir a ficha"
+ * do perfil (`/admin/pessoas/irmaos/[memberId]`). As dez seções seguem a
+ * mesma ordem do Editar perfil do Irmão no Portal:
+ * 1 Foto e identificação, 2 Dados pessoais, 3 Contatos e redes,
+ * 4 Endereço, 5 Família, 6 Maçonaria, 7 Trabalho e formação,
+ * 8 Apresentação, 9 Privacidade, 10 Só a Administração.
+ * Substituiu a antiga página cheia (`AssistedMemberEditor`), que era outra
+ * tela com outros campos. Toda gravação passa pela Auditoria.
  */
 export async function MemberEditPanel({ memberId }: { memberId: string }) {
   const session = await requirePagePermission('member:update');
 
   const container = createServerContainer();
   const member = await container.repositories.member.findById(memberId);
-  // `deletedAt` (arquivado — situação inativa, mesclado como duplicado
-  // etc.) NÃO bloqueia o Administrador editar: ele continua precisando
-  // corrigir dados (foto, principalmente) de Irmãos antigos/falecidos ou
-  // desfazer uma mesclagem equivocada. Só um `id` inexistente é 404 de
-  // verdade.
+  // `deletedAt` (arquivado, mesclado como duplicado etc.) NÃO bloqueia o
+  // Administrador editar: só um `id` inexistente é 404 de verdade.
   if (!member) notFound();
 
+  const tenantId = session.authContext.tenantId;
   const [
     roles,
     accessUser,
     customProfessions,
     customCompanies,
+    customInstitutions,
     situacaoVigente,
     situacaoHistorico,
     memberTitles,
     honors,
     philosophicalJourneys,
+    profile,
+    settings,
+    consentHistory,
+    previewResult,
   ] = await Promise.all([
     container.useCases.listRoles.execute(session.authContext),
     member.userId ? container.repositories.user.findById(member.userId) : Promise.resolve(null),
     listUsedProfessions(container, session.authContext),
     listUsedCompanies(container, session.authContext),
+    listUsedInstitutions(container, session.authContext),
     container.repositories.memberSituationRecord.findVigenteByMemberId(memberId),
     container.repositories.memberSituationRecord.listByMemberId(memberId),
     container.useCases.listMemberTitles.execute(session.authContext, memberId),
     container.useCases.listHonors.execute(session.authContext, memberId),
     container.useCases.listPhilosophicalJourneys.execute(session.authContext, memberId),
+    container.repositories.memberCentralProfile.findByMemberId(tenantId, memberId),
+    container.repositories.publicationSettings.findByMemberId(tenantId, memberId),
+    // Informativo: depende de índice composto; nunca derruba a ficha.
+    container.repositories.publicationConsent
+      .listByMemberId(tenantId, memberId)
+      .catch((error: unknown) => {
+        logger.error('Falha ao carregar histórico de consentimento de publicação', {
+          route: 'MemberEditPanel',
+          memberId,
+          ...errorToLogContext(error),
+        });
+        Sentry.captureException(error, { tags: { route: 'MemberEditPanel:consentHistory' } });
+        return [];
+      }),
+    // Exige `memberDirectory:read`; falha só esconde o "Ver como os Irmãos veem".
+    container.useCases.getPublicMemberProfile
+      .execute(session.authContext, memberId)
+      .catch(() => null),
   ]);
   const isSelf = accessUser?.id === session.authContext.uid;
   const faltas = faltasDaFicha(member);
+  const podeAuditoria = hasPermission(session.authContext, 'auditLog:read');
+  // Apresentação, currículo, redes e consentimentos gravam no perfil da
+  // Central, que exige `memberCentral:manage` (Secretário e Administração).
+  const podeCentral = hasPermission(session.authContext, 'memberCentral:manage');
 
   const boundUpdateProfile = updateMemberProfileAction.bind(null, memberId);
   const boundUpdateIdentity = updateMemberIdentityAction.bind(null, memberId);
   const boundUpdateMemorialMessage = updateMemberMemorialMessageAction.bind(null, memberId);
+  const chave = member.updatedAt.getTime();
+  // Fontes únicas (20/12/2026): enquanto o novo lugar estiver vazio, o dado
+  // antigo aparece preenchido no formulário; ao salvar, passa a morar lá.
+  const memberComReservas = {
+    ...member,
+    whatsapp: member.whatsapp || profile?.externalLinks.whatsapp || null,
+  };
+  const profileComReservas = profile
+    ? {
+        ...profile,
+        apresentacao: profile.apresentacao || member.biografia || null,
+        externalLinks: {
+          ...profile.externalLinks,
+          instagram: profile.externalLinks.instagram || member.redesSociais?.instagram || null,
+          facebook: profile.externalLinks.facebook || member.redesSociais?.facebook || null,
+          linkedin: profile.externalLinks.linkedin || member.redesSociais?.linkedin || null,
+        },
+      }
+    : null;
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex items-center justify-between">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <MemberAvatar fotoUrl={member.fotoUrl} nome={member.nomeCompleto} className="h-12 w-12" />
           <div className="flex flex-col gap-1">
@@ -85,27 +148,214 @@ export async function MemberEditPanel({ memberId }: { memberId: string }) {
             <MemberDegreeBadge grau={member.grau} compact />
           </div>
         </div>
-        <DeleteMemberButton memberId={member.id} memberName={member.nomeCompleto} />
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`${PERFIL_IRMAO_PATH}/${memberId}`}
+            className="rounded-xl border border-[#c9a54a] px-3 py-2 text-sm font-semibold text-[#0b1f3a]"
+          >
+            Ver o perfil
+          </Link>
+          {previewResult?.ok && previewResult.value && (
+            <PreviewAsOthersDialog previewDto={previewResult.value} />
+          )}
+        </div>
       </div>
 
       <p className="m-0 text-sm text-[#5b687d]">
-        Esta é a mesma ficha que o Secretário e a Administração usam. Toque em cada parte para
+        Esta é a mesma ficha que o Irmão vê no Portal, na mesma ordem. Toque em cada parte para
         abrir. Toda mudança fica registrada na Auditoria.
       </p>
 
+      {/*
+        `key={chave}` nos cartões que guardam rascunho lido só na montagem:
+        sem ela, um salvamento não atualizava a tela. O cartão de família e
+        endereço se ressincroniza sozinho e fica sem `key` de propósito
+        (remontar no meio do salvamento travava o botão).
+      */}
       <div className="flex max-w-3xl flex-col gap-3">
         <SecaoFicha
-          titulo="Situação e acesso"
-          resumo="Situação na Loja e login no Portal."
-          faltas={member.userId ? [] : ['acesso ao Portal']}
-          ajuda="Mude a situação (ativo, licenciado...) pelo botão da própria situação. O acesso mostra se o Irmão já entra no Portal e com qual papel."
+          titulo="1. Foto e identificação"
+          resumo="Foto, nome, e-mail de contato e situação na Loja."
+          faltas={faltas.filter((f) => ['foto', 'e-mail'].includes(f))}
+          ajuda="Nome completo, foto e e-mail de contato. A situação (ativo, licenciado, falecido...) muda pelo botão da própria situação e guarda o histórico."
           aberta
         >
+          <MemberIdentityCard key={chave} member={member} action={boundUpdateIdentity} />
           <SituacaoMaconicaCard
             member={member}
             vigente={situacaoVigente}
             historico={situacaoHistorico}
           />
+        </SecaoFicha>
+
+        <SecaoFicha
+          titulo="2. Dados pessoais"
+          resumo="Data de nascimento."
+          faltas={faltas.filter((f) => f === 'nascimento')}
+          ajuda="Sem o ano, guarde só o dia e o mês: os lembretes de aniversário continuam funcionando."
+        >
+          <MemberMasonicDataCard
+            key={chave}
+            member={member}
+            action={boundUpdateIdentity}
+            partes={['pessoal']}
+          />
+        </SecaoFicha>
+
+        <SecaoFicha
+          titulo="3. Contatos e redes"
+          resumo="WhatsApp, telefone e redes sociais."
+          faltas={faltas.filter((f) => f === 'WhatsApp')}
+          ajuda="O WhatsApp fica só aqui e é o usado pela Loja para avisos e parabéns. Quem vê cada contato segue a Privacidade."
+        >
+          <ContactsCard key={chave} member={memberComReservas} action={boundUpdateProfile} />
+          {podeCentral && (
+            <AssistedContentSections
+              memberId={memberId}
+              profile={profileComReservas}
+              partes={['redes']}
+            />
+          )}
+        </SecaoFicha>
+
+        <SecaoFicha
+          titulo="4. Endereço"
+          resumo="Endereço completo e a cidade mostrada no perfil."
+          ajuda="O endereço é de uso interno da Secretaria. A cidade mostrada no perfil é o que os Irmãos veem."
+        >
+          <AddressMaritalCard member={member} action={boundUpdateProfile} partes={['endereco']} />
+          {podeCentral && (
+            <AssistedContentSections
+              memberId={memberId}
+              profile={profileComReservas}
+              partes={['cidade']}
+            />
+          )}
+        </SecaoFicha>
+
+        <SecaoFicha
+          titulo="5. Família"
+          resumo="Estado civil, cunhada e filhos."
+          ajuda="Cunhada e filhos aparecem nos aniversários do Chanceler. Em cada filho, marque se é filho ou filha. Quem vê segue a escolha do Irmão na Privacidade."
+        >
+          <AddressMaritalCard member={member} action={boundUpdateProfile} partes={['familia']} />
+        </SecaoFicha>
+
+        <SecaoFicha
+          titulo="6. Maçonaria"
+          resumo="CIM, grau, datas, honrarias, títulos e graus filosóficos."
+          faltas={faltas.filter((f) => ['CIM', 'iniciação', 'elevação', 'exaltação'].includes(f))}
+          ajuda="Grau, CIM e datas maçônicas só a Secretaria altera. O grau filosófico que vale é o lançado aqui nas Jornadas; sem lançamento, aparece o que o Irmão informou."
+        >
+          <MemberMasonicDataCard
+            key={chave}
+            member={member}
+            action={boundUpdateIdentity}
+            partes={['maconico']}
+          />
+          <MemberTitlesCard memberId={member.id} titles={memberTitles} />
+          <HonorsCard memberId={member.id} honors={honors} />
+          <PhilosophicalJourneyCard memberId={member.id} journeys={philosophicalJourneys} />
+        </SecaoFicha>
+
+        <SecaoFicha
+          titulo="7. Trabalho e formação"
+          resumo="Profissão, empresa, atuação, histórico e formação."
+          ajuda="Profissão e empresa ajudam a Loja a saber com quem contar. Empresas para divulgar aos Irmãos ficam no VL6 Business."
+        >
+          <ProfessionalCard
+            key={chave}
+            member={member}
+            action={boundUpdateProfile}
+            customProfessions={customProfessions}
+          />
+          <CompanyCard
+            key={chave}
+            member={member}
+            action={boundUpdateProfile}
+            knownCompanies={customCompanies}
+          />
+          <p className="m-0 text-sm text-[#5b687d]">
+            Empresas e atividades para divulgar aos Irmãos se cadastram uma vez, no{' '}
+            <Link href="/admin/pessoas/business" className="font-semibold text-[#8a6a1f] underline">
+              VL6 Business
+            </Link>
+            .
+          </p>
+          {podeCentral && (
+            <AssistedContentSections
+              memberId={memberId}
+              profile={profileComReservas}
+              knownCompanies={customCompanies}
+              knownInstitutions={customInstitutions}
+              partes={['profissional']}
+            />
+          )}
+        </SecaoFicha>
+
+        <SecaoFicha
+          titulo="8. Apresentação"
+          resumo="Texto que os Irmãos leem no perfil."
+          ajuda="Apresentação, interesses e lojas visitadas. Aparece no perfil quando o Irmão publica o perfil."
+        >
+          {podeCentral ? (
+            <AssistedContentSections
+              memberId={memberId}
+              profile={profileComReservas}
+              partes={['apresentacao']}
+            />
+          ) : (
+            <p className="text-sm text-[#5b687d]">Seu perfil da Gestão não edita esta parte.</p>
+          )}
+        </SecaoFicha>
+
+        <SecaoFicha
+          titulo="9. Privacidade"
+          resumo="O que os outros Irmãos veem e a divulgação externa."
+          ajuda="Registre o consentimento, publique os blocos autorizados ou revogue. Tudo fica rastreado."
+        >
+          {podeCentral && (
+            <ConsentActionsPanel
+              memberId={memberId}
+              settings={settings}
+              consentHistory={consentHistory}
+            />
+          )}
+          <MemberNotesCard
+            key={chave}
+            member={member}
+            action={boundUpdateIdentity}
+            parte="divulgacao"
+          />
+          {podeCentral && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-muted text-xs font-semibold uppercase tracking-wide">
+                Moderação administrativa
+              </span>
+              {settings?.suspendedAt ? (
+                <ReactivateCentralProfileButton memberId={memberId} />
+              ) : (
+                <SuspendCentralProfileButton memberId={memberId} memberName={member.nomeCompleto} />
+              )}
+            </div>
+          )}
+        </SecaoFicha>
+
+        <SecaoFicha
+          titulo="10. Só a Administração"
+          resumo="Observações, homenagem, acesso ao Portal e histórico."
+          faltas={member.userId ? [] : ['acesso ao Portal']}
+          ajuda="O Irmão não vê esta parte. O acesso mostra se o Irmão já entra no Portal e com qual papel."
+        >
+          <MemberNotesCard
+            key={chave}
+            member={member}
+            action={boundUpdateIdentity}
+            parte="observacoes"
+          />
+          {member.situacao === 'falecido' && (
+            <MemberMemorialCard key={chave} member={member} action={boundUpdateMemorialMessage} />
+          )}
           <Card>
             <CardHeader>
               <CardTitle>Acesso ao Portal</CardTitle>
@@ -120,101 +370,17 @@ export async function MemberEditPanel({ memberId }: { memberId: string }) {
               />
             </CardContent>
           </Card>
-        </SecaoFicha>
-
-        {/*
-          `key={member.updatedAt.getTime()}` nos cartões que guardam
-          rascunho lido só na montagem: sem ela, um salvamento não
-          atualizava a tela. O cartão de família se ressincroniza sozinho
-          e fica sem `key` de propósito (remontar travava o botão).
-        */}
-        <SecaoFicha
-          titulo="Identidade e dados maçônicos"
-          resumo="Nome, foto, CIM, grau e datas."
-          faltas={faltas.filter((f) =>
-            ['CIM', 'nascimento', 'iniciação', 'elevação', 'exaltação', 'foto'].includes(f),
-          )}
-          ajuda="Nome completo, foto, nascimento, CIM, grau e as datas de Iniciação, Elevação e Exaltação. O próprio Irmão pode corrigir o nome; grau, CIM e datas maçônicas só aqui."
-        >
-          {member.situacao === 'falecido' && (
-            <MemberMemorialCard
-              key={member.updatedAt.getTime()}
-              member={member}
-              action={boundUpdateMemorialMessage}
-            />
-          )}
-          <MemberIdentityCard
-            key={member.updatedAt.getTime()}
-            member={member}
-            action={boundUpdateIdentity}
-          />
-          <MemberMasonicDataCard
-            key={member.updatedAt.getTime()}
-            member={member}
-            action={boundUpdateIdentity}
-          />
-        </SecaoFicha>
-
-        <SecaoFicha
-          titulo="Contatos"
-          resumo="WhatsApp, telefone, e-mail e redes."
-          faltas={faltas.filter((f) => ['WhatsApp', 'e-mail'].includes(f))}
-          ajuda="WhatsApp e e-mail são usados pela Loja para avisos e parabéns."
-        >
-          <ContactsCard
-            key={member.updatedAt.getTime()}
-            member={member}
-            action={boundUpdateProfile}
-          />
-        </SecaoFicha>
-
-        <SecaoFicha
-          titulo="Família e endereço"
-          resumo="Estado civil, cunhada, filhos e endereço."
-          ajuda="Cunhada e filhos aparecem nos aniversários do Chanceler. Em cada filho, marque se é filho ou filha."
-        >
-          <AddressMaritalCard member={member} action={boundUpdateProfile} />
-        </SecaoFicha>
-
-        <SecaoFicha
-          titulo="Profissão e empresa"
-          resumo="Profissão, situação profissional e empresa."
-          ajuda="Profissão e empresa ajudam a Loja a saber com quem contar. Não aparecem fora do Portal."
-        >
-          <ProfessionalCard
-            key={member.updatedAt.getTime()}
-            member={member}
-            action={boundUpdateProfile}
-            customProfessions={customProfessions}
-          />
-          <CompanyCard
-            key={member.updatedAt.getTime()}
-            member={member}
-            action={boundUpdateProfile}
-            knownCompanies={customCompanies}
-          />
-        </SecaoFicha>
-
-        <SecaoFicha
-          titulo="Honrarias e títulos"
-          resumo="Títulos, honrarias e graus filosóficos."
-          ajuda="O que entra aqui aparece na Galeria de Honra do Portal."
-        >
-          <MemberTitlesCard memberId={member.id} titles={memberTitles} />
-          <HonorsCard memberId={member.id} honors={honors} />
-          <PhilosophicalJourneyCard memberId={member.id} journeys={philosophicalJourneys} />
-        </SecaoFicha>
-
-        <SecaoFicha
-          titulo="Observações da Secretaria"
-          resumo="Anotações internas, que o Irmão não vê."
-          ajuda="Use para lembretes da Secretaria. Só quem cuida de cadastros vê."
-        >
-          <MemberNotesCard
-            key={member.updatedAt.getTime()}
-            member={member}
-            action={boundUpdateIdentity}
-          />
+          <div className="flex flex-wrap items-center gap-3">
+            {podeAuditoria ? (
+              <Link
+                href={`/admin/configuracoes/auditoria?modulo=members&registro=${memberId}`}
+                className="text-sm font-semibold text-[#8a6a1f] underline"
+              >
+                Histórico de alterações deste cadastro
+              </Link>
+            ) : null}
+            <DeleteMemberButton memberId={member.id} memberName={member.nomeCompleto} />
+          </div>
         </SecaoFicha>
       </div>
     </div>

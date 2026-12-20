@@ -47,6 +47,9 @@ export const PERFIS_GESTAO: Record<PerfilGestaoKey, PerfilGestao> = {
     descricao: 'Irmãos, Gestões, agenda, publicações e Auditoria.',
     permissoes: [
       'member:manage',
+      // Ficha única (20/12/2026): o Secretário edita a ficha inteira,
+      // inclusive apresentação, currículo, redes e consentimentos.
+      'memberCentral:manage',
       'boardTerm:manage',
       'committee:manage',
       'honor:manage',

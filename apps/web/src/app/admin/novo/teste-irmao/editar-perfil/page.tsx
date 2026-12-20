@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import { findSpouseLink } from '@/lib/family-legacy/find-spouse-family-person';
+import { grauFilosoficoDasJornadas } from '@vl6/domain';
+import { MEMBER_SITUATION_STATUS_LABELS } from '@vl6/shared';
 import { EditarPerfilForm, type EditarPerfilDados } from './editar-perfil-form';
 
 export const dynamic = 'force-dynamic';
@@ -18,28 +20,41 @@ export default async function EditarPerfilPage() {
   const container = createServerContainer();
   const tenantId = session.authContext.tenantId;
   const member =
-    (await container.repositories.member.findByUserId(tenantId, session.user.id).catch(() => null)) ??
-    (await container.repositories.member.findByUserId(tenantId, session.authContext.uid).catch(() => null));
+    (await container.repositories.member
+      .findByUserId(tenantId, session.user.id)
+      .catch(() => null)) ??
+    (await container.repositories.member
+      .findByUserId(tenantId, session.authContext.uid)
+      .catch(() => null));
 
   if (!member) {
     return (
       <section className="rounded-3xl border border-[#e7dfca] bg-white/90 p-6">
         <h1 className="font-display text-2xl font-bold text-[#0b1f3a]">Editar Perfil</h1>
         <p className="mt-2 text-[15px] leading-relaxed text-[#43536b]">
-          Seu login ainda não está vinculado a um cadastro de Irmão. A
-          Administração pode vincular no cadastro, sem apagar nada.
+          Seu login ainda não está vinculado a um cadastro de Irmão. A Administração pode vincular
+          no cadastro, sem apagar nada.
         </p>
-        <Link href="/admin/novo/teste-irmao" className="mt-4 inline-block font-extrabold text-[#0b1f3a] underline decoration-[#c9a227] decoration-2 underline-offset-4">
+        <Link
+          href="/admin/novo/teste-irmao"
+          className="mt-4 inline-block font-extrabold text-[#0b1f3a] underline decoration-[#c9a227] decoration-2 underline-offset-4"
+        >
           Voltar ao Portal do Irmão
         </Link>
       </section>
     );
   }
 
-  const [central, settings, cunhada] = await Promise.all([
-    container.repositories.memberCentralProfile.findByMemberId(tenantId, member.id).catch(() => null),
-    container.repositories.publicationSettings.findByMemberId(tenantId, member.id).catch(() => null),
+  const [central, settings, cunhada, jornadas, honrarias] = await Promise.all([
+    container.repositories.memberCentralProfile
+      .findByMemberId(tenantId, member.id)
+      .catch(() => null),
+    container.repositories.publicationSettings
+      .findByMemberId(tenantId, member.id)
+      .catch(() => null),
     findSpouseLink(container, tenantId, member.id).catch(() => null),
+    container.repositories.philosophicalJourney.listByMemberId(tenantId, member.id).catch(() => []),
+    container.useCases.listHonors.execute(session.authContext, member.id).catch(() => null),
   ]);
 
   const dados: EditarPerfilDados = {
@@ -51,7 +66,9 @@ export default async function EditarPerfilPage() {
     mostrarGrauFilosofico: member.mostrarGrauFilosofico ?? false,
     email: member.email ?? '',
     telefone: member.telefone ?? '',
-    whatsapp: member.whatsapp ?? '',
+    // Fonte única (20/12/2026): o WhatsApp antigo das redes preenche o campo
+    // enquanto o cadastro estiver vazio; ao salvar, fica no cadastro.
+    whatsapp: member.whatsapp || central?.externalLinks.whatsapp || '',
     dataNascimento: iso(member.dataNascimento),
     dataIniciacao: iso(member.dataIniciacao),
     dataElevacao: iso(member.dataElevacao),
@@ -61,7 +78,9 @@ export default async function EditarPerfilPage() {
     estadoCivil: member.estadoCivil ?? '',
     conjugeNome: member.conjugeNome ?? '',
     fotoCunhadaUrl: cunhada?.person.fotoUrl ?? null,
-    cunhadaVisivelIrmaos: cunhada ? ['members', 'archive'].includes(cunhada.relation.visibility) : false,
+    cunhadaVisivelIrmaos: cunhada
+      ? ['members', 'archive'].includes(cunhada.relation.visibility)
+      : false,
     conjugeDataNascimento: iso(member.conjugeDataNascimento),
     dataCasamento: iso(member.dataCasamento),
     filhos: member.filhos ?? [],
@@ -76,7 +95,7 @@ export default async function EditarPerfilPage() {
       cep: member.endereco?.cep ?? '',
     },
     autorizaDivulgacaoExterna: member.autorizaDivulgacaoExterna ?? false,
-    apresentacao: central?.apresentacao ?? '',
+    apresentacao: central?.apresentacao || member.biografia || '',
     interesses: central?.interesses ?? '',
     formacao: central?.formacao ?? '',
     resumoProfissional: central?.resumoProfissional ?? '',
@@ -84,9 +103,9 @@ export default async function EditarPerfilPage() {
     servicos: (central?.servicos ?? []).join(', '),
     links: {
       whatsapp: central?.externalLinks.whatsapp ?? '',
-      instagram: central?.externalLinks.instagram ?? '',
-      facebook: central?.externalLinks.facebook ?? '',
-      linkedin: central?.externalLinks.linkedin ?? '',
+      instagram: central?.externalLinks.instagram || member.redesSociais?.instagram || '',
+      facebook: central?.externalLinks.facebook || member.redesSociais?.facebook || '',
+      linkedin: central?.externalLinks.linkedin || member.redesSociais?.linkedin || '',
       lattes: central?.externalLinks.lattes ?? '',
       site: central?.externalLinks.site ?? '',
     },
@@ -97,18 +116,28 @@ export default async function EditarPerfilPage() {
     blocks: settings ? { ...settings.blocks } : null,
     contacts: settings ? { ...settings.contacts } : null,
     linksVisibilidade: settings ? { ...settings.externalLinks } : null,
+    cim: member.cim ?? '',
+    situacaoRotulo: MEMBER_SITUATION_STATUS_LABELS[member.situacao] ?? member.situacao,
+    cidadeExibicao: central?.cidadeExibicao ?? '',
+    lojasVisitadas: central?.lojasVisitadas ?? '',
+    interessesMaconicos: central?.interessesMaconicos ?? '',
+    familiaVisivel: member.familiaVisivelIrmaos !== false,
+    grauDaSecretaria: grauFilosoficoDasJornadas(jornadas),
+    temHonrarias: Array.isArray(honrarias) && honrarias.length > 0,
   };
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       <header>
-        <Link href="/admin/novo/teste-irmao" className="text-sm font-extrabold text-[#8a6d12] underline decoration-[#c9a227] decoration-2 underline-offset-4">
+        <Link
+          href="/admin/novo/teste-irmao"
+          className="text-sm font-extrabold text-[#8a6d12] underline decoration-[#c9a227] decoration-2 underline-offset-4"
+        >
           ← Portal do Irmão
         </Link>
         <h1 className="font-display m-0 mt-2 text-3xl font-bold text-[#0b1f3a]">Editar Perfil</h1>
         <p className="m-0 mt-1 text-[15px] leading-relaxed text-[#43536b]">
-          Seus dados, atualizados por você, seção por seção. Campo vazio não
-          aparece no perfil.
+          Seus dados, atualizados por você, seção por seção. Campo vazio não aparece no perfil.
         </p>
       </header>
       <EditarPerfilForm dados={dados} />

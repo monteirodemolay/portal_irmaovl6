@@ -509,6 +509,9 @@ export async function updateMemberProfileAction(
           ? formData.get('dataCasamento') || null
           : (current.dataCasamento ?? null),
         filhos: jsonArrayOrCurrentAdmin(formData, 'filhos', current.filhos),
+        familiaVisivelIrmaos: formData.has('familiaVisivel.__present')
+          ? formData.get('mostrarFamiliaIrmaos') === 'on'
+          : (current.familiaVisivelIrmaos ?? null),
         biografia: current.biografia,
         redesSociais: current.redesSociais,
         observacoes: current.observacoes,

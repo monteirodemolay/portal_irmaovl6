@@ -80,6 +80,12 @@ const memberBaseSchema = z.object({
   dataCasamento: z.coerce.date().nullable().optional(),
   /** Filhos do Irmão — só dia/mês de aniversário, nunca o ano (mesmo motivo do fallback da cônjuge). */
   filhos: z.array(memberChildSchema),
+  /**
+   * Escolha única do Irmão (20/12/2026): mostrar ou não a cunhada e os
+   * filhos aos outros Irmãos no perfil. Ausente vale "mostrar", como era
+   * antes, para nada sumir de quem já aparecia.
+   */
+  familiaVisivelIrmaos: z.boolean().nullable().optional(),
   biografia: z.string().max(4000).nullable(),
   redesSociais: z.object({
     instagram: z.string().url().nullable().optional(),
@@ -179,5 +185,6 @@ export const memberSelfEditSchema = memberBaseSchema.pick({
   conjugeWhatsapp: true,
   dataCasamento: true,
   filhos: true,
+  familiaVisivelIrmaos: true,
 });
 export type MemberSelfEditValues = z.infer<typeof memberSelfEditSchema>;

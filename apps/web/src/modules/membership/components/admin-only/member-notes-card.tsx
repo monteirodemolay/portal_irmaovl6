@@ -25,40 +25,53 @@ import type { ProfileFieldAction, ProfileFieldActionState } from '../profile-fie
 export function MemberNotesCard({
   member,
   action,
+  parte = 'observacoes',
 }: {
   member: Member;
   action: ProfileFieldAction;
+  /**
+   * Ficha única (20/12/2026): Observações ficam em "Só a Administração" e a
+   * autorização de divulgação externa em "Privacidade". A biografia antiga
+   * não tem mais campo: o texto foi para a Apresentação (fica guardado).
+   */
+  parte?: 'observacoes' | 'divulgacao';
 }) {
   const [state, formAction] = useActionState<ProfileFieldActionState, FormData>(action, {
     error: null,
   });
 
   return (
-    <FormSectionCard icon={NotebookText} title="Biografia, redes e observações">
+    <FormSectionCard
+      icon={NotebookText}
+      title={parte === 'observacoes' ? 'Observações da Secretaria' : 'Divulgação externa'}
+    >
       <form action={formAction} className="flex flex-col gap-4">
-        <FormField label="Biografia" htmlFor="biografia">
-          <Textarea id="biografia" name="biografia" defaultValue={member.biografia ?? ''} />
-        </FormField>
-        <FormField label="Observações" htmlFor="observacoes">
-          <Textarea id="observacoes" name="observacoes" defaultValue={member.observacoes ?? ''} />
-        </FormField>
-        <label className="flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            id="autorizaDivulgacaoExterna"
-            name="autorizaDivulgacaoExterna"
-            defaultChecked={member.autorizaDivulgacaoExterna}
-            className="mt-0.5"
-          />
-          <span>
-            <span className="font-medium">Autoriza divulgação externa</span>
-            <span className="text-muted block text-xs">
-              Permite que nome, foto e data de aniversário deste Irmão sejam usados em artes da
-              Central de Comunicação publicadas fora do Portal (Instagram, WhatsApp). Sem esta
-              autorização, nenhuma publicação de aniversário é gerada para ele.
+        {parte === 'observacoes' && (
+          <FormField label="Observações" htmlFor="observacoes">
+            <Textarea id="observacoes" name="observacoes" defaultValue={member.observacoes ?? ''} />
+          </FormField>
+        )}
+        {parte === 'divulgacao' && (
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              id="autorizaDivulgacaoExterna"
+              name="autorizaDivulgacaoExterna"
+              defaultChecked={member.autorizaDivulgacaoExterna}
+              className="mt-0.5"
+            />
+            <span>
+              <span className="font-medium">Autoriza divulgação externa</span>
+              <span className="text-muted block text-xs">
+                Permite que nome, foto e data de aniversário deste Irmão sejam usados em artes da
+                Central de Comunicação publicadas fora do Portal (Instagram, WhatsApp). Sem esta
+                autorização, nenhuma publicação de aniversário é gerada para ele.
+              </span>
             </span>
-          </span>
-        </label>
+            {/* Desmarcado, o navegador não envia a caixa: este campo depois dela garante "não". */}
+            <input type="hidden" name="autorizaDivulgacaoExterna" value="off" />
+          </label>
+        )}
         {state.error && <p className="text-sm text-red-600">{state.error}</p>}
         <SubmitButton />
       </form>

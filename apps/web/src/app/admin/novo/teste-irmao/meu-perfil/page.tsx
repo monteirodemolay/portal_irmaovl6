@@ -79,12 +79,15 @@ export default async function MeuPerfilPage() {
   const profile = profileResult?.ok ? profileResult.value : null;
   const nome = profile?.nomeCompleto ?? member.nomeCompleto;
   const grau = MEMBER_DEGREE_LABELS[member.grau];
+  // Vale o grau lançado pela Secretaria nas Jornadas (já no perfil); sem
+  // lançamento, o que o Irmão informou (decisão de 20/12/2026).
   const grauFilosofico =
-    member.grau === 'mestre' &&
+    profile?.grauFilosofico ??
+    (member.grau === 'mestre' &&
     member.mostrarGrauFilosofico &&
     grauFilosoficoValido(member.grauFilosofico ?? null)
       ? member.grauFilosofico
-      : null;
+      : null);
   const cunhadaNome = cunhada?.nomeCompleto ?? profile?.conjuge?.nome ?? member.conjugeNome ?? null;
   const cunhadaFoto = cunhada?.fotoUrl ?? null;
   const contatos = [
@@ -204,10 +207,7 @@ export default async function MeuPerfilPage() {
       ) : (
         <p className={texto}>Contato e redes não exibidos aos demais Irmãos.</p>
       )}
-      <Link
-        href={`${EDITAR}#privacidade-e-avisos`}
-        className={`mt-2 inline-block text-sm ${linkOuro}`}
-      >
+      <Link href={`${EDITAR}#privacidade`} className={`mt-2 inline-block text-sm ${linkOuro}`}>
         Ajustar a privacidade ›
       </Link>
     </div>

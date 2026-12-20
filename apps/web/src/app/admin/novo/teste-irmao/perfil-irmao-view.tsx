@@ -165,7 +165,7 @@ export function PerfilIrmaoView({
       },
       {
         rotulo: 'Privacidade',
-        href: `${EDITAR}#privacidade-e-avisos`,
+        href: `${EDITAR}#privacidade`,
         principal: false,
         externo: false,
         interno: true,

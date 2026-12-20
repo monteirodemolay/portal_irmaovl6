@@ -115,6 +115,11 @@ export async function updateMyProfileAction(
         dataCasamento: formData.has('dataCasamento')
           ? formData.get('dataCasamento') || null
           : (member.dataCasamento ?? null),
+        // Escolha única de quem vê a família (20/12/2026). O marcador
+        // garante que a caixa desmarcada grave "não".
+        familiaVisivelIrmaos: formData.has('familiaVisivel.__present')
+          ? formData.get('mostrarFamiliaIrmaos') === 'on'
+          : (member.familiaVisivelIrmaos ?? null),
         conjugeWhatsapp: formData.has('conjugeWhatsapp')
           ? textOrCurrent(formData, 'conjugeWhatsapp', member.conjugeWhatsapp ?? null)
           : (member.conjugeWhatsapp ?? null),
@@ -147,6 +152,7 @@ export async function updateMyProfileAction(
   }
 
   revalidatePath('/irmaos', 'layout');
+  revalidatePath('/admin/novo/teste-irmao', 'layout');
   return { error: null, success: 'Alterações salvas com sucesso.' };
 }
 
@@ -209,6 +215,7 @@ export async function updateMyPhotoAction(
   });
 
   revalidatePath('/irmaos', 'layout');
+  revalidatePath('/admin/novo/teste-irmao', 'layout');
   return { error: null, success: 'Alterações salvas com sucesso.' };
 }
 
