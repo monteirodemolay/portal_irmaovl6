@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, Manrope } from 'next/font/google';
+import { cormorant, manrope } from '@/lib/fonts/publico';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { MenuIrmaoTopo, type ItemMenuIrmao } from './teste-irmao/menu-irmao';
@@ -29,20 +29,6 @@ import '../../inicio/inicio.css';
 // globals.css. O overflow-x:clip global (html/body) e o do .vl6pub
 // continuam como rede de segurança das telas ainda não convertidas e do
 // Site público, sem a casca nova depender deles.
-
-const manrope = Manrope({
-  subsets: ['latin'],
-  weight: ['400', '500', '700', '800'],
-  variable: '--font-publico-sans',
-  display: 'swap',
-});
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-publico-serif',
-  display: 'swap',
-});
 
 const BRASAO_URL =
   'https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp';

@@ -1,5 +1,5 @@
 import 'server-only';
-import { Cormorant_Garamond, Manrope } from 'next/font/google';
+import { cormorant, manrope } from '@/lib/fonts/publico';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { CurrentSession } from '@/lib/auth/get-current-session';
@@ -19,20 +19,6 @@ import '../../inicio/inicio.css';
 // abas e sem a antiga Central de Administração. A casca só desenha; papel,
 // caminho e permissão continuam decididos no servidor, no admin/layout e
 // em cada página.
-
-const manrope = Manrope({
-  subsets: ['latin'],
-  weight: ['400', '500', '700', '800'],
-  variable: '--font-publico-sans',
-  display: 'swap',
-});
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-publico-serif',
-  display: 'swap',
-});
 
 const BRASAO_URL =
   'https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp';

@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, Manrope } from 'next/font/google';
+import { cormorant, manrope } from '@/lib/fonts/publico';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 import { PATHNAME_HEADER } from '@/middleware';
@@ -10,19 +10,6 @@ import '../../inicio/inicio.css';
 // Gestão VL6 em rota paralela no padrão do Site Novo (www.vl6.com.br):
 // mesmo topo limpo, margens, fontes, cartões e ritmo visual. Sem a casca
 // antiga da Central de Administração e sem menu lateral sobreposto.
-const manrope = Manrope({
-  subsets: ['latin'],
-  weight: ['400', '500', '700', '800'],
-  variable: '--font-publico-sans',
-  display: 'swap',
-});
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-publico-serif',
-  display: 'swap',
-});
 
 // Celular primeiro: nada pode empurrar a página para fora da tela. Cartões,
 // grades e textos longos encolhem e quebram dentro da margem segura.

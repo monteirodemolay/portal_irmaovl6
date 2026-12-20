@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, Manrope } from 'next/font/google';
+import { cormorant, manrope } from '@/lib/fonts/publico';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 import { PATHNAME_HEADER } from '@/middleware';
@@ -8,19 +8,6 @@ import './inicio.css';
 // Modelo do Claude para o site público: Cormorant Garamond nos títulos e
 // Manrope no texto e na interface. Fontes e CSS só de /inicio, sem tocar
 // o Portal principal.
-const manrope = Manrope({
-  subsets: ['latin'],
-  weight: ['400', '500', '700', '800'],
-  variable: '--font-publico-sans',
-  display: 'swap',
-});
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-publico-serif',
-  display: 'swap',
-});
 
 const PUBLIC_SITE_URL = 'https://www.vl6.com.br';
 const PUBLIC_DESCRIPTION =
