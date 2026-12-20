@@ -193,14 +193,25 @@
 .vl6-entrada::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 34%,transparent 68%,#f7f4ec 100%);pointer-events:none}
 /* Capa da entrada no computador (opção 1 aprovada em 18/12/2026): texto à
    esquerda e fachada alta à direita, mostrando telhado, letreiro, porta e
-   calçada. Só acima de 1080px; no celular nada muda, foto e texto seguem
+   calçada. A partir de 761px (tablet incluído desde 20/12/2026); no celular nada muda, foto e texto seguem
    empilhados exatamente como estavam. */
-@container site (min-width:1081px){
+@container site (min-width:761px){
  .vl6-capa-inicio{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:stretch;background:#f7f4ec;max-width:1440px;margin:0 auto}
  .vl6-capa-inicio .vl6-entrada{order:2;min-height:700px}
  .vl6-capa-inicio .vl6-entrada img{position:absolute;inset:0;height:100%;object-position:center 58%}
  .vl6-capa-texto{order:1;display:flex;align-items:center;padding:64px 48px 64px 64px!important}
  .vl6-capa-texto .vl6-wrap{margin:0;padding-inline:0;max-width:600px}
+}
+/* Capa no tablet (20/12/2026): de 761px a 1080px a foto, que é em pé,
+   cortada numa faixa larga mostrava só o alto da fachada e o céu.
+   Passa a usar o mesmo arranjo do computador, texto à esquerda e
+   fachada em pé à direita, com a entrada. Celular segue igual. */
+@container site (min-width:761px) and (max-width:1080px){
+ .vl6-capa-inicio{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .vl6-capa-inicio .vl6-entrada{min-height:620px}
+ .vl6-capa-inicio .vl6-entrada img{object-position:center 62%}
+ .vl6-capa-texto{padding:48px 28px 48px 36px!important}
+ .vl6-capa-inicio .vl6-h1{font-size:44px}
 }
 
 /* Selinho da Gestão vigente, tipo online: pílula clara com ponto
