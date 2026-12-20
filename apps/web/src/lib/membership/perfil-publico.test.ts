@@ -22,6 +22,28 @@ describe('perfil público do Irmão', () => {
     expect(marcos[0]?.atual).toBe(true);
   });
 
+  it('escreve o cargo por extenso, une registros repetidos e mostra datas completas', () => {
+    const marcos = montarCaminho(
+      {
+        dataIniciacao: d('2014-03-25'),
+        dataElevacao: null,
+        dataExaltacao: null,
+        cargos: [
+          { cargo: 'veneravel_mestre', gestaoId: 'g26', gestaoNome: '2026/2027', dataInicio: d('2026-06-01'), dataFim: null },
+          { cargo: 'veneravel_mestre', gestaoId: 'g26', gestaoNome: '2026/2027', dataInicio: d('2026-06-20'), dataFim: d('2026-12-01') },
+          { cargo: 'primeiro_vigilante', gestaoId: 'g25', gestaoNome: '2025/2026', dataInicio: d('2025-06-01'), dataFim: d('2026-05-31') },
+        ],
+        comissoes: [],
+      },
+      null,
+      null,
+    );
+    expect(marcos.map((m) => m.titulo)).toEqual(['Venerável Mestre', '1º Vigilante', 'Iniciação']);
+    expect(marcos[0]).toMatchObject({ quando: 'Gestão 2026/2027', detalhe: 'Desde 01/06/2026', atual: true });
+    expect(marcos[1]?.detalhe).toBe('De 01/06/2025 a 31/05/2026');
+    expect(marcos[2]?.quando).toBe('25 de março de 2014');
+  });
+
   it('conta anos completos de Loja', () => {
     expect(anosDeLoja(d('2011-03-08'), d('2026-12-18'))).toBe(15);
     expect(anosDeLoja(d('2011-12-20'), d('2026-12-18'))).toBe(14);

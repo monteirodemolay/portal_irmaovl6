@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BOARD_POSITION_HIERARCHY_ORDER,
   getBoardPositionHierarchyRank,
+  getBoardPositionLabel,
   getBoardPositionOrdinalLabel,
 } from './governance';
 
@@ -34,5 +35,15 @@ describe('getBoardPositionOrdinalLabel', () => {
 
   it('não acrescenta ordinal a cargos de ocorrência única', () => {
     expect(getBoardPositionOrdinalLabel('secretario', 1)).toBe('Secretário');
+  });
+
+  it('escreve por extenso código de cargo que não está no mapa', () => {
+    expect(getBoardPositionLabel('veneravel_mestre')).toBe('Venerável Mestre');
+    expect(getBoardPositionLabel('primeiro_vigilante')).toBe('1º Vigilante');
+    expect(getBoardPositionLabel('mestre_de_cerimonias_adjunto')).toBe(
+      'Mestre de Cerimônias Adjunto',
+    );
+    expect(getBoardPositionLabel('secretario_geral')).toBe('Secretário Geral');
+    expect(getBoardPositionLabel('Coordenador Social')).toBe('Coordenador Social');
   });
 });

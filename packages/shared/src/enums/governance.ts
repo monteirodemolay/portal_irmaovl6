@@ -61,9 +61,54 @@ function isBoardPositionKey(cargo: string): cargo is BoardPositionKey {
   return (BOARD_POSITION_KEYS as readonly string[]).includes(cargo);
 }
 
-/** Rótulo de exibição de um cargo — cai para o próprio valor quando é um cargo extra digitado pelo usuário. */
+/** Palavras de códigos de cargo que precisam de acento ou forma própria. */
+const PALAVRAS_DE_CARGO: Record<string, string> = {
+  primeiro: '1º',
+  segundo: '2º',
+  terceiro: '3º',
+  veneravel: 'Venerável',
+  secretario: 'Secretário',
+  cerimonias: 'Cerimônias',
+  diacono: 'Diácono',
+  ritualistica: 'Ritualística',
+  liturgia: 'Liturgia',
+  orador: 'Orador',
+  adjunto: 'Adjunto',
+  de: 'de',
+  do: 'do',
+  da: 'da',
+  dos: 'dos',
+  das: 'das',
+  e: 'e',
+};
+
+/**
+ * Código gravado no banco que não está no mapa (ex.: cargo importado ou
+ * renomeado) vira nome legível em vez de aparecer como "um_codigo"
+ * (pedido de Luís, 20/12/2026). Texto digitado pelo usuário, com espaço
+ * ou maiúscula, fica como está.
+ */
+function humanizarCodigoDeCargo(cargo: string): string {
+  if (!/^[a-z0-9_]+$/.test(cargo) || !cargo.includes('_')) return cargo;
+  return cargo
+    .split('_')
+    .filter(Boolean)
+    .map((palavra, i) => {
+      const conhecida = PALAVRAS_DE_CARGO[palavra];
+      if (conhecida && (i > 0 || !/^[a-z]/.test(conhecida))) return conhecida;
+      const base = conhecida ?? palavra;
+      return base.charAt(0).toUpperCase() + base.slice(1);
+    })
+    .join(' ');
+}
+
+/**
+ * Rótulo de exibição de um cargo, único mapa de nomes do sistema. Código
+ * conhecido usa `BOARD_POSITION_LABELS`; código desconhecido no formato do
+ * banco é escrito por extenso; cargo extra digitado fica como foi digitado.
+ */
 export function getBoardPositionLabel(cargo: string): string {
-  return isBoardPositionKey(cargo) ? BOARD_POSITION_LABELS[cargo] : cargo;
+  return isBoardPositionKey(cargo) ? BOARD_POSITION_LABELS[cargo] : humanizarCodigoDeCargo(cargo);
 }
 
 /**

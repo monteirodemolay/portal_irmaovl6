@@ -5,6 +5,8 @@
  * já entrega, então nada aqui amplia o que um Irmão vê do outro.
  */
 
+import { getBoardPositionLabel } from '@vl6/shared';
+
 export interface MarcoCaminho {
   chave: string;
   data: Date;
@@ -13,6 +15,9 @@ export interface MarcoCaminho {
   detalhe: string;
   tipo: 'cerimonia' | 'cargo' | 'comissao' | 'memoria';
   atual: boolean;
+  /** Linha de cima do marco: data completa da cerimônia ou Gestão do cargo. */
+  quando: string;
+  gestaoId?: string;
 }
 
 interface CargoPublico {
@@ -37,6 +42,59 @@ function comoData(v: Date | string | null | undefined): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+const DATA_LONGA = new Intl.DateTimeFormat('pt-BR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const DATA_CURTA = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+function periodo(inicio: Date, fim: Date | null, atual: boolean): string {
+  if (fim) return `De ${DATA_CURTA.format(inicio)} a ${DATA_CURTA.format(fim)}`;
+  return atual ? `Desde ${DATA_CURTA.format(inicio)}` : `Início em ${DATA_CURTA.format(inicio)}`;
+}
+
+function gestaoRotulo(nome: string): string {
+  return /^gest[aã]o\b/i.test(nome.trim()) ? nome.trim() : `Gestão ${nome.trim()}`;
+}
+
+/**
+ * Une registros repetidos do mesmo cargo na mesma Gestão (o histórico pode
+ * ter o mesmo vínculo gravado em pedaços): fica a data de início mais
+ * antiga e o fim mais recente, ou "em curso" se algum pedaço está em curso.
+ * Só muda a exibição; o banco não é tocado.
+ */
+function unirRepetidos<T extends { dataInicio: Date; dataFim: Date | null }>(
+  itens: T[],
+  chave: (item: T) => string,
+): T[] {
+  const porChave = new Map<string, T>();
+  for (const item of itens) {
+    const inicio = comoData(item.dataInicio);
+    if (!inicio) continue;
+    const fim = comoData(item.dataFim);
+    const k = chave(item);
+    const atual = porChave.get(k);
+    if (!atual) {
+      porChave.set(k, { ...item, dataInicio: inicio, dataFim: fim });
+      continue;
+    }
+    const fimAtual = atual.dataFim;
+    porChave.set(k, {
+      ...atual,
+      dataInicio: inicio < atual.dataInicio ? inicio : atual.dataInicio,
+      dataFim: !fim || !fimAtual ? null : fim > fimAtual ? fim : fimAtual,
+    });
+  }
+  return [...porChave.values()];
+}
+
 /** Linha do tempo do mais recente para o mais antigo. */
 export function montarCaminho(
   t: TrajetoriaPublica | null,
@@ -45,42 +103,54 @@ export function montarCaminho(
 ): MarcoCaminho[] {
   const marcos: MarcoCaminho[] = [];
   const add = (m: Omit<MarcoCaminho, 'ano'>) => marcos.push({ ...m, ano: m.data.getUTCFullYear() });
-  const iniciacao = comoData(t?.dataIniciacao ?? dataIniciacaoCadastro);
-  if (iniciacao)
-    add({ chave: 'iniciacao', data: iniciacao, titulo: 'Iniciação', detalhe: 'Aprendiz Maçom', tipo: 'cerimonia', atual: false });
-  const elevacao = comoData(t?.dataElevacao);
-  if (elevacao)
-    add({ chave: 'elevacao', data: elevacao, titulo: 'Elevação', detalhe: 'Companheiro Maçom', tipo: 'cerimonia', atual: false });
-  const exaltacao = comoData(t?.dataExaltacao);
-  if (exaltacao)
-    add({ chave: 'exaltacao', data: exaltacao, titulo: 'Exaltação', detalhe: 'Mestre Maçom', tipo: 'cerimonia', atual: false });
-  for (const [i, c] of (t?.cargos ?? []).entries()) {
-    const data = comoData(c.dataInicio);
-    if (!data) continue;
+  const cerimonias = [
+    ['iniciacao', t?.dataIniciacao ?? dataIniciacaoCadastro, 'Iniciação', 'Aprendiz Maçom'],
+    ['elevacao', t?.dataElevacao, 'Elevação', 'Companheiro Maçom'],
+    ['exaltacao', t?.dataExaltacao, 'Exaltação', 'Mestre Maçom'],
+  ] as const;
+  for (const [chave, valor, titulo, detalhe] of cerimonias) {
+    const data = comoData(valor);
+    if (data)
+      add({ chave, data, titulo, detalhe, tipo: 'cerimonia', atual: false, quando: DATA_LONGA.format(data) });
+  }
+  const cargos = unirRepetidos(t?.cargos ?? [], (c) => `${c.gestaoId}|${c.cargo}`);
+  for (const c of cargos) {
+    const atual = !c.dataFim && !dataFalecimento;
     add({
-      chave: `cargo-${c.gestaoId}-${i}`,
-      data,
-      titulo: c.cargo,
-      detalhe: c.gestaoNome,
+      chave: `cargo-${c.gestaoId}-${c.cargo}`,
+      data: c.dataInicio,
+      titulo: getBoardPositionLabel(c.cargo),
+      detalhe: periodo(c.dataInicio, c.dataFim, atual),
       tipo: 'cargo',
-      atual: !c.dataFim && !dataFalecimento,
+      atual,
+      quando: gestaoRotulo(c.gestaoNome),
+      gestaoId: c.gestaoId,
     });
   }
-  for (const [i, c] of (t?.comissoes ?? []).entries()) {
-    const data = comoData(c.dataInicio);
-    if (!data) continue;
+  const comissoes = unirRepetidos(t?.comissoes ?? [], (c) => `${c.gestaoNome}|${c.nome}`);
+  for (const c of comissoes) {
+    const atual = !c.dataFim && !dataFalecimento;
     add({
-      chave: `comissao-${i}`,
-      data,
+      chave: `comissao-${c.gestaoNome}-${c.nome}`,
+      data: c.dataInicio,
       titulo: c.nome,
-      detalhe: `Comissão · ${c.gestaoNome}`,
+      detalhe: `Comissão · ${periodo(c.dataInicio, c.dataFim, atual)}`,
       tipo: 'comissao',
-      atual: !c.dataFim && !dataFalecimento,
+      atual,
+      quando: gestaoRotulo(c.gestaoNome),
     });
   }
   const falecimento = comoData(dataFalecimento);
   if (falecimento)
-    add({ chave: 'oriente-eterno', data: falecimento, titulo: 'Oriente Eterno', detalhe: 'In Memoriam', tipo: 'memoria', atual: false });
+    add({
+      chave: 'oriente-eterno',
+      data: falecimento,
+      titulo: 'Oriente Eterno',
+      detalhe: 'In Memoriam',
+      tipo: 'memoria',
+      atual: false,
+      quando: DATA_LONGA.format(falecimento),
+    });
   return marcos.sort((a, b) => b.data.getTime() - a.data.getTime());
 }
 

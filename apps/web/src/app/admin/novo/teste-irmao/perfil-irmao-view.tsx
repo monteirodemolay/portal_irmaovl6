@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { isActiveActivity, type PublicMemberProfileDTO } from '@vl6/domain';
+import { getBoardPositionLabel } from '@vl6/shared';
 import type { BusinessSnapshot } from '@/lib/business/snapshot';
 import { seloDoGrau } from '@/lib/membership/graus-filosoficos';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
@@ -30,15 +31,13 @@ const CERIMONIA_TITULO: Record<'iniciacao' | 'elevacao' | 'exaltacao', string> =
 function linkDoMarco(
   m: MarcoCaminho,
   eventos: Partial<Record<'iniciacao' | 'elevacao' | 'exaltacao', string>>,
-  gestaoPorChave: Map<string, string>,
 ): string | null {
   if (m.tipo === 'cerimonia') {
     const id = eventos[m.chave as 'iniciacao' | 'elevacao' | 'exaltacao'];
     return id ? `/acervo/eventos/${id}` : null;
   }
   if (m.tipo === 'cargo') {
-    const gestaoId = gestaoPorChave.get(m.chave);
-    return gestaoId ? `/acervo/gestoes/${gestaoId}` : null;
+    return m.gestaoId ? `/acervo/gestoes/${m.gestaoId}` : null;
   }
   return null;
 }
@@ -217,7 +216,6 @@ export function PerfilIrmaoView({
     perfil.dataIniciacao,
     memoriam ? perfil.dataFalecimento : null,
   );
-  const gestaoPorChave = new Map(cargos.map((c, i) => [`cargo-${c.gestaoId}-${i}`, c.gestaoId]));
   const eventos = perfil.trajetoria?.ceremonyEventIds ?? {};
 
   // Família: no "Meu perfil" a cunhada vem primeiro, com foto, mesmo que
@@ -322,7 +320,7 @@ export function PerfilIrmaoView({
             className="absolute bottom-2 left-[9px] top-2 w-0.5 bg-[#e4dcc6]"
           />
           {caminho.map((m) => {
-            const href = linkDoMarco(m, eventos, gestaoPorChave);
+            const href = linkDoMarco(m, eventos);
             const cor = m.atual
               ? 'bg-[#c9a54a]'
               : m.tipo === 'cerimonia'
@@ -337,7 +335,7 @@ export function PerfilIrmaoView({
                   className={`absolute -left-[25px] top-0.5 h-4 w-4 rounded-full border-[3px] border-[#f8f4ea] md:border-white ${cor}`}
                 />
                 <span className="block text-xs font-extrabold text-[#8a6a1f]">
-                  {m.ano}
+                  {m.quando}
                   {m.atual ? ' · atual' : ''}
                 </span>
                 {href ? (
@@ -553,7 +551,7 @@ export function PerfilIrmaoView({
               <p className="m-0 mt-1 text-sm font-extrabold text-[#8a6a1f] md:text-[15px]">
                 {[
                   perfil.grauFilosofico ? grauSelo.nome : MEMBER_DEGREE_LABELS[perfil.grau],
-                  cargoAtual?.cargo,
+                  cargoAtual ? getBoardPositionLabel(cargoAtual.cargo) : null,
                   cargoAtual?.gestaoNome,
                 ]
                   .filter(Boolean)
