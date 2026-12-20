@@ -74,7 +74,7 @@ export default function PublicContatoPage() {
           </ul>
 
           <div className="vl6-c2 mt-14" style={{ alignItems: 'start' }}>
-            <form aria-describedby="formulario-aviso" className="vl6-card p-8" action="mailto:arls006@gleg.org.br?subject=Contato%20pelo%20Portal%20VL6%20%E2%80%94%20Vener%C3%A1vel%20Mestre%20em%20exerc%C3%ADcio" method="post" encType="text/plain">
+            <form data-contato="formulario" aria-describedby="formulario-aviso" className="vl6-card p-8" action="mailto:arls006@gleg.org.br?subject=Contato%20pelo%20Portal%20VL6%20%E2%80%94%20Vener%C3%A1vel%20Mestre%20em%20exerc%C3%ADcio" method="post" encType="text/plain">
               <p className="vl6-eyebrow">Envie uma mensagem</p>
               <h2 className="vl6-h2" style={{ fontSize: 34 }}>
                 Formulário de contato

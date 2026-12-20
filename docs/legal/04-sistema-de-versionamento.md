@@ -397,3 +397,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido de Luís em 20/12/2026, com formulário respondido e mock-up aprovado ("Pode construir"): reconhecer os Ex-Veneráveis com uma biografia padronizada no site.
 - **Itens alterados:** inventário de dados ("Biografia pública dos Ex-Veneráveis"); Política de Privacidade (seção "Biografia pública dos Ex-Veneráveis"); Termos de Uso (seção de mesmo nome).
 - **Novo aceite:** não obrigatório, porque nada é publicado sem o Irmão ligar o bloco e publicar, e a família escreve por ato próprio. Recomenda-se aviso aos Irmãos quando o recurso for apresentado.
+
+### Métricas, fase 1: medições corrigidas para o Painel
+
+- **Classificação:** `ajuste_informativo` (nenhum dado pessoal novo; o Irmão logado no Site passa a ser contado como Irmão, com o mesmo vínculo à conta que já existia no Portal, e sai da conta do público; as telas da Gestão passam a ser contadas à parte; cliques de contato e marca de origem são contagens sem identificar ninguém).
+- **Motivo:** aprovação de Luís em 20/12/2026 da prévia do Painel de Métricas, que começa corrigindo as medições (trabalho da Gestão contado como uso, Irmão contado como público, origem escondida e contatos sem medida).
+- **Itens alterados:** inventário de dados (seção 3.8, "Métricas de uso"); Política de Privacidade, seção 8.7 (registro de uso). Termos de Uso: sem alteração.
+- **Novo aceite:** não.

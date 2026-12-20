@@ -1,5 +1,6 @@
 import type { ModificacaoWix } from './wix-metricas';
 import { diaEHora, normalizarCaminho } from './colecoes';
+import type { NomeDoBloco } from './bloco';
 
 /**
  * Um lote de acessos: as páginas de uma visita, juntadas no navegador e
@@ -14,13 +15,38 @@ export interface PaginaDoLote {
 
 export interface LoteDeAcesso {
   tenantId: string;
-  onde: 'site' | 'portal';
+  onde: NomeDoBloco;
   userId: string | null;
   aparelho: { tipo: string; sistema: string; navegador: string };
   paginas: PaginaDoLote[];
   novaVisita: boolean;
   novoVisitanteHoje: boolean;
   origem: string | null;
+  /** Cliques de contato no lote, por canal (WhatsApp, E-mail, Telefone, Formulário). */
+  contatos?: Record<string, number>;
+}
+
+/** Canais de contato aceitos; qualquer outro texto é ignorado. */
+export const CANAIS_DE_CONTATO = ['WhatsApp', 'E-mail', 'Telefone', 'Formulário'] as const;
+/** Teto por lote, para um clique repetido não inflar a conta. */
+export const MAX_CONTATOS_POR_CANAL = 5;
+
+/** Lê os contatos enviados pelo navegador, só nos canais aceitos e com teto. */
+export function lerContatos(valor: unknown): Record<string, number> {
+  const r: Record<string, number> = {};
+  if (!valor || typeof valor !== 'object') return r;
+  for (const canal of CANAIS_DE_CONTATO) {
+    const n = (valor as Record<string, unknown>)[canal];
+    if (typeof n === 'number' && Number.isFinite(n) && n >= 1) {
+      r[canal] = Math.min(MAX_CONTATOS_POR_CANAL, Math.floor(n));
+    }
+  }
+  return r;
+}
+
+/** Tela da Gestão (trabalho da Administração), contada à parte do uso do Portal. */
+export function ehTelaDaGestao(caminho: string): boolean {
+  return caminho === '/admin' || caminho.startsWith('/admin/');
 }
 
 export const MAX_PAGINAS_POR_LOTE = 40;
@@ -142,6 +168,14 @@ export function montarGravacoes(lote: LoteDeAcesso, agora: Date): GravacoesDoLot
       if (lote.novoVisitanteHoje) grupo.somas.push([`${b}.visitantes`, 1]);
       primeira = false;
     }
+    porDia.set(dia, grupo);
+  }
+
+  const contatos = Object.entries(lote.contatos ?? {}).filter(([, n]) => n > 0);
+  if (contatos.length > 0) {
+    const { dia, semana } = diaEHora(agora);
+    const grupo = porDia.get(dia) ?? { semana, somas: [] };
+    for (const [canal, n] of contatos) grupo.somas.push([`${b}.contatos.${chaveWix(canal)}`, n]);
     porDia.set(dia, grupo);
   }
 

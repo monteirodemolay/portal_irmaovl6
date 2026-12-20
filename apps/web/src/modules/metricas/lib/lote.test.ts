@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { aparar, chaveWix, montarGravacoes, textoDaChave, type LoteDeAcesso } from './lote';
+import {
+  aparar,
+  chaveWix,
+  ehTelaDaGestao,
+  lerContatos,
+  montarGravacoes,
+  textoDaChave,
+  type LoteDeAcesso,
+} from './lote';
 
 const agora = new Date('2026-12-20T15:00:00Z'); // 12h em Brasília
 
@@ -88,5 +96,40 @@ describe('Lote das Métricas no Wix', () => {
     expect(Object.keys(r)).toHaveLength(300);
     expect(r['1399']).toBeDefined();
     expect(r['1000']).toBeUndefined();
+  });
+
+  it('soma os contatos no dia de hoje, mesmo sem páginas no lote', () => {
+    const g = montarGravacoes(
+      lote({ onde: 'site', userId: null, paginas: [], contatos: { WhatsApp: 2, 'E-mail': 1 } }),
+      agora,
+    );
+    expect(g.dias).toHaveLength(1);
+    expect(somaDe(g.dias[0]!.modificacoes, 'bloco.site.contatos.WhatsApp')).toBe(2);
+    expect(somaDe(g.dias[0]!.modificacoes, 'bloco.site.contatos.E-mail')).toBe(1);
+    expect(somaDe(g.dias[0]!.modificacoes, 'bloco.site.total')).toBeUndefined();
+    expect(g.irmao).toBeNull();
+  });
+
+  it('grava as telas da Gestão no bloco próprio', () => {
+    const g = montarGravacoes(lote({ onde: 'gestao' }), agora);
+    expect(somaDe(g.dias[0]!.modificacoes, 'bloco.gestao.total')).toBe(3);
+    expect(somaDe(g.dias[0]!.modificacoes, 'bloco.portal.total')).toBeUndefined();
+  });
+});
+
+describe('Entrada do navegador', () => {
+  it('aceita só canais conhecidos, com teto por lote', () => {
+    expect(lerContatos({ WhatsApp: 3, Formulário: 99, Outro: 2, 'E-mail': 'x' })).toEqual({
+      WhatsApp: 3,
+      Formulário: 5,
+    });
+    expect(lerContatos(null)).toEqual({});
+  });
+
+  it('separa as telas da Gestão', () => {
+    expect(ehTelaDaGestao('/admin')).toBe(true);
+    expect(ehTelaDaGestao('/admin/metricas')).toBe(true);
+    expect(ehTelaDaGestao('/administracao-publica')).toBe(false);
+    expect(ehTelaDaGestao('/dashboard')).toBe(false);
   });
 });

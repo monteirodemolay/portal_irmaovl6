@@ -32,8 +32,14 @@ type Mapa = Record<string, number>;
 export interface Dia {
   dia: string;
   semana: number;
+  /** Público anônimo do Site. */
   site: Bloco;
+  /** Irmão logado navegando no Site (desde 20/12/2026; antes contava em `site`). */
+  siteIrmaos: Bloco;
+  /** Uso do Portal pelos Irmãos, sem as telas da Gestão (desde 20/12/2026). */
   portal: Bloco;
+  /** Telas da Gestão (/admin), trabalho da Administração. */
+  gestao: Bloco;
 }
 
 function listaDeDias(dias: number): string[] {
@@ -63,7 +69,9 @@ async function carregarDiasDoWix(
       dia,
       semana: typeof bloco.semana === 'number' ? bloco.semana : semanaDoDia(dia),
       site: lerBloco(bloco.site),
+      siteIrmaos: lerBloco(bloco.siteIrmaos),
       portal: lerBloco(bloco.portal),
+      gestao: lerBloco(bloco.gestao),
     };
   });
 }
@@ -89,7 +97,9 @@ export async function carregarDias(tenantId: string, dias: number): Promise<Dia[
       dia,
       semana: typeof data.semana === 'number' ? data.semana : semanaDoDia(dia),
       site: lerBloco(data.site),
+      siteIrmaos: lerBloco(data.siteIrmaos),
       portal: lerBloco(data.portal),
+      gestao: lerBloco(data.gestao),
     };
   });
 }
@@ -111,8 +121,23 @@ export function somarBlocos(blocos: Bloco[]): Bloco {
     somarMapa(t.navegadores, b.navegadores);
     somarMapa(t.origens, b.origens);
     somarMapa(t.irmaos, b.irmaos);
+    somarMapa(t.contatos, b.contatos);
   }
   return t;
+}
+
+/**
+ * Irmãos logados nos dias dados, em qualquer lugar: Portal, Site ou Gestão.
+ * Desde 20/12/2026 cada um fica num bloco, então a conta junta os três.
+ */
+export function irmaosDosDias(dias: Dia[]): string[] {
+  const todos = new Set<string>();
+  for (const d of dias) {
+    for (const b of [d.portal, d.siteIrmaos, d.gestao]) {
+      for (const id of Object.keys(b.irmaos)) todos.add(id);
+    }
+  }
+  return [...todos];
 }
 
 export function maiores(m: Mapa, n = 10): { chave: string; valor: number }[] {
@@ -331,7 +356,9 @@ export function motivoDaFalha(codigo: string): string {
 export interface MesFechado {
   mes: string;
   site: Bloco;
+  siteIrmaos: Bloco;
   portal: Bloco;
+  gestao: Bloco;
   /** Irmãos que entraram no mês, com o total de páginas de cada um. */
   irmaos: Record<string, { total: number; ultimoAcesso: string | null }>;
   fechadoEm: string | null;
@@ -359,7 +386,9 @@ export async function carregarMesesFechados(tenantId: string): Promise<MesFechad
         return {
           mes: String(i.mes ?? ''),
           site: lerBloco(i.site),
+          siteIrmaos: lerBloco(i.siteIrmaos),
           portal: lerBloco(i.portal),
+          gestao: lerBloco(i.gestao),
           irmaos,
           fechadoEm: typeof i.fechadoEm === 'string' ? i.fechadoEm : null,
         };

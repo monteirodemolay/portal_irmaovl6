@@ -6,6 +6,7 @@ import {
   carregarDias,
   carregarMesesFechados,
   carregarUsoDoWix,
+  irmaosDosDias,
   somarBlocos,
 } from '@/modules/metricas/lib/leitura';
 import { carregarAvisosDeSeguranca, LIMITE_FALHAS_LOGIN_DIA } from '@/modules/metricas/lib/avisos';
@@ -49,8 +50,6 @@ export default async function MetricasVisaoGeralPage() {
   ]);
   const hoje = dias.at(-1);
   const ultimos7 = dias.slice(-7);
-  const portal30 = somarBlocos(dias.map((d) => d.portal));
-  const portal7 = somarBlocos(ultimos7.map((d) => d.portal));
   const site30 = somarBlocos(dias.map((d) => d.site));
   const site7 = somarBlocos(ultimos7.map((d) => d.site));
 
@@ -114,9 +113,9 @@ export default async function MetricasVisaoGeralPage() {
         </div>
         <dl className="m-0 mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Numero rotulo="Páginas hoje" valor={hoje?.portal.total ?? 0} />
-          <Numero rotulo="Irmãos hoje" valor={Object.keys(hoje?.portal.irmaos ?? {}).length} />
-          <Numero rotulo="Irmãos em 7 dias" valor={Object.keys(portal7.irmaos).length} />
-          <Numero rotulo="Irmãos em 30 dias" valor={Object.keys(portal30.irmaos).length} />
+          <Numero rotulo="Irmãos hoje" valor={hoje ? irmaosDosDias([hoje]).length : 0} />
+          <Numero rotulo="Irmãos em 7 dias" valor={irmaosDosDias(ultimos7).length} />
+          <Numero rotulo="Irmãos em 30 dias" valor={irmaosDosDias(dias).length} />
         </dl>
         <div className="mt-5">
           <p className={ui.rotulo}>Páginas abertas por dia, últimos 30 dias</p>

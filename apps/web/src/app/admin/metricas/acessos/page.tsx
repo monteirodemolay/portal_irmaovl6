@@ -6,6 +6,7 @@ import {
   carregarAcessosDe,
   carregarAcessosDosIrmaos,
   carregarDias,
+  irmaosDosDias,
   maiores,
   somarBlocos,
 } from '@/modules/metricas/lib/leitura';
@@ -82,7 +83,7 @@ export default async function AcessosDoPortalPage({
         </h2>
         <dl className="m-0 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Numero rotulo="Páginas abertas" valor={total.total} />
-          <Numero rotulo="Irmãos que entraram" valor={Object.keys(total.irmaos).length} />
+          <Numero rotulo="Irmãos que entraram" valor={irmaosDosDias(listaDias).length} />
           <Numero rotulo="Contas de Irmãos" valor={irmaos.length} />
           <Numero
             rotulo="Nunca entraram"

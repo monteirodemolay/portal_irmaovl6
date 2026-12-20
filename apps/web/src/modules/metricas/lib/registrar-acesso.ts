@@ -9,6 +9,7 @@ import {
   diaEHora,
   idDiario,
 } from './colecoes';
+export { nomeDaMarca } from './canais';
 import { aparar, idConfig, montarGravacoes, paginasValidas, type LoteDeAcesso } from './lote';
 import {
   COLECAO_WIX_CONFIG,
@@ -78,7 +79,8 @@ async function gravarNoWix(cfg: ConfigWixMetricas, lote: LoteDeAcesso, agora: Da
 /** Reserva: o mesmo lote no Firestore, como antes, em uma escrita por documento. */
 async function gravarNoFirestore(lote: LoteDeAcesso, agora: Date): Promise<void> {
   const paginas = paginasValidas(lote, agora);
-  if (paginas.length === 0) return;
+  const contatos = Object.entries(lote.contatos ?? {}).filter(([, n]) => n > 0);
+  if (paginas.length === 0 && contatos.length === 0) return;
   const db = getAdminFirestore();
   const lotes = db.batch();
   const porDia = new Map<string, { semana: number; bloco: Record<string, unknown> }>();
@@ -126,8 +128,14 @@ async function gravarNoFirestore(lote: LoteDeAcesso, agora: Date): Promise<void>
     }
     contagens.set(dia, c);
   }
+  if (contatos.length > 0) {
+    const { dia, semana } = diaEHora(agora);
+    const c = contagens.get(dia) ?? { semana, total: 0, mapas: {} };
+    c.mapas.contatos = Object.fromEntries(contatos);
+    contagens.set(dia, c);
+  }
   for (const [dia, c] of contagens) {
-    const bloco: Record<string, unknown> = { total: inc(c.total) };
+    const bloco: Record<string, unknown> = c.total ? { total: inc(c.total) } : {};
     for (const [nome, mapa] of Object.entries(c.mapas)) {
       if (Object.keys(mapa).length === 0) continue;
       bloco[nome] = Object.fromEntries(Object.entries(mapa).map(([k, v]) => [k, inc(v)]));
@@ -148,7 +156,7 @@ async function gravarNoFirestore(lote: LoteDeAcesso, agora: Date): Promise<void>
       { merge: true },
     );
   }
-  if (lote.userId) {
+  if (lote.userId && paginas.length > 0) {
     const aparelho = `${lote.aparelho.tipo} · ${lote.aparelho.sistema} · ${lote.aparelho.navegador}`;
     for (const p of paginas) {
       lotes.create(db.collection(COLECAO_ACESSOS).doc(), {

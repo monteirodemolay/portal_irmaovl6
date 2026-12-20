@@ -2,8 +2,14 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createServerContainer, getAdminAuth } from '@vl6/infra';
 import { SESSION_COOKIE_NAME } from '@/lib/auth/session';
 import { lerAparelho } from '@/lib/audit/descrever-aparelho';
-import { MAX_PAGINAS_POR_LOTE, type PaginaDoLote } from '@/modules/metricas/lib/lote';
-import { nomeDaOrigem, registrarLote } from '@/modules/metricas/lib/registrar-acesso';
+import {
+  MAX_PAGINAS_POR_LOTE,
+  ehTelaDaGestao,
+  lerContatos,
+  type LoteDeAcesso,
+  type PaginaDoLote,
+} from '@/modules/metricas/lib/lote';
+import { nomeDaMarca, nomeDaOrigem, registrarLote } from '@/modules/metricas/lib/registrar-acesso';
 
 export const runtime = 'nodejs';
 
@@ -49,34 +55,63 @@ export async function POST(request: NextRequest) {
     const paginas = lerPaginas(corpo).filter(
       (p) => p.caminho.startsWith('/') && !p.caminho.startsWith('/api/'),
     );
-    if (paginas.length === 0) return new NextResponse(null, { status: 204 });
+    const contatos = lerContatos(corpo?.contatos);
+    if (paginas.length === 0 && Object.keys(contatos).length === 0) {
+      return new NextResponse(null, { status: 204 });
+    }
 
     const host = (request.headers.get('host') ?? '').split(':')[0]?.toLowerCase() ?? '';
     const tenantId = await lojaDoHost(host);
     if (!tenantId) return new NextResponse(null, { status: 204 });
-    const onde = host === HOST_DO_SITE ? 'site' : 'portal';
+    const noSite = host === HOST_DO_SITE;
 
     // Só decodifica o cookie (sem ler o banco): diz quem é o Irmão logado.
+    // Desde o site único o cookie vale nos dois endereços, então o Irmão
+    // logado no Site é reconhecido e sai da conta do público.
     let userId: string | null = null;
     const cookie = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-    if (cookie && onde === 'portal') {
+    if (cookie) {
       const decoded = await getAdminAuth()
         .verifySessionCookie(cookie, false)
         .catch(() => null);
       userId = decoded?.uid ?? null;
     }
 
-    const origem = typeof corpo?.origem === 'string' ? corpo.origem.slice(0, 120) : null;
-    await registrarLote({
+    // Telas da Gestão vão para um bloco à parte; o resto é Site ou Portal.
+    const daGestao = paginas.filter((p) => ehTelaDaGestao(p.caminho));
+    const doUso = paginas.filter((p) => !ehTelaDaGestao(p.caminho));
+    const ondeDoUso: LoteDeAcesso['onde'] = noSite ? (userId ? 'siteIrmaos' : 'site') : 'portal';
+
+    const novaVisita = corpo?.novaVisita === true;
+    const marca = typeof corpo?.marca === 'string' ? nomeDaMarca(corpo.marca) : null;
+    const referencia = typeof corpo?.origem === 'string' ? corpo.origem.slice(0, 120) : null;
+    const base = {
       tenantId,
-      onde,
       userId,
       aparelho: lerAparelho(request.headers.get('user-agent')),
-      paginas,
-      novaVisita: corpo?.novaVisita === true,
+    };
+    // A visita, a origem e os contatos ficam com o uso (Site ou Portal);
+    // só vão para a Gestão quando o lote é todo de telas da Gestão.
+    const extras = {
+      novaVisita,
       novoVisitanteHoje: corpo?.novoVisitanteHoje === true,
-      origem: corpo?.novaVisita === true ? nomeDaOrigem(origem) : null,
-    });
+      origem: novaVisita ? (marca ?? nomeDaOrigem(referencia)) : null,
+      contatos,
+    };
+    const semExtras = { novaVisita: false, novoVisitanteHoje: false, origem: null };
+    const lotes: LoteDeAcesso[] = [];
+    if (doUso.length > 0 || daGestao.length === 0) {
+      lotes.push({ ...base, onde: ondeDoUso, paginas: doUso, ...extras });
+      if (daGestao.length > 0)
+        lotes.push({ ...base, onde: 'gestao', paginas: daGestao, ...semExtras });
+    } else {
+      lotes.push({ ...base, onde: 'gestao', paginas: daGestao, ...extras });
+    }
+    // Um depois do outro (o mesmo Irmão é gravado nos dois), terminando no
+    // lote da página mais recente, para a "última tela" ficar certa.
+    const ultimaHora = (l: LoteDeAcesso) => Math.max(0, ...l.paginas.map((p) => p.em));
+    lotes.sort((a, b) => ultimaHora(a) - ultimaHora(b));
+    for (const l of lotes) await registrarLote(l);
   } catch {
     // Métrica nunca derruba a navegação.
   }

@@ -13,6 +13,8 @@ export interface Bloco {
   navegadores: Mapa;
   origens: Mapa;
   irmaos: Mapa;
+  /** Cliques de contato (WhatsApp, E-mail, Telefone, Formulário), sem identificar ninguém. */
+  contatos: Mapa;
 }
 
 export function blocoVazio(): Bloco {
@@ -27,6 +29,7 @@ export function blocoVazio(): Bloco {
     navegadores: {},
     origens: {},
     irmaos: {},
+    contatos: {},
   };
 }
 
@@ -56,8 +59,19 @@ export function lerBloco(dado: unknown): Bloco {
     navegadores: mapa(o.navegadores),
     origens: mapa(o.origens),
     irmaos: mapa(o.irmaos),
+    contatos: mapa(o.contatos),
   };
 }
+
+/**
+ * Blocos de cada dia (20/12/2026, fase 1 do Painel):
+ * - site: só o público anônimo do vl6.com.br;
+ * - siteIrmaos: Irmão logado navegando no Site (não conta como público);
+ * - portal: uso do Portal pelos Irmãos, sem as telas da Gestão;
+ * - gestao: telas de /admin (trabalho da Administração).
+ */
+export const NOMES_DOS_BLOCOS = ['site', 'siteIrmaos', 'portal', 'gestao'] as const;
+export type NomeDoBloco = (typeof NOMES_DOS_BLOCOS)[number];
 
 /** Nome usado pelo fechamento do mês. */
 export const lerBlocoGuardado = lerBloco;

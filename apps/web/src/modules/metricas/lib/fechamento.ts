@@ -3,7 +3,7 @@ import { Timestamp } from 'firebase-admin/firestore';
 import { getAdminFirestore } from '@vl6/infra';
 import { COLECAO_ACESSOS, COLECAO_DIARIO, COLECAO_IRMAO_ACESSO, diaEHora } from './colecoes';
 import { mesesParaTras, somarBlocos, type Bloco } from './leitura';
-import { lerBlocoGuardado } from './bloco';
+import { NOMES_DOS_BLOCOS, lerBlocoGuardado } from './bloco';
 import {
   MAX_RECENTES_POR_MES,
   chaveWix,
@@ -57,6 +57,7 @@ export function codificarBloco(b: Bloco): Record<string, unknown> {
     navegadores: codificarMapa(b.navegadores),
     origens: codificarMapa(b.origens),
     irmaos: codificarMapa(b.irmaos),
+    contatos: codificarMapa(b.contatos),
   };
 }
 
@@ -82,8 +83,12 @@ async function fecharMes(
   ]);
   if (dias.length === 0 && irmaosMes.length === 0) return false;
   const blocos = dias.map((d) => (d.bloco ?? {}) as Record<string, unknown>);
-  const site = somarBlocos(blocos.map((b) => lerBlocoGuardado(b.site)));
-  const portal = somarBlocos(blocos.map((b) => lerBlocoGuardado(b.portal)));
+  const resumos = Object.fromEntries(
+    NOMES_DOS_BLOCOS.map((nome) => [
+      nome,
+      codificarBloco(somarBlocos(blocos.map((b) => lerBlocoGuardado(b[nome])))),
+    ]),
+  );
   const irmaos: Record<
     string,
     { total: number; ultimoAcesso: string | null; ultimaTela: string | null }
@@ -98,8 +103,7 @@ async function fecharMes(
   }
   await salvarItem(cfg, COLECAO_WIX_MES, idMes(tenantId, mes), {
     mes,
-    site: codificarBloco(site),
-    portal: codificarBloco(portal),
+    ...resumos,
     irmaos,
     fechadoEm: typeof anterior?.fechadoEm === 'string' ? anterior.fechadoEm : agora.toISOString(),
   });
@@ -188,6 +192,7 @@ function somasDoBloco(prefixo: string, bloco: Bloco): ModificacaoWix[] {
     'navegadores',
     'origens',
     'irmaos',
+    'contatos',
   ] as const) {
     for (const [k, v] of Object.entries(bloco[nome])) soma(`${prefixo}.${nome}.${chaveWix(k)}`, v);
   }
