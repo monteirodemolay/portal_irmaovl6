@@ -376,3 +376,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido e aprovação de Luís em 20/12/2026: o site é o mesmo com e sem login, o login abre em pop-up no próprio site e o Portal do Irmão fica no menu do site, sem pular para outro endereço.
 - **Itens alterados:** inventário de dados (cookies de sessão); Política de Privacidade (parágrafo de cookies). Termos de Uso: sem alteração.
 - **Novo aceite:** não.
+
+### Backup semanal completo e diário só com alterações
+
+- **Classificação:** `ajuste_informativo` (nenhum dado novo nem novo destinatário; o backup passa a copiar menos: completo aos domingos, só alterações nos demais dias, e auditoria e notificações só com os últimos 7 dias, o que reduz a cópia de dado pessoal).
+- **Motivo:** pedido de Luís em 20/12/2026 para o banco do Portal não passar da cota grátis do Firebase depois da abertura a todos os Irmãos em 19/12.
+- **Itens alterados:** inventário de dados (backup); Política de Privacidade, seção 14 (backups). Termos de Uso: sem alteração. Os caches de Notícias, Palavra, Acervo e da página pública mudaram só na forma de guardar o que já era exibido, sem dado novo.
+- **Novo aceite:** não.

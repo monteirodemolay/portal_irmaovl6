@@ -310,7 +310,7 @@ async function saveNewEvent(
   }
 
   revalidatePath('/admin/conteudo/agenda');
-  invalidarSitePublico();
+  invalidarSitePublico('agenda');
   if (workspace) redirect(`/admin/publicacoes/${result.value.id}`);
   redirect('/admin/conteudo/agenda');
 }
@@ -357,11 +357,11 @@ async function saveEvent(
 
   revalidatePath('/admin/conteudo/agenda');
   revalidatePath(`/admin/conteudo/agenda/${eventId}`);
-  invalidarSitePublico();
+  invalidarSitePublico('agenda');
   if (workspace) {
     revalidatePath(`/admin/publicacoes/${eventId}`);
     revalidatePath('/admin/publicacoes');
-    invalidarSitePublico();
+    invalidarSitePublico('agenda');
     return { error: null, success: 'Acontecimento salvo.' };
   }
   redirect(`/admin/conteudo/agenda/${eventId}`);
@@ -376,7 +376,7 @@ export async function deleteEventAction(eventId: string): Promise<void> {
   await notifyEventCancelled(container, session.authContext.tenantId, result.value);
 
   revalidatePath('/admin/conteudo/agenda');
-  invalidarSitePublico();
+  invalidarSitePublico('agenda');
 }
 
 export async function hardDeleteEventAction(eventId: string): Promise<void> {
@@ -386,7 +386,7 @@ export async function hardDeleteEventAction(eventId: string): Promise<void> {
   if (!result.ok) throw new Error(result.error.message);
 
   revalidatePath('/admin/conteudo/agenda');
-  invalidarSitePublico();
+  invalidarSitePublico('agenda');
 }
 
 export interface ReclassifySessionActionState {
@@ -421,7 +421,7 @@ export async function reclassifySessionAction(
 
   revalidatePath('/admin/conteudo/agenda/revisao');
   revalidatePath('/admin/conteudo/agenda');
-  invalidarSitePublico();
+  invalidarSitePublico('agenda');
   return { error: null };
 }
 
@@ -541,7 +541,6 @@ export async function confirmAttendanceAction(
   revalidatePath(`/admin/conteudo/agenda/${eventId}`);
   revalidatePath('/admin/novo/teste-irmao/agenda');
   revalidatePath('/admin/novo/teste-irmao');
-  invalidarSitePublico();
 }
 
 export async function createEventAction(state: AgendaActionState, formData: FormData) {

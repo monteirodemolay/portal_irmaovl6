@@ -533,6 +533,11 @@ export class InMemoryNewsRepository implements INewsRepository {
     );
     return { items: items.slice(0, page.limit), nextCursor: null, hasMore: false };
   }
+  async listUnpublished(tenantId: string): Promise<News[]> {
+    return [...this.byId.values()].filter(
+      (n) => n.tenantId === tenantId && !n.publicado && n.deletedAt === null,
+    );
+  }
   async listConcluded(tenantId: string, page: PageRequest): Promise<PageResult<News>> {
     const items = [...this.byId.values()]
       .filter((n) => n.tenantId === tenantId && n.deletedAt !== null)

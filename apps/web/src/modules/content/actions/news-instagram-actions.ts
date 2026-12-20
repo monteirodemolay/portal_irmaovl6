@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { createServerContainer } from '@vl6/infra';
 import { newsSchema } from '@vl6/shared';
 import { requireSession } from '@/lib/auth/require-session';
+import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
 
 function parseInstagramUrls(value: FormDataEntryValue | null): string[] {
   const seen = new Set<string>();
@@ -65,6 +66,7 @@ export async function updateNewsInstagramLinksAction(
   revalidatePath(`/noticias/${result.value.slug}`);
   revalidatePath('/noticias');
   revalidatePath('/noticias/todas');
+  invalidarSitePublico('editorial');
   if (result.value.eventId) {
     revalidatePath(`/acervo/eventos/${result.value.eventId}`);
     revalidatePath('/acervo/linha-do-tempo');

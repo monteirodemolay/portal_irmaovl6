@@ -8,12 +8,12 @@ import { normalizeForSearch } from '@vl6/shared';
 import Link from '@/components/layout/context-link';
 import { notFound } from 'next/navigation';
 import { hasPermission, resolveHeroPhoto, type News } from '@vl6/domain';
-import { createServerContainer } from '@vl6/infra';
 import { Badge, EmptyState, PageHero } from '@vl6/ui';
 import { PageHeroPhotoUpload } from '@/components/member/page-hero-photo-upload';
 import { requireSession } from '@/lib/auth/require-session';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import { isPalavraDoVeneravel } from '@/modules/content/lib/palavra-do-veneravel';
+import { listarNoticiasPublicadas } from '@/lib/content/noticias-publicadas';
 
 function formatDate(date: Date | null): string {
   return date
@@ -80,10 +80,7 @@ export default async function PublicNewsPage({
   const selectedYear = /^\d{4}$/.test(params.ano ?? '') ? params.ano! : '';
   const requestedPage = Math.max(1, Number.parseInt(params.pagina ?? '1', 10) || 1);
 
-  const container = createServerContainer();
-  const page = await container.useCases.listPublishedNews.execute(current.tenant.id, {
-    limit: 500,
-  });
+  const page = await listarNoticiasPublicadas(current.tenant.id).then((items) => ({ items }));
   const heroPhoto = resolveHeroPhoto(current.tenant, 'noticias');
   const canManageHeroPhoto = hasPermission(session.authContext, 'tenant:manage');
 

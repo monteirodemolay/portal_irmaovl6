@@ -74,7 +74,7 @@ export const POST = withApiLogging(ROUTE, async (request: NextRequest) => {
       });
     }
     if (report.imported.length > 0) {
-      invalidarSitePublico();
+      invalidarSitePublico('editorial');
       await notifyNewsEditorsOfWixSync(container, tenantId, report.imported);
     }
     logger.info('Aviso do Wix processado', {

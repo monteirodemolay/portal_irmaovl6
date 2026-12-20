@@ -4,10 +4,10 @@ import { normalizeForSearch } from '@vl6/shared';
 import Link from '@/components/layout/context-link';
 import { notFound } from 'next/navigation';
 import { resolveHeroPhoto, type News } from '@vl6/domain';
-import { createServerContainer } from '@vl6/infra';
 import { EmptyState, PageHero } from '@vl6/ui';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import { isPalavraDoVeneravel } from '@/modules/content/lib/palavra-do-veneravel';
+import { listarNoticiasPublicadas } from '@/lib/content/noticias-publicadas';
 
 const PAGE_SIZE = 12;
 
@@ -88,10 +88,7 @@ export default async function AllNewsPage({
   const order: 'desc' | 'asc' = params.ordem === 'antigas' ? 'asc' : 'desc';
   const requestedPage = Math.max(1, Number.parseInt(params.pagina ?? '1', 10) || 1);
 
-  const container = createServerContainer();
-  const published = await container.useCases.listPublishedNews.execute(current.tenant.id, {
-    limit: 500,
-  });
+  const published = await listarNoticiasPublicadas(current.tenant.id).then((items) => ({ items }));
 
   // Só notícias: a Palavra do Venerável vive na página própria dela.
   const allNews = published.items.filter((item) => !isPalavraDoVeneravel(item));

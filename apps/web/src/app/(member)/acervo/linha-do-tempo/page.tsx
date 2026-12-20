@@ -8,6 +8,7 @@ import { AcervoPageHeader } from '@/components/member/acervo-page-header';
 import { formatArchiveSummaryLabel } from '@/modules/archive/lib/format-archive-summary-label';
 import { loadEventArchiveSummary } from '@/modules/archive/lib/load-event-album';
 import { editorialHref } from '@/modules/content/lib/palavra-do-veneravel';
+import { listarNoticiasPublicadas } from '@/lib/content/noticias-publicadas';
 
 interface TimelineEntry {
   date: Date;
@@ -43,7 +44,7 @@ export default async function ArchiveTimelinePage() {
     canReadEvents
       ? container.useCases.listAllEvents.execute(authContext, { limit: 200 })
       : Promise.resolve({ items: [], nextCursor: null, hasMore: false }),
-    container.useCases.listPublishedNews.execute(authContext.tenantId, { limit: 500 }),
+    listarNoticiasPublicadas(authContext.tenantId).then((items) => ({ items })),
   ]);
 
   const now = new Date();

@@ -1,14 +1,11 @@
 import type { Metadata } from 'next';
-import { createServerContainer } from '@vl6/infra';
 import { Card, EmptyState, PageHero } from '@vl6/ui';
 import Link from '@/components/layout/context-link';
 import { requireSession } from '@/lib/auth/require-session';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
-import {
-  isPalavraDoVeneravel,
-} from '@/modules/content/lib/palavra-do-veneravel';
+import { isPalavraDoVeneravel } from '@/modules/content/lib/palavra-do-veneravel';
 import { resolvePalavraDoVeneravelAccess } from '@/modules/content/lib/palavra-do-veneravel-access';
-import { publishDuePalavras } from '@/modules/content/lib/publish-due-palavras';
+import { listarNoticiasPublicadas } from '@/lib/content/noticias-publicadas';
 
 export const metadata: Metadata = { title: 'Palavra do Venerável · Portal do Irmão VL6' };
 
@@ -31,10 +28,8 @@ export default async function PalavraDoVeneravelPage() {
   const [session, current] = await Promise.all([requireSession(), getCurrentTenant()]);
   if (!current) return null;
 
-  const container = createServerContainer();
-  await publishDuePalavras(container, current.tenant.id);
   const [page, access] = await Promise.all([
-    container.useCases.listPublishedNews.execute(current.tenant.id, { limit: 500 }),
+    listarNoticiasPublicadas(current.tenant.id).then((items) => ({ items })),
     resolvePalavraDoVeneravelAccess(session.authContext),
   ]);
   const palavras = page.items.filter(isPalavraDoVeneravel);
@@ -114,22 +109,21 @@ export default async function PalavraDoVeneravelPage() {
           </Card>
 
           <Card id="anteriores" className="scroll-mt-24 p-5 shadow-sm sm:p-6">
-              <h2 className="font-display text-2xl font-semibold">Palavras anteriores</h2>
-              {anteriores.length === 0 ? (
-                <p className="text-muted mt-3 text-sm leading-6">
-                  Ainda não há palavras anteriores aqui. As já publicadas no site
-                  público ficam em{' '}
-                  <a
-                    href="https://www.vl6.com.br/blog/categories/palavra-do-veneravel"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-bold underline"
-                  >
-                    Palavra do Venerável no vl6.com.br
-                  </a>
-                  .
-                </p>
-              ) : (
+            <h2 className="font-display text-2xl font-semibold">Palavras anteriores</h2>
+            {anteriores.length === 0 ? (
+              <p className="text-muted mt-3 text-sm leading-6">
+                Ainda não há palavras anteriores aqui. As já publicadas no site público ficam em{' '}
+                <a
+                  href="https://www.vl6.com.br/blog/categories/palavra-do-veneravel"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-bold underline"
+                >
+                  Palavra do Venerável no vl6.com.br
+                </a>
+                .
+              </p>
+            ) : (
               <ul className="mt-4 flex flex-col">
                 {anteriores.map((palavra) => (
                   <li key={palavra.id} className="border-border border-b last:border-0">
@@ -147,17 +141,17 @@ export default async function PalavraDoVeneravelPage() {
                   </li>
                 ))}
               </ul>
-              )}
-              <div className="mt-4">
-                <a
-                  href="https://www.vl6.com.br/blog/categories/palavra-do-veneravel"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="border-border bg-surface text-foreground inline-flex min-h-11 max-w-full items-center justify-center whitespace-normal break-words rounded-full border px-5 text-center text-sm font-bold"
-                >
-                  Mais palavras no site público
-                </a>
-              </div>
+            )}
+            <div className="mt-4">
+              <a
+                href="https://www.vl6.com.br/blog/categories/palavra-do-veneravel"
+                target="_blank"
+                rel="noreferrer"
+                className="border-border bg-surface text-foreground inline-flex min-h-11 max-w-full items-center justify-center whitespace-normal break-words rounded-full border px-5 text-center text-sm font-bold"
+              >
+                Mais palavras no site público
+              </a>
+            </div>
           </Card>
         </>
       )}

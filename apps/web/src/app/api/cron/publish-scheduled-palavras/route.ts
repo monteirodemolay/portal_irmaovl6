@@ -27,7 +27,7 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
   for (const tenantDoc of tenants.docs) {
     publicadas += await publishDuePalavras(container, tenantDoc.id);
   }
-  if (publicadas > 0) invalidarSitePublico();
+  if (publicadas > 0) invalidarSitePublico('editorial');
   logger.info('Palavras agendadas publicadas', { route: ROUTE, publicadas });
   return NextResponse.json({ publicadas });
 });

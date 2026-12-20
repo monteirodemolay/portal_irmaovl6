@@ -94,7 +94,7 @@ export async function syncWixNewsNowAction(): Promise<SyncWixNewsActionResult> {
       revalidatePath('/noticias');
       revalidatePath('/palavra-do-veneravel');
       revalidatePath('/dashboard');
-      invalidarSitePublico();
+      invalidarSitePublico('editorial');
     }
     return { ok: true, ...report, error: null };
   } catch (error) {
@@ -217,11 +217,11 @@ async function saveNewNews(
   revalidatePath('/acervo');
   revalidatePath('/acervo/pesquisar');
   revalidatePath('/acervo/linha-do-tempo');
-  invalidarSitePublico();
+  invalidarSitePublico('editorial');
   if (workspaceEventId) {
     revalidatePath(`/admin/publicacoes/${workspaceEventId}`);
     revalidatePath('/admin/publicacoes');
-    invalidarSitePublico();
+    invalidarSitePublico('editorial');
     return { error: null, savedId: result.value.id, success: 'Notícia salva em rascunho.' };
   }
   redirect(`/admin/conteudo/noticias/${result.value.id}`);
@@ -309,12 +309,12 @@ async function saveNews(
   revalidatePath('/acervo');
   revalidatePath('/acervo/pesquisar');
   revalidatePath('/acervo/linha-do-tempo');
-  invalidarSitePublico();
+  invalidarSitePublico('editorial');
   if (result.value.eventId) revalidatePath(`/acervo/eventos/${result.value.eventId}`);
   if (workspaceEventId) {
     revalidatePath(`/admin/publicacoes/${workspaceEventId}`);
     revalidatePath('/admin/publicacoes');
-    invalidarSitePublico();
+    invalidarSitePublico('editorial');
     return { error: null, savedId: result.value.id, success: 'Notícia salva.' };
   }
   return { error: null };
@@ -370,7 +370,7 @@ export async function toggleNewsFeaturedAction(newsId: string, destacar: boolean
   revalidatePath('/admin/conteudo/noticias');
   revalidatePath('/noticias');
   revalidatePath('/dashboard');
-  invalidarSitePublico();
+  invalidarSitePublico('editorial');
 }
 
 export async function setNewsPrimaryHighlightAction(newsId: string): Promise<void> {
@@ -392,7 +392,7 @@ export async function setNewsPrimaryHighlightAction(newsId: string): Promise<voi
   revalidatePath('/admin/conteudo/noticias');
   revalidatePath('/noticias');
   revalidatePath('/dashboard');
-  invalidarSitePublico();
+  invalidarSitePublico('editorial');
 }
 
 export async function toggleNewsPublishedAction(newsId: string, publicar: boolean): Promise<void> {
@@ -412,10 +412,10 @@ export async function toggleNewsPublishedAction(newsId: string, publicar: boolea
   revalidatePath('/admin/conteudo/noticias');
   revalidatePath('/noticias');
   revalidatePath('/dashboard');
-  invalidarSitePublico();
+  invalidarSitePublico('editorial');
   if (result.value.eventId) revalidatePath(`/admin/publicacoes/${result.value.eventId}`);
   revalidatePath(`/admin/conteudo/noticias/${newsId}`);
-  invalidarSitePublico();
+  invalidarSitePublico('editorial');
 }
 
 export async function deleteNewsAction(newsId: string): Promise<void> {
@@ -429,7 +429,7 @@ export async function deleteNewsAction(newsId: string): Promise<void> {
   if (!result.ok) throw new Error(result.error.message);
 
   revalidatePath('/admin/conteudo/noticias');
-  invalidarSitePublico();
+  invalidarSitePublico('editorial');
 }
 
 export async function hardDeleteNewsAction(newsId: string): Promise<void> {
@@ -443,7 +443,7 @@ export async function hardDeleteNewsAction(newsId: string): Promise<void> {
   if (!result.ok) throw new Error(result.error.message);
 
   revalidatePath('/admin/conteudo/noticias');
-  invalidarSitePublico();
+  invalidarSitePublico('editorial');
 }
 
 /**
@@ -512,11 +512,9 @@ async function saveNewAnnouncement(
     : null;
 
   revalidatePath('/admin/conteudo/avisos');
-  invalidarSitePublico();
   if (workspaceEventId) {
     revalidatePath(`/admin/publicacoes/${workspaceEventId}`);
     revalidatePath('/admin/publicacoes');
-    invalidarSitePublico();
     return { error: null, savedId: result.value.id, success: 'Aviso salvo em rascunho.' };
   }
   // Publicação pedida mas recusada: abre o rascunho salvo em vez da lista.
@@ -586,11 +584,9 @@ async function saveAnnouncement(
   revalidatePath('/admin/conteudo/avisos');
   revalidatePath(`/admin/conteudo/avisos/${announcementId}`);
   revalidatePath('/dashboard');
-  invalidarSitePublico();
   if (workspaceEventId) {
     revalidatePath(`/admin/publicacoes/${workspaceEventId}`);
     revalidatePath('/admin/publicacoes');
-    invalidarSitePublico();
     return { error: null, savedId: result.value.id, success: 'Aviso salvo.' };
   }
   return { error: null };
@@ -607,7 +603,6 @@ export async function deleteAnnouncementAction(announcementId: string): Promise<
 
   revalidatePath('/admin/conteudo/avisos');
   revalidatePath('/dashboard');
-  invalidarSitePublico();
 }
 
 export async function hardDeleteAnnouncementAction(announcementId: string): Promise<void> {
@@ -621,7 +616,6 @@ export async function hardDeleteAnnouncementAction(announcementId: string): Prom
 
   revalidatePath('/admin/conteudo/avisos');
   revalidatePath('/dashboard');
-  invalidarSitePublico();
 }
 
 export async function toggleAnnouncementPublishedAction(
@@ -659,7 +653,6 @@ export async function toggleAnnouncementPublishedAction(
   revalidatePath('/avisos');
   revalidatePath('/', 'layout');
   revalidatePath('/dashboard');
-  invalidarSitePublico();
   if (result.value.eventId) revalidatePath(`/admin/publicacoes/${result.value.eventId}`);
 }
 
@@ -687,7 +680,6 @@ export async function createNewsCommentAction(
   if (!result.ok) return { error: result.error.message };
 
   revalidatePath(`/noticias/${slug}`);
-  invalidarSitePublico();
   return { error: null };
 }
 
@@ -716,7 +708,6 @@ export async function createInspirationalQuoteAction(
 
   revalidatePath('/admin/conteudo/frases');
   revalidatePath('/dashboard');
-  invalidarSitePublico();
   redirect('/admin/conteudo/frases');
 }
 
@@ -747,7 +738,6 @@ export async function updateInspirationalQuoteAction(
 
   revalidatePath('/admin/conteudo/frases');
   revalidatePath('/dashboard');
-  invalidarSitePublico();
   return { error: null };
 }
 
@@ -761,7 +751,6 @@ export async function deleteInspirationalQuoteAction(quoteId: string): Promise<v
   if (!result.ok) throw new Error(result.error.message);
 
   revalidatePath('/admin/conteudo/frases');
-  invalidarSitePublico();
 }
 
 export async function hardDeleteInspirationalQuoteAction(quoteId: string): Promise<void> {
@@ -774,7 +763,6 @@ export async function hardDeleteInspirationalQuoteAction(quoteId: string): Promi
   if (!result.ok) throw new Error(result.error.message);
 
   revalidatePath('/admin/conteudo/frases');
-  invalidarSitePublico();
 }
 
 export async function toggleInspirationalQuoteActiveAction(
@@ -792,7 +780,6 @@ export async function toggleInspirationalQuoteActiveAction(
 
   revalidatePath('/admin/conteudo/frases');
   revalidatePath('/dashboard');
-  invalidarSitePublico();
 }
 
 export interface QuoteRotationActionState {
@@ -828,7 +815,6 @@ export async function updateQuoteRotationAction(
 
   revalidatePath('/admin/conteudo/frases');
   revalidatePath('/dashboard');
-  invalidarSitePublico();
   return { error: null, success: true };
 }
 
@@ -850,7 +836,6 @@ export async function moderateNewsCommentAction(
   revalidatePath('/admin/conteudo/noticias/comentarios');
   revalidatePath('/admin');
   revalidatePath(`/noticias`);
-  invalidarSitePublico();
 }
 
 export async function createNewsAction(state: ContentActionState, formData: FormData) {

@@ -170,7 +170,7 @@ O Portal utiliza cookies estritamente funcionais. O principal é o cookie de ses
 - As conexões com o Portal são protegidas por criptografia em trânsito (TLS/HTTPS).
 - Senhas nunca são armazenadas ou visualizadas pela aplicação — são gerenciadas integralmente pelo provedor de autenticação (Firebase Authentication).
 - Tokens de integração com serviços de terceiros (ex.: Google Calendar) são armazenados de forma criptografada.
-- Realizamos backups diários completos dos dados do Portal para fins de continuidade de negócio e recuperação de desastres, mantidos por prazo indeterminado enquanto o Portal estiver em operação.
+- Realizamos backups dos dados do Portal para fins de continuidade de negócio e recuperação de desastres: uma cópia completa por semana e, nos demais dias, uma cópia do que mudou desde a véspera. O registro de auditoria e as notificações entram nos backups só com os últimos 7 dias. Os backups são mantidos por prazo indeterminado enquanto o Portal estiver em operação.
 - Toda ação administrativa relevante sobre cadastros (criação, edição, exclusão, mudança de permissão) é registrada em um log de auditoria interno, de acesso restrito à administração da Loja, para fins de segurança e responsabilização.
 - As cartas novas da Cripta são cifradas no navegador antes do envio. A custódia das cartas seladas utiliza procedimento offline com Guardiões e cópias físicas externas, separado das credenciais comuns de acesso ao Portal.
 

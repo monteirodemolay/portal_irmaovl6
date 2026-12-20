@@ -9,6 +9,9 @@ import {
 } from '@vl6/shared';
 import { HISTORICAL_BOARD_TERMS_VL6 } from '@vl6/domain';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
+import { PUBLIC_HOME_CACHE_TAG, TAG_DA_PARTE } from '@/lib/public-site/invalidar-site-publico';
+import { comPalavrasEmDia } from '@/modules/content/lib/palavras-em-dia';
+import { publicarVencidasEInformarProxima } from '@/modules/content/lib/publish-due-palavras';
 import { EX_VENERAVEIS_GESTOES } from './institutional-content';
 import {
   editorialInGestaoPeriod,
@@ -80,8 +83,9 @@ const FALLBACK_HOME: PublicHomeData = {
 // aparecer no /inicio e cadastro de Gestão até 6 horas.
 //
 // Desde 18/12/2026 (auditoria, M4) publicar, editar ou retirar Notícia,
-// Palavra, Gestão, agenda ou Acervo chama `invalidarSitePublico()`, que
-// vence a etiqueta 'public-home' na hora. Para isso valer em todas as
+// Palavra, Gestão, agenda ou Acervo chama `invalidarSitePublico(parte)`,
+// que desde 20/12/2026 vence na hora só a etiqueta da parte afetada
+// (editorial, agenda, acervo ou gestoes); 'public-home' vence tudo. Para isso valer em todas as
 // instâncias, a memória da instância guarda o resultado só por 5 minutos;
 // reler o Data Cache não gasta leitura do Firestore.
 //
@@ -543,9 +547,9 @@ async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
   return mergePublicGestoes(gestoes);
 }
 
-const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v10'], {
+const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v11'], {
   revalidate: GESTOES_REVALIDATE_SECONDS,
-  tags: ['public-home'],
+  tags: [PUBLIC_HOME_CACHE_TAG, TAG_DA_PARTE.gestoes],
 });
 
 /** Todas as Gestões cadastradas, vigente primeiro — página pública de Gestões. */
@@ -586,7 +590,7 @@ export const loadPublicHome = cache(async (): Promise<PublicHomeData> => {
   try {
     const current = await getCurrentTenant();
     if (!current) return FALLBACK_HOME;
-    const blocks = await readPublicHomeBlocksShared(current.tenant.id);
+    const blocks = await readPublicHomeBlocks(current.tenant.id);
     const data: PublicHomeData = {
       tenantNome: current.tenant.nome,
       brasaoUrl: current.branding.brasaoUrl ?? '/branding/brasao.png',
@@ -606,16 +610,30 @@ type PublicHomeBlocks = Pick<
   'gestaoVigente' | 'noticias' | 'palavras' | 'palavraAtualHtml' | 'agenda' | 'galeria'
 >;
 
-async function readPublicHomeBlocks(tenantId: string): Promise<PublicHomeBlocks> {
+type PublicEditorialBlock = Pick<PublicHomeBlocks, 'noticias' | 'palavras' | 'palavraAtualHtml'> & {
+  /** Hora da próxima Palavra agendada: quando passa, a visita relê e publica. */
+  proximaAgendada: string | null;
+};
+
+// Cada bloco da página tem cache e etiqueta próprios (20/12/2026): publicar
+// uma Notícia relê só as Notícias, mexer na agenda relê só a agenda.
+// Dentro do cache a leitura não engole erro: falha de banco (cota) nunca
+// fica guardada como bloco vazio; quem junta os blocos trata a falha.
+
+async function readPublicGestaoVigente(tenantId: string): Promise<PublicGestao | null> {
   const container = createServerContainer();
-  // Limites enxutos e cada bloco isolado: se uma consulta falhar (ex.:
-  // cota do Firestore), os demais blocos e a página continuam de pé.
-  const [activeTerm, newsPage, eventsPage, mediaPage] = await Promise.all([
-    safe(container.repositories.boardTerm.findActive(tenantId), null),
-    safe(container.useCases.listPublishedNews.execute(tenantId, { limit: 80 }), { items: [], nextCursor: null, hasMore: false }),
-    safe(container.repositories.event.listUpcoming(tenantId, new Date(), { limit: 30 }), { items: [], nextCursor: null, hasMore: false }),
-    safe(container.repositories.archiveMedia.findByTenant(tenantId, { limit: 48 }), { items: [], nextCursor: null, hasMore: false }),
-  ]);
+  const activeTerm = await container.repositories.boardTerm.findActive(tenantId);
+  return activeTerm ? loadGestao(container, activeTerm, true) : null;
+}
+
+/** `_marca` só separa entradas do cache (ver `comPalavrasEmDia`). */
+async function readPublicEditorialBlock(
+  tenantId: string,
+  _marca: string,
+): Promise<PublicEditorialBlock> {
+  const container = createServerContainer();
+  const { proximaAgendada } = await publicarVencidasEInformarProxima(container, tenantId);
+  const newsPage = await container.useCases.listPublishedNews.execute(tenantId, { limit: 80 });
   const { noticias, palavras } = selectPublicEditorial(newsPage.items as never[]);
   // Texto inteiro só da Palavra mais recente, para leitura completa no
   // pop-up da página inicial sem sair dela (pedido de Luís, 16/12/2026).
@@ -626,32 +644,87 @@ async function readPublicHomeBlocks(tenantId: string): Promise<PublicHomeBlocks>
         (item) => item.slug.trim() === palavras[0]!.slug,
       )
     : undefined;
-  const blocks: PublicHomeBlocks = {
-    gestaoVigente: completeVigenteLuzes(
-      activeTerm
-        ? ((await safe(loadGestao(container, activeTerm, true), null)) ?? vigenteFallbackGestao())
-        : vigenteFallbackGestao(),
-    ),
+  return {
+    proximaAgendada,
     noticias,
     palavras,
     palavraAtualHtml: palavraAtual
       ? sanitizePublicHtml(palavraAtual.conteudoPublicoHtml?.trim() || palavraAtual.conteudoHtml)
       : null,
-    agenda: selectPublicAgenda(eventsPage.items as never[]),
-    galeria: selectPublicGallery(mediaPage.items as never[]),
   };
-  // Tudo vazio quase sempre é banco indisponível (cota): lançar impede o
-  // Data Cache de guardar a página vazia pelo período de revalidação.
-  if (!blocks.gestaoVigente && !noticias.length && !palavras.length) {
-    throw new Error('Página pública sem dados do banco — não guardar no cache.');
-  }
-  return blocks;
 }
 
-const readPublicHomeBlocksShared = unstable_cache(readPublicHomeBlocks, ['public-home-blocks-v9'], {
-  revalidate: HOME_REVALIDATE_SECONDS,
-  tags: ['public-home'],
-});
+async function readPublicAgendaBlock(tenantId: string): Promise<PublicAgendaItem[]> {
+  const container = createServerContainer();
+  const eventsPage = await container.repositories.event.listUpcoming(tenantId, new Date(), { limit: 30 });
+  return selectPublicAgenda(eventsPage.items as never[]);
+}
+
+async function readPublicGalleryBlock(tenantId: string): Promise<PublicGalleryItem[]> {
+  const container = createServerContainer();
+  const mediaPage = await container.repositories.archiveMedia.findByTenant(tenantId, { limit: 48 });
+  return selectPublicGallery(mediaPage.items as never[]);
+}
+
+const readPublicGestaoVigenteShared = unstable_cache(
+  readPublicGestaoVigente,
+  ['public-home-vigente-v1'],
+  { revalidate: GESTOES_REVALIDATE_SECONDS, tags: [PUBLIC_HOME_CACHE_TAG, TAG_DA_PARTE.gestoes] },
+);
+const readPublicEditorialBlockShared = unstable_cache(
+  readPublicEditorialBlock,
+  ['public-home-editorial-v2'],
+  { revalidate: DETAIL_REVALIDATE_SECONDS, tags: [PUBLIC_HOME_CACHE_TAG, TAG_DA_PARTE.editorial] },
+);
+// A agenda fica com 1 hora: evento que já passou sai da lista sozinho.
+const readPublicAgendaBlockShared = unstable_cache(
+  readPublicAgendaBlock,
+  ['public-home-agenda-v1'],
+  { revalidate: HOME_REVALIDATE_SECONDS, tags: [PUBLIC_HOME_CACHE_TAG, TAG_DA_PARTE.agenda] },
+);
+const readPublicGalleryBlockShared = unstable_cache(
+  readPublicGalleryBlock,
+  ['public-home-galeria-v1'],
+  { revalidate: DETAIL_REVALIDATE_SECONDS, tags: [PUBLIC_HOME_CACHE_TAG, TAG_DA_PARTE.acervo] },
+);
+
+/** Sentinela de falha: distingue "banco indisponível" de "bloco vazio". */
+const FALHOU = Symbol('falhou');
+
+async function orFalha<T>(promise: Promise<T>): Promise<T | typeof FALHOU> {
+  try {
+    return await promise;
+  } catch {
+    return FALHOU;
+  }
+}
+
+async function readPublicHomeBlocks(tenantId: string): Promise<PublicHomeBlocks> {
+  // Cada bloco isolado: se uma parte falhar (ex.: cota do Firestore), as
+  // demais e a página continuam de pé.
+  const [vigente, editorial, agenda, galeria] = await Promise.all([
+    orFalha(readPublicGestaoVigenteShared(tenantId)),
+    orFalha(comPalavrasEmDia((marca) => readPublicEditorialBlockShared(tenantId, marca))),
+    orFalha(readPublicAgendaBlockShared(tenantId)),
+    orFalha(readPublicGalleryBlockShared(tenantId)),
+  ]);
+  // Gestão e Notícias fora do ar juntas é banco indisponível: lançar faz a
+  // página usar a reserva por 15 minutos em vez de martelar o banco.
+  if (vigente === FALHOU && editorial === FALHOU) {
+    throw new Error('Página pública sem dados do banco.');
+  }
+  const editorialOk = editorial === FALHOU ? null : editorial;
+  return {
+    gestaoVigente: completeVigenteLuzes(
+      vigente === FALHOU || !vigente ? vigenteFallbackGestao() : vigente,
+    ),
+    noticias: editorialOk?.noticias ?? [],
+    palavras: editorialOk?.palavras ?? [],
+    palavraAtualHtml: editorialOk?.palavraAtualHtml ?? null,
+    agenda: agenda === FALHOU ? [] : agenda,
+    galeria: galeria === FALHOU ? [] : galeria,
+  };
+}
 
 /** Leitura pública de uma matéria pelo slug, na editoria certa. */
 export interface AssinaturaDaPalavra {
@@ -725,8 +798,8 @@ async function readPublicEditorialDetail(tenantId: string, slug: string) {
 
 const readPublicEditorialDetailShared = unstable_cache(
   readPublicEditorialDetail,
-  ['public-home-detail-v3'],
-  { revalidate: DETAIL_REVALIDATE_SECONDS, tags: ['public-home'] },
+  ['public-home-detail-v4'],
+  { revalidate: DETAIL_REVALIDATE_SECONDS, tags: [PUBLIC_HOME_CACHE_TAG, TAG_DA_PARTE.editorial] },
 );
 
 
@@ -767,8 +840,8 @@ async function readPublicGestaoEvents(
 
 const readPublicGestaoEventsShared = unstable_cache(
   readPublicGestaoEvents,
-  ['public-home-gestao-eventos-v1'],
-  { revalidate: DETAIL_REVALIDATE_SECONDS, tags: ['public-home'] },
+  ['public-home-gestao-eventos-v2'],
+  { revalidate: DETAIL_REVALIDATE_SECONDS, tags: [PUBLIC_HOME_CACHE_TAG, TAG_DA_PARTE.agenda] },
 );
 
 /**

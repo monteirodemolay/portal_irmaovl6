@@ -172,7 +172,7 @@ export async function createEventForPublishAction(
   if (!result.ok) return { error: result.error.message, event: null };
 
   revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico();
+  invalidarSitePublico('acervo', 'agenda');
   return { error: null, event: result.value };
 }
 
@@ -385,7 +385,7 @@ async function uploadArchiveMediaInner(formData: FormData): Promise<UploadArchiv
   }
 
   revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico();
+  invalidarSitePublico('acervo');
 
   return {
     ok: true,
@@ -605,7 +605,7 @@ async function importPostImageInner(
   }
 
   revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico();
+  invalidarSitePublico('acervo');
 
   return {
     ok: true,
@@ -676,7 +676,7 @@ export async function updateArchiveMediaBatchAction(
   if (!result.ok) return { ok: false, error: result.error.message };
 
   revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico();
+  invalidarSitePublico('acervo');
   return { ok: true, error: null };
 }
 
@@ -708,7 +708,7 @@ export async function deleteDraftArchiveItemAction(
   if (!result.ok) return { ok: false, error: result.error.message };
 
   revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico();
+  invalidarSitePublico('acervo');
   return { ok: true, error: null };
 }
 
@@ -739,7 +739,7 @@ export async function mergeArchiveItemsAction(
   if (!result.ok) return { ok: false, error: result.error.message, itensMesclados: 0 };
 
   revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico();
+  invalidarSitePublico('acervo');
   return { ok: true, error: null, itensMesclados: result.value.itensMesclados };
 }
 
@@ -768,7 +768,7 @@ export async function reorderArchiveMediaAction(
   if (!result.ok) return { ok: false, error: result.error.message };
 
   revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico();
+  invalidarSitePublico('acervo');
   return { ok: true, error: null };
 }
 
@@ -792,7 +792,7 @@ export async function setArchiveItemCoverAction(
   if (!result.ok) return { ok: false, error: result.error.message };
 
   revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico();
+  invalidarSitePublico('acervo');
   return { ok: true, error: null };
 }
 
@@ -825,7 +825,7 @@ export async function setArchiveItemInstagramLinkAction(
   if (!result.ok) return { ok: false, error: result.error.message };
 
   revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico();
+  invalidarSitePublico('acervo');
   return { ok: true, error: null };
 }
 
@@ -842,7 +842,7 @@ export async function softDeleteArchiveMediaAction(
   if (!result.ok) return { ok: false, error: result.error.message };
 
   revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico();
+  invalidarSitePublico('acervo');
   return { ok: true, error: null };
 }
 
@@ -871,7 +871,7 @@ export async function updateArchiveMediaFocalPointAction(
 ): Promise<void> {
   await updateArchiveMediaFieldsAction(archiveItemId, archiveMediaId, { focalX, focalY });
   revalidatePath('/acervo/eventos/[eventId]', 'page');
-  invalidarSitePublico();
+  invalidarSitePublico('acervo');
 }
 
 export interface PublicationChecklistResult {
@@ -934,7 +934,7 @@ export async function publishArchiveItemAction(
   });
 
   revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico();
+  invalidarSitePublico('acervo');
   return { ok: true, error: null };
 }
 
@@ -970,7 +970,7 @@ export async function scheduleArchiveItemPublicationAction(
   if (!result.ok) return { ok: false, error: result.error.message, publicarEm: null };
 
   revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico();
+  invalidarSitePublico('acervo');
   return {
     ok: true,
     error: null,
@@ -992,7 +992,7 @@ export async function cancelScheduledArchiveItemPublicationAction(
   if (!result.ok) return { ok: false, error: result.error.message };
 
   revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico();
+  invalidarSitePublico('acervo');
   return { ok: true, error: null };
 }
 
@@ -1105,7 +1105,7 @@ async function uploadArchiveMediaPosterInner(
   }
 
   revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico();
+  invalidarSitePublico('acervo');
   return { ok: true, error: null, posterMediaAssetId: registerResult.value.mediaAsset.id };
 }
 

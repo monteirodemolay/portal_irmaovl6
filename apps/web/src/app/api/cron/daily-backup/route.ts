@@ -10,6 +10,7 @@ import {
 } from '@vl6/infra';
 import { withApiLogging } from '@/lib/api/with-api-logging';
 import { requireCronSecret } from '@/lib/api/require-cron-secret';
+import { nomeDoArquivo, planejarBackup, type PlanoDeColecao } from './plano-backup';
 
 const ROUTE = 'GET /api/cron/daily-backup';
 
@@ -58,57 +59,121 @@ function toJsonSafe(value: unknown): unknown {
 }
 
 /**
- * Export diário completo do Firestore (todas as coleções, todos os
- * tenants) para o Wix Media como ZIP privado (com `WIX_API_KEY`) ou, sem
- * ela, para o Vercel Blob — substitui a Cloud Function `dailyBackup`
- * (Managed Export do Firestore para Cloud Storage), que exige plano Blaze
- * mesmo só para o bucket de destino, o mesmo problema que já tiramos o
- * Storage do caminho. Um blob JSON por coleção, sob `backups/{data}/`.
+ * Lê uma coleção segundo o plano: inteira, ou só os documentos alterados
+ * desde a data do plano. Se a consulta por data falhar, lê a coleção
+ * inteira, para o backup nunca sair com buraco.
+ */
+async function lerColecao(
+  db: ReturnType<typeof getAdminFirestore>,
+  plano: PlanoDeColecao,
+): Promise<{ docs: object[]; inteira: boolean }> {
+  const ref = db.collection(plano.colecao);
+  if (plano.desde) {
+    try {
+      const snap = await ref.where(plano.campo, '>=', Timestamp.fromDate(plano.desde)).get();
+      return {
+        docs: snap.docs.map((doc) => ({ id: doc.id, ...(toJsonSafe(doc.data()) as object) })),
+        inteira: false,
+      };
+    } catch (error) {
+      logger.warn('dailyBackup: consulta por data falhou, lendo a coleção inteira', {
+        route: ROUTE,
+        colecao: plano.colecao,
+        erro: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+  const snap = await ref.get();
+  return {
+    docs: snap.docs.map((doc) => ({ id: doc.id, ...(toJsonSafe(doc.data()) as object) })),
+    inteira: true,
+  };
+}
+
+/**
+ * Backup diário do Firestore para o Wix Media como ZIP privado (com
+ * `WIX_API_KEY`) ou, sem ela, para o Vercel Blob. Substitui a Cloud
+ * Function `dailyBackup` (Managed Export, que exige plano Blaze).
+ *
+ * Desde 20/12/2026, para caber na cota grátis do Firestore (ver
+ * `plano-backup.ts`): aos domingos sai a cópia completa
+ * (`backup-portal-AAAA-MM-DD.zip`) e nos outros dias só o que mudou nas
+ * últimas 26 horas (`backup-portal-AAAA-MM-DD-alteracoes.zip`).
+ * Auditoria e notificações entram só com os últimos 7 dias. Para
+ * restaurar um dia qualquer: o ZIP completo do domingo anterior e, por
+ * cima, os de alterações em ordem. Exclusões só aparecem no domingo
+ * seguinte. `?completo=1` (com o segredo do cron) força a cópia completa.
+ * Cada ZIP leva `_manifesto.json` com o tipo e o corte de data.
  *
  * Usa `putBackupBlob` (não `VercelBlobStorageAdapter`, que fixa
- * `addRandomSuffix: false` para paths públicos estáveis — o oposto do que
- * backup precisa, ver comentário lá). A resposta desta rota nunca expõe a
- * URL do blob a um client, só a contagem por coleção.
+ * `addRandomSuffix: false` para paths públicos estáveis, o oposto do que
+ * backup precisa). A resposta desta rota nunca expõe a URL do blob, só a
+ * contagem por coleção. Nenhum backup antigo é apagado aqui.
  */
 export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
   const denied = requireCronSecret(request);
   if (denied) return denied;
 
   const db = getAdminFirestore();
-  const today = new Date().toISOString().slice(0, 10);
+  const agora = new Date();
+  const today = agora.toISOString().slice(0, 10);
+  const forcarCompleto = request.nextUrl.searchParams.get('completo') === '1';
+  const plano = planejarBackup(COLLECTIONS, agora, forcarCompleto);
   const resultado: Record<string, number> = {};
+  const lidasInteiras: string[] = [];
 
   const wixConfig = readWixMediaConfig();
   const zip = wixConfig ? new JSZip() : null;
+  const pasta = plano.tipo === 'completo' ? `backups/${today}` : `backups/${today}-alteracoes`;
 
-  for (const collectionName of COLLECTIONS) {
-    const snap = await db.collection(collectionName).get();
-    const docs = snap.docs.map((doc) => ({ id: doc.id, ...(toJsonSafe(doc.data()) as object) }));
+  for (const item of plano.colecoes) {
+    const { docs, inteira } = await lerColecao(db, item);
+    if (inteira && item.desde) lidasInteiras.push(item.colecao);
 
     if (zip) {
-      zip.file(`${collectionName}.json`, JSON.stringify(docs));
+      zip.file(`${item.colecao}.json`, JSON.stringify(docs));
     } else {
-      await putBackupBlob(`backups/${today}/${collectionName}.json`, JSON.stringify(docs));
+      await putBackupBlob(`${pasta}/${item.colecao}.json`, JSON.stringify(docs));
     }
-    resultado[collectionName] = docs.length;
+    resultado[item.colecao] = docs.length;
   }
 
+  const manifesto = JSON.stringify({
+    tipo: plano.tipo,
+    geradoEm: agora.toISOString(),
+    colecoes: plano.colecoes.map((item) => ({
+      colecao: item.colecao,
+      campo: item.campo,
+      desde: lidasInteiras.includes(item.colecao) ? null : (item.desde?.toISOString() ?? null),
+      documentos: resultado[item.colecao] ?? 0,
+    })),
+  });
+
   if (zip && wixConfig) {
+    zip.file('_manifesto.json', manifesto);
     // Um ZIP por dia, PRIVADO no Wix Media (link público responde 403), na
     // pasta "Portal do Irmão - Restrito / Backups". Só o servidor baixa,
     // com link temporário (`getDownloadUrl`). docs/architecture/27.
     const buffer = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
     await new WixMediaStorageAdapter(wixConfig).upload(
       {
-        path: `backup-portal-${today}.zip`,
+        path: nomeDoArquivo(plano.tipo, today),
         buffer,
         contentType: 'application/zip',
         destino: { tipo: 'restrito', categoria: 'Backups' },
       },
       { privado: true },
     );
+  } else {
+    await putBackupBlob(`${pasta}/_manifesto.json`, manifesto);
   }
 
-  logger.info('dailyBackup: concluído', { route: ROUTE, colecoes: COLLECTIONS.length });
-  return NextResponse.json({ data: today, colecoes: resultado });
+  const lidos = Object.values(resultado).reduce((total, n) => total + n, 0);
+  logger.info('dailyBackup: concluído', {
+    route: ROUTE,
+    tipo: plano.tipo,
+    colecoes: COLLECTIONS.length,
+    documentos: lidos,
+  });
+  return NextResponse.json({ data: today, tipo: plano.tipo, colecoes: resultado });
 });

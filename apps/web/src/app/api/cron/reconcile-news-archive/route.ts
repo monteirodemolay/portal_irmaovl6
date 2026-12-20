@@ -3,6 +3,7 @@ import type { AuthContext } from '@vl6/domain';
 import { createServerContainer, getAdminFirestore } from '@vl6/infra';
 import { logger } from '@vl6/shared';
 import { requireCronSecret } from '@/lib/api/require-cron-secret';
+import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
 import { withApiLogging } from '@/lib/api/with-api-logging';
 import { reconcilePublishedNewsArchive } from '@/lib/content/reconcile-news-archive';
 import { syncWixNews } from '@/lib/content/sync-wix-news';
@@ -131,6 +132,12 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
         error: error.message,
       });
     }
+  }
+
+  // Matéria trazida do site ou ligada ao Acervo: renova os caches de
+  // Notícias e do Acervo (Site e telas do Irmão) só quando algo mudou.
+  if (totals.wixImported + totals.autoLinked + totals.synced + totals.importedMedia > 0) {
+    invalidarSitePublico('editorial', 'acervo');
   }
 
   logger.info('Reconciliação automática Notícias → Acervo concluída', {

@@ -25,6 +25,7 @@ export {
   type ArchiveSearchKind,
   type ArchiveSearchResult,
 } from './archive-search-match';
+import { listarNoticiasPublicadas } from '@/lib/content/noticias-publicadas';
 
 /**
  * Busca federada do Acervo VL6. O acontecimento é a fonte histórica; seus
@@ -60,7 +61,7 @@ export async function loadArchiveSearchResults(
     canReadArchiveItem
       ? container.repositories.archiveItem.findByTenant(authContext.tenantId, { limit: 500 })
       : Promise.resolve({ items: [], nextCursor: null, hasMore: false }),
-    container.useCases.listPublishedNews.execute(authContext.tenantId, { limit: 500 }),
+    listarNoticiasPublicadas(authContext.tenantId).then((items) => ({ items })),
   ]);
 
   const catalogTextByOrigemId = new Map(

@@ -12,23 +12,42 @@ type ServerContainer = ReturnType<typeof createServerContainer>;
  * Quem chama: a rotina diária da Vercel (`/api/cron/publish-scheduled-palavras`,
  * meia-noite de Brasília) e as telas do Portal ao abrir (Início e página da
  * Palavra), para a hora escolhida valer mesmo entre uma rotina e outra.
- * Nunca lança: falha aqui não pode derrubar a tela de quem só veio ler.
+ * Desde 20/12/2026 lê só as matérias ainda não publicadas (rascunhos e
+ * agendadas), não as centenas de publicadas, para a abertura do Início
+ * não gastar a cota do banco. Nunca lança: falha aqui não pode derrubar a
+ * tela de quem só veio ler.
  */
 export async function publishDuePalavras(
   container: ServerContainer,
   tenantId: string,
   now: Date = new Date(),
 ): Promise<number> {
+  return (await publicarVencidasEInformarProxima(container, tenantId, now)).publicadas;
+}
+
+/**
+ * Mesma publicação, devolvendo também quando vence a próxima Palavra
+ * agendada (ISO) ou null. Os caches de Notícias e da página pública guardam
+ * essa hora: quando ela passa, a próxima visita lê de novo e publica a
+ * Palavra na hora certa, sem reler a lista a cada visita.
+ */
+export async function publicarVencidasEInformarProxima(
+  container: ServerContainer,
+  tenantId: string,
+  now: Date = new Date(),
+): Promise<{ publicadas: number; proximaAgendada: string | null }> {
   try {
-    const page = await container.repositories.news.listAll(tenantId, { limit: 500 });
-    const vencidas = page.items.filter(
-      (item) =>
-        isPalavraDoVeneravel(item) &&
-        !item.publicado &&
-        !item.deletedAt &&
-        item.publicarEm &&
-        new Date(item.publicarEm).getTime() <= now.getTime(),
+    const naoPublicadas = await container.repositories.news.listUnpublished(tenantId);
+    const agendadas = naoPublicadas.filter(
+      (item) => isPalavraDoVeneravel(item) && !item.publicado && !item.deletedAt && item.publicarEm,
     );
+    const vencidas = agendadas.filter(
+      (item) => new Date(item.publicarEm as Date).getTime() <= now.getTime(),
+    );
+    const futuras = agendadas
+      .map((item) => new Date(item.publicarEm as Date).getTime())
+      .filter((time) => time > now.getTime())
+      .sort((a, b) => a - b);
     let publicadas = 0;
     for (const palavra of vencidas) {
       const agendadoPara = new Date(palavra.publicarEm as Date);
@@ -44,8 +63,11 @@ export async function publishDuePalavras(
       // Sempre nos dois lugares: Portal e vl6.com.br (Wix).
       await syncNewsToPublicPortal(container, palavra.id).catch(() => undefined);
     }
-    return publicadas;
+    return {
+      publicadas,
+      proximaAgendada: futuras[0] !== undefined ? new Date(futuras[0]).toISOString() : null,
+    };
   } catch {
-    return 0;
+    return { publicadas: 0, proximaAgendada: null };
   }
 }

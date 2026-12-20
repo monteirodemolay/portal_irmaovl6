@@ -10,6 +10,7 @@ import { NewsImageGallery } from '@/modules/content/components/news-image-galler
 import { NewsInstagramLinks } from '@/modules/content/components/news-instagram-links';
 import { resolveCommentAuthorNames } from '@/modules/content/lib/resolve-comment-authors';
 import { isPalavraDoVeneravel } from '@/modules/content/lib/palavra-do-veneravel';
+import { listarNoticiasPublicadas } from '@/lib/content/noticias-publicadas';
 
 function formatDate(date: Date | null): string {
   return date
@@ -69,7 +70,7 @@ export default async function PublicNewsDetailPage({
   const [comments, session, relatedPage, linkedEvent] = await Promise.all([
     container.repositories.newsComment.listApprovedByNews(news.id),
     getCurrentSession(),
-    container.useCases.listPublishedNews.execute(current.tenant.id, { limit: 12 }),
+    listarNoticiasPublicadas(current.tenant.id, 12).then((items) => ({ items })),
     news.eventId
       ? container.repositories.event
           .findById(news.eventId)

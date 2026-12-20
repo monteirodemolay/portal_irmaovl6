@@ -283,9 +283,16 @@ separado.
 ## 3.5 Exportação / Backup
 
 - Backup automático diário via Vercel Cron (`/api/cron/daily-backup`,
-  `apps/web/vercel.json`) exportando cada coleção como JSON para o Vercel
-  Blob, sob `backups/{data}/` (sem plano Blaze, `firestore.export`/Cloud
-  Storage não são opção — ver doc 01 §1.3).
+  `apps/web/vercel.json`) exportando cada coleção como JSON num ZIP privado
+  do Wix Media (ou no Vercel Blob, sob `backups/{data}/`, sem a chave do
+  Wix). Sem plano Blaze, `firestore.export`/Cloud Storage não são opção
+  (ver doc 01 §1.3). Desde 20/12/2026, para caber na cota grátis: cópia
+  completa aos domingos (`backup-portal-AAAA-MM-DD.zip`) e só o que mudou
+  nas últimas 26 horas nos demais dias
+  (`backup-portal-AAAA-MM-DD-alteracoes.zip`); `auditLogs` e
+  `notifications` só com os últimos 7 dias. Restaurar um dia: o ZIP do
+  domingo anterior e, por cima, os de alterações em ordem (exclusões só
+  aparecem no domingo seguinte). Cada ZIP tem `_manifesto.json`.
 - Exportação sob demanda (JSON, CSV, Excel, PDF) implementada como caso de uso
   de aplicação (`ExportCollectionUseCase`) reutilizado pela API e pela UI
   administrativa, nunca duplicado por módulo.

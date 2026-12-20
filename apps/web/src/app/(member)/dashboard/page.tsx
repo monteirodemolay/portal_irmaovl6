@@ -27,11 +27,11 @@ import { NextSessionCard } from '@/modules/dashboard/components/next-session-car
 import { OnThisDayCard } from '@/modules/dashboard/components/on-this-day-card';
 import { PalavraDoVeneravelCard } from '@/modules/dashboard/components/palavra-do-veneravel-card';
 import { splitPalavraENoticias } from '@/modules/content/lib/palavra-do-veneravel';
-import { publishDuePalavras } from '@/modules/content/lib/publish-due-palavras';
 import { UpcomingEventsPanel } from '@/modules/dashboard/components/upcoming-events-panel';
 import { timeOfDayGreeting } from '@/modules/dashboard/lib/greeting';
 import { pickQuote } from '@/modules/dashboard/lib/masonic-quotes';
 import { findOnThisDayArchiveItem } from '@/modules/archive/lib/find-on-this-day-archive-item';
+import { listarNoticiasPublicadas } from '@/lib/content/noticias-publicadas';
 
 export default async function DashboardPage() {
   const [session, current] = await Promise.all([getCurrentSession(), getCurrentTenant()]);
@@ -40,9 +40,8 @@ export default async function DashboardPage() {
   const container = createServerContainer();
   const { authContext } = session;
 
-  // Palavra agendada que já venceu entra no ar (Portal + Wix) ao abrir o
-  // Início, sem esperar a rotina diária da meia-noite.
-  await publishDuePalavras(container, authContext.tenantId);
+  // Palavra agendada que já venceu entra no ar (Portal + Wix) na leitura
+  // das Notícias em cache (`listarNoticiasPublicadas`), na hora marcada.
 
   const member = await container.repositories.member.findByUserId(
     authContext.tenantId,
@@ -88,12 +87,10 @@ export default async function DashboardPage() {
     hasPermission(authContext, 'boardTerm:read')
       ? container.useCases.getActiveBoard.execute(authContext)
       : Promise.resolve(null),
-    container.useCases.listPublishedNews.execute(authContext.tenantId, {
-      // Recorte maior que o das notícias: a Palavra mais recente precisa
-      // entrar mesmo quando há várias notícias mais novas que ela. A
-      // separação das editorias acontece logo abaixo, uma única vez.
-      limit: 60,
-    }),
+    // Recorte maior que o das notícias: a Palavra mais recente precisa
+    // entrar mesmo quando há várias notícias mais novas que ela. A
+    // separação das editorias acontece logo abaixo, uma única vez.
+    listarNoticiasPublicadas(authContext.tenantId, 60).then((items) => ({ items })),
   ]);
 
   // "Sessão da Loja" e "Evento da Loja" nunca se misturam: a mesma
@@ -124,8 +121,9 @@ export default async function DashboardPage() {
   // Palavra do Venerável e Notícias são editorias separadas e nunca se
   // misturam na tela principal: o destaque do Venerável recebe só a
   // Palavra, e o módulo de notícias recebe só notícias.
-  const { palavra: palavrasDoVeneravel, noticias: noticiasDaLoja } =
-    splitPalavraENoticias(newsPage.items);
+  const { palavra: palavrasDoVeneravel, noticias: noticiasDaLoja } = splitPalavraENoticias(
+    newsPage.items,
+  );
   const showDirectoryLink = hasPermission(authContext, 'memberDirectory:read');
   const canManageHeroPhoto = hasPermission(authContext, 'tenant:manage');
   const heroPhoto = resolveHeroPhoto(current.tenant, 'dashboard');

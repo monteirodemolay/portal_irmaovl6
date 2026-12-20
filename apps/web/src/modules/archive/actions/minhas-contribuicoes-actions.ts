@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { createServerContainer } from '@vl6/infra';
 import { logger } from '@vl6/shared';
 import { requireSession } from '@/lib/auth/require-session';
+import { invalidarAcervoDoPortal } from '@/lib/public-site/invalidar-site-publico';
 
 export interface MinhaContribuicaoState {
   error: string | null;
@@ -67,6 +68,7 @@ export async function editarLegendaContribuicaoAction(
       });
     }
   }
+  invalidarAcervoDoPortal();
   revalidatePath(CAMINHO);
   if (contribuicao.eventId) revalidatePath(`/acervo/eventos/${contribuicao.eventId}`);
   return { ok: true, error: null };
@@ -99,6 +101,7 @@ export async function apagarContribuicaoAction(contribuicaoId: string): Promise<
     updatedAt: agora,
     updatedBy: session.authContext.uid,
   });
+  invalidarAcervoDoPortal();
   revalidatePath(CAMINHO);
   if (contribuicao.eventId) revalidatePath(`/acervo/eventos/${contribuicao.eventId}`);
 }

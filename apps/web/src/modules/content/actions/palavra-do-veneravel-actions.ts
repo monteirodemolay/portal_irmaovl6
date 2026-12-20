@@ -111,28 +111,25 @@ export async function publishPalavraDoVeneravelAction(
   }
   const dataReferencia = dataPalavra ?? agendadoPara ?? new Date();
   const container = createServerContainer();
-  const result = await container.useCases.publishPalavraDoVeneravel.execute(
-    session.authContext,
-    {
-      id,
-      titulo: palavraDoVeneravelTitulo(dataReferencia),
+  const result = await container.useCases.publishPalavraDoVeneravel.execute(session.authContext, {
+    id,
+    titulo: palavraDoVeneravelTitulo(dataReferencia),
+    subtitulo,
+    slug: palavraDoVeneravelSlug(dataReferencia),
+    imagemCapaUrl,
+    conteudoHtml: buildPalavraDoVeneravelHtml({
+      tema,
       subtitulo,
-      slug: palavraDoVeneravelSlug(dataReferencia),
-      imagemCapaUrl,
-      conteudoHtml: buildPalavraDoVeneravelHtml({
-        tema,
-        subtitulo,
-        texto,
-        veneravelNome: assinante.nome,
-        assinanteCargoLabel: assinante.cargoLabel,
-        assinanteSubstituto: !assinante.ehVeneravel,
-        gestaoNome: access.gestaoNome,
-      }),
-      publicar,
-      agendadoPara,
-      assinanteMemberId: assinante.memberId,
-    },
-  );
+      texto,
+      veneravelNome: assinante.nome,
+      assinanteCargoLabel: assinante.cargoLabel,
+      assinanteSubstituto: !assinante.ehVeneravel,
+      gestaoNome: access.gestaoNome,
+    }),
+    publicar,
+    agendadoPara,
+    assinanteMemberId: assinante.memberId,
+  });
   if (!result.ok) return { error: result.error.message };
 
   // Palavra é sempre pública: publicou, sai também no vl6.com.br pelo mesmo
@@ -150,7 +147,7 @@ export async function publishPalavraDoVeneravelAction(
   revalidatePath(`/palavra-do-veneravel/${result.value.slug}`);
   revalidatePath('/palavra-do-veneravel/publicar');
   revalidatePath('/noticias');
-  invalidarSitePublico();
+  invalidarSitePublico('editorial');
 
   if (publicar) {
     redirect(`/palavra-do-veneravel/${result.value.slug}`);
@@ -171,7 +168,6 @@ export async function publishPalavraDoVeneravelAction(
   }
   return { error: null, success: 'Rascunho salvo. Você pode continuar quando quiser.' };
 }
-
 
 /**
  * Exclui uma Palavra errada dos dois lugares: retira do site público
@@ -216,9 +212,7 @@ export async function deletePalavraDoVeneravelAction(newsId: string): Promise<vo
     }
   }
   if (wixPostId) {
-    await revertNewsFromPublicPortal(container, { ...current, wixPostId }).catch(
-      () => undefined,
-    );
+    await revertNewsFromPublicPortal(container, { ...current, wixPostId }).catch(() => undefined);
   }
 
   const result = await container.useCases.deleteNews.execute(
@@ -234,5 +228,5 @@ export async function deletePalavraDoVeneravelAction(newsId: string): Promise<vo
   revalidatePath('/palavra-do-veneravel');
   revalidatePath('/palavra-do-veneravel/publicar');
   revalidatePath('/noticias');
-  invalidarSitePublico();
+  invalidarSitePublico('editorial');
 }

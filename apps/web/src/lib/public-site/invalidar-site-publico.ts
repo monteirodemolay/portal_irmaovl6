@@ -1,19 +1,63 @@
 import { revalidateTag } from 'next/cache';
 
-/** Etiqueta do cache compartilhado das páginas públicas (load-public-home.ts). */
+/** Etiqueta comum de todo o cache das páginas públicas (load-public-home.ts). */
 export const PUBLIC_HOME_CACHE_TAG = 'public-home';
 
 /**
- * Publicar, editar ou retirar conteúdo que aparece no Site (Notícias,
- * Palavra do Venerável, Gestão, agenda pública, Acervo público) marca o
- * cache compartilhado como vencido (auditoria de 18/12/2026, M4). A
- * próxima visita relê o banco uma vez; as seguintes voltam ao cache.
- * Nunca falha a ação que publicou.
+ * Partes do Site que têm cache próprio (pedido de Luís, 20/12/2026, para o
+ * banco não passar da cota grátis): publicar uma Notícia não relê as
+ * Gestões, mexer na agenda não relê as Notícias, e assim por diante.
  */
-export function invalidarSitePublico(): void {
+export type ParteDoSite = 'editorial' | 'agenda' | 'acervo' | 'gestoes';
+
+export const TAG_DA_PARTE: Record<ParteDoSite, string> = {
+  editorial: 'public-home:editorial',
+  agenda: 'public-home:agenda',
+  acervo: 'public-home:acervo',
+  gestoes: 'public-home:gestoes',
+};
+
+/**
+ * Caches compartilhados das telas do Irmão logado (não do Site):
+ * a lista de Notícias e Palavras publicadas e a base do Acervo publicado.
+ */
+export const TAG_NOTICIAS_DO_PORTAL = 'portal:noticias';
+export const TAG_ACERVO_DO_PORTAL = 'portal:acervo';
+
+const TODAS: ParteDoSite[] = ['editorial', 'agenda', 'acervo', 'gestoes'];
+
+function vencer(tag: string): void {
   try {
-    revalidateTag(PUBLIC_HOME_CACHE_TAG);
+    revalidateTag(tag);
   } catch {
     // Fora de requisição (teste, script): nada a invalidar.
   }
+}
+
+/**
+ * Publicar, editar ou retirar conteúdo que aparece no Site marca como
+ * vencida só a parte afetada; sem parte, vence todas. A próxima visita
+ * relê o banco uma vez, as seguintes voltam ao cache. Também vence os
+ * caches das telas do Irmão que mostram o mesmo conteúdo: Notícias e
+ * Palavra (editorial) e Acervo (acervo, agenda e editorial, porque os
+ * cartões do Acervo levam o título do evento e as matérias ligadas).
+ * Nunca falha a ação que publicou.
+ */
+export function invalidarSitePublico(...partes: ParteDoSite[]): void {
+  const alvo = partes.length > 0 ? partes : TODAS;
+  for (const parte of new Set(alvo)) vencer(TAG_DA_PARTE[parte]);
+  if (alvo.includes('editorial')) vencer(TAG_NOTICIAS_DO_PORTAL);
+  if (alvo.some((parte) => parte === 'acervo' || parte === 'agenda' || parte === 'editorial')) {
+    vencer(TAG_ACERVO_DO_PORTAL);
+  }
+}
+
+/** Notícias ou Palavras mudaram fora de uma publicação no Site (ex.: rascunho, agendamento). */
+export function invalidarNoticiasDoPortal(): void {
+  vencer(TAG_NOTICIAS_DO_PORTAL);
+}
+
+/** Acervo mudou sem mexer no Site (ex.: item restrito aos Irmãos). */
+export function invalidarAcervoDoPortal(): void {
+  vencer(TAG_ACERVO_DO_PORTAL);
 }

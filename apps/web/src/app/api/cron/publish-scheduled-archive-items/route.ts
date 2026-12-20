@@ -52,7 +52,7 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
     }
   }
 
-  if (publicados > 0) invalidarSitePublico();
+  if (publicados > 0) invalidarSitePublico('acervo');
   logger.info('Itens agendados do Acervo publicados', { route: ROUTE, publicados, falhas });
   return NextResponse.json({ publicados, falhas });
 });

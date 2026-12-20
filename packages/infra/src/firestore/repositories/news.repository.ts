@@ -56,6 +56,17 @@ export class FirestoreNewsRepository implements INewsRepository {
     return this.paginate(query, page);
   }
 
+  async listUnpublished(tenantId: string): Promise<News[]> {
+    // Só igualdades: o Firestore atende com os índices simples, sem índice
+    // composto novo. Lê os rascunhos, não as centenas de publicadas.
+    const snap = await this.collection
+      .where('tenantId', '==', tenantId)
+      .where('publicado', '==', false)
+      .where('deletedAt', '==', null)
+      .get();
+    return snap.docs.map((doc) => doc.data());
+  }
+
   async listConcluded(tenantId: string, page: PageRequest): Promise<PageResult<News>> {
     // Sem critério natural de conclusão — só notícias excluídas (registro).
     const snap = await this.collection

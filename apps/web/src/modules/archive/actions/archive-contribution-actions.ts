@@ -13,6 +13,7 @@ import { createServerContainer, createMediaStorage } from '@vl6/infra';
 import type { WixMediaDestino } from '@vl6/shared';
 import { requireSession } from '@/lib/auth/require-session';
 import { readPhotoMetadata } from '../lib/photo-metadata';
+import { invalidarAcervoDoPortal } from '@/lib/public-site/invalidar-site-publico';
 
 export interface ArchiveContributionActionState {
   error: string | null;
@@ -226,6 +227,7 @@ export async function submitArchiveContributionAction(
     }
   }
 
+  invalidarAcervoDoPortal();
   revalidatePath('/acervo/contribuir');
   revalidatePath('/admin/novo/teste-irmao/contribuir');
   if (eventId) {
@@ -252,6 +254,7 @@ export async function moderateArchiveContributionAction(
   );
   if (!result.ok) throw new Error(result.error.message);
 
+  invalidarAcervoDoPortal();
   revalidatePath('/admin/acervo/contribuicoes');
   const publishedEventId = result.value.eventId;
   if (publishedEventId) {

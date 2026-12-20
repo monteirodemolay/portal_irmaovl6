@@ -2,7 +2,15 @@ import Link from '@/components/layout/context-link';
 import { notFound } from 'next/navigation';
 import { hasPermission, getEventCeremonyMembers } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
-import { CalendarDays, Camera, Download, EmptyState, FileArchive, MapPin, Milestone } from '@vl6/ui';
+import {
+  CalendarDays,
+  Camera,
+  Download,
+  EmptyState,
+  FileArchive,
+  MapPin,
+  Milestone,
+} from '@vl6/ui';
 import { requireSession } from '@/lib/auth/require-session';
 import { AcervoPageHeader } from '@/components/member/acervo-page-header';
 import { MemberAvatar } from '@/components/membership/member-avatar';
@@ -13,6 +21,7 @@ import { InstagramPreviewCard } from '@/modules/archive/components/publish-hub/p
 import { updateArchiveMediaFocalPointAction } from '@/modules/archive/actions/publish-hub-actions';
 import { loadEventAlbum } from '@/modules/archive/lib/load-event-album';
 import { NewsInstagramLinks } from '@/modules/content/components/news-instagram-links';
+import { listarNoticiasPublicadas } from '@/lib/content/noticias-publicadas';
 
 function formatDate(date: Date): string {
   return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' }).format(new Date(date));
@@ -38,7 +47,7 @@ export default async function EventAlbumPage({ params }: { params: Promise<{ eve
 
   const [album, newsPage] = await Promise.all([
     loadEventAlbum(container, session.authContext, session.role, eventId),
-    container.useCases.listPublishedNews.execute(session.authContext.tenantId, { limit: 500 }),
+    listarNoticiasPublicadas(session.authContext.tenantId).then((items) => ({ items })),
   ]);
   const relatedNews = newsPage.items.filter((news) => news.eventId === eventId);
   const hasDownloadableMedia = Boolean(album?.media.some((item) => item.allowDownload));
@@ -174,7 +183,9 @@ export default async function EventAlbumPage({ params }: { params: Promise<{ eve
                     {news.titulo}
                   </h3>
                   {news.subtitulo && (
-                    <p className="text-muted mt-2 line-clamp-2 text-xs leading-5">{news.subtitulo}</p>
+                    <p className="text-muted mt-2 line-clamp-2 text-xs leading-5">
+                      {news.subtitulo}
+                    </p>
                   )}
                   <span className="text-primary mt-3 inline-flex text-xs font-semibold group-hover:underline">
                     Ler notícia no Portal →

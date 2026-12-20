@@ -7,6 +7,11 @@ export interface INewsRepository {
   existsBySlug(tenantId: string, slug: string): Promise<boolean>;
   listPublished(tenantId: string, page: PageRequest): Promise<PageResult<News>>;
   listAll(tenantId: string, page: PageRequest): Promise<PageResult<News>>;
+  /**
+   * Só as matérias ainda não publicadas e não excluídas (rascunhos e
+   * Palavras agendadas). Leve: não lê as publicadas.
+   */
+  listUnpublished(tenantId: string): Promise<News[]>;
   /** Aba "Concluídos" do admin — sem critério natural de conclusão, só excluídas. */
   listConcluded(tenantId: string, page: PageRequest): Promise<PageResult<News>>;
   create(news: News): Promise<void>;

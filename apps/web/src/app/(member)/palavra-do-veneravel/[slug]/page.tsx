@@ -12,6 +12,7 @@ import { deletePalavraDoVeneravelAction } from '@/modules/content/actions/palavr
 import { palavraPresentation } from '@/modules/public-home/lib/public-home';
 import { assinaturaDaPalavra } from '@/modules/public-home/lib/load-public-home';
 import { PalavraLeitura } from '@/modules/public-home/components/palavra-leitura';
+import { listarNoticiasPublicadas } from '@/lib/content/noticias-publicadas';
 
 export const metadata: Metadata = { title: 'Palavra do Venerável · Portal do Irmão VL6' };
 
@@ -43,7 +44,7 @@ export default async function PalavraDoVeneravelDetailPage({
   if (!palavra || !isPalavraDoVeneravel(palavra)) notFound();
 
   const [page, access] = await Promise.all([
-    container.useCases.listPublishedNews.execute(current.tenant.id, { limit: 500 }),
+    listarNoticiasPublicadas(current.tenant.id).then((items) => ({ items })),
     resolvePalavraDoVeneravelAccess(session.authContext),
   ]);
   // Tela única da Palavra (Luís, 19/12/2026): a mesma do pop-up, para
