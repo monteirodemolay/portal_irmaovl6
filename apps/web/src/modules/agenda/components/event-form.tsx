@@ -5,7 +5,6 @@ import { useFormStatus } from 'react-dom';
 import type { Event } from '@vl6/domain';
 import {
   normalizeEventLocation,
-  VL6_TEMPLE_LOCATION,
   EVENT_KINDS,
   EVENT_KIND_LABELS,
   formatSessionName,
@@ -29,6 +28,8 @@ import { Button, Image as ImageIcon, Input, Select, Textarea } from '@vl6/ui';
 import { FormField } from '@/components/forms/form-field';
 import type { ResolvedArchiveItem } from '@/modules/archive/lib/resolve-archive-item';
 import { AgendaAttachmentPicker } from './agenda-attachment-picker';
+import { EventLocationField } from './event-location-field';
+import type { EventLocationOption } from '../actions/event-location-actions';
 import {
   createEventAction,
   importEventContentFromVl6Action,
@@ -65,7 +66,12 @@ export function EventForm({
   paramasonicEntities = [],
   initialType,
   action: workspaceAction,
+  locations = [],
+  canCreateLocation = true,
 }: {
+  /** Lista de Locais dos eventos (Templo primeiro). */
+  locations?: EventLocationOption[];
+  canCreateLocation?: boolean;
   /** Presente = modo edição (pré-preenche e salva via `updateEventAction`); ausente = criação. */
   event?: Event;
   initialAttachments?: ResolvedArchiveItem[];
@@ -425,22 +431,19 @@ export function EventForm({
           onChange={(e) => setDescricao(e.target.value)}
         />
       </FormField>
-      <FormField
+      <EventLocationField
+        id={`${formId}-local`}
+        locations={locations}
+        defaultValue={event?.local ? normalizeEventLocation(event.local) : null}
         label={isRecesso ? 'Referência/local (opcional)' : 'Local'}
-        htmlFor={`${formId}-local`}
+        allowEmpty={isRecesso}
+        canCreate={canCreateLocation}
         description={
           isRecesso
-            ? 'Se ficar em branco, será identificado como Loja Maçônica Verdadeira Luz nº 06.'
+            ? 'Sem local, o Recesso aparece como Loja Maçônica Verdadeira Luz nº 06.'
             : undefined
         }
-      >
-        <Input
-          id={`${formId}-local`}
-          name="local"
-          required={!isRecesso}
-          defaultValue={event?.local ? normalizeEventLocation(event.local) : VL6_TEMPLE_LOCATION}
-        />
-      </FormField>
+      />
       <FormField
         label={isRecesso ? 'Início do recesso' : 'Início'}
         htmlFor={`${formId}-dataInicio`}

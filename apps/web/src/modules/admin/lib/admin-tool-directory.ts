@@ -274,6 +274,16 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'rotina',
   },
   {
+    href: '/admin/conteudo/agenda/locais',
+    label: 'Locais dos eventos',
+    description: 'Lista de locais do cadastro de eventos, com o Templo como padrão.',
+    group: 'Publicações e Agenda',
+    permissions: ['event:read'],
+    area: 'agenda',
+    destaque: true,
+    tier: 'rotina',
+  },
+  {
     href: '/admin/conteudo/agenda/revisao',
     label: 'Revisão de sessões',
     description: 'Sessões com dados incompletos.',

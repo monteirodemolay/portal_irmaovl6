@@ -7,6 +7,7 @@ import { requirePagePermission } from '@/lib/auth/require-permission';
 import { EventForm } from '@/modules/agenda/components/event-form';
 import { EventFormExperience } from '@/modules/agenda/components/event-form-experience';
 import type { EventTemplate } from '@/modules/agenda/lib/suggest-event-defaults';
+import { loadEventLocationOptions } from '@/modules/agenda/lib/load-event-locations';
 import { createWorkspaceEventAction } from '@/modules/agenda/actions/agenda-actions';
 
 export const metadata = { title: 'Novo acontecimento · VL6' };
@@ -28,10 +29,10 @@ export default async function NewPublicationPage({
     : undefined;
   const c = createServerContainer();
   const templates: EventTemplate[] = [];
-  const [entities, locationOptions] = await Promise.all([
+  const [entities, locations] = await Promise.all([
     c.repositories.paramasonicEntity.listByTenant(session.authContext.tenantId),
+    loadEventLocationOptions(c, session.authContext),
     (async () => {
-      const locations = new Set<string>();
       let cursor: string | undefined;
       do {
         const result = await c.useCases.listAllEvents.execute(session.authContext, {
@@ -39,7 +40,6 @@ export default async function NewPublicationPage({
           cursor,
         });
         result.items.forEach((event) => {
-          if (event.local?.trim()) locations.add(normalizeEventLocation(event.local));
           if (templates.length < TEMPLATE_LIMIT)
             templates.push({
               id: event.id,
@@ -55,7 +55,6 @@ export default async function NewPublicationPage({
         });
         cursor = result.hasMore ? (result.nextCursor ?? undefined) : undefined;
       } while (cursor);
-      return [...locations];
     })(),
   ]);
 
@@ -100,10 +99,11 @@ export default async function NewPublicationPage({
         </div>
       </header>
 
-      <EventFormExperience locationOptions={locationOptions} templates={templates}>
+      <EventFormExperience templates={templates}>
         <EventForm
           action={createWorkspaceEventAction}
           initialType={initialType}
+          locations={locations}
           paramasonicEntities={entities.map((e) => ({
             id: e.id,
             label: e.unitNumber ? `${e.shortName} nº ${e.unitNumber}` : e.shortName,

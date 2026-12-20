@@ -16,6 +16,7 @@ import {
   mergeArchiveItemsAction,
 } from '../../actions/publish-hub-actions';
 import { CreateEventInlineForm } from './create-event-inline-form';
+import type { EventLocationOption } from '@/modules/agenda/actions/event-location-actions';
 import { StepTitle } from './wizard-chrome';
 
 function formatEventDate(date: Date): string {
@@ -56,6 +57,8 @@ export interface EventStepProps {
   eventPublishState: Record<string, ArchiveEventPublishState>;
   onEventSelected: (event: Event, existingArchiveItemId: string | null) => void;
   onResumeDraft: (draft: ArchiveItem) => void;
+  locations?: EventLocationOption[];
+  canCreateLocation?: boolean;
 }
 
 /**
@@ -77,6 +80,8 @@ export function EventStep({
   eventPublishState,
   onEventSelected,
   onResumeDraft,
+  locations = [],
+  canCreateLocation = false,
 }: EventStepProps) {
   const [query, setQuery] = useState('');
   // Sem filtro de Gestão por padrão ("Todas as Gestões") — `boardTermId` só
@@ -295,6 +300,8 @@ export function EventStep({
       {showCreateForm && (
         <div className="mb-4">
           <CreateEventInlineForm
+            locations={locations}
+            canCreateLocation={canCreateLocation}
             onCreated={(event) => {
               setShowCreateForm(false);
               onEventSelected(event, null);

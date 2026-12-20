@@ -23,6 +23,8 @@ import {
 } from '@vl6/shared';
 import { Badge, Button, Card, CardContent, Input, Select } from '@vl6/ui';
 import { FormField } from '@/components/forms/form-field';
+import { EventLocationField } from '@/modules/agenda/components/event-location-field';
+import type { EventLocationOption } from '@/modules/agenda/actions/event-location-actions';
 import {
   createEventForPublishAction,
   previewBoardTermForDateAction,
@@ -52,7 +54,15 @@ function SubmitButton() {
  * única Sessão (a causa raiz dos rascunhos duplicados que
  * `MergeArchiveItemsUseCase` existe pra corrigir depois do fato).
  */
-export function CreateEventInlineForm({ onCreated }: { onCreated: (event: Event) => void }) {
+export function CreateEventInlineForm({
+  onCreated,
+  locations = [],
+  canCreateLocation = false,
+}: {
+  onCreated: (event: Event) => void;
+  locations?: EventLocationOption[];
+  canCreateLocation?: boolean;
+}) {
   const [state, formAction] = useActionState(
     async (_prevState: CreateEventForPublishState, formData: FormData) => {
       const result = await createEventForPublishAction(_prevState, formData);
@@ -147,15 +157,7 @@ export function CreateEventInlineForm({ onCreated }: { onCreated: (event: Event)
                 ))}
               </Select>
             </FormField>
-            <FormField label="Local" htmlFor="local">
-              <Input
-                id="local"
-                name="local"
-                required
-                maxLength={200}
-                defaultValue="Templo da Verdadeira Luz - Ivan Damasceno"
-              />
-            </FormField>
+            <EventLocationField id="local" locations={locations} canCreate={canCreateLocation} />
           </div>
 
           {isSessao && (

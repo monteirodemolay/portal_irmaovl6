@@ -11,6 +11,7 @@ import { ReviewSummaryStep } from './review-summary-step';
 import { UploadStep } from './upload-step';
 import { useArchiveItemWorkspace } from './use-archive-item-workspace';
 import { WizardStepper, type PublishWizardStep } from './wizard-chrome';
+import type { EventLocationOption } from '@/modules/agenda/actions/event-location-actions';
 
 export interface PublishWizardProps {
   initialEvent?: Event;
@@ -19,6 +20,9 @@ export interface PublishWizardProps {
   drafts: ArchiveItem[];
   boardTerms: BoardTerm[];
   eventPublishState: Record<string, ArchiveEventPublishState>;
+  /** Lista de Locais dos eventos, para o cadastro retroativo do passo 1. */
+  locations?: EventLocationOption[];
+  canCreateLocation?: boolean;
 }
 
 /**
@@ -45,6 +49,8 @@ export function PublishWizard({
   eventPublishState,
   initialEvent,
   initialArchiveItemId = null,
+  locations = [],
+  canCreateLocation = false,
 }: PublishWizardProps) {
   const router = useRouter();
   const [uploadRevision, setUploadRevision] = useState(0);
@@ -92,6 +98,8 @@ export function PublishWizard({
           eventPublishState={eventPublishState}
           onEventSelected={handleEventSelected}
           onResumeDraft={handleResumeDraft}
+          locations={locations}
+          canCreateLocation={canCreateLocation}
         />
       )}
 

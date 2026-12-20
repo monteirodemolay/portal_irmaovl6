@@ -1,6 +1,6 @@
 import { Timestamp, type Firestore, type Query } from 'firebase-admin/firestore';
 import type { Event, IEventRepository, PageRequest, PageResult } from '@vl6/domain';
-import { normalizeEventLocation } from '@vl6/shared';
+import { eventLocationKey, normalizeEventLocation } from '@vl6/shared';
 import { createEntityConverter } from '../converters/entity.converter';
 import { paginateInMemory } from '../paginate-in-memory';
 
@@ -143,6 +143,44 @@ export class FirestoreEventRepository implements IEventRepository {
       nextCursor: hasMore ? (docs.at(-1)?.id ?? null) : null,
       hasMore,
     };
+  }
+
+  async listDistinctLocations(tenantId: string): Promise<string[]> {
+    const snap = await this.db
+      .collection(COLLECTION)
+      .where('tenantId', '==', tenantId)
+      .select('local')
+      .get();
+    const seen = new Map<string, string>();
+    for (const doc of snap.docs) {
+      const raw = doc.get('local');
+      if (typeof raw !== 'string' || !raw.trim()) continue;
+      const local = normalizeEventLocation(raw).trim();
+      const key = eventLocationKey(local);
+      if (!seen.has(key)) seen.set(key, local);
+    }
+    return [...seen.values()];
+  }
+
+  async renameLocation(tenantId: string, from: string, to: string): Promise<number> {
+    const fromKey = eventLocationKey(from);
+    const snap = await this.db
+      .collection(COLLECTION)
+      .where('tenantId', '==', tenantId)
+      .select('local')
+      .get();
+    const targets = snap.docs.filter((doc) => {
+      const raw = doc.get('local');
+      return typeof raw === 'string' && eventLocationKey(normalizeEventLocation(raw)) === fromKey;
+    });
+    // Só o campo `local` muda: `updatedAt` fica como está, porque a
+    // confirmação de presença da Sessão depende dele (ver presencaIndispensavel).
+    for (let i = 0; i < targets.length; i += 400) {
+      const batch = this.db.batch();
+      for (const doc of targets.slice(i, i + 400)) batch.update(doc.ref, { local: to });
+      await batch.commit();
+    }
+    return targets.length;
   }
 
   async create(event: Event): Promise<void> {

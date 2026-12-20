@@ -92,6 +92,8 @@ import type { PersonalEvent } from '../modules/agenda/entities/personal-event.en
 import type { PersonalTask } from '../modules/agenda/entities/personal-task.entity';
 import type { PersonalNote } from '../modules/agenda/entities/personal-note.entity';
 import type { IEventRepository } from '../modules/agenda/repositories/event.repository';
+import type { IEventLocationRepository } from '../modules/agenda/repositories/event-location.repository';
+import type { EventLocation } from '../modules/agenda/entities/event-location.entity';
 import type { IEventAttendanceRepository } from '../modules/agenda/repositories/event-attendance.repository';
 import type { IPersonalEventRepository } from '../modules/agenda/repositories/personal-event.repository';
 import type { IPersonalTaskRepository } from '../modules/agenda/repositories/personal-task.repository';
@@ -109,6 +111,7 @@ import type { IGalleryMediaRepository } from '../modules/gallery/repositories/ga
 import type { ArchiveCollection } from '../modules/archive/entities/archive-collection.entity';
 import type { IArchiveCollectionRepository } from '../modules/archive/repositories/archive-collection.repository';
 import type { ArchiveRelationNodeKind } from '@vl6/shared';
+import { eventLocationKey } from '@vl6/shared';
 import type { ArchiveRelation } from '../modules/archive/entities/archive-relation.entity';
 import type { IArchiveRelationRepository } from '../modules/archive/repositories/archive-relation.repository';
 import type { ArchiveExhibition } from '../modules/archive/entities/archive-exhibition.entity';
@@ -1347,8 +1350,45 @@ export class InMemoryNotificationPreferenceRepository implements INotificationPr
   }
 }
 
+export class InMemoryEventLocationRepository implements IEventLocationRepository {
+  readonly byId = new Map<string, EventLocation>();
+
+  async findById(id: string) {
+    return this.byId.get(id) ?? null;
+  }
+  async listByTenant(tenantId: string) {
+    return [...this.byId.values()].filter((l) => l.tenantId === tenantId && l.deletedAt === null);
+  }
+  async create(location: EventLocation) {
+    this.byId.set(location.id, location);
+  }
+  async update(location: EventLocation) {
+    this.byId.set(location.id, location);
+  }
+}
+
 export class InMemoryEventRepository implements IEventRepository {
   private readonly byId = new Map<string, Event>();
+
+  async listDistinctLocations(tenantId: string) {
+    const seen = new Map<string, string>();
+    for (const e of this.byId.values()) {
+      if (e.tenantId !== tenantId || !e.local?.trim()) continue;
+      const key = eventLocationKey(e.local);
+      if (!seen.has(key)) seen.set(key, e.local.trim());
+    }
+    return [...seen.values()];
+  }
+  async renameLocation(tenantId: string, from: string, to: string) {
+    let count = 0;
+    for (const e of this.byId.values()) {
+      if (e.tenantId === tenantId && eventLocationKey(e.local ?? '') === eventLocationKey(from)) {
+        this.byId.set(e.id, { ...e, local: to });
+        count += 1;
+      }
+    }
+    return count;
+  }
 
   async findById(id: string) {
     return this.byId.get(id) ?? null;

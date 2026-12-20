@@ -16,6 +16,7 @@ import {
   type SessionAccessKind,
   type SessionType,
   type SessionWorkDegree,
+  VL6_LODGE_LOCATION,
 } from '@vl6/shared';
 import { requirePermission, type AttendanceResponse, type Event } from '@vl6/domain';
 import { createServerContainer, type ServerContainer } from '@vl6/infra';
@@ -248,9 +249,7 @@ function parseEventForm(formData: FormData, capaUrl: string | null) {
       agendaContext === 'paramaconica' && paramasonicEntityIdRaw ? paramasonicEntityIdRaw : null,
     titulo: formData.get('titulo'),
     descricao: formData.get('descricao') || null,
-    local: isRecesso
-      ? String(formData.get('local') || 'Loja Maçônica Verdadeira Luz nº 06')
-      : formData.get('local'),
+    local: isRecesso ? String(formData.get('local') || VL6_LODGE_LOCATION) : formData.get('local'),
     dataInicio: typeof dataInicioRaw === 'string' ? parseBrazilDateTimeLocal(dataInicioRaw) : null,
     dataFim:
       typeof dataFimRaw === 'string' && dataFimRaw ? parseBrazilDateTimeLocal(dataFimRaw) : null,

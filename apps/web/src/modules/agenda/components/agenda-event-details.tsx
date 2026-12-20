@@ -10,6 +10,7 @@ import { AttendanceButtons } from './attendance-buttons';
 import { AgendaEventAttachments } from './agenda-event-attachments';
 import { AgendaEventImportantInfo } from './agenda-event-important-info';
 import { AgendaEventSummary } from './agenda-event-summary';
+import { EventMapLink } from './event-map-link';
 
 export function AgendaEventDetails({ event, isFeatured }: { event: Event; isFeatured: boolean }) {
   return (
@@ -29,9 +30,13 @@ export function AgendaEventDetails({ event, isFeatured }: { event: Event; isFeat
             <h1 className="font-display text-2xl font-semibold">{event.titulo}</h1>
             <Badge className="bg-primary text-white">{EVENT_KIND_LABELS[event.tipo]}</Badge>
           </div>
-          <p className="text-muted mt-2 flex items-center gap-1.5 text-xs">
+          <p className="text-muted mt-2 flex flex-wrap items-center gap-1.5 text-xs">
             <MapPin size={13} strokeWidth={1.75} />
             {event.local}
+            <EventMapLink
+              local={event.local}
+              className="text-primary ml-1 font-semibold underline"
+            />
           </p>
         </div>
 

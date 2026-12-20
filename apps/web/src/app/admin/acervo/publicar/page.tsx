@@ -1,6 +1,8 @@
+import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import { PublishWizard } from '@/modules/archive/components/publish-hub/publish-wizard';
+import { loadEventLocationOptions } from '@/modules/agenda/lib/load-event-locations';
 
 /**
  * Central de Publicação — Fase 2 (docs/architecture/11-acervo-vl6.md
@@ -12,7 +14,7 @@ export default async function PublicarPage() {
   const session = await requirePagePermission('archiveItem:create');
   const container = createServerContainer();
 
-  const [eventsPage, draftsPage, boardTerms, eventPublishState] = await Promise.all([
+  const [eventsPage, draftsPage, boardTerms, eventPublishState, locations] = await Promise.all([
     // Limite alto o bastante pra nunca cortar Sessões retroativas de
     // Gestões antigas — a paginação real (`hasMore`) não é usada aqui, o
     // wizard precisa do histórico completo pra selecionar qualquer Sessão.
@@ -20,6 +22,7 @@ export default async function PublicarPage() {
     container.repositories.archiveItem.findByTenant(session.authContext.tenantId, { limit: 100 }),
     container.repositories.boardTerm.listByTenant(session.authContext.tenantId),
     container.useCases.getArchiveMediaCountsByEvent.execute(session.authContext),
+    loadEventLocationOptions(container, session.authContext).catch(() => []),
   ]);
 
   const drafts = draftsPage.items.filter((item) => item.publicacaoStatus === 'rascunho');
@@ -38,6 +41,8 @@ export default async function PublicarPage() {
         drafts={drafts}
         boardTerms={boardTerms}
         eventPublishState={eventPublishState}
+        locations={locations}
+        canCreateLocation={hasPermission(session.authContext, 'event:create')}
       />
     </div>
   );

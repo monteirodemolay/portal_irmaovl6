@@ -24,3 +24,11 @@ describe('normalizeEventLocation', () => {
     }
   });
 });
+
+describe('eventLocationKey', () => {
+  it('trata como iguais nomes que só mudam acento, maiúscula ou espaço', async () => {
+    const { eventLocationKey } = await import('./normalize-event-location');
+    expect(eventLocationKey(' Salão   Paroquial ')).toBe(eventLocationKey('salao paroquial'));
+    expect(eventLocationKey('Templo A')).not.toBe(eventLocationKey('Templo B'));
+  });
+});

@@ -1,10 +1,11 @@
 import { notFound } from 'next/navigation';
 import { createServerContainer } from '@vl6/infra';
-import { EVENT_KIND_LABELS } from '@vl6/shared';
+import { EVENT_KIND_LABELS, eventLocationKey } from '@vl6/shared';
 import { Badge, Button, CalendarDays, Camera, Card, Clock, MapPin } from '@vl6/ui';
 import Link from '@/components/layout/context-link';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import { AttendanceButtons } from '@/modules/agenda/components/attendance-buttons';
+import { EventMapLink } from '@/modules/agenda/components/event-map-link';
 import { formatEventDate } from '@/modules/dashboard/lib/format-event-date';
 
 /**
@@ -38,6 +39,14 @@ export default async function EventDetailPage({
     : null;
 
   const { day, month, weekday, timeRange } = formatEventDate(event.dataInicio, event.dataFim);
+  const endereco = await container.useCases.listEventLocations
+    .execute(session.authContext, { incluirArquivados: true })
+    .then(
+      (locations) =>
+        locations.find((l) => eventLocationKey(l.nome) === eventLocationKey(event.local))
+          ?.endereco ?? null,
+    )
+    .catch(() => null);
 
   return (
     <div className="flex flex-col gap-6">
@@ -67,8 +76,13 @@ export default async function EventDetailPage({
           <p className="flex items-center gap-1.5">
             <Clock size={14} /> {weekday}, {timeRange}
           </p>
-          <p className="flex items-center gap-1.5">
+          <p className="flex flex-wrap items-center gap-1.5">
             <MapPin size={14} /> {event.local}
+            <EventMapLink
+              local={event.local}
+              endereco={endereco}
+              className="text-accent ml-1 text-xs font-semibold underline"
+            />
           </p>
         </div>
 
@@ -80,8 +94,8 @@ export default async function EventDetailPage({
       <Card className="flex flex-col gap-3 p-5 shadow-none">
         <p className="font-display text-sm font-semibold">Fotos deste evento</p>
         <p className="text-muted text-sm leading-6">
-          Tem fotos no celular? Contribua com o álbum do evento. A Administração confere e
-          publica as aprovadas com seu nome como autor.
+          Tem fotos no celular? Contribua com o álbum do evento. A Administração confere e publica
+          as aprovadas com seu nome como autor.
         </p>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="accent" className="w-fit">

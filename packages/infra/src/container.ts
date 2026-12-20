@@ -184,6 +184,10 @@ import {
   CreateGalleryAlbumUseCase,
   DeleteGalleryAlbumUseCase,
   CreateLibraryCategoryUseCase,
+  ListEventLocationsUseCase,
+  CreateEventLocationUseCase,
+  UpdateEventLocationUseCase,
+  ArchiveEventLocationUseCase,
   CreateLinkUseCase,
   UpdateLinkUseCase,
   SetLinkActiveUseCase,
@@ -378,6 +382,7 @@ import { FirestoreGoogleCalendarConnectionRepository } from './firestore/reposit
 import { FirestoreGoogleEventSyncLinkRepository } from './firestore/repositories/google-event-sync-link.repository';
 import { FirestoreGoogleCalendarEventCacheRepository } from './firestore/repositories/google-calendar-event-cache.repository';
 import { FirestoreLibraryCategoryRepository } from './firestore/repositories/library-category.repository';
+import { FirestoreEventLocationRepository } from './firestore/repositories/event-location.repository';
 import { FirestoreLibraryFavoriteRepository } from './firestore/repositories/library-favorite.repository';
 import { FirestoreLibraryItemRepository } from './firestore/repositories/library-item.repository';
 import { FirestoreLibraryCirculationRepository } from './firestore/repositories/library-circulation.repository';
@@ -482,6 +487,7 @@ export function createServerContainer() {
     libraryFavorite: new FirestoreLibraryFavoriteRepository(db),
     libraryCirculation: new FirestoreLibraryCirculationRepository(db),
     event: withAudit(new FirestoreEventRepository(db), 'events', auditDeps),
+    eventLocation: withAudit(new FirestoreEventLocationRepository(db), 'eventLocations', auditDeps),
     eventAttendance: new FirestoreEventAttendanceRepository(db),
     personalEvent: new FirestorePersonalEventRepository(db),
     personalTask: new FirestorePersonalTaskRepository(db),
@@ -1339,6 +1345,26 @@ export function createServerContainer() {
     }),
     softDeleteFileAsset: new SoftDeleteFileAssetUseCase({
       fileAssetRepository: repositories.fileAsset,
+      clock,
+    }),
+
+    listEventLocations: new ListEventLocationsUseCase({
+      eventLocationRepository: repositories.eventLocation,
+      eventRepository: repositories.event,
+      clock,
+    }),
+    createEventLocation: new CreateEventLocationUseCase({
+      eventLocationRepository: repositories.eventLocation,
+      clock,
+      idGenerator,
+    }),
+    updateEventLocation: new UpdateEventLocationUseCase({
+      eventLocationRepository: repositories.eventLocation,
+      eventRepository: repositories.event,
+      clock,
+    }),
+    archiveEventLocation: new ArchiveEventLocationUseCase({
+      eventLocationRepository: repositories.eventLocation,
       clock,
     }),
 

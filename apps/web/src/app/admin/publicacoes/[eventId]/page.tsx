@@ -16,6 +16,7 @@ import { buildAnnouncementDraft } from '@/modules/admin/lib/announcement-draft';
 import { createServerContainer } from '@vl6/infra';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import { EventFormExperience } from '@/modules/agenda/components/event-form-experience';
+import { loadEventLocationOptions } from '@/modules/agenda/lib/load-event-locations';
 import { EventForm } from '@/modules/agenda/components/event-form';
 import { updateWorkspaceEventAction } from '@/modules/agenda/actions/agenda-actions';
 import {
@@ -153,23 +154,8 @@ export default async function PublicationWorkspacePage({
       : [],
   ]);
 
-  const locationOptions = can('event:update')
-    ? await load(
-        'Locais já cadastrados',
-        async () => {
-          const locations = new Set<string>();
-          let cursor: string | undefined;
-          do {
-            const page = await c.useCases.listAllEvents.execute(ctx, { limit: 100, cursor });
-            page.items.forEach((item) => {
-              if (item.local?.trim()) locations.add(item.local.trim());
-            });
-            cursor = page.hasMore ? (page.nextCursor ?? undefined) : undefined;
-          } while (cursor);
-          return [...locations];
-        },
-        [event.local].filter((value): value is string => Boolean(value)),
-      )
+  const locations = can('event:update')
+    ? await load('Locais dos eventos', () => loadEventLocationOptions(c, ctx), [])
     : [];
 
   const relatedNews = news.filter((n) => n.eventId === eventId);
@@ -746,12 +732,11 @@ export default async function PublicationWorkspacePage({
               Editar dados e classificação
             </summary>
             <div className="mt-5">
-              <EventFormExperience
-                locationOptions={locationOptions}
-                cancelHref={`/admin/publicacoes/${eventId}`}
-              >
+              <EventFormExperience cancelHref={`/admin/publicacoes/${eventId}`}>
                 <EventForm
                   event={event}
+                  locations={locations}
+                  canCreateLocation={can('event:create')}
                   action={updateWorkspaceEventAction.bind(null, eventId)}
                   initialAttachments={attachments}
                   paramasonicEntities={entities.map((e) => ({
