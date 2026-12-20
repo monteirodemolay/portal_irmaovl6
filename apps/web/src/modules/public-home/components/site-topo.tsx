@@ -134,6 +134,10 @@ const CSS_TOPO = `
 .site-foto-topo:focus-visible{outline:2px solid #b58a2a;outline-offset:2px}
 .site-foto-selo{position:absolute;right:-4px;top:-4px;display:grid;place-items:center;height:19px;min-width:19px;padding:0 4px;border-radius:999px;border:2px solid #f7f4ec;background:#a33b32;color:#fff;font-size:11px;font-weight:800;line-height:1;box-sizing:border-box}
 @container site (min-width:1081px){.site-topo.logado{position:relative}}
+/* Tablet e celular (20/12/2026, Luís achou feio): o botão de menu ficava
+   sozinho no meio do topo. Agora fica à direita, ao lado do Portal do
+   Irmão (ou da foto, com login); o brasão segue à esquerda. */
+@container site (max-width:1080px){.site-topo .vl6-marca{margin-right:auto}.site-topo .vl6-portal-btn,.site-topo .site-foto-topo{order:1}.site-topo .vl6-burger{order:2}}
 @container site (max-width:1080px){.vl6-nav.open .site-menu-botao{padding:10px;border-bottom:1px solid #ece6d6}.vl6-nav.open .site-menu-botao .vl6-nav-titulo{font-size:16px}}
 `;
 
