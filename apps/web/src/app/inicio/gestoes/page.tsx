@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { loadPublicGestoes } from '@/modules/public-home/lib/load-public-home';
+import { loadPublicBiographies } from '@/modules/public-home/lib/load-public-biographies';
+import {
+  ExVeneravelBioProvider,
+  ExVeneravelBioTrigger,
+} from '@/modules/public-home/components/ex-veneravel-bio';
 import {
   formatPublicDate,
   PublicPageHeader,
@@ -16,7 +21,7 @@ type PublicGestao = Awaited<ReturnType<typeof loadPublicGestoes>>[number];
  * foto inteira sem cortar a cabeça, padrão permanente; sem foto
  * oficial pública, entra o brasão da Loja. Clicando, abre a página
  * própria da Gestão. A vigente ganha o selinho "Vigente". */
-function GestaoCard({ gestao }: { gestao: PublicGestao }) {
+function GestaoCard({ gestao, bioSlug = null }: { gestao: PublicGestao; bioSlug?: string | null }) {
   const href = gestao.vigente ? '/inicio/gestao' : `/inicio/gestoes/${gestao.slug}`;
   const luzes = gestao.diretoria.filter(
     (seat) => seat.cargo === 'veneravel_mestre' || seat.cargo.includes('vigilante'),
@@ -26,19 +31,53 @@ function GestaoCard({ gestao }: { gestao: PublicGestao }) {
       className="vl6-card vl6-gestao-card"
       style={gestao.vigente ? { borderLeft: '4px solid #c9a24a' } : undefined}
     >
-      <Link href={href} className="vl6-gestao-capa" aria-label={`Abrir a página da Gestão ${gestao.nome}`}>
-        {gestao.veneravelFotoUrl ? (
-          <img
-            src={gestao.veneravelFotoUrl}
-            alt={`Foto oficial de ${gestao.veneravelNome ?? 'Venerável Mestre'}, Gestão ${gestao.nome}`}
-            loading="lazy"
-          />
-        ) : (
-          <span className="vl6-gestao-capa-brasao">
-            <img src="https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp" alt="" width={150} height={150} />
-          </span>
-        )}
-      </Link>
+      {bioSlug ? (
+        <ExVeneravelBioTrigger
+          slug={bioSlug}
+          className="vl6-gestao-capa"
+          label={`Abrir a biografia de ${gestao.veneravelNome ?? 'Ex-Venerável'}`}
+        >
+          {gestao.veneravelFotoUrl ? (
+            <img
+              src={gestao.veneravelFotoUrl}
+              alt={`Foto oficial de ${gestao.veneravelNome ?? 'Venerável Mestre'}, Gestão ${gestao.nome}`}
+              loading="lazy"
+            />
+          ) : (
+            <span className="vl6-gestao-capa-brasao">
+              <img
+                src="https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp"
+                alt=""
+                width={150}
+                height={150}
+              />
+            </span>
+          )}
+        </ExVeneravelBioTrigger>
+      ) : (
+        <Link
+          href={href}
+          className="vl6-gestao-capa"
+          aria-label={`Abrir a página da Gestão ${gestao.nome}`}
+        >
+          {gestao.veneravelFotoUrl ? (
+            <img
+              src={gestao.veneravelFotoUrl}
+              alt={`Foto oficial de ${gestao.veneravelNome ?? 'Venerável Mestre'}, Gestão ${gestao.nome}`}
+              loading="lazy"
+            />
+          ) : (
+            <span className="vl6-gestao-capa-brasao">
+              <img
+                src="https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp"
+                alt=""
+                width={150}
+                height={150}
+              />
+            </span>
+          )}
+        </Link>
+      )}
       <div className="p-7 sm:p-9">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
@@ -56,7 +95,17 @@ function GestaoCard({ gestao }: { gestao: PublicGestao }) {
             <span className="vl6-meta block">
               {gestao.vigente ? 'Venerável Mestre' : 'Ex-Venerável Mestre'}
             </span>
-            <span className="vl6-h3 mt-1 block">{gestao.veneravelNome}</span>
+            {bioSlug ? (
+              <ExVeneravelBioTrigger
+                slug={bioSlug}
+                className="vl6-h3 vl6-bio-nome-link mt-1"
+                label={`Abrir a biografia de ${gestao.veneravelNome}`}
+              >
+                <span className="vl6-h3 mt-1 block">{gestao.veneravelNome}</span>
+              </ExVeneravelBioTrigger>
+            ) : (
+              <span className="vl6-h3 mt-1 block">{gestao.veneravelNome}</span>
+            )}
             {gestao.nota && (
               <span className="mt-1 block text-[13px] text-[#6b6656]">{gestao.nota}</span>
             )}
@@ -77,9 +126,7 @@ function GestaoCard({ gestao }: { gestao: PublicGestao }) {
           </ul>
         )}
         <Link href={href} className="mt-7 inline-block font-bold text-[#9a7424]">
-          {gestao.vigente
-            ? `Conheça a Gestão ${gestao.nome} →`
-            : 'Abrir a página desta Gestão →'}
+          {gestao.vigente ? `Conheça a Gestão ${gestao.nome} →` : 'Abrir a página desta Gestão →'}
         </Link>
       </div>
     </article>
@@ -104,7 +151,10 @@ export default async function PublicGestoesPage({
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim();
-  const todas = await loadPublicGestoes();
+  const [todas, bios] = await Promise.all([loadPublicGestoes(), loadPublicBiographies()]);
+  // Pop-up da biografia (20/12/2026): a mesma ficha da Galeria de Ex-Veneráveis.
+  const bioPorGestao = new Map<string, string>();
+  for (const bio of bios) for (const item of bio.gestoes) bioPorGestao.set(item.slug, bio.slug);
   const gestoes = busca
     ? todas.filter((gestao) =>
         [gestao.nome, gestao.veneravelNome ?? '', ...gestao.diretoria.map((seat) => seat.nome)]
@@ -160,7 +210,7 @@ export default async function PublicGestoesPage({
               .
             </p>
           ) : (
-            <>
+            <ExVeneravelBioProvider bios={bios}>
               {vigente && <GestaoCard gestao={vigente} />}
               <h2 className="vl6-h2" style={{ marginTop: vigente ? 56 : 0 }}>
                 Gestões anteriores
@@ -169,7 +219,11 @@ export default async function PublicGestoesPage({
               {anteriores.length > 0 ? (
                 <div className="mt-8 flex flex-col gap-6">
                   {anteriores.map((gestao) => (
-                    <GestaoCard key={gestao.id} gestao={gestao} />
+                    <GestaoCard
+                      key={gestao.id}
+                      gestao={gestao}
+                      bioSlug={bioPorGestao.get(gestao.slug) ?? null}
+                    />
                   ))}
                 </div>
               ) : (
@@ -177,7 +231,7 @@ export default async function PublicGestoesPage({
                   As Gestões anteriores aparecem aqui em breve.
                 </p>
               )}
-            </>
+            </ExVeneravelBioProvider>
           )}
           <div className="mt-14 rounded-2xl p-8 text-center" style={{ background: '#ece6d6' }}>
             <p className="vl6-h3">Primeiro Venerável Mestre: Olinto Pereira de Castro (1947)</p>

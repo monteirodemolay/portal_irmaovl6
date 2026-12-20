@@ -8,13 +8,15 @@ export const PUBLIC_HOME_CACHE_TAG = 'public-home';
  * banco não passar da cota grátis): publicar uma Notícia não relê as
  * Gestões, mexer na agenda não relê as Notícias, e assim por diante.
  */
-export type ParteDoSite = 'editorial' | 'agenda' | 'acervo' | 'gestoes';
+export type ParteDoSite = 'editorial' | 'agenda' | 'acervo' | 'gestoes' | 'biografias';
 
 export const TAG_DA_PARTE: Record<ParteDoSite, string> = {
   editorial: 'public-home:editorial',
   agenda: 'public-home:agenda',
   acervo: 'public-home:acervo',
   gestoes: 'public-home:gestoes',
+  /** Biografias públicas dos Ex-Veneráveis (pop-up, 20/12/2026). */
+  biografias: 'public-home:biografias',
 };
 
 /**
@@ -24,7 +26,7 @@ export const TAG_DA_PARTE: Record<ParteDoSite, string> = {
 export const TAG_NOTICIAS_DO_PORTAL = 'portal:noticias';
 export const TAG_ACERVO_DO_PORTAL = 'portal:acervo';
 
-const TODAS: ParteDoSite[] = ['editorial', 'agenda', 'acervo', 'gestoes'];
+const TODAS: ParteDoSite[] = ['editorial', 'agenda', 'acervo', 'gestoes', 'biografias'];
 
 function vencer(tag: string): void {
   try {

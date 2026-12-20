@@ -213,3 +213,7 @@ A exclusão de uma formação por responsável autorizado remove o acesso à for
 ## Destino Portal público
 
 Notícias e Palavra do Venerável são sempre públicas nos dois lugares, Portal do Irmão e vl6.com.br. Quem publica nessas categorias declara que o texto e as imagens estão aptos para publicação pública, usando o campo de texto público separado quando houver detalhe que não deva sair. A Loja pode retirar a matéria do site público a qualquer tempo, despublicando ou excluindo a notícia no Portal.
+
+## Biografia pública dos Ex-Veneráveis
+
+O Mestre Instalado que publica a própria biografia declara que o texto é seu e que os dados de terceiros que escolheu mostrar (nome da esposa e dos filhos) podem ser divulgados. A família que escreve pelo link da Loja declara o mesmo sobre o texto e os nomes que enviar. A Loja pode revisar, corrigir ou retirar qualquer biografia do site.

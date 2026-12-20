@@ -42,6 +42,7 @@ import {
   SuspendCentralProfileButton,
 } from '@/modules/central/components/central-moderation-actions';
 import { PERFIL_IRMAO_PATH } from '@/lib/membership/portal-paths';
+import { MemberPublicBiographySection } from '@/modules/public-biography/components/member-public-biography-section';
 
 /**
  * Ficha única do Irmão na Gestão (decisão de Luís, 20/12/2026). A mesma
@@ -51,7 +52,8 @@ import { PERFIL_IRMAO_PATH } from '@/lib/membership/portal-paths';
  * mesma ordem do Editar perfil do Irmão no Portal:
  * 1 Foto e identificação, 2 Dados pessoais, 3 Contatos e redes,
  * 4 Endereço, 5 Família, 6 Maçonaria, 7 Trabalho e formação,
- * 8 Apresentação, 9 Privacidade, 10 Só a Administração.
+ * 8 Apresentação, 9 Privacidade, 10 Só a Administração e 11 Biografia
+ * pública (pop-up dos Ex-Veneráveis, 20/12/2026).
  * Substituiu a antiga página cheia (`AssistedMemberEditor`), que era outra
  * tela com outros campos. Toda gravação passa pela Auditoria.
  */
@@ -432,6 +434,19 @@ export async function MemberEditPanel({ memberId }: { memberId: string }) {
             ) : null}
             <DeleteMemberButton memberId={member.id} memberName={member.nomeCompleto} />
           </div>
+        </SecaoFicha>
+
+        <SecaoFicha
+          titulo="11. Biografia pública"
+          resumo="O pop-up do Ex-Venerável no site, e o link da família."
+          ajuda="Para Mestres Instalados e Ex-Veneráveis. A Administração escreve ou corrige; o texto da família só aparece depois de aprovado. Tudo fica na Auditoria."
+        >
+          <MemberPublicBiographySection
+            tenantId={tenantId}
+            memberId={member.id}
+            nomeCompleto={member.nomeCompleto}
+            falecido={member.situacao === 'falecido'}
+          />
         </SecaoFicha>
       </div>
     </div>

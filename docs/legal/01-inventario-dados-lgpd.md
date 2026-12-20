@@ -351,3 +351,14 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **Terceiros consultados:** BrasilAPI e provedores já usados para preencher dados pelo CNPJ (dado público de empresa).
 - **Retenção:** enquanto o Irmão mantiver o cadastro. Remoção é lógica (`deletedAt`). Indicado vencido deixa de aparecer. Irmão falecido ou desligado: as páginas continuam ativas e a Administração é avisada para atualizar.
 - **Base antiga:** `memberCentralProfiles.negocios` continua guardada e sem uso nas telas novas; a limpeza depende de lista exata e aprovação expressa.
+
+### Biografia pública dos Ex-Veneráveis, adicionado em 20/12/2026
+
+- **O que é:** pop-up de cada Ex-Venerável no site público (Galeria de Ex-Veneráveis e Gestões), com endereço próprio `/ex-veneraveis/<nome>` aberto ao Google. Sem biografia publicada, mostra só o que já era público: nome, foto oficial, Gestões e Vigilantes.
+- **Coleções novas (Firestore):** `publicBiographies` (um documento por Irmão: chaves de visibilidade por bloco, cidade natal, lema, marco e realizações da Gestão, serviços à comunidade, obras, as três respostas de "Em suas palavras", memória da família com nome e parentesco de quem escreveu e nomes de familiares, fontes, situação Rascunho ou Publicado) e `biographyFamilySubmissions` (link da família: só o hash do código, validade de 30 dias, nome e parentesco de quem escreve, texto, frase, nomes de familiares, se aceita mostrar os nomes, situação e quem revisou).
+- **Dados do cadastro exibidos quando o bloco é ligado:** data completa de nascimento e de falecimento, ano de iniciação, títulos e honrarias, profissão, formação, nome da esposa e dos filhos. Graus, cargos internos, sessões e a linha do tempo maçônica não saem do Portal.
+- **Quem decide:** o Mestre Instalado vivo liga cada bloco e publica sozinho (Editar perfil, `savePublicBiography` modo `irmao`). Para quem partiu, a família ou a Administração; o texto da família só aparece depois da aprovação da Administração ou do Venerável (`member:update`). A Administração pode corrigir tudo.
+- **Dado de terceiro:** familiares que escrevem pelo link, sem conta: nome, parentesco e texto. Nomes de familiares só aparecem se quem escreve marcar que pode mostrar.
+- **Cadastro mínimo:** Venerável da nominata histórica sem cadastro pode ganhar um cadastro só com o nome (`CreateHistoricalVenerableMembersUseCase`), mesmo padrão da importação da nominata.
+- **Auditoria:** toda gravação nas duas coleções passa por `withAudit`.
+- **Retenção:** enquanto a Loja mantiver a galeria. Despublicar volta a biografia a Rascunho; links da família vencem em 30 dias ou são cancelados.

@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
+import { PORTAL_IRMAO_BASE } from '@/lib/membership/portal-paths';
 import { findSpouseLink } from '@/lib/family-legacy/find-spouse-family-person';
-import { grauFilosoficoDasJornadas } from '@vl6/domain';
+import { grauFilosoficoDasJornadas, isMestreInstalado } from '@vl6/domain';
 import { MEMBER_SITUATION_STATUS_LABELS } from '@vl6/shared';
 import { EditarPerfilForm, type EditarPerfilDados } from './editar-perfil-form';
 
@@ -45,7 +46,7 @@ export default async function EditarPerfilPage() {
     );
   }
 
-  const [central, settings, cunhada, jornadas, honrarias] = await Promise.all([
+  const [central, settings, cunhada, jornadas, honrarias, mestreInstalado] = await Promise.all([
     container.repositories.memberCentralProfile
       .findByMemberId(tenantId, member.id)
       .catch(() => null),
@@ -55,6 +56,7 @@ export default async function EditarPerfilPage() {
     findSpouseLink(container, tenantId, member.id).catch(() => null),
     container.repositories.philosophicalJourney.listByMemberId(tenantId, member.id).catch(() => []),
     container.useCases.listHonors.execute(session.authContext, member.id).catch(() => null),
+    isMestreInstalado(container.repositories.memberTitle, tenantId, member.id).catch(() => false),
   ]);
 
   const dados: EditarPerfilDados = {
@@ -144,6 +146,20 @@ export default async function EditarPerfilPage() {
         <p className="m-0 mt-1 text-[15px] leading-relaxed text-[#43536b]">
           Seus dados, atualizados por você, seção por seção. Campo vazio não aparece no perfil.
         </p>
+        {mestreInstalado ? (
+          <Link
+            href={`${PORTAL_IRMAO_BASE}/biografia-publica`}
+            className="mt-3 flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-[#d8c98f] bg-[#fbf7ec] px-4 py-3 text-[15px] font-extrabold text-[#0b1f3a] hover:border-[#c9a24a]"
+          >
+            <span>
+              Biografia pública de Mestre Instalado
+              <span className="block text-sm font-normal text-[#43536b]">
+                O seu pop-up na Galeria de Ex-Veneráveis do site.
+              </span>
+            </span>
+            <span aria-hidden="true">→</span>
+          </Link>
+        ) : null}
       </header>
       <EditarPerfilForm dados={dados} />
     </div>

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { loadPublicGestoes, loadPublicHome } from '@/modules/public-home/lib/load-public-home';
+import { loadPublicBiographies } from '@/modules/public-home/lib/load-public-biographies';
 
 const PUBLIC_SITE_URL = 'https://www.vl6.com.br';
 
@@ -34,14 +35,18 @@ function lastModified(value: string | null): Date | undefined {
  * do Irmão ficam fora.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [home, gestoes] = await Promise.all([
+  const [home, gestoes, biografias] = await Promise.all([
     loadPublicHome().catch(() => null),
     loadPublicGestoes().catch(() => []),
+    loadPublicBiographies().catch(() => []),
   ]);
 
   const routes: MetadataRoute.Sitemap = PUBLIC_ROUTES.map((path) => ({
     url: publicUrl(path || '/'),
-    changeFrequency: path === '' || path === '/noticias' || path === '/palavra-do-veneravel' ? 'weekly' : 'monthly',
+    changeFrequency:
+      path === '' || path === '/noticias' || path === '/palavra-do-veneravel'
+        ? 'weekly'
+        : 'monthly',
     priority: path === '' ? 1 : 0.8,
   }));
 
@@ -60,6 +65,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: lastModified(gestao.periodoFim),
       changeFrequency: 'yearly',
       priority: 0.6,
+    });
+  }
+
+  // Biografia de cada Ex-Venerável, com endereço próprio (20/12/2026).
+  for (const bio of biografias) {
+    routes.push({
+      url: publicUrl(`/ex-veneraveis/${bio.slug}`),
+      lastModified: lastModified(bio.atualizadoEm),
+      changeFrequency: 'yearly',
+      priority: bio.publicada ? 0.6 : 0.4,
     });
   }
 

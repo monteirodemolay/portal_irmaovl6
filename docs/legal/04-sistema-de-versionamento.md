@@ -390,3 +390,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido e aprovação de Luís em 20/12/2026: tirar as Métricas do Firestore, sem custo e sem cookies, guardando para sempre só o consolidado de cada mês ("Só não preciso da fonte. Só o consolidado.").
 - **Itens alterados:** inventário de dados (seção 3.8, "Métricas de uso"); Política de Privacidade, seção 8.7 (registro de uso), operadores (Wix CMS) e seção 15 (retenção). Termos de Uso: sem alteração.
 - **Novo aceite:** não.
+
+### Biografia pública dos Ex-Veneráveis
+
+- **Classificação:** `alteracao_relevante` (dado novo, nova divulgação pública por escolha do titular, bloco a bloco, e dado de terceiro enviado pela família sem conta).
+- **Motivo:** pedido de Luís em 20/12/2026, com formulário respondido e mock-up aprovado ("Pode construir"): reconhecer os Ex-Veneráveis com uma biografia padronizada no site.
+- **Itens alterados:** inventário de dados ("Biografia pública dos Ex-Veneráveis"); Política de Privacidade (seção "Biografia pública dos Ex-Veneráveis"); Termos de Uso (seção de mesmo nome).
+- **Novo aceite:** não obrigatório, porque nada é publicado sem o Irmão ligar o bloco e publicar, e a família escreve por ato próprio. Recomenda-se aviso aos Irmãos quando o recurso for apresentado.

@@ -292,6 +292,15 @@ A administração autorizada pode retirar uma formação do catálogo por exclus
 
 Notícias e Palavra do Venerável publicadas no Portal são sempre publicadas também no site público da Loja (vl6.com.br, hospedado no Wix), sem marcação extra. Nesse caso são enviados ao Wix apenas título, subtítulo, texto destinado ao público, categoria, capa e imagens da matéria e data, com autor institucional "Redação". Dados de cadastro, cartas, conhecimento, avisos internos, comentários e metadados não são enviados. A despublicação ou a exclusão no Portal retira a matéria do site público.
 
+## Biografia pública dos Ex-Veneráveis
+
+A Loja mostra no site público uma biografia de cada Ex-Venerável, em pop-up na Galeria de Ex-Veneráveis e em Gestões, com endereço próprio que pode ser encontrado no Google. Sem biografia publicada, aparece só o que já era público: nome, foto oficial, Gestões e Vigilantes.
+
+- **Irmão vivo:** o próprio Mestre Instalado escolhe, bloco a bloco, o que fica à mostra (datas e cidade natal, o que fez pela Loja, trajetória maçônica em marcos, vida profana, as respostas de "Em suas palavras" e os nomes da família) e publica sozinho. Pode despublicar a qualquer tempo.
+- **Irmão que partiu:** a família escreve por um link individual enviado pela Loja, sem criar conta, ou a Administração escreve. O texto só aparece depois de aprovado pela Administração ou pelo Venerável. Quem escreve informa o nome e o parentesco, que aparecem na assinatura, e decide se os nomes de familiares podem aparecer.
+- **O que nunca sai do Portal:** graus, cargos internos, sessões, cerimônias e a linha do tempo maçônica completa.
+- Toda gravação fica registrada na Auditoria, e a Administração pode corrigir ou retirar uma biografia.
+
 ## VL6 Business (negócios, vagas e currículos entre Irmãos)
 
 O VL6 Business é uma área fechada aos Irmãos logados, sem publicação no site público. Nela o Irmão informa, por vontade própria, a profissão, onde trabalha e como (inclusive locais de atendimento, público ou particular), a vitrine da empresa, vagas, o próprio currículo e, se quiser, currículos de familiares e pessoas de confiança.

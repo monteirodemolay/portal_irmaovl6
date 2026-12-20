@@ -546,3 +546,6 @@ export * from './modules/business/entities';
 export * from './modules/business/repositories';
 export * from './modules/business/lib';
 export * from './modules/business/business.service';
+
+// Biografia pública dos Ex-Veneráveis e Mestres Instalados (20/12/2026)
+export * from './modules/public-biography';

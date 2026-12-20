@@ -316,6 +316,15 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'rotina',
   },
   {
+    href: '/admin/pessoas/biografias',
+    label: 'Biografias dos Ex-Veneráveis',
+    description: 'Pop-up de cada Ex-Venerável no site, textos da família e cadastro mínimo.',
+    group: 'Pessoas e Loja',
+    permissions: ['member:update'],
+    area: 'irmaos',
+    tier: 'rotina',
+  },
+  {
     href: '/admin/pessoas/paramaconicas',
     label: 'Paramaçônicas',
     description: 'Entidades paramaçônicas e seus membros.',

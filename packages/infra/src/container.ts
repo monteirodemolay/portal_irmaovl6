@@ -299,6 +299,13 @@ import {
   UpdateFileAssetUseCase,
   UpdateMemberUseCase,
   UpdateMemberMemorialMessageUseCase,
+  SavePublicBiographyUseCase,
+  CreateBiographyFamilyLinkUseCase,
+  GetBiographyFamilyFormUseCase,
+  SubmitBiographyFamilyFormUseCase,
+  ReviewBiographyFamilySubmissionUseCase,
+  ListHistoricalVenerableMembersUseCase,
+  CreateHistoricalVenerableMembersUseCase,
   UpdateMyPhotoUseCase,
   UpdateMyProfileUseCase,
   UpdateNewsUseCase,
@@ -383,6 +390,8 @@ import { FirestoreGoogleEventSyncLinkRepository } from './firestore/repositories
 import { FirestoreGoogleCalendarEventCacheRepository } from './firestore/repositories/google-calendar-event-cache.repository';
 import { FirestoreLibraryCategoryRepository } from './firestore/repositories/library-category.repository';
 import { FirestoreEventLocationRepository } from './firestore/repositories/event-location.repository';
+import { FirestorePublicBiographyRepository } from './firestore/repositories/public-biography.repository';
+import { FirestoreBiographyFamilySubmissionRepository } from './firestore/repositories/biography-family-submission.repository';
 import { FirestoreLibraryFavoriteRepository } from './firestore/repositories/library-favorite.repository';
 import { FirestoreLibraryItemRepository } from './firestore/repositories/library-item.repository';
 import { FirestoreLibraryCirculationRepository } from './firestore/repositories/library-circulation.repository';
@@ -494,6 +503,16 @@ export function createServerContainer() {
     libraryCirculation: new FirestoreLibraryCirculationRepository(db),
     event: withAudit(new FirestoreEventRepository(db), 'events', auditDeps),
     eventLocation: withAudit(new FirestoreEventLocationRepository(db), 'eventLocations', auditDeps),
+    publicBiography: withAudit(
+      new FirestorePublicBiographyRepository(db),
+      'publicBiographies',
+      auditDeps,
+    ),
+    biographyFamilySubmission: withAudit(
+      new FirestoreBiographyFamilySubmissionRepository(db),
+      'biographyFamilySubmissions',
+      auditDeps,
+    ),
     eventAttendance: new FirestoreEventAttendanceRepository(db),
     personalEvent: new FirestorePersonalEventRepository(db),
     personalTask: new FirestorePersonalTaskRepository(db),
@@ -659,6 +678,14 @@ export function createServerContainer() {
     idGenerator,
   });
 
+  const biographyFamilyDeps = {
+    submissionRepository: repositories.biographyFamilySubmission,
+    publicBiographyRepository: repositories.publicBiography,
+    memberRepository: repositories.member,
+    clock,
+    idGenerator,
+    hasher,
+  };
   const useCases = {
     business: new BusinessService({ ...businessRepositories, clock, ids: idGenerator }),
     createTenant: new CreateTenantUseCase({
@@ -748,6 +775,30 @@ export function createServerContainer() {
     updateMemberMemorialMessage: new UpdateMemberMemorialMessageUseCase({
       memberRepository: repositories.member,
       clock,
+    }),
+    savePublicBiography: new SavePublicBiographyUseCase({
+      publicBiographyRepository: repositories.publicBiography,
+      memberRepository: repositories.member,
+      memberTitleRepository: repositories.memberTitle,
+      clock,
+    }),
+    createBiographyFamilyLink: new CreateBiographyFamilyLinkUseCase(biographyFamilyDeps),
+    getBiographyFamilyForm: new GetBiographyFamilyFormUseCase(biographyFamilyDeps),
+    submitBiographyFamilyForm: new SubmitBiographyFamilyFormUseCase(biographyFamilyDeps),
+    reviewBiographyFamilySubmission: new ReviewBiographyFamilySubmissionUseCase(
+      biographyFamilyDeps,
+    ),
+    listHistoricalVenerableMembers: new ListHistoricalVenerableMembersUseCase({
+      memberRepository: repositories.member,
+      situationRecordRepository: repositories.memberSituationRecord,
+      clock,
+      idGenerator,
+    }),
+    createHistoricalVenerableMembers: new CreateHistoricalVenerableMembersUseCase({
+      memberRepository: repositories.member,
+      situationRecordRepository: repositories.memberSituationRecord,
+      clock,
+      idGenerator,
     }),
     updateMyPhoto: new UpdateMyPhotoUseCase({ memberRepository: repositories.member, clock }),
     updateMyProfile: new UpdateMyProfileUseCase({ memberRepository: repositories.member, clock }),
