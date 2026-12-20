@@ -356,6 +356,11 @@ function rotear(request: NextRequest): NextResponse {
     if (portalDestino) {
       const url = new URL(request.url);
       url.pathname = portalDestino;
+      // Os layouts do /admin decidem a casca pelo caminho: precisam ver a
+      // rota real do Portal do Irmão, não o endereço limpo /portal, senão
+      // a página abre dentro da casca da Gestão (achado no teste de Luís,
+      // 20/12/2026).
+      requestHeaders.set(PATHNAME_HEADER, portalDestino);
       return withPreviewCookie(
         NextResponse.rewrite(url, { request: { headers: requestHeaders } }),
         request,
