@@ -117,7 +117,7 @@ export class DedupeMemberPositionHistoryUseCase {
               return !latest || e.dataFim.getTime() > latest.getTime() ? e.dataFim : latest;
             }, null);
 
-      updates.push({ ...canonical!, dataInicio, dataFim });
+      updates.push({ ...canonical!, dataInicio, dataFim, updatedAt: now, updatedBy: ctx.uid });
       for (const extra of extras) {
         idsToDelete.push(extra.id);
       }

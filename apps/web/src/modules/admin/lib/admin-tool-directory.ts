@@ -428,7 +428,6 @@ export const ADMIN_TOOLS: AdminTool[] = [
     section: 'Conferências e saneamento',
   },
 
-
   // ── Acervo e Biblioteca ────────────────────────────────────────────────
   {
     href: '/admin/acervo',
@@ -618,7 +617,6 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'avancado',
     section: 'Conferências e saneamento',
   },
-
 
   // ── Conhecimento ───────────────────────────────────────────────────────
   {
@@ -829,6 +827,7 @@ export const ADMIN_CHILD_ROUTES: { href: string; parent: string }[] = [
   { href: '/admin/conteudo/links/novo', parent: '/admin/conteudo/links' },
   { href: '/admin/comunicacao/modelos/novo', parent: '/admin/comunicacao/modelos' },
   { href: '/admin/pessoas/irmaos/novo', parent: '/admin/pessoas/irmaos' },
+  { href: '/admin/pessoas/gestoes/cargos-repetidos', parent: '/admin/pessoas/gestoes' },
   { href: '/admin/pessoas/gestoes/nova', parent: '/admin/pessoas/gestoes' },
   { href: '/admin/acervo/arquivos/novo', parent: '/admin/acervo/arquivos' },
   { href: '/admin/acervo/biblioteca/novo', parent: '/admin/acervo/biblioteca' },

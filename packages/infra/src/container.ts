@@ -456,7 +456,13 @@ export function createServerContainer() {
     user: withAudit(new FirestoreUserRepository(db), 'users', auditDeps),
     role: withAudit(new FirestoreRoleRepository(db), 'roles', auditDeps),
     member: withAudit(new FirestoreMemberRepository(db), 'members', auditDeps),
-    memberPositionHistory: new FirestoreMemberPositionHistoryRepository(db),
+    // Histórico de cargos auditado (20/12/2026): a limpeza de cargos
+    // repetidos apaga e une registros, e a Auditoria guarda o valor anterior.
+    memberPositionHistory: withAudit(
+      new FirestoreMemberPositionHistoryRepository(db),
+      'memberPositionHistory',
+      auditDeps,
+    ),
     memberSituationRecord: withAudit(
       new FirestoreMemberSituationRecordRepository(db),
       'memberSituationHistory',

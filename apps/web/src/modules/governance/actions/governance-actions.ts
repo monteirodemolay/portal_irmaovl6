@@ -246,3 +246,41 @@ export async function updateCommitteeAction(
   invalidarSitePublico();
   return { error: null };
 }
+
+export interface UnirCargosRepetidosState {
+  error: string | null;
+  resultado: { removidos: number; unidos: number } | null;
+}
+
+/**
+ * Une no banco os registros repetidos do mesmo cargo na mesma Gestão
+ * (aprovação de Luís em 20/12/2026). Cada exclusão e cada ajuste fica na
+ * Auditoria com o valor anterior.
+ */
+export async function unirCargosRepetidosAction(
+  _prevState: UnirCargosRepetidosState,
+  _formData: FormData,
+): Promise<UnirCargosRepetidosState> {
+  const session = await requireSession();
+  const container = createServerContainer();
+  try {
+    const result = await container.useCases.dedupeMemberPositionHistory.execute(
+      session.authContext,
+    );
+    if (!result.ok) return { error: result.error.message, resultado: null };
+    revalidatePath('/admin/pessoas/gestoes/cargos-repetidos');
+    revalidatePath('/admin/novo/teste-irmao', 'layout');
+    return {
+      error: null,
+      resultado: {
+        removidos: result.value.registrosRemovidos,
+        unidos: result.value.gruposMesclados + result.value.gruposDuplicados,
+      },
+    };
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : 'Não foi possível unir os registros.',
+      resultado: null,
+    };
+  }
+}

@@ -14,6 +14,11 @@ export class FirestoreMemberPositionHistoryRepository implements IMemberPosition
       .withConverter(createEntityConverter<MemberPositionHistory>(DATE_FIELDS));
   }
 
+  async findById(id: string): Promise<MemberPositionHistory | null> {
+    const snap = await this.collection.doc(id).get();
+    return snap.exists ? (snap.data() ?? null) : null;
+  }
+
   async findActiveByMemberId(memberId: string): Promise<MemberPositionHistory | null> {
     const snap = await this.collection
       .where('memberId', '==', memberId)

@@ -376,6 +376,9 @@ export class InMemoryMemberRepository implements IMemberRepository {
 export class InMemoryMemberPositionHistoryRepository implements IMemberPositionHistoryRepository {
   private readonly byId = new Map<string, MemberPositionHistory>();
 
+  async findById(id: string) {
+    return this.byId.get(id) ?? null;
+  }
   async findActiveByMemberId(memberId: string) {
     return (
       [...this.byId.values()].find((h) => h.memberId === memberId && h.dataFim === null) ?? null
