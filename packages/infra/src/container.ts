@@ -271,8 +271,6 @@ import {
   RequestDomainVerificationUseCase,
   ResolveTenantByHostUseCase,
   RevokeApiKeyUseCase,
-  SearchBusinessDirectoryUseCase,
-  GetBusinessDirectoryEntryUseCase,
   SearchDirectoryUseCase,
   SearchMembersUseCase,
   ListUpcomingAnniversariesUseCase,
@@ -1036,16 +1034,6 @@ export function createServerContainer() {
       boardTermRepository: repositories.boardTerm,
       boardPositionAssignmentRepository: repositories.boardPositionAssignment,
       committeeRepository: repositories.committee,
-    }),
-    searchBusinessDirectory: new SearchBusinessDirectoryUseCase({
-      memberRepository: repositories.member,
-      memberCentralProfileRepository: repositories.memberCentralProfile,
-      publicationSettingsRepository: repositories.publicationSettings,
-    }),
-    getBusinessDirectoryEntry: new GetBusinessDirectoryEntryUseCase({
-      memberRepository: repositories.member,
-      memberCentralProfileRepository: repositories.memberCentralProfile,
-      publicationSettingsRepository: repositories.publicationSettings,
     }),
     suspendCentralProfile: new SuspendCentralProfileUseCase({
       publicationSettingsRepository: repositories.publicationSettings,

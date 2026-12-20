@@ -121,7 +121,12 @@ export default async function EditarPerfilPage() {
     cidadeExibicao: central?.cidadeExibicao ?? '',
     lojasVisitadas: central?.lojasVisitadas ?? '',
     interessesMaconicos: central?.interessesMaconicos ?? '',
-    familiaVisivel: member.familiaVisivelIrmaos !== false,
+    // Sem escolha registrada, a caixa começa com o que o Irmão já tinha
+    // decidido para a cunhada (foto escondida continua escondida); sem
+    // cunhada em Família e Legado, começa marcada, como era antes.
+    familiaVisivel:
+      member.familiaVisivelIrmaos ??
+      (cunhada ? ['members', 'archive'].includes(cunhada.relation.visibility) : true),
     grauDaSecretaria: grauFilosoficoDasJornadas(jornadas),
     temHonrarias: Array.isArray(honrarias) && honrarias.length > 0,
   };

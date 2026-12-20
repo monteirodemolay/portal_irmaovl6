@@ -354,3 +354,44 @@ export async function revokeMemberProfileConsentAction(
   revalidatePath('/admin/novo/teste-irmao', 'layout');
   return { error: null };
 }
+
+export interface ApagarNegociosAntigosState {
+  error: string | null;
+  apagados: number | null;
+}
+
+/**
+ * Apaga os negócios antigos da Central (`MemberCentralProfile.negocios`)
+ * de todos os Irmãos, a pedido de Luís em 20/12/2026: empresas e
+ * atividades ficam só no VL6 Business. Só zera essa lista; o resto do
+ * perfil fica como está. Cada perfil alterado passa pela Auditoria, que
+ * guarda o valor anterior.
+ */
+export async function apagarNegociosAntigosAction(
+  _prev: ApagarNegociosAntigosState,
+  formData: FormData,
+): Promise<ApagarNegociosAntigosState> {
+  const session = await requireManageSession();
+  if (formData.get('confirmacao') !== 'APAGAR') {
+    return { error: 'Digite APAGAR para confirmar.', apagados: null };
+  }
+  const container = createServerContainer();
+  const perfis = await container.repositories.memberCentralProfile.listByTenant(
+    session.authContext.tenantId,
+  );
+  let apagados = 0;
+  const agora = new Date();
+  for (const perfil of perfis) {
+    if (perfil.negocios.length === 0) continue;
+    apagados += perfil.negocios.length;
+    await container.repositories.memberCentralProfile.update({
+      ...perfil,
+      negocios: [],
+      updatedAt: agora,
+      updatedBy: session.authContext.uid,
+    });
+  }
+  revalidatePath('/admin/pessoas/negocios');
+  revalidatePath('/admin/novo/teste-irmao', 'layout');
+  return { error: null, apagados };
+}

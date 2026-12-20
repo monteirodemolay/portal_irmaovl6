@@ -339,9 +339,9 @@ export function buildPublicMemberProfileDTO(
     // Só negócios já aprovados pela Administração — rascunho/em revisão/
     // suspenso/não-divulgado nunca aparecem a terceiros, mesmo com o bloco
     // "empresa" ligado (ver `ReviewBusinessSubmissionUseCase`).
-    negocios: blocks.empresa
-      ? (profile?.negocios.filter((n) => n.status === 'published') ?? [])
-      : null,
+    // Negócios antigos da Central saíram do perfil (20/12/2026): empresas e
+    // atividades aparecem pelo VL6 Business.
+    negocios: null,
     formacaoAcademica: blocks.profissional ? (profile?.formacaoAcademica ?? []) : null,
     competencias: blocks.competencias ? (profile?.competencias ?? []) : null,
     servicos: blocks.servicos ? (profile?.servicos ?? []) : null,

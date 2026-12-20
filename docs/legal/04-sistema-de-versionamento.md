@@ -363,3 +363,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido e aprovação de Luís em 20/12/2026: unificar o cadastro do Irmão numa ficha só, com fonte única para WhatsApp, família, grau filosófico e campos antigos, e telas antigas levando às novas.
 - **Itens alterados:** inventário de dados ("Ficha única do Irmão"); Política de Privacidade, seção 8.4 ("Quem vê a família no perfil"). Termos de Uso: sem alteração, o dever de autorização para dado de terceiro já consta.
 - **Novo aceite:** não.
+
+### Ajustes da ficha única e fim dos negócios antigos
+
+- **Classificação:** `ajuste_informativo` (nenhum dado novo; a escolha da família passa a partir da escolha já feita, o que só preserva restrições; o Tesoureiro passa a ver em leitura a ficha cujos dados já via; os negócios antigos da Central deixam de ser exibidos e podem ser excluídos, o que reduz tratamento).
+- **Motivo:** pedido e aprovação de Luís em 20/12/2026 ("Faça" para os dois ajustes; "Exclua negócios antigos" para os negócios da Central, sem cópia para o VL6 Business).
+- **Itens alterados:** inventário de dados ("Ajustes da ficha única e fim dos negócios antigos"). Política de Privacidade e Termos de Uso: sem alteração, o VL6 Business já é a forma prevista de divulgar empresa do Irmão.
+- **Novo aceite:** não.

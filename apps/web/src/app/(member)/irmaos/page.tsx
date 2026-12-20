@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { COMUNIDADE_PATH, PORTAL_IRMAO_BASE } from '@/lib/membership/portal-paths';
+import { COMUNIDADE_PATH } from '@/lib/membership/portal-paths';
 
 /**
  * Diretório antigo (/irmaos). Desde a ficha única (decisão de Luís,
@@ -12,6 +12,6 @@ export default async function DiretorioAntigoPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  if (params.tipo === 'negocios') redirect(`${PORTAL_IRMAO_BASE}/negocios`);
+  if (params.tipo === 'negocios') redirect('/business');
   redirect(COMUNIDADE_PATH);
 }

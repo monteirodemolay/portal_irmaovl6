@@ -35,6 +35,7 @@ export function AddressMaritalCard({
   member,
   action,
   partes = ['familia', 'endereco'],
+  familiaVisivelPadrao = true,
 }: {
   member: Member;
   action: ProfileFieldAction;
@@ -44,6 +45,8 @@ export function AddressMaritalCard({
    * não apaga a outra.
    */
   partes?: ('familia' | 'endereco')[];
+  /** Valor da caixa da família enquanto o Irmão não registrou escolha. */
+  familiaVisivelPadrao?: boolean;
 }) {
   const mostraFamilia = partes.includes('familia');
   const mostraEndereco = partes.includes('endereco');
@@ -315,7 +318,7 @@ export function AddressMaritalCard({
               <input
                 type="checkbox"
                 name="mostrarFamiliaIrmaos"
-                defaultChecked={member.familiaVisivelIrmaos !== false}
+                defaultChecked={member.familiaVisivelIrmaos ?? familiaVisivelPadrao}
                 className="mt-0.5 h-4 w-4"
               />
               <span>

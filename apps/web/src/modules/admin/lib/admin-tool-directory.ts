@@ -334,8 +334,8 @@ export const ADMIN_TOOLS: AdminTool[] = [
   },
   {
     href: '/admin/pessoas/negocios',
-    label: 'Negócios',
-    description: 'Negócios e serviços dos Irmãos.',
+    label: 'Negócios antigos',
+    description: 'Apagar os negócios antigos da Central (as empresas ficam no VL6 Business).',
     group: 'Pessoas e Loja',
     permissions: ['memberCentral:manage'],
     area: 'irmaos',

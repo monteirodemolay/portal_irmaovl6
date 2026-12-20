@@ -5,7 +5,9 @@ import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { errorToLogContext, logger } from '@vl6/shared';
 import { Card, CardContent, CardHeader, CardTitle } from '@vl6/ui';
-import { requirePagePermission } from '@/lib/auth/require-permission';
+import { requireSession } from '@/lib/auth/require-session';
+import { findSpouseLink } from '@/lib/family-legacy/find-spouse-family-person';
+import { DadosDaAdministracao } from '@/modules/central/components/dados-da-administracao';
 import {
   updateMemberIdentityAction,
   updateMemberProfileAction,
@@ -54,13 +56,50 @@ import { PERFIL_IRMAO_PATH } from '@/lib/membership/portal-paths';
  * tela com outros campos. Toda gravação passa pela Auditoria.
  */
 export async function MemberEditPanel({ memberId }: { memberId: string }) {
-  const session = await requirePagePermission('member:update');
+  const session = await requireSession();
+  const podeEditar = hasPermission(session.authContext, 'member:update');
+  // Tesoureiro (`member:export`, sem `member:update`) abre a ficha só para
+  // leitura (decisão de Luís, 20/12/2026).
+  if (!podeEditar && !hasPermission(session.authContext, 'member:export')) notFound();
 
   const container = createServerContainer();
   const member = await container.repositories.member.findById(memberId);
   // `deletedAt` (arquivado, mesclado como duplicado etc.) NÃO bloqueia o
   // Administrador editar: só um `id` inexistente é 404 de verdade.
   if (!member) notFound();
+
+  if (!podeEditar) {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <MemberAvatar
+              fotoUrl={member.fotoUrl}
+              nome={member.nomeCompleto}
+              className="h-12 w-12"
+            />
+            <div className="flex flex-col gap-1">
+              <h1 className="font-display text-2xl font-semibold">{member.nomeCompleto}</h1>
+              <MemberDegreeBadge grau={member.grau} compact />
+            </div>
+          </div>
+          <Link
+            href={`${PERFIL_IRMAO_PATH}/${memberId}`}
+            className="w-fit rounded-xl border border-[#c9a54a] px-3 py-2 text-sm font-semibold text-[#0b1f3a]"
+          >
+            Ver o perfil
+          </Link>
+        </div>
+        <p className="m-0 text-sm text-[#5b687d]">
+          Seu perfil da Gestão vê esta ficha só para leitura. Alterações ficam com o Secretário e a
+          Administração.
+        </p>
+        <div className="max-w-3xl">
+          <DadosDaAdministracao member={member} podeEditar={false} />
+        </div>
+      </div>
+    );
+  }
 
   const tenantId = session.authContext.tenantId;
   const [
@@ -78,6 +117,7 @@ export async function MemberEditPanel({ memberId }: { memberId: string }) {
     settings,
     consentHistory,
     previewResult,
+    cunhada,
   ] = await Promise.all([
     container.useCases.listRoles.execute(session.authContext),
     member.userId ? container.repositories.user.findById(member.userId) : Promise.resolve(null),
@@ -107,7 +147,13 @@ export async function MemberEditPanel({ memberId }: { memberId: string }) {
     container.useCases.getPublicMemberProfile
       .execute(session.authContext, memberId)
       .catch(() => null),
+    findSpouseLink(container, tenantId, memberId).catch(() => null),
   ]);
+  // Sem escolha registrada, a caixa da família parte do que o Irmão já
+  // decidiu para a cunhada em Família e Legado (decisão de Luís, 20/12/2026).
+  const familiaVisivelPadrao = cunhada
+    ? ['members', 'archive'].includes(cunhada.relation.visibility)
+    : true;
   const isSelf = accessUser?.id === session.authContext.uid;
   const faltas = faltasDaFicha(member);
   const podeAuditoria = hasPermission(session.authContext, 'auditLog:read');
@@ -238,7 +284,12 @@ export async function MemberEditPanel({ memberId }: { memberId: string }) {
           resumo="Estado civil, cunhada e filhos."
           ajuda="Cunhada e filhos aparecem nos aniversários do Chanceler. Em cada filho, marque se é filho ou filha. Quem vê segue a escolha do Irmão na Privacidade."
         >
-          <AddressMaritalCard member={member} action={boundUpdateProfile} partes={['familia']} />
+          <AddressMaritalCard
+            member={member}
+            action={boundUpdateProfile}
+            partes={['familia']}
+            familiaVisivelPadrao={familiaVisivelPadrao}
+          />
         </SecaoFicha>
 
         <SecaoFicha
