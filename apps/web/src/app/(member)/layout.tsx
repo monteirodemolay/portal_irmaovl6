@@ -15,6 +15,7 @@ import {
   PORTAL_EM_APRIMORAMENTO_PATH,
 } from '@/lib/auth/portal-construction-lock';
 import { loginUrlWithRedirect } from '@/lib/auth/login-redirect';
+import { isPresenceLinkPath } from '@/lib/auth/presence-link-exception';
 import { roleDisplayLabel } from '@/lib/auth/role-display-label';
 import { getDictionary } from '@/lib/i18n/get-dictionary';
 import { resolveMemberDisplayName } from '@/lib/membership/resolve-display-name';
@@ -42,6 +43,27 @@ export default async function MemberLayout({ children }: { children: React.React
   }
 
   if (!(await canSeePortalUnderConstruction(session))) {
+    // Única exceção à trava: a página do link de confirmação de presença,
+    // sem menu nem acesso às demais áreas (Luís, 19/12/2026).
+    const lockedHeaders = await headers();
+    if (isPresenceLinkPath(lockedHeaders.get(PATHNAME_HEADER))) {
+      return (
+        <div className="bg-background min-h-screen">
+          <header className="bg-primary text-white">
+            <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-4">
+              <img src="/branding/brasao.png" alt="" className="h-9 w-9 rounded bg-white p-0.5" />
+              <div className="leading-tight">
+                <p className="font-display text-base font-semibold">Portal do Irmão</p>
+                <p className="text-accent text-[11px] uppercase tracking-widest">
+                  Verdadeira Luz nº 06
+                </p>
+              </div>
+            </div>
+          </header>
+          <main className="px-4 py-6">{children}</main>
+        </div>
+      );
+    }
     redirect(PORTAL_EM_APRIMORAMENTO_PATH);
   }
 

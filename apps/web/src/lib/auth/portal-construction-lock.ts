@@ -11,6 +11,9 @@ import { TEST_USER_EMAIL } from './test-user';
 // PORTAL_IRMAO_LIBERADO=1 na Vercel e redeployar, ou reverter o commit
 // desta trava. Nenhum usuário é apagado, nenhuma senha é alterada e
 // ninguém é notificado pela trava.
+// Exceção autorizada por Luís em 19/12/2026: a página do link de
+// confirmação de presença abre para qualquer Irmão logado, sem menu
+// (ver presence-link-exception.ts e o layout de (member)).
 const NOMES_AUTORIZADOS = new Set([
   normalizeNameForSearch('Luís Eduardo Monteiro Lima'),
   normalizeNameForSearch('Luis Eduardo Monteiro Lima'),

@@ -2,7 +2,6 @@ import { notFound } from 'next/navigation';
 import { createServerContainer } from '@vl6/infra';
 import { EVENT_KIND_LABELS } from '@vl6/shared';
 import { Badge, CalendarDays, Card, Clock, MapPin } from '@vl6/ui';
-import Link from '@/components/layout/context-link';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import { AttendanceButtons } from '@/modules/agenda/components/attendance-buttons';
 import { formatEventDate } from '@/modules/dashboard/lib/format-event-date';
@@ -103,10 +102,7 @@ export default async function PresencePage({ params }: { params: Promise<{ event
 
       {!pede ? (
         <Card className="p-5 text-sm shadow-none">
-          Este evento não pede confirmação de presença.{' '}
-          <Link href="/agenda" className="font-semibold underline">
-            Ver a Agenda
-          </Link>
+          Este evento não pede confirmação de presença.
         </Card>
       ) : (
         <>
