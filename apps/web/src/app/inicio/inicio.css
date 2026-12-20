@@ -213,6 +213,26 @@
  .vl6-capa-texto{padding:48px 28px 48px 36px!important}
  .vl6-capa-inicio .vl6-h1{font-size:44px}
 }
+/* Celular deitado e telas quase quadradas (20/12/2026, Luís): a foto da
+   fachada é em pé; numa faixa larga ela perdia o letreiro "Loja Maçônica
+   Verdadeira Luz Nº 6". Com a tela deitada, a capa usa sempre as duas
+   colunas (texto à esquerda, fachada à direita), a foto ocupa a altura
+   da tela e o corte fica centrado no prédio (letreiro, porta e calçada).
+   O celular em pé e o computador seguem exatamente como estão. */
+@media (orientation:landscape){
+ @container site (min-width:560px) and (max-width:1080px){
+  .vl6-capa-inicio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;background:#f7f4ec;max-width:1440px;margin:0 auto}
+  .vl6-capa-inicio .vl6-entrada{order:2;min-height:clamp(360px,calc(100svh - 120px),700px)}
+  .vl6-capa-inicio .vl6-entrada img{position:absolute;inset:0;height:100%;object-position:center 60%}
+  .vl6-capa-texto{order:1;display:flex;align-items:center;padding:32px 24px 32px 28px!important}
+  .vl6-capa-texto .vl6-wrap{margin:0;padding-inline:0;max-width:600px}
+ }
+ @container site (min-width:560px) and (max-width:760px){
+  .vl6-capa-inicio .vl6-h1{font-size:32px}
+  .vl6-capa-texto .vl6-stackM{flex-direction:row;flex-wrap:wrap;text-align:left}
+  .vl6-capa-texto .vl6-stackM>*{width:auto}
+ }
+}
 
 /* Selinho da Gestão vigente, tipo online: pílula clara com ponto
    verde pulsante, ao lado do nome da Gestão. */
