@@ -304,7 +304,7 @@ export const HISTORICAL_BOARD_TERMS_VL6: HistoricalBoardTermInput[] = [
     periodoInicio: '2001-06-01',
     periodoFim: '2002-05-31',
     segments: [
-      { cargo: 'veneravel_mestre', nomeCompleto: 'Márcio Alexandre P. Pinto', dataInicio: '2001-06-01', dataFim: '2002-05-31' },
+      { cargo: 'veneravel_mestre', nomeCompleto: 'Márcio Alexandre Parra Pinto', dataInicio: '2001-06-01', dataFim: '2002-05-31' },
       { cargo: 'primeiro_vigilante', nomeCompleto: 'Deoclides Almeida da Silva', dataInicio: '2001-06-01', dataFim: '2002-05-31' },
       { cargo: 'segundo_vigilante', nomeCompleto: 'Beraldo Aniceto Ferreira', dataInicio: '2001-06-01', dataFim: '2002-05-31' },
     ],
