@@ -10,6 +10,8 @@ import {
   MESES_GUARDA_AUDITORIA,
   diaEHora,
 } from '@/modules/metricas/lib/colecoes';
+import { fecharEMLimpar, migrarDoFirestore } from '@/modules/metricas/lib/fechamento';
+import { lerConfigWixMetricas } from '@/modules/metricas/lib/wix-metricas';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -39,6 +41,10 @@ async function apagarAntigos(colecao: string, campo: string, corte: unknown): Pr
 /**
  * Prazos de guarda (Luís, 19/12/2026): acessos e falhas de login por 12
  * meses, Auditoria por 2 anos. Roda todo dia; cada rodada apaga em lotes.
+ *
+ * Métricas no Wix (20/12/2026): na mesma rodada, copia uma única vez o
+ * histórico do Firestore, refaz o resumo permanente de cada mês que acabou e
+ * apaga o detalhe com mais de 3 meses.
  */
 export async function GET(request: NextRequest) {
   const denied = requireCronSecret(request);
@@ -69,5 +75,19 @@ export async function GET(request: NextRequest) {
   }
   resultado.auditoria = auditoria;
 
-  return NextResponse.json({ ok: true, apagados: resultado });
+  const wix: Record<string, unknown> = {};
+  const cfg = lerConfigWixMetricas();
+  if (cfg) {
+    for (const t of tenants.docs) {
+      try {
+        const migracao = await migrarDoFirestore(cfg, t.id);
+        const fechamento = await fecharEMLimpar(cfg, t.id);
+        wix[t.id] = { migracao, fechamento };
+      } catch (erro) {
+        wix[t.id] = { erro: erro instanceof Error ? erro.message : String(erro) };
+      }
+    }
+  }
+
+  return NextResponse.json({ ok: true, apagados: resultado, wix: cfg ? wix : 'sem chave do Wix' });
 }

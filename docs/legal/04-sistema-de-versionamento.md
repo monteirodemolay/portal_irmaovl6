@@ -383,3 +383,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido de Luís em 20/12/2026 para o banco do Portal não passar da cota grátis do Firebase depois da abertura a todos os Irmãos em 19/12.
 - **Itens alterados:** inventário de dados (backup); Política de Privacidade, seção 14 (backups). Termos de Uso: sem alteração. Os caches de Notícias, Palavra, Acervo e da página pública mudaram só na forma de guardar o que já era exibido, sem dado novo.
 - **Novo aceite:** não.
+
+### Métricas no CMS do Wix, com resumo mensal permanente
+
+- **Classificação:** `ajuste_informativo` (a contagem de páginas já existia desde 19/12/2026 e não muda o que é coletado; muda o lugar de guarda, do Firestore para o CMS do Wix, que já é operador da Loja; o detalhe passa de 12 para 3 meses, e fica um resumo mensal permanente com o total de páginas e o último acesso de cada Irmão). A política passa a descrever esse registro de uso, que ainda não constava.
+- **Motivo:** pedido e aprovação de Luís em 20/12/2026: tirar as Métricas do Firestore, sem custo e sem cookies, guardando para sempre só o consolidado de cada mês ("Só não preciso da fonte. Só o consolidado.").
+- **Itens alterados:** inventário de dados (seção 3.8, "Métricas de uso"); Política de Privacidade, seção 8.7 (registro de uso), operadores (Wix CMS) e seção 15 (retenção). Termos de Uso: sem alteração.
+- **Novo aceite:** não.

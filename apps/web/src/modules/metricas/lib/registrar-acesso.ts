@@ -1,30 +1,25 @@
 import 'server-only';
+import * as Sentry from '@sentry/nextjs';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { getAdminFirestore } from '@vl6/infra';
-import { lerAparelho } from '@/lib/audit/descrever-aparelho';
 import {
   COLECAO_ACESSOS,
   COLECAO_DIARIO,
   COLECAO_IRMAO_ACESSO,
   diaEHora,
   idDiario,
-  normalizarCaminho,
 } from './colecoes';
-
-export interface DadosDoAcesso {
-  tenantId: string;
-  /** `site` = www.vl6.com.br; `portal` = portal.vl6.com.br. */
-  onde: 'site' | 'portal';
-  caminho: string;
-  userId: string | null;
-  userAgent: string | null;
-  /** Primeira página desta visita (aba aberta agora). */
-  novaVisita: boolean;
-  /** Primeira visita do aparelho hoje (contado no próprio aparelho, sem identificador). */
-  novoVisitanteHoje: boolean;
-  /** Domínio de onde a pessoa veio (Google, Instagram...), só na primeira página. */
-  origem: string | null;
-}
+import { aparar, idConfig, montarGravacoes, paginasValidas, type LoteDeAcesso } from './lote';
+import {
+  COLECAO_WIX_CONFIG,
+  COLECAO_WIX_DIA,
+  COLECAO_WIX_IRMAO_MES,
+  ErroWixMetricas,
+  alterarItem,
+  lerConfigWixMetricas,
+  salvarItem,
+  type ConfigWixMetricas,
+} from './wix-metricas';
 
 /** Agrupa a origem em nomes que todo mundo entende. */
 export function nomeDaOrigem(origem: string | null): string {
@@ -40,73 +35,171 @@ export function nomeDaOrigem(origem: string | null): string {
   return 'Outros sites';
 }
 
-/**
- * Grava um acesso. Custo por página: uma escrita no resumo do dia e, para
- * Irmão logado no Portal, mais duas (o registro detalhado e o último
- * acesso dele). Nenhuma leitura. Visitante do Site não é identificado.
- */
-export async function registrarAcesso(d: DadosDoAcesso): Promise<void> {
-  const aparelho = lerAparelho(d.userAgent);
-  if (aparelho.tipo === 'Robô') return;
-
-  const db = getAdminFirestore();
-  const agora = new Date();
-  const { dia, hora, semana } = diaEHora(agora);
-  const caminho = normalizarCaminho(d.caminho);
-  const inc = FieldValue.increment(1);
-
-  const bloco: Record<string, unknown> = {
-    total: inc,
-    paginas: { [caminho]: inc },
-    horas: { [String(hora)]: inc },
-    tipos: { [aparelho.tipo]: inc },
-    sistemas: { [aparelho.sistema]: inc },
-    navegadores: { [aparelho.navegador]: inc },
-  };
-  if (d.novaVisita) {
-    bloco.visitas = inc;
-    bloco.origens = { [nomeDaOrigem(d.origem)]: inc };
-  }
-  if (d.novoVisitanteHoje) bloco.visitantes = inc;
-  if (d.userId) bloco.irmaos = { [d.userId]: inc };
-
-  const escritas: Promise<unknown>[] = [
-    db
-      .collection(COLECAO_DIARIO)
-      .doc(idDiario(d.tenantId, dia))
-      .set(
-        { tenantId: d.tenantId, dia, semana, atualizadoEm: Timestamp.fromDate(agora), [d.onde]: bloco },
-        { merge: true },
+async function gravarNoWix(cfg: ConfigWixMetricas, lote: LoteDeAcesso, agora: Date): Promise<void> {
+  const g = montarGravacoes(lote, agora);
+  const tarefas: Promise<unknown>[] = g.dias.map((d) =>
+    alterarItem(
+      cfg,
+      COLECAO_WIX_DIA,
+      d.id,
+      { dia: d.dia, bloco: { semana: d.semana } },
+      d.modificacoes,
+    ),
+  );
+  if (g.irmao) {
+    tarefas.push(
+      alterarItem(
+        cfg,
+        COLECAO_WIX_CONFIG,
+        idConfig(lote.tenantId, 'irmaos'),
+        { valor: {} },
+        g.irmao.geral,
       ),
-  ];
+    );
+    for (const m of g.irmao.meses) {
+      tarefas.push(
+        alterarItem(
+          cfg,
+          COLECAO_WIX_IRMAO_MES,
+          m.id,
+          { total: 0, contagens: {}, recentes: {} },
+          m.modificacoes,
+        ).then(async (item) => {
+          const aparado = aparar(item.recentes);
+          if (aparado)
+            await salvarItem(cfg, COLECAO_WIX_IRMAO_MES, m.id, { ...item, recentes: aparado });
+        }),
+      );
+    }
+  }
+  await Promise.all(tarefas);
+}
 
-  if (d.userId) {
-    escritas.push(
-      db.collection(COLECAO_ACESSOS).add({
-        tenantId: d.tenantId,
-        userId: d.userId,
-        onde: d.onde,
-        caminho,
-        tipo: aparelho.tipo,
-        sistema: aparelho.sistema,
-        navegador: aparelho.navegador,
-        timestamp: Timestamp.fromDate(agora),
-      }),
-      db
-        .collection(COLECAO_IRMAO_ACESSO)
-        .doc(d.userId)
-        .set(
-          {
-            tenantId: d.tenantId,
-            userId: d.userId,
-            ultimoAcesso: Timestamp.fromDate(agora),
-            ultimaTela: caminho,
-            ultimoAparelho: `${aparelho.tipo} · ${aparelho.sistema} · ${aparelho.navegador}`,
-            total: inc,
-          },
-          { merge: true },
-        ),
+/** Reserva: o mesmo lote no Firestore, como antes, em uma escrita por documento. */
+async function gravarNoFirestore(lote: LoteDeAcesso, agora: Date): Promise<void> {
+  const paginas = paginasValidas(lote, agora);
+  if (paginas.length === 0) return;
+  const db = getAdminFirestore();
+  const lotes = db.batch();
+  const porDia = new Map<string, { semana: number; bloco: Record<string, unknown> }>();
+  const inc = (n: number) => FieldValue.increment(n);
+  const somar = (alvo: Record<string, number>, chave: string) => {
+    alvo[chave] = (alvo[chave] ?? 0) + 1;
+  };
+  const contagens = new Map<
+    string,
+    { semana: number; total: number; mapas: Record<string, Record<string, number>> }
+  >();
+  let primeira = true;
+  const extras = new Map<string, Record<string, number>>();
+  for (const p of paginas) {
+    const { dia, hora, semana } = diaEHora(p.quando);
+    const c = contagens.get(dia) ?? {
+      semana,
+      total: 0,
+      mapas: {
+        paginas: {},
+        horas: {},
+        tipos: {},
+        sistemas: {},
+        navegadores: {},
+        origens: {},
+        irmaos: {},
+      },
+    };
+    c.total += 1;
+    somar(c.mapas.paginas!, p.caminho);
+    somar(c.mapas.horas!, String(hora));
+    somar(c.mapas.tipos!, lote.aparelho.tipo);
+    somar(c.mapas.sistemas!, lote.aparelho.sistema);
+    somar(c.mapas.navegadores!, lote.aparelho.navegador);
+    if (lote.userId) somar(c.mapas.irmaos!, lote.userId);
+    if (primeira) {
+      const e: Record<string, number> = {};
+      if (lote.novaVisita) {
+        e.visitas = 1;
+        somar(c.mapas.origens!, lote.origem ?? 'Direto');
+      }
+      if (lote.novoVisitanteHoje) e.visitantes = 1;
+      extras.set(dia, e);
+      primeira = false;
+    }
+    contagens.set(dia, c);
+  }
+  for (const [dia, c] of contagens) {
+    const bloco: Record<string, unknown> = { total: inc(c.total) };
+    for (const [nome, mapa] of Object.entries(c.mapas)) {
+      if (Object.keys(mapa).length === 0) continue;
+      bloco[nome] = Object.fromEntries(Object.entries(mapa).map(([k, v]) => [k, inc(v)]));
+    }
+    for (const [k, v] of Object.entries(extras.get(dia) ?? {})) bloco[k] = inc(v);
+    porDia.set(dia, { semana: c.semana, bloco });
+  }
+  for (const [dia, { semana, bloco }] of porDia) {
+    lotes.set(
+      db.collection(COLECAO_DIARIO).doc(idDiario(lote.tenantId, dia)),
+      {
+        tenantId: lote.tenantId,
+        dia,
+        semana,
+        atualizadoEm: Timestamp.fromDate(agora),
+        [lote.onde]: bloco,
+      },
+      { merge: true },
     );
   }
-  await Promise.all(escritas);
+  if (lote.userId) {
+    const aparelho = `${lote.aparelho.tipo} · ${lote.aparelho.sistema} · ${lote.aparelho.navegador}`;
+    for (const p of paginas) {
+      lotes.create(db.collection(COLECAO_ACESSOS).doc(), {
+        tenantId: lote.tenantId,
+        userId: lote.userId,
+        onde: lote.onde,
+        caminho: p.caminho,
+        tipo: lote.aparelho.tipo,
+        sistema: lote.aparelho.sistema,
+        navegador: lote.aparelho.navegador,
+        timestamp: Timestamp.fromDate(p.quando),
+      });
+    }
+    const ultima = paginas[paginas.length - 1]!;
+    lotes.set(
+      db.collection(COLECAO_IRMAO_ACESSO).doc(lote.userId),
+      {
+        tenantId: lote.tenantId,
+        userId: lote.userId,
+        ultimoAcesso: Timestamp.fromDate(ultima.quando),
+        ultimaTela: ultima.caminho,
+        ultimoAparelho: aparelho,
+        total: inc(paginas.length),
+      },
+      { merge: true },
+    );
+  }
+  await lotes.commit();
+}
+
+/**
+ * Grava um lote de acessos. Com o Wix configurado, vai para o CMS do Wix
+ * (sem gastar cota do Firestore); se o Wix falhar, cai no Firestore para
+ * nada se perder. Visitante do Site não é identificado.
+ */
+export async function registrarLote(lote: LoteDeAcesso): Promise<void> {
+  if (lote.aparelho.tipo === 'Robô') return;
+  const agora = new Date();
+  const cfg = lerConfigWixMetricas();
+  if (cfg) {
+    try {
+      await gravarNoWix(cfg, lote, agora);
+      return;
+    } catch (erro) {
+      // Chave sem permissão de CMS é esperada até a liberação no Wix: não vira alerta.
+      const semPermissao =
+        erro instanceof ErroWixMetricas && (erro.status === 401 || erro.status === 403);
+      if (!semPermissao) {
+        Sentry.captureException(erro, { tags: { area: 'metricas-wix' }, level: 'warning' });
+      }
+    }
+  }
+  await gravarNoFirestore(lote, agora);
 }

@@ -88,6 +88,8 @@ Apresentação pessoal, interesses, área de atuação profissional, formação,
 
 Endereço IP, tipo de dispositivo e navegador (quando registrados — ver observação na Seção 8.10), horário de login, e registros de auditoria de ações administrativas relevantes (edição de cadastro, mudança de permissão, exclusões).
 
+**Registro de uso (Métricas).** Para a Administração da Loja saber como o Portal e o site são usados, o Portal conta as páginas abertas, com hora, tipo de aparelho, sistema, navegador e o site de origem. No site público, essa contagem não identifica o visitante e não usa cookie. No Portal, quando o Irmão está logado, a contagem fica ligada à conta dele: páginas abertas com data, hora e aparelho, último acesso e total. Esse registro não guarda endereço IP, é visto só pela Administração e fica guardado no CMS do site da Loja no Wix, em área privada. O detalhe fica guardado pelo mês atual e pelos 3 meses anteriores; depois disso, fica apenas o resumo de cada mês, por prazo indeterminado, com os totais do site e do Portal e, para cada Irmão, o total de páginas do mês e a data do último acesso.
+
 ### 8.8 Arquivos e imagens enviados
 
 Fotografias de perfil, fotografias e documentos do Acervo Histórico, capas e arquivos digitais da Biblioteca, contribuições de conteúdo histórico enviadas por Irmãos, artes e materiais de comunicação institucional.
@@ -147,6 +149,7 @@ Os dados pessoais tratados no Portal podem ser processados pelos seguintes opera
 - **Google Firebase** (Authentication e banco de dados Firestore) — infraestrutura de autenticação e armazenamento de dados.
 - **Vercel** (hospedagem da aplicação e armazenamento de arquivos/mídia — Vercel Blob) — hospedagem e armazenamento dos arquivos enviados ao Portal até 15/12/2026.
 - **Wix Media Manager** (Gerenciador de Mídia do site da Loja) — armazenamento das fotos e arquivos enviados ao Portal a partir de 16/12/2026 (fotos de eventos, notícias, Acervo, perfis e anexos), organizados em pastas por ano, mês e evento, com dados pessoais em pasta restrita e o backup diário como arquivo privado; e armazenamento temporário privado de rascunhos, cartas e anexos da Cripta Digital durante a janela operacional, sujeito às rotinas de conferência, exportação e retirada previstas para a Cripta.
+- **Wix CMS** (banco de dados do site da Loja) — guarda, em coleções privadas, o registro de uso do Portal e do site descrito na Seção 8.7, desde 20/12/2026.
 - **Google Calendar** — apenas para Irmãos que optarem por conectar sua agenda pessoal do Portal ao Google Calendar, mediante autorização explícita (OAuth) e com possibilidade de desconexão a qualquer momento. Os tokens de acesso são armazenados de forma criptografada.
 - **Sentry** (monitoramento de erros técnicos) — não está ativo em produção no momento desta publicação. Caso seja ativado futuramente, esta política será atualizada para listá-lo como subprocessador, já que ele passaria a processar registros técnicos de falhas do sistema que podem conter, indiretamente, identificadores de sessão.
 - **Serviços públicos de consulta de CNPJ** (BrasilAPI, Minha Receita, ReceitaWS) — consultados apenas quando o próprio Irmão informa o CNPJ de sua empresa no módulo de Negócios, para preencher automaticamente dados públicos da empresa (razão social, cidade).
@@ -182,6 +185,8 @@ O Portal utiliza cookies estritamente funcionais. O principal é o cookie de ses
 | Conta de acesso ao Portal (login)                              | Até solicitação de exclusão pelo próprio titular ou desligamento formal, conforme Seção 16                                            |
 | Registros de auditoria                                         | Mantidos de forma permanente e imutável, para fins de segurança e responsabilização, enquanto o Portal estiver em operação            |
 | Cópias de segurança (backup)                                   | Mantidas por prazo indeterminado, enquanto o Portal estiver em operação                                                               |
+| Registro de uso (Métricas), detalhe                            | Mês atual e os 3 meses anteriores; depois, apagado automaticamente                                                                    |
+| Registro de uso (Métricas), resumo mensal                      | Por prazo indeterminado, enquanto o Portal estiver em operação                                                                        |
 | Notificações internas                                          | Até 30 dias após a leitura ou expiração, com exclusão definitiva automática 7 dias depois de arquivadas                               |
 | Registros de consentimento de publicação                       | Mantidos de forma permanente, como prova de conformidade                                                                              |
 | Rascunhos da Cripta                                            | Durante a janela de escrita e até sua inclusão no ciclo de guarda/restauração aplicável                                               |

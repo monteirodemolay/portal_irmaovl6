@@ -73,6 +73,17 @@ Secretário e Tesoureiro (`auditLog:read`).
   `accessLogs` (página, aparelho, hora) e `memberAccess/{uid}` (último
   acesso). Nenhuma leitura por página. Visita e "primeira vez hoje" são
   decididas no aparelho (sessionStorage/localStorage), sem identificador.
+- **Desde 20/12/2026, banco no Wix:** o navegador junta as páginas da visita
+  (fila no sessionStorage) e envia de uma vez ao sair da aba ou a cada 15
+  páginas. O servidor grava no CMS do Wix com somas atômicas
+  (`INCREMENT_FIELD`): dia em `PortalMetricasSiteDia`, Irmão por mês em
+  `PortalMetricasIrmaoMes` (até 300 páginas recentes) e resumo geral em
+  `PortalMetricasConfig/{tenant}_irmaos`. Chave `WIX_METRICAS_API_KEY` (só
+  CMS) ou `WIX_API_KEY`. Sem chave ou com erro do Wix, grava no Firestore
+  como antes. A limpeza noturna copia uma vez o histórico do Firestore,
+  refaz o resumo permanente de cada mês que acabou em `PortalMetricasMes` e
+  apaga o detalhe anterior aos 3 últimos meses. A Visão geral mostra o
+  histórico mês a mês e quantos itens as Métricas ocupam no Wix.
 - **Logins que falharam:** `loginFailures` (e-mail digitado, motivo,
   aparelho, IP; nunca a senha), via `/api/metricas/falha-login`.
 - **Auditoria:** `withAudit` também registra `delete`/`hardDelete` (com o

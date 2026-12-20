@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerContainer, getAdminAuth } from '@vl6/infra';
 import { SESSION_COOKIE_NAME } from '@/lib/auth/session';
-import { registrarAcesso } from '@/modules/metricas/lib/registrar-acesso';
+import { lerAparelho } from '@/lib/audit/descrever-aparelho';
+import { MAX_PAGINAS_POR_LOTE, type PaginaDoLote } from '@/modules/metricas/lib/lote';
+import { nomeDaOrigem, registrarLote } from '@/modules/metricas/lib/registrar-acesso';
 
 export const runtime = 'nodejs';
 
@@ -22,22 +24,32 @@ async function lojaDoHost(host: string): Promise<string | null> {
   return id;
 }
 
+/** Lê as páginas do corpo: o lote novo (`paginas`) ou o aviso antigo de uma página só. */
+function lerPaginas(corpo: Record<string, unknown> | null): PaginaDoLote[] {
+  if (!corpo) return [];
+  if (Array.isArray(corpo.paginas)) {
+    return corpo.paginas.slice(0, MAX_PAGINAS_POR_LOTE).flatMap((p: unknown) => {
+      const o = p as { caminho?: unknown; em?: unknown } | null;
+      return typeof o?.caminho === 'string'
+        ? [{ caminho: o.caminho, em: typeof o.em === 'number' ? o.em : Date.now() }]
+        : [];
+    });
+  }
+  // Aba aberta antes da troca (19/12): ainda manda uma página por vez.
+  return typeof corpo.caminho === 'string' ? [{ caminho: corpo.caminho, em: Date.now() }] : [];
+}
+
 /**
- * Recebe o aviso de página aberta (enviado pelo navegador) e grava nas
+ * Recebe as páginas de uma visita (juntadas no navegador) e grava nas
  * Métricas. Nunca falha para quem navega: qualquer erro vira 204.
  */
 export async function POST(request: NextRequest) {
   try {
-    const corpo = (await request.json().catch(() => null)) as {
-      caminho?: unknown;
-      novaVisita?: unknown;
-      novoVisitanteHoje?: unknown;
-      origem?: unknown;
-    } | null;
-    const caminho = typeof corpo?.caminho === 'string' ? corpo.caminho : null;
-    if (!caminho || !caminho.startsWith('/') || caminho.startsWith('/api/')) {
-      return new NextResponse(null, { status: 204 });
-    }
+    const corpo = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    const paginas = lerPaginas(corpo).filter(
+      (p) => p.caminho.startsWith('/') && !p.caminho.startsWith('/api/'),
+    );
+    if (paginas.length === 0) return new NextResponse(null, { status: 204 });
 
     const host = (request.headers.get('host') ?? '').split(':')[0]?.toLowerCase() ?? '';
     const tenantId = await lojaDoHost(host);
@@ -54,15 +66,16 @@ export async function POST(request: NextRequest) {
       userId = decoded?.uid ?? null;
     }
 
-    await registrarAcesso({
+    const origem = typeof corpo?.origem === 'string' ? corpo.origem.slice(0, 120) : null;
+    await registrarLote({
       tenantId,
       onde,
-      caminho,
       userId,
-      userAgent: request.headers.get('user-agent'),
+      aparelho: lerAparelho(request.headers.get('user-agent')),
+      paginas,
       novaVisita: corpo?.novaVisita === true,
       novoVisitanteHoje: corpo?.novoVisitanteHoje === true,
-      origem: typeof corpo?.origem === 'string' ? corpo.origem.slice(0, 120) : null,
+      origem: corpo?.novaVisita === true ? nomeDaOrigem(origem) : null,
     });
   } catch {
     // Métrica nunca derruba a navegação.

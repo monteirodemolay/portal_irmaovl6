@@ -69,8 +69,8 @@ export default async function AcessosDoPortalPage({
         </div>
         <AjudaBotao titulo="O que aparece aqui">
           Cada página aberta por um Irmão logado no Portal conta aqui. Toque no nome de um Irmão
-          para ver as últimas páginas que ele abriu, com data, hora e aparelho. Os registros ficam
-          guardados por 12 meses.
+          para ver as últimas páginas que ele abriu, com data, hora e aparelho. O detalhe fica
+          guardado por 3 meses; depois fica só o resumo de cada mês, na Visão geral.
         </AjudaBotao>
       </header>
       <AbasMetricas atual="/admin/metricas/acessos" />

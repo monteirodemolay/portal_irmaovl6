@@ -9,21 +9,25 @@ import {
   diaEHora,
   idDiario,
 } from './colecoes';
+import { idConfig, idDia, idIrmaoMes, mesDoDia, textoDaChave } from './lote';
+import {
+  COLECAO_WIX_CONFIG,
+  COLECAO_WIX_DIA,
+  COLECAO_WIX_IRMAO_MES,
+  COLECAO_WIX_MES,
+  COLECOES_WIX_METRICAS,
+  consultarItens,
+  contarItens,
+  lerConfigWixMetricas,
+  obterItem,
+  type ConfigWixMetricas,
+} from './wix-metricas';
+
+import { blocoVazio, lerBloco, type Bloco } from './bloco';
+
+export type { Bloco } from './bloco';
 
 type Mapa = Record<string, number>;
-
-export interface Bloco {
-  total: number;
-  visitas: number;
-  visitantes: number;
-  paginas: Mapa;
-  horas: Mapa;
-  tipos: Mapa;
-  sistemas: Mapa;
-  navegadores: Mapa;
-  origens: Mapa;
-  irmaos: Mapa;
-}
 
 export interface Dia {
   dia: string;
@@ -32,54 +36,50 @@ export interface Dia {
   portal: Bloco;
 }
 
-function blocoVazio(): Bloco {
-  return {
-    total: 0,
-    visitas: 0,
-    visitantes: 0,
-    paginas: {},
-    horas: {},
-    tipos: {},
-    sistemas: {},
-    navegadores: {},
-    origens: {},
-    irmaos: {},
-  };
-}
-
-function lerBloco(dado: unknown): Bloco {
-  const b = blocoVazio();
-  if (!dado || typeof dado !== 'object') return b;
-  const o = dado as Record<string, unknown>;
-  const num = (v: unknown) => (typeof v === 'number' ? v : 0);
-  const mapa = (v: unknown): Mapa => {
-    const m: Mapa = {};
-    if (v && typeof v === 'object') {
-      for (const [k, n] of Object.entries(v as Record<string, unknown>)) m[k] = num(n);
-    }
-    return m;
-  };
-  return {
-    total: num(o.total),
-    visitas: num(o.visitas),
-    visitantes: num(o.visitantes),
-    paginas: mapa(o.paginas),
-    horas: mapa(o.horas),
-    tipos: mapa(o.tipos),
-    sistemas: mapa(o.sistemas),
-    navegadores: mapa(o.navegadores),
-    origens: mapa(o.origens),
-    irmaos: mapa(o.irmaos),
-  };
-}
-
-/** Os últimos `dias` dias (hoje incluído), do mais antigo ao mais novo. */
-export async function carregarDias(tenantId: string, dias: number): Promise<Dia[]> {
-  const db = getAdminFirestore();
+function listaDeDias(dias: number): string[] {
   const lista: string[] = [];
   for (let i = dias - 1; i >= 0; i--) {
     lista.push(diaEHora(new Date(Date.now() - i * 86_400_000)).dia);
   }
+  return lista;
+}
+
+function semanaDoDia(dia: string): number {
+  return new Date(`${dia}T12:00:00`).getDay();
+}
+
+async function carregarDiasDoWix(
+  cfg: ConfigWixMetricas,
+  tenantId: string,
+  lista: string[],
+): Promise<Dia[]> {
+  const itens = await consultarItens(cfg, COLECAO_WIX_DIA, {
+    _id: { $in: lista.map((d) => idDia(tenantId, d)) },
+  });
+  const porDia = new Map(itens.map((i) => [String(i.dia ?? ''), i]));
+  return lista.map((dia) => {
+    const bloco = (porDia.get(dia)?.bloco ?? {}) as Record<string, unknown>;
+    return {
+      dia,
+      semana: typeof bloco.semana === 'number' ? bloco.semana : semanaDoDia(dia),
+      site: lerBloco(bloco.site),
+      portal: lerBloco(bloco.portal),
+    };
+  });
+}
+
+/** Os últimos `dias` dias (hoje incluído), do mais antigo ao mais novo. */
+export async function carregarDias(tenantId: string, dias: number): Promise<Dia[]> {
+  const lista = listaDeDias(dias);
+  const cfg = lerConfigWixMetricas();
+  if (cfg) {
+    try {
+      return await carregarDiasDoWix(cfg, tenantId, lista);
+    } catch {
+      // Wix fora do ar ou sem permissão: mostra o que houver no Firestore.
+    }
+  }
+  const db = getAdminFirestore();
   const refs = lista.map((d) => db.collection(COLECAO_DIARIO).doc(idDiario(tenantId, d)));
   const snaps = refs.length ? await db.getAll(...refs) : [];
   return snaps.map((snap, i) => {
@@ -87,7 +87,7 @@ export async function carregarDias(tenantId: string, dias: number): Promise<Dia[
     const dia = lista[i] ?? '';
     return {
       dia,
-      semana: typeof data.semana === 'number' ? data.semana : new Date(`${dia}T12:00:00`).getDay(),
+      semana: typeof data.semana === 'number' ? data.semana : semanaDoDia(dia),
       site: lerBloco(data.site),
       portal: lerBloco(data.portal),
     };
@@ -132,30 +132,82 @@ export interface AcessoDoIrmao {
   total: number;
 }
 
+interface ResumoDoIrmao {
+  ultimoAcesso: Date | null;
+  ultimaTela: string | null;
+  ultimoAparelho: string | null;
+  total: number;
+}
+
+function lerData(v: unknown): Date | null {
+  if (v instanceof Timestamp) return v.toDate();
+  if (typeof v === 'string' && v) {
+    const d = new Date(v);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+  return null;
+}
+
+function lerResumo(a: Record<string, unknown> | undefined): ResumoDoIrmao | undefined {
+  if (!a) return undefined;
+  return {
+    ultimoAcesso: lerData(a.ultimoAcesso),
+    ultimaTela: typeof a.ultimaTela === 'string' ? a.ultimaTela : null,
+    ultimoAparelho: typeof a.ultimoAparelho === 'string' ? a.ultimoAparelho : null,
+    total: typeof a.total === 'number' ? a.total : 0,
+  };
+}
+
+/** Resumo geral de cada Irmão: do Wix, ou do Firestore se o Wix não responder. */
+async function carregarResumos(tenantId: string): Promise<Map<string, ResumoDoIrmao>> {
+  const cfg = lerConfigWixMetricas();
+  if (cfg) {
+    try {
+      const item = await obterItem(cfg, COLECAO_WIX_CONFIG, idConfig(tenantId, 'irmaos'));
+      const valor = (item?.valor ?? {}) as Record<string, Record<string, unknown>>;
+      return new Map(
+        Object.entries(valor).flatMap(([k, v]) => {
+          const r = lerResumo(v);
+          return r ? [[textoDaChave(k), r] as const] : [];
+        }),
+      );
+    } catch {
+      // segue para o Firestore
+    }
+  }
+  const snap = await getAdminFirestore()
+    .collection(COLECAO_IRMAO_ACESSO)
+    .where('tenantId', '==', tenantId)
+    .get();
+  return new Map(
+    snap.docs.flatMap((d) => {
+      const r = lerResumo(d.data() as Record<string, unknown>);
+      return r ? [[d.id, r] as const] : [];
+    }),
+  );
+}
+
 /** Cada conta de Irmão, com o último acesso registrado (ou nenhum). */
 export async function carregarAcessosDosIrmaos(tenantId: string): Promise<AcessoDoIrmao[]> {
-  const db = getAdminFirestore();
   const container = createServerContainer();
-  const [snap, usuarios, membros] = await Promise.all([
-    db.collection(COLECAO_IRMAO_ACESSO).where('tenantId', '==', tenantId).get(),
+  const [acessos, usuarios, membros] = await Promise.all([
+    carregarResumos(tenantId),
     container.repositories.user.listByTenant(tenantId),
     container.repositories.member.search({ tenantId }, { limit: 600 }),
   ]);
   const nomes = new Map(membros.items.map((m) => [m.id, m.nomeCompleto]));
-  const acessos = new Map(snap.docs.map((d) => [d.id, d.data() as Record<string, unknown>]));
   return usuarios
     .filter((u) => u.statusConta === 'active')
     .map((u) => {
       const a = acessos.get(u.id);
-      const ts = a?.ultimoAcesso;
       return {
         userId: u.id,
         nome: (u.memberId ? nomes.get(u.memberId) : null) ?? u.email,
         email: u.email,
-        ultimoAcesso: ts instanceof Timestamp ? ts.toDate() : (u.ultimoLogin ?? null),
-        ultimaTela: typeof a?.ultimaTela === 'string' ? a.ultimaTela : null,
-        ultimoAparelho: typeof a?.ultimoAparelho === 'string' ? a.ultimoAparelho : null,
-        total: typeof a?.total === 'number' ? a.total : 0,
+        ultimoAcesso: a?.ultimoAcesso ?? u.ultimoLogin ?? null,
+        ultimaTela: a?.ultimaTela ?? null,
+        ultimoAparelho: a?.ultimoAparelho ?? null,
+        total: a?.total ?? 0,
       };
     })
     .sort((x, y) => (y.ultimoAcesso?.getTime() ?? 0) - (x.ultimoAcesso?.getTime() ?? 0));
@@ -168,12 +220,53 @@ export interface AcessoDetalhado {
   quando: Date;
 }
 
+/** Meses (AAAA-MM) do atual para trás. */
+export function mesesParaTras(quantos: number, agora = new Date()): string[] {
+  const atual = mesDoDia(diaEHora(agora).dia);
+  const [ano, mes] = atual.split('-').map(Number) as [number, number];
+  return Array.from({ length: quantos }, (_, i) => {
+    const d = new Date(Date.UTC(ano, mes - 1 - i, 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+  });
+}
+
+async function carregarAcessosDoWix(
+  cfg: ConfigWixMetricas,
+  tenantId: string,
+  userId: string,
+  limite: number,
+): Promise<AcessoDetalhado[]> {
+  const ids = mesesParaTras(4).map((m) => idIrmaoMes(tenantId, userId, m));
+  const itens = await consultarItens(cfg, COLECAO_WIX_IRMAO_MES, { _id: { $in: ids } });
+  const lista: AcessoDetalhado[] = [];
+  for (const item of itens) {
+    const recentes = (item.recentes ?? {}) as Record<string, Record<string, unknown>>;
+    for (const [em, r] of Object.entries(recentes)) {
+      lista.push({
+        caminho: String(r?.caminho ?? ''),
+        onde: String(r?.onde ?? ''),
+        aparelho: String(r?.aparelho ?? ''),
+        quando: new Date(Number(em) || 0),
+      });
+    }
+  }
+  return lista.sort((a, b) => b.quando.getTime() - a.quando.getTime()).slice(0, limite);
+}
+
 /** Últimas páginas abertas por um Irmão. */
 export async function carregarAcessosDe(
   tenantId: string,
   userId: string,
   limite = 60,
 ): Promise<AcessoDetalhado[]> {
+  const cfg = lerConfigWixMetricas();
+  if (cfg) {
+    try {
+      return await carregarAcessosDoWix(cfg, tenantId, userId, limite);
+    } catch {
+      // segue para o Firestore
+    }
+  }
   const snap = await getAdminFirestore()
     .collection(COLECAO_ACESSOS)
     .where('userId', '==', userId)
@@ -233,4 +326,66 @@ export function motivoDaFalha(codigo: string): string {
     'auth/invalid-verification-code': 'Código da 2ª etapa errado',
   };
   return mapa[codigo] ?? codigo;
+}
+
+export interface MesFechado {
+  mes: string;
+  site: Bloco;
+  portal: Bloco;
+  /** Irmãos que entraram no mês, com o total de páginas de cada um. */
+  irmaos: Record<string, { total: number; ultimoAcesso: string | null }>;
+  fechadoEm: string | null;
+}
+
+/** Os resumos permanentes de cada mês já fechado, do mais novo ao mais antigo. */
+export async function carregarMesesFechados(tenantId: string): Promise<MesFechado[] | null> {
+  const cfg = lerConfigWixMetricas();
+  if (!cfg) return null;
+  try {
+    const itens = await consultarItens(cfg, COLECAO_WIX_MES, {
+      _id: { $startsWith: `${tenantId}_` },
+    });
+    return itens
+      .map((i) => {
+        const irmaos: MesFechado['irmaos'] = {};
+        for (const [k, v] of Object.entries(
+          (i.irmaos ?? {}) as Record<string, Record<string, unknown>>,
+        )) {
+          irmaos[textoDaChave(k)] = {
+            total: typeof v?.total === 'number' ? v.total : 0,
+            ultimoAcesso: typeof v?.ultimoAcesso === 'string' ? v.ultimoAcesso : null,
+          };
+        }
+        return {
+          mes: String(i.mes ?? ''),
+          site: lerBloco(i.site),
+          portal: lerBloco(i.portal),
+          irmaos,
+          fechadoEm: typeof i.fechadoEm === 'string' ? i.fechadoEm : null,
+        };
+      })
+      .sort((a, b) => b.mes.localeCompare(a.mes));
+  } catch {
+    return null;
+  }
+}
+
+export interface UsoDoWix {
+  porColecao: Record<string, number>;
+  total: number;
+}
+
+/** Quantos itens as Métricas ocupam no CMS do Wix (o limite é do plano do site). */
+export async function carregarUsoDoWix(): Promise<UsoDoWix | null> {
+  const cfg = lerConfigWixMetricas();
+  if (!cfg) return null;
+  try {
+    const contagens = await Promise.all(COLECOES_WIX_METRICAS.map((c) => contarItens(cfg, c)));
+    const porColecao = Object.fromEntries(
+      COLECOES_WIX_METRICAS.map((c, i) => [c, contagens[i] ?? 0]),
+    );
+    return { porColecao, total: contagens.reduce((s, n) => s + n, 0) };
+  } catch {
+    return null;
+  }
 }
