@@ -359,6 +359,6 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **Dados do cadastro exibidos quando o bloco é ligado:** data completa de nascimento e de falecimento, ano de iniciação, títulos e honrarias, profissão, formação, nome da esposa e dos filhos. Graus, cargos internos, sessões e a linha do tempo maçônica não saem do Portal.
 - **Quem decide:** o Mestre Instalado vivo liga cada bloco e publica sozinho (Editar perfil, `savePublicBiography` modo `irmao`). Para quem partiu, a família ou a Administração; o texto da família só aparece depois da aprovação da Administração ou do Venerável (`member:update`). A Administração pode corrigir tudo.
 - **Dado de terceiro:** familiares que escrevem pelo link, sem conta: nome, parentesco e texto. Nomes de familiares só aparecem se quem escreve marcar que pode mostrar.
-- **Cadastro mínimo:** Venerável da nominata histórica sem cadastro pode ganhar um cadastro só com o nome (`CreateHistoricalVenerableMembersUseCase`), mesmo padrão da importação da nominata.
+- **Cadastro de quem teve Gestão:** a tela só mostra se cada Venerável da nominata já tem cadastro (`ListHistoricalVenerableMembersUseCase`, só leitura). Cadastro novo ou nome parecido é resolvido direto pela Administração, sem botão no sistema (decisão de 20/12/2026).
 - **Auditoria:** toda gravação nas duas coleções passa por `withAudit`.
 - **Retenção:** enquanto a Loja mantiver a galeria. Despublicar volta a biografia a Rascunho; links da família vencem em 30 dias ou são cancelados.

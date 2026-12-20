@@ -3,7 +3,6 @@ import { requirePermission } from '../../../shared/auth-context';
 import type { IClock, IIdGenerator } from '../../../shared/ports';
 import { ok, type Result } from '../../../shared/result';
 import type { Member } from '../../membership/entities/member.entity';
-import type { MemberSituationRecord } from '../../membership/entities/member-situation-record.entity';
 import type { IMemberRepository } from '../../membership/repositories/member.repository';
 import type { IMemberSituationRecordRepository } from '../../membership/repositories/member-situation-record.repository';
 import { HISTORICAL_BOARD_TERMS_VL6 } from '../../governance/lib/historical-board-terms-vl6';
@@ -101,114 +100,16 @@ async function classify(
   });
 }
 
-/** Lista quem teve Gestão e ainda não tem cadastro no Portal. */
+/**
+ * Lista quem teve Gestão e se já tem cadastro no Portal. Só leitura:
+ * cadastro novo ou nome parecido se resolve direto, sem botão (Luís,
+ * 20/12/2026).
+ */
 export class ListHistoricalVenerableMembersUseCase {
   constructor(private readonly deps: HistoricalVenerableMembersDeps) {}
 
   async execute(ctx: AuthContext): Promise<Result<HistoricalVenerableRow[]>> {
     requirePermission(ctx, 'member:create');
     return ok(await classify(this.deps, ctx.tenantId));
-  }
-}
-
-/**
- * Cria um cadastro só com o nome para cada Venerável da nominata sem
- * cadastro (Luís, 20/12/2026: "sem nenhum outro dado. Depois,
- * preenchemos"). Nome parecido com um cadastro existente não é criado:
- * fica para a Administração conferir. Segue o padrão já usado na
- * importação da nominata: grau Mestre, situação a revisar na observação.
- * Rodar de novo não duplica.
- */
-export class CreateHistoricalVenerableMembersUseCase {
-  constructor(private readonly deps: HistoricalVenerableMembersDeps) {}
-
-  async execute(ctx: AuthContext): Promise<Result<{ criados: string[] }>> {
-    requirePermission(ctx, 'member:create');
-    const linhas = (await classify(this.deps, ctx.tenantId)).filter(
-      (linha) => linha.situacao === 'sem_cadastro',
-    );
-    const now = this.deps.clock.now();
-    const criados: string[] = [];
-    for (const linha of linhas) {
-      const member: Member = {
-        id: this.deps.idGenerator.next(),
-        tenantId: ctx.tenantId,
-        userId: null,
-        nomeCompleto: linha.nomeCompleto,
-        fotoUrl: null,
-        email: null,
-        telefone: null,
-        whatsapp: null,
-        endereco: null,
-        dataNascimento: null,
-        dataIniciacao: null,
-        dataElevacao: null,
-        dataExaltacao: null,
-        cim: null,
-        grau: 'mestre',
-        cargoAtualId: null,
-        situacao: 'ativo',
-        dataFalecimento: null,
-        mensagemHomenagem: null,
-        lojaId: ctx.tenantId,
-        potencia: 'GLEG',
-        profissao: null,
-        empresa: null,
-        estadoCivil: null,
-        conjugeNome: null,
-        conjugeDataNascimento: null,
-        conjugeAniversarioDia: null,
-        conjugeAniversarioMes: null,
-        filhos: [],
-        biografia: null,
-        redesSociais: { instagram: null, facebook: null, linkedin: null },
-        observacoes: `Cadastro mínimo de Ex-Venerável (Gestão ${linha.gestoes.join(', ')}), criado para a biografia pública. Revisar dados e situação.`,
-        autorizaDivulgacaoExterna: false,
-        createdAt: now,
-        updatedAt: now,
-        createdBy: ctx.uid,
-        updatedBy: ctx.uid,
-        deletedAt: null,
-        status: 'active',
-        ativo: true,
-      };
-      await this.deps.memberRepository.create(member);
-      const record: MemberSituationRecord = {
-        id: this.deps.idGenerator.next(),
-        tenantId: ctx.tenantId,
-        memberId: member.id,
-        situacao: 'ativo',
-        motivo: 'outro',
-        motivoOutroDescricao: 'Cadastro mínimo de Ex-Venerável, situação a confirmar.',
-        dataInicio: now,
-        dataFim: null,
-        lojaId: member.lojaId,
-        potencia: member.potencia,
-        documentoNumero: null,
-        documentoData: null,
-        observacoes: null,
-        anexos: [],
-        vigente: true,
-        dataInicioEstimada: true,
-        justificativaEdicaoRetroativa: null,
-        origem: null,
-        sourceCode: null,
-        sourceLabel: null,
-        recordKind: null,
-        lojaOrigemId: null,
-        lojaDestinoId: null,
-        importBatchId: null,
-        createdAt: now,
-        updatedAt: now,
-        createdBy: ctx.uid,
-        updatedBy: ctx.uid,
-        deletedAt: null,
-        status: 'active',
-        ativo: true,
-      };
-      await this.deps.situationRecordRepository.create(record);
-      criados.push(member.nomeCompleto);
-    }
-    return ok({ criados });
   }
 }

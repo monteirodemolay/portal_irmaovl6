@@ -21,10 +21,7 @@ import {
   ReviewBiographyFamilySubmissionUseCase,
   SubmitBiographyFamilyFormUseCase,
 } from './biography-family-link.use-cases';
-import {
-  CreateHistoricalVenerableMembersUseCase,
-  ListHistoricalVenerableMembersUseCase,
-} from './create-historical-venerable-members.use-case';
+import { ListHistoricalVenerableMembersUseCase } from './create-historical-venerable-members.use-case';
 
 class Bios implements IPublicBiographyRepository {
   readonly byId = new Map<string, PublicBiography>();
@@ -299,7 +296,7 @@ describe('Biografia pública', () => {
     expect(form.ok).toBe(false);
   });
 
-  it('cria cadastro mínimo só para Venerável sem cadastro e sem nome parecido', async () => {
+  it('separa quem tem cadastro, quem não tem e nome parecido', async () => {
     const t = await setup(buildMember({ nomeCompleto: 'Olinto Pereira de Castro' }));
     await t.members.create(
       buildMember({ id: 'm2', userId: null, nomeCompleto: 'Parisi Mário Vittorio' }),
@@ -314,13 +311,5 @@ describe('Biografia pública', () => {
     const parisi = rows.value.find((r) => r.nomeCompleto.startsWith('Parisi'));
     if (parisi && parisi.nomeCompleto !== 'Parisi Mário Vittorio')
       expect(parisi.situacao).toBe('parecido');
-    const create = new CreateHistoricalVenerableMembersUseCase(t.historyDeps);
-    const result = await create.execute(admin);
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    const semCadastro = rows.value.filter((r) => r.situacao === 'sem_cadastro').length;
-    expect(result.value.criados.length).toBe(semCadastro);
-    const segunda = await create.execute(admin);
-    expect(segunda.ok && segunda.value.criados.length).toBe(0);
   });
 });

@@ -305,7 +305,6 @@ import {
   SubmitBiographyFamilyFormUseCase,
   ReviewBiographyFamilySubmissionUseCase,
   ListHistoricalVenerableMembersUseCase,
-  CreateHistoricalVenerableMembersUseCase,
   UpdateMyPhotoUseCase,
   UpdateMyProfileUseCase,
   UpdateNewsUseCase,
@@ -789,12 +788,6 @@ export function createServerContainer() {
       biographyFamilyDeps,
     ),
     listHistoricalVenerableMembers: new ListHistoricalVenerableMembersUseCase({
-      memberRepository: repositories.member,
-      situationRecordRepository: repositories.memberSituationRecord,
-      clock,
-      idGenerator,
-    }),
-    createHistoricalVenerableMembers: new CreateHistoricalVenerableMembersUseCase({
       memberRepository: repositories.member,
       situationRecordRepository: repositories.memberSituationRecord,
       clock,

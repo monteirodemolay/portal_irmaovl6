@@ -182,27 +182,3 @@ export async function submitFamilyFormAction(
     return { error: 'Não foi possível enviar agora. Tente de novo em alguns minutos.' };
   }
 }
-
-/** Cria o cadastro só com o nome para quem teve Gestão e ainda não tem cadastro. */
-export async function createHistoricalVenerablesAction(
-  _: PublicBiographyActionState,
-): Promise<PublicBiographyActionState> {
-  const session = await requireSession();
-  const c = createServerContainer();
-  try {
-    const result = await c.useCases.createHistoricalVenerableMembers.execute(session.authContext);
-    if (!result.ok) return { error: result.error.message };
-    revalidatePath('/admin/pessoas/biografias');
-    revalidatePath('/admin/pessoas/irmaos');
-    const n = result.value.criados.length;
-    return {
-      error: null,
-      success:
-        n === 0
-          ? 'Nenhum cadastro novo: todos já tinham cadastro ou estão em "nome parecido".'
-          : `${n} ${n === 1 ? 'cadastro criado' : 'cadastros criados'}: ${result.value.criados.join(', ')}.`,
-    };
-  } catch {
-    return { error: 'Você não tem permissão para criar cadastros.' };
-  }
-}

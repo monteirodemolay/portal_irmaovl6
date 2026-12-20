@@ -4,7 +4,6 @@ import { createServerContainer } from '@vl6/infra';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import { gestaoUi } from '@/modules/admin/components/gestao-ui';
 import { todosOsIrmaos } from '@/modules/membership/lib/todos-os-irmaos';
-import { CreateHistoricalVenerablesForm } from '@/modules/public-biography/components/create-historical-venerables-form';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Biografias dos Ex-Veneráveis · Gestão VL6' };
@@ -18,16 +17,17 @@ const SITUACAO: Record<HistoricalVenerableRow['situacao'], string> = {
 /**
  * Biografias dos Ex-Veneráveis (aprovado por Luís em 20/12/2026): quem
  * teve Gestão, se a biografia está publicada, textos da família à espera
- * de aprovação e o cadastro mínimo de quem ainda não tem cadastro.
+ * de aprovação e se cada um já tem cadastro no Portal (só leitura:
+ * nome parecido é conferido por Luís, sem botão, pedido de 20/12/2026).
  * Cada biografia se edita na ficha única do Irmão, seção 11.
  */
 export default async function BiografiasPage() {
   const session = await requirePagePermission('member:update');
   const tenantId = session.authContext.tenantId;
   const c = createServerContainer();
-  const podeCriar = hasPermission(session.authContext, 'member:create');
+  const podeLer = hasPermission(session.authContext, 'member:create');
   const [linhas, bios, envios, irmaos] = await Promise.all([
-    podeCriar
+    podeLer
       ? c.useCases.listHistoricalVenerableMembers
           .execute(session.authContext)
           .then((r) => (r.ok ? r.value : []))
@@ -41,7 +41,6 @@ export default async function BiografiasPage() {
   const nomePorId = new Map(irmaos.map((m) => [m.id, m.nomeCompleto]));
   const bioPorMembro = new Map(bios.map((bio) => [bio.memberId, bio]));
   const aguardando = envios.filter((envio) => envio.situacao === 'enviado');
-  const semCadastro = linhas.filter((linha) => linha.situacao === 'sem_cadastro');
   const ordenadas = [...linhas].sort((a, b) =>
     (b.gestoes[0] ?? '').localeCompare(a.gestoes[0] ?? ''),
   );
@@ -77,20 +76,6 @@ export default async function BiografiasPage() {
               </li>
             ))}
           </ul>
-        </section>
-      ) : null}
-
-      {podeCriar ? (
-        <section className={gestaoUi.cartao}>
-          <h2 className={gestaoUi.subtitulo}>Cadastro mínimo de quem teve Gestão</h2>
-          <p className={gestaoUi.texto}>
-            {semCadastro.length === 0
-              ? 'Todos os Veneráveis da nominata já têm cadastro, ou têm um nome parecido para conferir na lista abaixo.'
-              : `${semCadastro.length} ${semCadastro.length === 1 ? 'Venerável não tem' : 'Veneráveis não têm'} cadastro: ${semCadastro.map((linha) => linha.nomeCompleto).join(', ')}. O botão cria um cadastro só com o nome, para preencher depois. Nome parecido com um cadastro existente não é criado.`}
-          </p>
-          {semCadastro.length > 0 ? (
-            <CreateHistoricalVenerablesForm total={semCadastro.length} />
-          ) : null}
         </section>
       ) : null}
 

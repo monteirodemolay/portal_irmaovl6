@@ -318,7 +318,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
   {
     href: '/admin/pessoas/biografias',
     label: 'Biografias dos Ex-Veneráveis',
-    description: 'Pop-up de cada Ex-Venerável no site, textos da família e cadastro mínimo.',
+    description: 'Pop-up de cada Ex-Venerável no site, textos da família e quem tem cadastro.',
     group: 'Pessoas e Loja',
     permissions: ['member:update'],
     area: 'irmaos',

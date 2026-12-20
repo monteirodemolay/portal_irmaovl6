@@ -114,7 +114,7 @@ Secretário e Tesoureiro (`auditLog:read`).
 
 ## Atualização de 20/12/2026: biografia pública dos Ex-Veneráveis
 
-- Nova tela `/admin/pessoas/biografias` (área Irmãos e Gestões, `member:update`, em `ADMIN_TOOLS`, sem destaque): textos da família para aprovar, cadastro mínimo de quem teve Gestão e não tem cadastro (`member:create`) e a lista de Ex-Veneráveis com a situação da biografia.
+- Nova tela `/admin/pessoas/biografias` (área Irmãos e Gestões, `member:update`, em `ADMIN_TOOLS`, sem destaque): textos da família para aprovar e a lista de Ex-Veneráveis com a situação da biografia e do cadastro (só leitura). Sem botão de cadastro mínimo: Luís pediu em 20/12/2026 que tarefas pontuais sejam feitas direto e conferidas por ele, sem botões que acumulam no sistema.
 - A ficha única ganhou a seção 11, "Biografia pública" (`modules/public-biography/components/member-public-biography-section.tsx`), com o mesmo formulário do Irmão, a memória da família e o link da família (gerar, aprovar, recusar, cancelar). O Editar perfil do Mestre Instalado leva a `/admin/novo/teste-irmao/biografia-publica`.
 - Salvar segue a norma 6: "Salvar e publicar" e "Salvar como rascunho", com as situações Rascunho e Publicado.
 - Site: `/ex-veneraveis` e `/ex-veneraveis/<nome>` abrem o mesmo pop-up que Gestões; a família escreve em `/ex-veneraveis/memoria/<código>` (fora do Google). Cache próprio com a etiqueta `public-home:biografias`.
