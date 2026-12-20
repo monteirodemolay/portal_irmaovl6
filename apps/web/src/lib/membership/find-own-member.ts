@@ -24,7 +24,11 @@ export async function findOwnMember(session: CurrentSession): Promise<Member | n
   const memberId = session.user.memberId;
   if (memberId) {
     const porConta = await seguro(() => container.repositories.member.findById(memberId));
-    if (porConta && porConta.tenantId === tenantId && porConta.deletedAt === null) return porConta;
+    // Cadastro antigo pode não ter `deletedAt` gravado (vem undefined, não
+    // null) nem `tenantId` igual ao formato atual: só recusa o que estiver
+    // claramente apagado ou em outra Loja.
+    const outraLoja = Boolean(porConta?.tenantId) && porConta?.tenantId !== tenantId;
+    if (porConta && !porConta.deletedAt && !outraLoja) return porConta;
   }
   return (
     (await seguro(() => container.repositories.member.findByUserId(tenantId, session.user.id))) ??
