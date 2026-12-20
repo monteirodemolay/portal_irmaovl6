@@ -12,6 +12,7 @@ import {
   SESSION_COOKIE_MAX_AGE_MS,
   SESSION_COOKIE_NAME,
 } from '@/lib/auth/session';
+import { SESSION_DOMAIN_MARKER, sessionCookieDomain } from '@/lib/auth/session-constants';
 import { isTerminalMemberSituation } from '@/lib/auth/terminal-situation';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import { loginBodySchema } from './schema';
@@ -123,12 +124,32 @@ export const POST = withApiLogging(ROUTE, async (request: NextRequest) => {
     user: { uid: result.value.id, email: result.value.email },
     redirectTo,
   });
+  // Site único (20/12/2026): no domínio da Loja a sessão vale para o
+  // www e o portal ao mesmo tempo. O cookie antigo, preso a um endereço
+  // só, é apagado para não conviver com o novo.
+  const domain = sessionCookieDomain(request.headers.get('host'));
+  const secure = process.env.NODE_ENV === 'production';
   response.cookies.set(SESSION_COOKIE_NAME, sessionCookie, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure,
     sameSite: 'lax',
     path: '/',
     maxAge: SESSION_COOKIE_MAX_AGE_MS / 1000,
+    ...(domain ? { domain } : {}),
   });
+  if (domain) {
+    response.cookies.set(SESSION_DOMAIN_MARKER, '1', {
+      httpOnly: true,
+      secure,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: SESSION_COOKIE_MAX_AGE_MS / 1000,
+      domain,
+    });
+    response.headers.append(
+      'Set-Cookie',
+      `${SESSION_COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`,
+    );
+  }
   return response;
 });

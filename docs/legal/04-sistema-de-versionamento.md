@@ -369,4 +369,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Classificação:** `ajuste_informativo` (nenhum dado novo; a escolha da família passa a partir da escolha já feita, o que só preserva restrições; o Tesoureiro passa a ver em leitura a ficha cujos dados já via; os negócios antigos da Central deixam de ser exibidos e podem ser excluídos, o que reduz tratamento).
 - **Motivo:** pedido e aprovação de Luís em 20/12/2026 ("Faça" para os dois ajustes; "Exclua negócios antigos" para os negócios da Central, sem cópia para o VL6 Business).
 - **Itens alterados:** inventário de dados ("Ajustes da ficha única e fim dos negócios antigos"). Política de Privacidade e Termos de Uso: sem alteração, o VL6 Business já é a forma prevista de divulgar empresa do Irmão.
+
+### Site único: Portal do Irmão dentro do site oficial
+
+- **Classificação:** `ajuste_informativo` (nenhum dado novo; o cookie de sessão que já existia passa a valer para os dois endereços da Loja no mesmo domínio, e um cookie técnico sem dado pessoal marca essa passagem).
+- **Motivo:** pedido e aprovação de Luís em 20/12/2026: o site é o mesmo com e sem login, o login abre em pop-up no próprio site e o Portal do Irmão fica no menu do site, sem pular para outro endereço.
+- **Itens alterados:** inventário de dados (cookies de sessão); Política de Privacidade (parágrafo de cookies). Termos de Uso: sem alteração.
 - **Novo aceite:** não.

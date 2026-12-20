@@ -1,6 +1,6 @@
 # Portal do Irmão VL6
 
-Portal autenticado da **Loja Maçônica Verdadeira Luz nº 06**, construído em monorepo multi-tenant (preparado para outras Lojas), com gestão institucional, serviços ao Irmão e preservação da memória da Loja. O site institucional público `www.vl6.com.br` permanece externo (Wix); o Portal opera em `portal.vl6.com.br`.
+Portal autenticado da **Loja Maçônica Verdadeira Luz nº 06**, construído em monorepo multi-tenant (preparado para outras Lojas), com gestão institucional, serviços ao Irmão e preservação da memória da Loja. O site institucional público `www.vl6.com.br` é servido por este mesmo app e, com login, traz o Portal do Irmão no próprio menu (site único, ver [30-site-unico.md](./docs/architecture/30-site-unico.md)); `portal.vl6.com.br` continua funcionando.
 
 **Referência técnica atualizada:** [Estado implementado e operação](./docs/architecture/13-estado-atual-e-operacao.md) · [Ficha Única Administrativa](./docs/architecture/15-ficha-unica-administrativa.md) · [Mapa de unificação do Back-office](./docs/architecture/16-mapa-unificacao-backoffice.md) · [Gestão VL6 e normas do /admin](./docs/architecture/29-gestao-vl6-areas.md) · [Índice de arquitetura](./docs/architecture/00-README.md) · [Acervo VL6](./docs/architecture/11-acervo-vl6.md).
 

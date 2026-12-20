@@ -2,10 +2,13 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CONTATO } from '../lib/institutional-content';
 import { isTopBannerVisible, loadTopBanner } from '../lib/top-banner';
-import { PublicMenu } from './public-menu';
-import { PORTAL_LOGIN_HREF } from '@/lib/auth/portal-routes';
+import { SiteHeader } from './site-header';
+import { PORTAL_IRMAO_PATH } from '@/lib/auth/portal-routes';
 
 /**
+ * Site único (20/12/2026): o topo é o mesmo com e sem login
+ * (`SiteHeader`), e o Portal do Irmão usa este mesmo topo e rodapé.
+ *
  * Casca pública no modelo do Claude (16/12/2026): faixa azul de aviso,
  * topo creme com brasão original, menu de 9 itens e botão Portal do
  * Irmão, e rodapé azul escuro em 4 colunas. Brasões e selo atualizados enviados por Luís em 16/12/2026,
@@ -32,28 +35,14 @@ export async function PublicShell({ children }: {
           <span>{banner.texto}</span>
         </div>
       )}
-      <header className="vl6-header">
-        <div className="vl6-header-in">
-          <Link href="/inicio" aria-label="Verdadeira Luz nº 06, início" className="vl6-marca">
-            <img src="https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp" alt="" width={46} height={46} />
-            <span>
-              <span className="vl6-marca-nome">Verdadeira Luz nº 06</span>
-              <span className="vl6-marca-sub">Loja Maçônica · Rio Verde</span>
-            </span>
-          </Link>
-          <PublicMenu />
-          <Link href={PORTAL_LOGIN_HREF} className="vl6-portal-btn vl6-hideM">
-            Portal do Irmão
-          </Link>
-        </div>
-      </header>
+      <SiteHeader />
       <main>{children}</main>
       <PublicFooter />
     </div>
   );
 }
 
-function PublicFooter() {
+export function PublicFooter() {
   const ano = new Date().getFullYear();
   return (
     <footer className="vl6-footer">
@@ -107,7 +96,7 @@ function PublicFooter() {
           <span>
             <Link href="/inicio/contato">Fale conosco</Link>
             {' · '}
-            <Link href={PORTAL_LOGIN_HREF}>Portal do Irmão</Link>
+            <Link href={PORTAL_IRMAO_PATH}>Portal do Irmão</Link>
           </span>
         </div>
       </div>

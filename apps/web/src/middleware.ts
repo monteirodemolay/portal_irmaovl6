@@ -1,5 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { SESSION_COOKIE_NAME } from './lib/auth/session-constants';
+import {
+  SESSION_COOKIE_MAX_AGE_MS,
+  SESSION_COOKIE_NAME,
+  SESSION_DOMAIN_MARKER,
+  sessionCookieDomain,
+} from './lib/auth/session-constants';
 import {
   GESTAO_VL6_CONSTRUCTION_PATH,
   GESTAO_VL6_PATH,
@@ -94,6 +99,49 @@ function normalizeHost(host: string): string {
   return host.split(':')[0]?.trim().toLowerCase() ?? '';
 }
 
+// Prévia do Site único (20/12/2026): nas prévias da Vercel e no
+// computador de desenvolvimento, `?como=www` faz o endereço de prévia se
+// comportar como www.vl6.com.br (e `?como=portal` volta ao normal). Só
+// vale nesses hosts; em www e portal.vl6.com.br nada muda.
+const PREVIA_SITE_COOKIE = 'vl6_previa_site';
+
+function isPreviewHost(host: string): boolean {
+  return host.endsWith('.vercel.app') || host === 'localhost' || host === '127.0.0.1';
+}
+
+function previewSiteMode(request: NextRequest, host: string): 'www' | 'portal' | null {
+  if (!isPreviewHost(host)) return null;
+  const como = request.nextUrl.searchParams.get('como');
+  if (como === 'www' || como === 'portal') return como;
+  return request.cookies.get(PREVIA_SITE_COOKIE)?.value === 'www' ? 'www' : 'portal';
+}
+
+function withPreviewCookie(
+  response: NextResponse,
+  request: NextRequest,
+  host: string,
+): NextResponse {
+  if (!isPreviewHost(host)) return response;
+  const como = request.nextUrl.searchParams.get('como');
+  if (como === 'www' || como === 'portal') {
+    response.cookies.set(PREVIA_SITE_COOKIE, como, { path: '/', sameSite: 'lax', httpOnly: true });
+  }
+  return response;
+}
+
+// Endereço limpo do Portal do Irmão no Site: /portal/<área> é servido
+// pela rota atual do Portal, sem mostrar /admin/novo/teste-irmao.
+function portalRewriteDestination(pathname: string): string | null {
+  if (!matchesPrefix(pathname, PORTAL_IRMAO_PATH)) return null;
+  return `${PORTAL_IRMAO_CONSTRUCTION_PATH}${pathname.slice(PORTAL_IRMAO_PATH.length)}`;
+}
+
+function constructionToClean(pathname: string): string | null {
+  if (pathname === `${PORTAL_IRMAO_CONSTRUCTION_PATH}/site-logado`) return '/';
+  if (!matchesPrefix(pathname, PORTAL_IRMAO_CONSTRUCTION_PATH)) return null;
+  return `${PORTAL_IRMAO_PATH}${pathname.slice(PORTAL_IRMAO_CONSTRUCTION_PATH.length)}`;
+}
+
 function isPublicRoute(pathname: string): boolean {
   return PUBLIC_ROUTE_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
@@ -160,16 +208,48 @@ function legacyPublicDestination(pathname: string, isPublicHost: boolean): strin
  * acontece no layout (Node.js runtime), que redireciona se o cookie for
  * inválido.
  *
- * Corte de domínio preparado em 17/12/2026, ainda sem trocar DNS:
- * www.vl6.com.br é a página principal pública, vl6.com.br redireciona
- * para www e portal.vl6.com.br continua sendo o Portal fechado. No host
- * público, o tenant resolve pelo mesmo cadastro do Portal e qualquer
- * rota fechada volta para o Portal, sem abrir área interna no www.
+ * www.vl6.com.br é a página principal pública e vl6.com.br redireciona
+ * para www. Site único (aprovado por Luís em 20/12/2026): o Portal do
+ * Irmão mora no próprio www, em /portal/<área>; área fechada sem login
+ * volta à página inicial com o pop-up de login aberto. O
+ * portal.vl6.com.br continua funcionando como antes, com os mesmos
+ * endereços, para nenhum link salvo quebrar. No host público, o tenant
+ * resolve pelo mesmo cadastro do Portal.
  */
 export function middleware(request: NextRequest) {
+  return moverSessaoParaDominio(request, rotear(request));
+}
+
+/**
+ * Site único (20/12/2026): quem entrou antes da mudança tem o cookie de
+ * sessão preso a um endereço só. Na primeira visita depois dela, o mesmo
+ * cookie passa a valer para todo o domínio da Loja (www e portal), sem
+ * pedir login de novo. Fora do domínio da Loja nada muda.
+ */
+function moverSessaoParaDominio(request: NextRequest, response: NextResponse): NextResponse {
+  const domain = sessionCookieDomain(request.headers.get('host'));
+  if (!domain) return response;
+  const sessao = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+  if (!sessao || request.cookies.has(SESSION_DOMAIN_MARKER)) return response;
+  const maxAge = Math.floor(SESSION_COOKIE_MAX_AGE_MS / 1000);
+  const base = `Path=/; HttpOnly; SameSite=Lax; Secure`;
+  response.headers.append('Set-Cookie', `${SESSION_COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax; Secure`);
+  response.headers.append(
+    'Set-Cookie',
+    `${SESSION_COOKIE_NAME}=${sessao}; Domain=${domain}; Max-Age=${maxAge}; ${base}`,
+  );
+  response.headers.append(
+    'Set-Cookie',
+    `${SESSION_DOMAIN_MARKER}=1; Domain=${domain}; Max-Age=${maxAge}; ${base}`,
+  );
+  return response;
+}
+
+function rotear(request: NextRequest): NextResponse {
   const host = normalizeHost(request.headers.get('host') ?? '');
   const pathname = request.nextUrl.pathname;
-  const isPublicHost = host === PUBLIC_HOST;
+  const previa = previewSiteMode(request, host);
+  const isPublicHost = host === PUBLIC_HOST || previa === 'www';
   const isApexHost = host === APEX_HOST;
 
   if (isApexHost) {
@@ -229,33 +309,78 @@ export function middleware(request: NextRequest) {
       return NextResponse.next({ request: { headers: requestHeaders } });
     }
 
-    // Exceções fechadas no domínio público: publicar a Palavra e os
-    // endereços limpos do Portal/Gestão voltam para o Portal no mesmo
-    // caminho limpo, sem expor área interna no www. `/gestao` público
-    // não entra aqui e continua sendo a página da Gestão vigente.
-    if (isPalavraPublicarPath(pathname) || cleanAliasDestination(pathname)) {
+    // Publicar a Palavra é área fechada, mesmo começando por
+    // /palavra-do-veneravel: não entra na reescrita pública.
+    if ((pathname === '/' || isPublicRoute(pathname)) && !isPalavraPublicarPath(pathname)) {
       const url = new URL(request.url);
-      url.protocol = 'https:';
-      url.host = PORTAL_HOST;
-      url.port = '';
-      if (isPalavraPublicarPath(pathname)) {
-        url.pathname = PALAVRA_PUBLICAR_PATH;
-      }
+      url.pathname = pathname === '/' ? '/inicio' : `/inicio${pathname}`;
+      return withPreviewCookie(
+        NextResponse.rewrite(url, { request: { headers: requestHeaders } }),
+        request,
+        host,
+      );
+    }
+
+    // Site único (aprovado por Luís em 20/12/2026): o Portal do Irmão
+    // mora no próprio Site. Nada mais é mandado para portal.vl6.com.br.
+    // Endereço de construção vira o endereço limpo /portal/<área>.
+    const limpo = constructionToClean(pathname);
+    if (limpo) {
+      const url = new URL(request.url);
+      url.pathname = limpo;
       return NextResponse.redirect(url, 308);
     }
 
-    if (pathname === '/' || isPublicRoute(pathname)) {
+    const hasCookie = request.cookies.has(SESSION_COOKIE_NAME);
+    const portalDestino = portalRewriteDestination(pathname);
+    const fechado =
+      Boolean(portalDestino) ||
+      isPalavraPublicarPath(pathname) ||
+      PROTECTED_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix));
+
+    // Área fechada sem login: volta para a página inicial do Site com o
+    // pop-up de login aberto, e depois do login segue para o destino.
+    // A tela de login antiga também abre o pop-up no Site, mesmo com
+    // cookie (se ele venceu, o pop-up pede o login de novo, sem laço).
+    if ((fechado && !hasCookie) || pathname === '/login') {
+      const destino =
+        pathname === '/login'
+          ? (request.nextUrl.searchParams.get('redirect') ?? PORTAL_IRMAO_PATH)
+          : `${pathname}${request.nextUrl.search}`;
       const url = new URL(request.url);
-      url.pathname = pathname === '/' ? '/inicio' : `/inicio${pathname}`;
-      return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+      url.pathname = '/';
+      url.search = '';
+      url.searchParams.set('entrar', destino.startsWith('/') && !destino.startsWith('//') ? destino : PORTAL_IRMAO_PATH);
+      return withPreviewCookie(NextResponse.redirect(url, 307), request, host);
+    }
+    if (portalDestino) {
+      const url = new URL(request.url);
+      url.pathname = portalDestino;
+      return withPreviewCookie(
+        NextResponse.rewrite(url, { request: { headers: requestHeaders } }),
+        request,
+        host,
+      );
     }
 
-    // Login, administração e área do Irmão continuam só no Portal.
-    const url = new URL(request.url);
-    url.protocol = 'https:';
-    url.host = PORTAL_HOST;
-    url.port = '';
-    return NextResponse.redirect(url, 308);
+    if (pathname.startsWith('/inicio/') && isPalavraPublicarPath(pathname)) {
+      const url = new URL(request.url);
+      url.pathname = PALAVRA_PUBLICAR_PATH;
+      return NextResponse.redirect(url, 308);
+    }
+
+    const gestaoDestino = cleanAliasDestination(pathname);
+    if (gestaoDestino) {
+      const url = new URL(request.url);
+      url.pathname = gestaoDestino;
+      return NextResponse.redirect(url, 307);
+    }
+
+    return withPreviewCookie(
+      NextResponse.next({ request: { headers: requestHeaders } }),
+      request,
+      host,
+    );
   }
 
   // Fronteira de prefixo: `/portal` protege o alias sem capturar

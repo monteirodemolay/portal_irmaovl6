@@ -38,7 +38,16 @@ const labelClass = 'mb-2 block text-[13px] font-extrabold text-[#0b1f3a]';
  * guardada, registrada ou colocada em URL, e a recuperação responde
  * sempre da mesma forma, sem revelar se o e-mail está cadastrado.
  */
-function LoginPopup({ aberto, aoFechar }: { aberto: boolean; aoFechar: () => void }) {
+export function LoginPopup({
+  aberto,
+  aoFechar,
+  destino,
+}: {
+  aberto: boolean;
+  aoFechar: () => void;
+  /** Site único (20/12/2026): para onde seguir depois do login. Sem ele, fica na mesma página. */
+  destino?: string | null;
+}) {
   const router = useRouter();
   const dialogoRef = useRef<HTMLDivElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -108,7 +117,9 @@ function LoginPopup({ aberto, aoFechar }: { aberto: boolean; aoFechar: () => voi
     setCodigoMfa('');
     aoFechar();
     // Mesma página: o servidor relê a sessão e troca o topo deslogado
-    // pela Área do Irmão no menu, sem navegar para outra tela.
+    // pela Área do Irmão no menu, sem navegar para outra tela. Com
+    // destino (área fechada pedida antes do login), segue para ela.
+    if (destino) router.push(destino);
     router.refresh();
     return true;
   }

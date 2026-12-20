@@ -157,7 +157,7 @@ Não vendemos, alugamos ou compartilhamos dados pessoais para fins de marketing 
 
 ## 12. Cookies
 
-O Portal utiliza cookies estritamente funcionais. O principal é o cookie de sessão de autenticação (`__vl6_session`), com validade de 5 dias, protegido contra acesso por scripts (HttpOnly) e transmitido apenas por conexão segura. Quando o usuário escolhe explicitamente tema claro ou escuro, o Portal também pode gravar um cookie funcional `theme`, com duração de até 1 ano, apenas para aplicar a preferência visual antes da renderização da página. Não utilizamos cookies de publicidade ou rastreamento entre sites.
+O Portal utiliza cookies estritamente funcionais. O principal é o cookie de sessão de autenticação (`__vl6_session`), com validade de 5 dias, protegido contra acesso por scripts (HttpOnly) e transmitido apenas por conexão segura. Ele vale para os endereços da Loja no domínio vl6.com.br (o site www e o portal), para que o Irmão logado em um deles não precise entrar de novo no outro; um cookie técnico (`__vl6_sessao_dominio`) apenas marca essa passagem e não guarda dado pessoal. Quando o usuário escolhe explicitamente tema claro ou escuro, o Portal também pode gravar um cookie funcional `theme`, com duração de até 1 ano, apenas para aplicar a preferência visual antes da renderização da página. Não utilizamos cookies de publicidade ou rastreamento entre sites.
 
 ## 13. Sessões, armazenamento local e cache
 

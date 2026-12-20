@@ -33,7 +33,24 @@ function isActive(pathname: string, href: string): boolean {
  * computador e painel suspenso creme no celular (container query de
  * 1080px no CSS de /inicio). O Portal do Irmão continua acessível no
  * celular, dentro do painel. */
-export function PublicMenu({ onPortalClick }: { onPortalClick?: () => void } = {}) {
+export function PublicMenu({
+  onPortalClick,
+  portalSub = 'Área fechada do Irmão',
+  portalAberto,
+  leituraCompletaHref,
+}: {
+  onPortalClick?: () => void;
+  /** Subtítulo do item Portal do Irmão (com login: áreas exclusivas). */
+  portalSub?: string;
+  /** Com login, o item Portal do Irmão abre o painel das áreas exclusivas. */
+  portalAberto?: boolean;
+  /**
+   * Site único (20/12/2026): com login, Notícias e Palavra do Venerável
+   * levam à leitura completa do Portal, que inclui o que é só para
+   * Irmãos, sem repetir o item no menu.
+   */
+  leituraCompletaHref?: string;
+} = {}) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname() ?? '/inicio';
 
@@ -59,10 +76,15 @@ export function PublicMenu({ onPortalClick }: { onPortalClick?: () => void } = {
       >
         {PUBLIC_MENU.map((item) => {
           const active = isActive(pathname, item.href);
+          const href =
+            leituraCompletaHref &&
+            (item.href === '/inicio/noticias' || item.href === '/inicio/palavra-do-veneravel')
+              ? leituraCompletaHref
+              : item.href;
           return (
             <Link
               key={item.href}
-              href={item.href}
+              href={href}
               aria-current={active ? 'page' : undefined}
               onClick={() => setOpen(false)}
             >
@@ -74,6 +96,7 @@ export function PublicMenu({ onPortalClick }: { onPortalClick?: () => void } = {
         {onPortalClick ? (
           <button
             type="button"
+            aria-expanded={portalAberto}
             onClick={() => {
               setOpen(false);
               onPortalClick();
@@ -84,7 +107,7 @@ export function PublicMenu({ onPortalClick }: { onPortalClick?: () => void } = {
             <span className="vl6-nav-titulo" style={{ color: '#9a7424' }}>
               Portal do Irmão
             </span>
-            <span className="vl6-nav-sub">Área fechada do Irmão</span>
+            <span className="vl6-nav-sub">{portalSub}</span>
           </button>
         ) : (
           <Link href={PORTAL_LOGIN_HREF} onClick={() => setOpen(false)}>
