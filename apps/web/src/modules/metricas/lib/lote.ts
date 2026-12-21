@@ -163,6 +163,7 @@ export function montarGravacoes(lote: LoteDeAcesso, agora: Date): GravacoesDoLot
         grupo.somas.push(
           [`${b}.visitas`, 1],
           [`${b}.origens.${chaveWix(lote.origem ?? 'Direto')}`, 1],
+          [`${b}.entradas.${chaveWix(p.caminho)}`, 1],
         );
       }
       if (lote.novoVisitanteHoje) grupo.somas.push([`${b}.visitantes`, 1]);

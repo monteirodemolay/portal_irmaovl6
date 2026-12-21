@@ -15,6 +15,8 @@ export interface Bloco {
   irmaos: Mapa;
   /** Cliques de contato (WhatsApp, E-mail, Telefone, Formulário), sem identificar ninguém. */
   contatos: Mapa;
+  /** Página em que cada visita começou (desde 21/12/2026). */
+  entradas: Mapa;
 }
 
 export function blocoVazio(): Bloco {
@@ -30,6 +32,7 @@ export function blocoVazio(): Bloco {
     origens: {},
     irmaos: {},
     contatos: {},
+    entradas: {},
   };
 }
 
@@ -60,6 +63,7 @@ export function lerBloco(dado: unknown): Bloco {
     origens: mapa(o.origens),
     irmaos: mapa(o.irmaos),
     contatos: mapa(o.contatos),
+    entradas: mapa(o.entradas),
   };
 }
 

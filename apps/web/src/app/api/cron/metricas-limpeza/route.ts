@@ -12,6 +12,7 @@ import {
 } from '@/modules/metricas/lib/colecoes';
 import { fecharEMLimpar, migrarDoFirestore } from '@/modules/metricas/lib/fechamento';
 import { lerConfigWixMetricas } from '@/modules/metricas/lib/wix-metricas';
+import { avisarRelatorioDoMes, mesQueFechouHoje } from '@/modules/metricas/lib/aviso-mensal';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -82,7 +83,11 @@ export async function GET(request: NextRequest) {
       try {
         const migracao = await migrarDoFirestore(cfg, t.id);
         const fechamento = await fecharEMLimpar(cfg, t.id);
-        wix[t.id] = { migracao, fechamento };
+        // Dia 1: avisa a Administração que o relatório do mês anterior está pronto.
+        const mes = mesQueFechouHoje();
+        const avisados =
+          mes && fechamento.mesesFechados.includes(mes) ? await avisarRelatorioDoMes(t.id, mes) : 0;
+        wix[t.id] = { migracao, fechamento, avisados };
       } catch (erro) {
         wix[t.id] = { erro: erro instanceof Error ? erro.message : String(erro) };
       }

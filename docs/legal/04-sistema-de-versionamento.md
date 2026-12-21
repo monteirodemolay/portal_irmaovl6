@@ -404,3 +404,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** aprovação de Luís em 20/12/2026 da prévia do Painel de Métricas, que começa corrigindo as medições (trabalho da Gestão contado como uso, Irmão contado como público, origem escondida e contatos sem medida).
 - **Itens alterados:** inventário de dados (seção 3.8, "Métricas de uso"); Política de Privacidade, seção 8.7 (registro de uso). Termos de Uso: sem alteração.
 - **Novo aceite:** não.
+
+### Painel de Métricas e relatórios
+
+- **Classificação:** `ajuste_informativo` (nenhum dado pessoal novo nem terceiro novo; o Painel reúne o que a Administração já via em telas separadas; o Excel com nomes é uma cópia, para a Administração, do que a tela Acessos do Portal já mostrava; a página de entrada da visita é contagem sem identificar ninguém).
+- **Motivo:** aprovação de Luís em 20/12/2026 da prévia do Painel de Métricas ("Aprovo"), com relatório mensal, PDF só com números para mostrar em sessão e Excel com os dados tratados.
+- **Itens alterados:** inventário de dados (seção 3.8, "Métricas de uso"); Política de Privacidade, seção 8.7 (registro de uso e relatórios). Termos de Uso: sem alteração.
+- **Novo aceite:** não.

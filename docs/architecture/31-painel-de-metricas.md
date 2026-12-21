@@ -28,3 +28,12 @@ Aprovado por Luís em 20/12/2026 ("pode ir fazendo", seguindo as 14 sugestões, 
 - Marca de origem: `?origem=` ou `utm_source` no primeiro acesso da visita, limpa por `nomeDaMarca` (`modules/metricas/lib/canais.ts`). Links divulgados pela Loja devem levar a marca, por exemplo `https://www.vl6.com.br/?origem=instagram`.
 - Contatos: `canalDoLink` conta WhatsApp com número (o botão de compartilhar não conta), `mailto:` e `tel:`; formulário com `data-contato="formulario"` conta no envio. Teto de 5 por canal por envio.
 - Contagem de Irmãos nas telas atuais junta os três blocos com conta (`irmaosDosDias`).
+
+## Fase 2: Painel e relatórios (21/12/2026)
+
+- Tela: `/admin/metricas` (substitui a Visão geral; as abas continuam). Contas em `modules/metricas/lib/painel.ts` (puras, testadas); leitura em `lib/carregar-painel.ts` (Wix, Firestore só para Avisos, presença, contas e Auditoria).
+- Período no endereço: `?dias=7|30|90`, `?mes=AAAA-MM` ou `?de=AAAA-MM-DD&ate=AAAA-MM-DD` (limitado ao detalhe guardado). Mês sem detalhe usa o resumo permanente.
+- Relatórios: `GET /api/admin/metricas/relatorio?formato=pdf|xlsx&<período>` (só `tenant:manage`). PDF em `modules/metricas/reports/relatorio-pdf.tsx` (só números, brasão lido de `/branding/brasao.png`); Excel em `reports/relatorio-xlsx.ts` (abas Resumo, Dias, Irmãos, Páginas, Origens e contatos, Horários, Avisos, Presenças).
+- Aviso mensal: a limpeza diária das Métricas, no dia 1 (horário de Brasília), notifica quem tem `tenant:manage` com o link `/admin/metricas?mes=AAAA-MM` (`lib/aviso-mensal.ts`, chave `metricas-relatorio:<mês>:<uid>`).
+- Nova contagem: `entradas` (página em que a visita começou), desde 21/12/2026.
+- Gráficos sem biblioteca (`components/graficos.tsx`): linha comparada com toque e mapa de calor. Cores validadas: Portal `#2d5aa8`, Site `#b8872a`, anterior `#a9b1bf`.

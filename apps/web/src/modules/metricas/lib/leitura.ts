@@ -78,7 +78,12 @@ async function carregarDiasDoWix(
 
 /** Os últimos `dias` dias (hoje incluído), do mais antigo ao mais novo. */
 export async function carregarDias(tenantId: string, dias: number): Promise<Dia[]> {
-  const lista = listaDeDias(dias);
+  return carregarDiasDaLista(tenantId, listaDeDias(dias));
+}
+
+/** Os dias pedidos (AAAA-MM-DD), na mesma ordem, vazios quando não há dado. */
+export async function carregarDiasDaLista(tenantId: string, lista: string[]): Promise<Dia[]> {
+  if (lista.length === 0) return [];
   const cfg = lerConfigWixMetricas();
   if (cfg) {
     try {
@@ -122,6 +127,7 @@ export function somarBlocos(blocos: Bloco[]): Bloco {
     somarMapa(t.origens, b.origens);
     somarMapa(t.irmaos, b.irmaos);
     somarMapa(t.contatos, b.contatos);
+    somarMapa(t.entradas, b.entradas);
   }
   return t;
 }

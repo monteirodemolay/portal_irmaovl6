@@ -107,6 +107,7 @@ async function gravarNoFirestore(lote: LoteDeAcesso, agora: Date): Promise<void>
         navegadores: {},
         origens: {},
         irmaos: {},
+        entradas: {},
       },
     };
     c.total += 1;
@@ -121,6 +122,7 @@ async function gravarNoFirestore(lote: LoteDeAcesso, agora: Date): Promise<void>
       if (lote.novaVisita) {
         e.visitas = 1;
         somar(c.mapas.origens!, lote.origem ?? 'Direto');
+        somar(c.mapas.entradas!, p.caminho);
       }
       if (lote.novoVisitanteHoje) e.visitantes = 1;
       extras.set(dia, e);

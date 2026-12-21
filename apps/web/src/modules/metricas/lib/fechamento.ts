@@ -58,6 +58,7 @@ export function codificarBloco(b: Bloco): Record<string, unknown> {
     origens: codificarMapa(b.origens),
     irmaos: codificarMapa(b.irmaos),
     contatos: codificarMapa(b.contatos),
+    entradas: codificarMapa(b.entradas, MAX_PAGINAS_NO_RESUMO),
   };
 }
 
@@ -193,6 +194,7 @@ function somasDoBloco(prefixo: string, bloco: Bloco): ModificacaoWix[] {
     'origens',
     'irmaos',
     'contatos',
+    'entradas',
   ] as const) {
     for (const [k, v] of Object.entries(bloco[nome])) soma(`${prefixo}.${nome}.${chaveWix(k)}`, v);
   }

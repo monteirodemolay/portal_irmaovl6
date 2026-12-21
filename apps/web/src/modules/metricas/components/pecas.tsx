@@ -67,9 +67,12 @@ export function Numero({
 export function Barras({
   itens,
   vazio = 'Ainda sem dados neste período.',
+  cor = '#c9a24a',
 }: {
   itens: { rotulo: string; valor: number }[];
   vazio?: string;
+  /** Cor das barras (dourado por padrão). */
+  cor?: string;
 }) {
   const max = Math.max(1, ...itens.map((i) => i.valor));
   if (itens.length === 0 || itens.every((i) => i.valor === 0)) {
@@ -88,8 +91,11 @@ export function Barras({
           <span className="text-sm font-bold tabular-nums text-[#0b1f3a]">{item.valor}</span>
           <span className="col-span-2 block h-2 rounded-full bg-[#f1ead6]">
             <span
-              className="block h-2 rounded-full bg-[#c9a24a]"
-              style={{ width: `${Math.max(2, Math.round((item.valor / max) * 100))}%` }}
+              className="block h-2 rounded-full"
+              style={{
+                width: `${Math.max(2, Math.round((item.valor / max) * 100))}%`,
+                background: cor,
+              }}
             />
           </span>
         </li>
