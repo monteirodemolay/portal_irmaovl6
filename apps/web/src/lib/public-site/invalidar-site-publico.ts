@@ -8,7 +8,13 @@ export const PUBLIC_HOME_CACHE_TAG = 'public-home';
  * banco não passar da cota grátis): publicar uma Notícia não relê as
  * Gestões, mexer na agenda não relê as Notícias, e assim por diante.
  */
-export type ParteDoSite = 'editorial' | 'agenda' | 'acervo' | 'gestoes' | 'biografias';
+export type ParteDoSite =
+  | 'editorial'
+  | 'agenda'
+  | 'acervo'
+  | 'gestoes'
+  | 'biografias'
+  | 'publicacoes';
 
 export const TAG_DA_PARTE: Record<ParteDoSite, string> = {
   editorial: 'public-home:editorial',
@@ -17,6 +23,8 @@ export const TAG_DA_PARTE: Record<ParteDoSite, string> = {
   gestoes: 'public-home:gestoes',
   /** Biografias públicas dos Ex-Veneráveis (pop-up, 20/12/2026). */
   biografias: 'public-home:biografias',
+  /** Produções dos Irmãos aprovadas para o site (21/12/2026). */
+  publicacoes: 'public-home:publicacoes',
 };
 
 /**
@@ -26,7 +34,7 @@ export const TAG_DA_PARTE: Record<ParteDoSite, string> = {
 export const TAG_NOTICIAS_DO_PORTAL = 'portal:noticias';
 export const TAG_ACERVO_DO_PORTAL = 'portal:acervo';
 
-const TODAS: ParteDoSite[] = ['editorial', 'agenda', 'acervo', 'gestoes', 'biografias'];
+const TODAS: ParteDoSite[] = ['editorial', 'agenda', 'acervo', 'gestoes', 'biografias', 'publicacoes'];
 
 function vencer(tag: string): void {
   try {
@@ -62,4 +70,13 @@ export function invalidarNoticiasDoPortal(): void {
 /** Acervo mudou sem mexer no Site (ex.: item restrito aos Irmãos). */
 export function invalidarAcervoDoPortal(): void {
   vencer(TAG_ACERVO_DO_PORTAL);
+}
+
+/** Publicações dos Irmãos no Portal (lista e cartão do Início). */
+export const TAG_PUBLICACOES_DO_PORTAL = 'portal:publicacoes';
+
+/** Publicação mudou: vence a lista do Portal e a página do site. */
+export function invalidarPublicacoes(): void {
+  vencer(TAG_PUBLICACOES_DO_PORTAL);
+  vencer(TAG_DA_PARTE.publicacoes);
 }

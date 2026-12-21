@@ -58,6 +58,11 @@ const IRMAO_ITENS: Item[] = [
     titulo: 'Memória da Loja',
     sub: 'Acervo e galerias',
   },
+  {
+    href: '/admin/novo/teste-irmao/publicacoes',
+    titulo: 'Publicações',
+    sub: 'Produções dos Irmãos',
+  },
   { href: '/admin/novo/teste-irmao/cartas', titulo: 'Cartas', sub: 'Minhas cartas' },
   {
     href: '/admin/novo/teste-irmao/conta',

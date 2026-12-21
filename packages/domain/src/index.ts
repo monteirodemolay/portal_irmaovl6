@@ -549,3 +549,6 @@ export * from './modules/business/business.service';
 
 // Biografia pública dos Ex-Veneráveis e Mestres Instalados (20/12/2026)
 export * from './modules/public-biography';
+
+// Publicações dos Irmãos: estantes maçônica e geral, Portal e site (21/12/2026)
+export * from './modules/member-publication';

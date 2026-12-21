@@ -82,6 +82,17 @@ export interface PerfilProprio {
   cunhada: { id: string | null; nome: string; fotoUrl: string | null } | null;
 }
 
+/** Vínculos lidos pela página (perfil-vinculos.tsx), iguais nas duas telas. */
+export interface PerfilVinculos {
+  honrarias: ReactNode;
+  paramaconicas: ReactNode;
+  memoria: ReactNode;
+  publicacoes: ReactNode;
+  nPublicacoes: number;
+  nFotos: number;
+  biografiaHref: string | null;
+}
+
 /**
  * Perfil do Irmão no desenho aprovado em 18/12/2026 (capa, foto redonda com
  * selo do grau, botões, números, abas no celular). Serve ao perfil visto por
@@ -96,6 +107,7 @@ export function PerfilIrmaoView({
   snap,
   visitante,
   proprio,
+  vinculos,
 }: {
   perfil: PublicMemberProfileDTO;
   memberId: string;
@@ -103,6 +115,8 @@ export function PerfilIrmaoView({
   snap: BusinessSnapshot | null;
   visitante: { id: string; dataIniciacao?: Date | null; profissao?: string | null } | null;
   proprio?: PerfilProprio;
+  /** Fotos, Constelação, Palavras, publicações, honrarias (21/12/2026). */
+  vinculos?: PerfilVinculos;
 }) {
   const memoriam = perfil.situacao === 'falecido';
   const agora = new Date();
@@ -129,6 +143,12 @@ export function PerfilIrmaoView({
       ? { valor: nCargos, rotulo: nCargos === 1 ? 'cargo exercido' : 'cargos exercidos' }
       : null,
     nBusiness > 0 ? { valor: nBusiness, rotulo: 'no VL6 Business' } : null,
+    vinculos && vinculos.nPublicacoes > 0
+      ? {
+          valor: vinculos.nPublicacoes,
+          rotulo: vinculos.nPublicacoes === 1 ? 'publicação' : 'publicações',
+        }
+      : null,
   ].filter((n): n is { valor: number; rotulo: string } => n !== null);
 
   const comum = proprio
@@ -257,6 +277,8 @@ export function PerfilIrmaoView({
         perfil.redes?.site ? { rotulo: 'Site', valor: 'Abrir', href: perfil.redes.site } : null,
       ].filter(Boolean) as Array<{ rotulo: string; valor: string; href: string | null }>);
 
+  const comissoes = perfil.trajetoria?.comissoes ?? [];
+
   const sobre = (
     <div className="grid gap-4">
       {memoriam && perfil.mensagemHomenagem ? (
@@ -378,7 +400,23 @@ export function PerfilIrmaoView({
           ))}
         </div>
       ) : null}
-      {proprio?.honrarias}
+      {comissoes.length > 0 ? (
+        <div>
+          <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]">COMISSÕES</p>
+          <ul className="m-0 mt-2 grid gap-1.5 pl-5 text-[15px] leading-relaxed text-[#43536b]">
+            {comissoes.map((c) => (
+              <li key={`${c.nome}-${c.gestaoId}`}>
+                {c.nome} ·{' '}
+                <Link href={`/acervo/gestoes/${c.gestaoId}`} className={linkOuro}>
+                  {c.gestaoNome}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {vinculos?.paramaconicas}
+      {proprio ? proprio.honrarias : vinculos?.honrarias}
     </div>
   );
 
@@ -483,6 +521,51 @@ export function PerfilIrmaoView({
         <p className="m-0 text-[15px] leading-relaxed text-[#2a3a52]">
           {perfil.profissional.resumoProfissional}
         </p>
+      ) : null}
+      {(perfil.formacaoAcademica ?? []).length > 0 ? (
+        <div>
+          <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]">FORMAÇÃO</p>
+          <ul className="m-0 mt-2 grid gap-1.5 pl-5 text-[15px] leading-relaxed text-[#43536b]">
+            {(perfil.formacaoAcademica ?? []).map((f) => (
+              <li key={f.id}>
+                {[f.curso, f.instituicao].filter(Boolean).join(', ')}
+                {f.atual ? ' · em curso' : ''}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {[...(perfil.competencias ?? []), ...(perfil.servicos ?? [])].length > 0 ? (
+        <div>
+          <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]">
+            COMPETÊNCIAS E SERVIÇOS
+          </p>
+          <ul className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0">
+            {[...new Set([...(perfil.competencias ?? []), ...(perfil.servicos ?? [])])].map((c) => (
+              <li
+                key={c}
+                className="rounded-full border border-[#e4dcc6] bg-white px-3 py-1 text-[13px] font-bold text-[#0b1f3a]"
+              >
+                {c}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {(perfil.afiliacoes ?? []).length > 0 ? (
+        <div>
+          <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]">
+            INSTITUIÇÕES E ASSOCIAÇÕES
+          </p>
+          <ul className="m-0 mt-2 grid gap-1.5 pl-5 text-[15px] leading-relaxed text-[#43536b]">
+            {(perfil.afiliacoes ?? []).map((a) => (
+              <li key={a.id}>
+                {a.nomeInstituicao}
+                {a.papel ? ` · ${a.papel}` : ''}
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
       {proprio ? (
         <BusinessNoPerfil
@@ -597,6 +680,14 @@ export function PerfilIrmaoView({
             </div>
           ) : null}
 
+          {vinculos?.biografiaHref ? (
+            <p className="m-0 mt-3">
+              <Link href={vinculos.biografiaHref} className={linkOuro}>
+                Biografia no site ›
+              </Link>
+            </p>
+          ) : null}
+
           {numeros.length > 0 ? (
             <div
               className="mt-4 grid rounded-2xl border border-[#e4dcc6] bg-white md:max-w-xl"
@@ -646,6 +737,17 @@ export function PerfilIrmaoView({
           { id: 'caminho', rotulo: 'Caminho', conteudo: caminhoPainel },
           { id: 'familia', rotulo: 'Família', conteudo: familiaPainel },
           { id: 'trabalho', rotulo: 'Trabalho', conteudo: trabalho },
+          ...(vinculos
+            ? [
+                { id: 'memoria', rotulo: 'Memória', conteudo: vinculos.memoria, largo: true },
+                {
+                  id: 'publicacoes',
+                  rotulo: 'Publicações',
+                  conteudo: vinculos.publicacoes,
+                  largo: true,
+                },
+              ]
+            : []),
         ]}
       />
     </div>

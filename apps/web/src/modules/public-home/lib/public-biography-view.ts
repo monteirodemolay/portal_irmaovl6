@@ -38,6 +38,8 @@ export interface PublicBiographyView {
   atualizadoEm: string | null;
   /** Resumo para o Google e o WhatsApp. */
   descricao: string;
+  /** Produções dele aprovadas para o site (Publicações dos Irmãos, 21/12/2026). */
+  publicacoes?: Array<{ slug: string; titulo: string; rotulo: string }>;
 }
 
 export interface PublicBiographySource {

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { hasPermission } from '@vl6/domain';
+import { PUBLICATION_SHELF_LABELS, canViewPublicationInPortal, hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { getBoardPositionLabel } from '@vl6/shared';
 import { requireSession } from '@/lib/auth/require-session';
@@ -13,6 +13,8 @@ import { carregarComemoracoes, type FatoComMensagem } from '@/modules/celebracoe
 import { BotaoWhatsapp, FaixaParabens, type ItemFaixa } from '@/modules/celebracoes/componentes';
 import { hojeCivil, rotuloSemana, segundaDaSemana } from '@/modules/celebracoes/semana';
 import { findOwnMember } from '@/lib/membership/find-own-member';
+import { publicacoesDaLoja } from '@/modules/member-publication/lib/publicacoes-da-loja';
+import { PUBLICACOES_PATH } from '@/modules/member-publication/lib/publication-view';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Portal do Irmão · Verdadeira Luz nº 06' };
@@ -102,6 +104,7 @@ const ATALHOS = [
   { href: '/admin/novo/teste-irmao/biblioteca', rotulo: 'Biblioteca', icone: '❧' },
   { href: '/admin/novo/teste-irmao/conhecimento', rotulo: 'Conhecimento', icone: '✦' },
   { href: '/admin/novo/teste-irmao/memoria', rotulo: 'Memória da Loja', icone: '⌂' },
+  { href: '/admin/novo/teste-irmao/publicacoes', rotulo: 'Publicações', icone: '✒' },
   { href: '/admin/novo/teste-irmao/cartas', rotulo: 'Minhas cartas', icone: '✉' },
   { href: '/business', rotulo: 'VL6 Business', icone: '◇' },
 ];
@@ -152,6 +155,19 @@ export default async function PortalIrmaoInicioPage() {
   const faixa = itensDaFaixa(fatos, member?.dataIniciacao ?? null);
   const datasSemana = fatos.filter((f) => f.grupo !== 'proprio').slice(0, 5);
   const iniciacoes = fatos.filter((f) => f.grupo === 'iniciacao');
+  // Novas publicações (Luís, 21/12/2026): sem aviso a todos, só este cartão.
+  const novasPublicacoes = ((await safe(() => publicacoesDaLoja(tenantId))) ?? [])
+    .filter(
+      (p) =>
+        p.situacao === 'publicado' &&
+        canViewPublicationInPortal(p, {
+          memberId: member?.id ?? null,
+          grau: member?.grau ?? null,
+          podeModerar: false,
+        }),
+    )
+    .sort((a, b) => (b.publicadoEm?.getTime() ?? 0) - (a.publicadoEm?.getTime() ?? 0))
+    .slice(0, 3);
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3.5 sm:gap-4">
@@ -444,6 +460,30 @@ export default async function PortalIrmaoInicioPage() {
           ) : null}
           <Link href="/admin/novo/teste-irmao/avisos" className={`${linkTexto} mt-2 inline-block`}>
             Todos os avisos ›
+          </Link>
+        </section>
+      ) : null}
+
+      {novasPublicacoes.length > 0 ? (
+        <section className={card}>
+          <p className={tag}>Novas publicações</p>
+          <ul className="m-0 mt-2 grid list-none gap-2 p-0">
+            {novasPublicacoes.map((p) => (
+              <li key={p.id} className="min-w-0">
+                <Link
+                  href={`${PUBLICACOES_PATH}/${p.id}`}
+                  className="block text-[15px] font-bold text-[#0b1f3a]"
+                >
+                  {p.titulo}
+                </Link>
+                <span className="text-[13px] text-[#5b6472]">
+                  {PUBLICATION_SHELF_LABELS[p.estante]}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <Link href={PUBLICACOES_PATH} className={`${linkTexto} mt-2 inline-block`}>
+            Todas as publicações ›
           </Link>
         </section>
       ) : null}

@@ -305,6 +305,11 @@ import {
   SubmitBiographyFamilyFormUseCase,
   ReviewBiographyFamilySubmissionUseCase,
   ListHistoricalVenerableMembersUseCase,
+  SaveMemberPublicationUseCase,
+  DecidePublicationSiteUseCase,
+  SetPublicationSituationUseCase,
+  ListMemberPublicationsUseCase,
+  ListPublicSitePublicationsUseCase,
   UpdateMyPhotoUseCase,
   UpdateMyProfileUseCase,
   UpdateNewsUseCase,
@@ -389,6 +394,7 @@ import { FirestoreGoogleCalendarEventCacheRepository } from './firestore/reposit
 import { FirestoreLibraryCategoryRepository } from './firestore/repositories/library-category.repository';
 import { FirestoreEventLocationRepository } from './firestore/repositories/event-location.repository';
 import { FirestorePublicBiographyRepository } from './firestore/repositories/public-biography.repository';
+import { FirestoreMemberPublicationRepository } from './firestore/repositories/member-publication.repository';
 import { FirestoreBiographyFamilySubmissionRepository } from './firestore/repositories/biography-family-submission.repository';
 import { FirestoreLibraryFavoriteRepository } from './firestore/repositories/library-favorite.repository';
 import { FirestoreLibraryItemRepository } from './firestore/repositories/library-item.repository';
@@ -509,6 +515,11 @@ export function createServerContainer() {
     biographyFamilySubmission: withAudit(
       new FirestoreBiographyFamilySubmissionRepository(db),
       'biographyFamilySubmissions',
+      auditDeps,
+    ),
+    memberPublication: withAudit(
+      new FirestoreMemberPublicationRepository(db),
+      'memberPublications',
       auditDeps,
     ),
     eventAttendance: new FirestoreEventAttendanceRepository(db),
@@ -684,7 +695,20 @@ export function createServerContainer() {
     idGenerator,
     hasher,
   };
+  const memberPublicationDeps = {
+    memberPublicationRepository: repositories.memberPublication,
+    memberRepository: repositories.member,
+    boardTermRepository: repositories.boardTerm,
+    boardPositionAssignmentRepository: repositories.boardPositionAssignment,
+    clock,
+    idGenerator,
+  };
   const useCases = {
+    saveMemberPublication: new SaveMemberPublicationUseCase(memberPublicationDeps),
+    decidePublicationSite: new DecidePublicationSiteUseCase(memberPublicationDeps),
+    setPublicationSituation: new SetPublicationSituationUseCase(memberPublicationDeps),
+    listMemberPublications: new ListMemberPublicationsUseCase(memberPublicationDeps),
+    listPublicSitePublications: new ListPublicSitePublicationsUseCase(memberPublicationDeps),
     business: new BusinessService({ ...businessRepositories, clock, ids: idGenerator }),
     createTenant: new CreateTenantUseCase({
       tenantRepository: repositories.tenant,

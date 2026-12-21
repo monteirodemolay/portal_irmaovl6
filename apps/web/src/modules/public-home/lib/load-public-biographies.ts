@@ -1,4 +1,5 @@
 import 'server-only';
+import { loadPublicPublications } from '@/modules/member-publication/lib/load-public-publications';
 import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
 import { createServerContainer } from '@vl6/infra';
@@ -103,7 +104,19 @@ export const loadPublicBiographies = cache(async (): Promise<PublicBiographyView
   const sources = current
     ? await safe(readPublicBiographySourcesShared(current.tenant.id), [])
     : [];
-  return buildPublicBiographyViews(gestoes, sources);
+  const views = buildPublicBiographyViews(gestoes, sources);
+  // Publicações aprovadas para o site, ligadas pela ficha da biografia.
+  const memberPorSlug = new Map(sources.map((s) => [s.biography.slug, s.biography.memberId]));
+  const publicacoes = memberPorSlug.size ? await safe(loadPublicPublications(), []) : [];
+  if (publicacoes.length === 0) return views;
+  return views.map((view) => {
+    const memberId = memberPorSlug.get(view.slug);
+    if (!memberId) return view;
+    const dele = publicacoes
+      .filter((p) => p.autorMemberIds.includes(memberId))
+      .map((p) => ({ slug: p.slug, titulo: p.titulo, rotulo: `${p.estanteRotulo} · ${p.tipoRotulo}` }));
+    return dele.length ? { ...view, publicacoes: dele } : view;
+  });
 });
 
 export async function loadPublicBiography(slug: string): Promise<PublicBiographyView | null> {

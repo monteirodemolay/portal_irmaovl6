@@ -19,6 +19,7 @@ export const PUBLIC_MENU = [
   { href: '/inicio/ex-veneraveis', label: 'Ex-Veneráveis', sub: 'Quem conduziu a Loja' },
   { href: '/inicio/a-maconaria', label: 'A Maçonaria', sub: 'Tradição e valores' },
   { href: '/inicio/noticias', label: 'Notícias', sub: 'Acontece na Loja' },
+  { href: '/inicio/publicacoes', label: 'Produções dos Irmãos', sub: 'Textos e obras' },
   { href: '/inicio/paramaconicas', label: 'Paramaçônicas', sub: 'Família Verdadeira Luz' },
   { href: '/inicio/contato', label: 'Contato', sub: 'Fale com a Loja' },
 ] as const;
@@ -72,7 +73,7 @@ export function PublicMenu({
       <nav
         id="menu-publico"
         aria-label="Páginas do site"
-        className={`vl6-nav${open ? ' open' : ''}`}
+        className={`vl6-nav${open ? 'open' : ''}`}
       >
         {PUBLIC_MENU.map((item) => {
           const active = isActive(pathname, item.href);
@@ -99,7 +100,12 @@ export function PublicMenu({
               onPortalClick();
             }}
             className="min-w-0 rounded-[10px] px-[9px] py-[7px] text-left hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58a2a]"
-            style={{ border: 0, background: 'transparent', cursor: 'pointer', fontFamily: 'inherit' }}
+            style={{
+              border: 0,
+              background: 'transparent',
+              cursor: 'pointer',
+              fontFamily: 'inherit',
+            }}
           >
             <span className="vl6-nav-titulo" style={{ color: '#9a7424' }}>
               Portal do Irmão
@@ -123,7 +129,15 @@ export function PublicMenu({
         aria-controls="menu-publico"
         onClick={() => setOpen((value) => !value)}
       >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          aria-hidden="true"
+        >
           {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
         </svg>
       </button>

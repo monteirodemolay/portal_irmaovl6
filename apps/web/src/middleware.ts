@@ -38,6 +38,7 @@ const PUBLIC_ROUTE_PREFIXES = [
   '/noticias',
   '/palavra-do-veneravel',
   '/paramaconicas',
+  '/publicacoes',
 ];
 
 // Endereços antigos do Wix. O destino é a rota pública limpa; no Portal
@@ -233,7 +234,10 @@ function moverSessaoParaDominio(request: NextRequest, response: NextResponse): N
   if (!sessao || request.cookies.has(SESSION_DOMAIN_MARKER)) return response;
   const maxAge = Math.floor(SESSION_COOKIE_MAX_AGE_MS / 1000);
   const base = `Path=/; HttpOnly; SameSite=Lax; Secure`;
-  response.headers.append('Set-Cookie', `${SESSION_COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax; Secure`);
+  response.headers.append(
+    'Set-Cookie',
+    `${SESSION_COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax; Secure`,
+  );
   response.headers.append(
     'Set-Cookie',
     `${SESSION_COOKIE_NAME}=${sessao}; Domain=${domain}; Max-Age=${maxAge}; ${base}`,
@@ -350,7 +354,10 @@ function rotear(request: NextRequest): NextResponse {
       const url = new URL(request.url);
       url.pathname = '/';
       url.search = '';
-      url.searchParams.set('entrar', destino.startsWith('/') && !destino.startsWith('//') ? destino : PORTAL_IRMAO_PATH);
+      url.searchParams.set(
+        'entrar',
+        destino.startsWith('/') && !destino.startsWith('//') ? destino : PORTAL_IRMAO_PATH,
+      );
       return withPreviewCookie(NextResponse.redirect(url, 307), request, host);
     }
     if (portalDestino) {

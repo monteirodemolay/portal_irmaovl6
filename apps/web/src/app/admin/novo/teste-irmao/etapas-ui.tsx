@@ -5,12 +5,13 @@ const ABAS = [
   { href: '/admin/novo/teste-irmao/biblioteca', rotulo: 'Biblioteca' },
   { href: '/admin/novo/teste-irmao/conhecimento', rotulo: 'Conhecimento' },
   { href: '/admin/novo/teste-irmao/memoria', rotulo: 'Memória da Loja' },
+  { href: '/admin/novo/teste-irmao/publicacoes', rotulo: 'Publicações' },
   { href: '/admin/novo/teste-irmao/cartas', rotulo: 'Minhas cartas' },
 ] as const;
 
 export function AbasEtapas({ ativa }: { ativa: string }) {
   return (
-    <nav aria-label="Biblioteca, Conhecimento, Memória e Cartas" className={faixaAbas}>
+    <nav aria-label="Biblioteca, Conhecimento, Memória, Publicações e Cartas" className={faixaAbas}>
       {ABAS.map((aba) => (
         <Link
           key={aba.href}

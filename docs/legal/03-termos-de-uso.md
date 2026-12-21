@@ -217,3 +217,7 @@ Notícias e Palavra do Venerável são sempre públicas nos dois lugares, Portal
 ## Biografia pública dos Ex-Veneráveis
 
 O Mestre Instalado que publica a própria biografia declara que o texto é seu e que os dados de terceiros que escolheu mostrar (nome da esposa e dos filhos) podem ser divulgados. A família que escreve pelo link da Loja declara o mesmo sobre o texto e os nomes que enviar. A Loja pode revisar, corrigir ou retirar qualquer biografia do site.
+
+## Publicações dos Irmãos
+
+O Irmão que publica declara que o texto e os arquivos são seus ou que tem autorização dos coautores, e que o que escolhe mostrar pode ser divulgado ao público que marcou. Ao pedir o site público para um texto maçônico, declara que ele não traz conteúdo ritualístico reservado. A Loja pode devolver o pedido de site, tirar do ar ou retirar qualquer publicação.

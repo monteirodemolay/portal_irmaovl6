@@ -265,6 +265,15 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'rotina',
   },
   {
+    href: '/admin/conteudo/publicacoes-irmaos',
+    label: 'Publicações dos Irmãos',
+    description: 'Fila do site e produções dos Irmãos.',
+    group: 'Publicações e Agenda',
+    permissions: ['memberCentral:manage'],
+    area: 'comunicacao',
+    tier: 'rotina',
+  },
+  {
     href: '/admin/conteudo/noticias/comentarios',
     label: 'Moderação de comentários',
     description: 'Comentários das notícias.',

@@ -362,3 +362,14 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **Cadastro de quem teve Gestão:** a tela só mostra se cada Venerável da nominata já tem cadastro (`ListHistoricalVenerableMembersUseCase`, só leitura). Cadastro novo ou nome parecido é resolvido direto pela Administração, sem botão no sistema (decisão de 20/12/2026).
 - **Auditoria:** toda gravação nas duas coleções passa por `withAudit`.
 - **Retenção:** enquanto a Loja mantiver a galeria. Despublicar volta a biografia a Rascunho; links da família vencem em 30 dias ou são cancelados.
+
+### Publicações dos Irmãos, adicionado em 21/12/2026
+
+- **O que é:** espaço de artigos, peças de arquitetura, estudos, discursos, textos, poemas, livros ou capítulos publicados fora, vídeos e outras produções do Irmão, em duas estantes (Conhecimento maçônico e Conhecimento geral). Aparece em Publicações do Portal, no perfil do autor e, quando aprovado, em Produções dos Irmãos no site público (`/publicacoes`) e no pop-up do Ex-Venerável.
+- **Coleção nova (Firestore):** `memberPublications` (autor e coautores do cadastro, nomes de coautores de fora, estante, tipo, título, subtítulo, etiquetas, texto em marcação simples, endereço do PDF e da capa no Wix Media na pasta restrita, link externo e ISBN ou DOI, Sessão da Agenda em que foi apresentada, quem vê, grau mínimo, a declaração do autor de que o texto maçônico não traz conteúdo ritualístico reservado, situação Rascunho, Publicado ou Encerrado, pedido de site com quem decidiu, quando e o motivo da devolução). Só o servidor lê e grava (`firestore.rules`).
+- **Quem vê:** o autor escolhe em cada publicação: site público, todos os Irmãos ou a partir de um grau. O grau é o do cadastro, conferido no servidor; o PDF e a capa só saem pela rota `/api/publicacoes/[id]/arquivo`, com a mesma regra.
+- **Quem decide o site:** o Venerável Mestre da Gestão vigente ou a Administração (um sim basta). Até o sim, fica só para os Irmãos; texto alterado depois de aprovado volta para a fila. Ao devolver, o motivo vai ao autor por notificação interna.
+- **Quem lança:** o próprio Irmão; a Secretaria e a Administração (`memberCentral:manage`) lançam em nome de um Irmão e tiram do ar.
+- **Dado de terceiro:** nome de coautor de fora da Loja, digitado pelo autor.
+- **Auditoria:** toda gravação passa por `withAudit`.
+- **Retenção:** enquanto o autor mantiver a publicação. Tirar do ar a deixa como Encerrada; excluir faz exclusão lógica. Os arquivos no Wix Media seguem a regra da pasta restrita do Portal.

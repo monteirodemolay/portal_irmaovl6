@@ -9,6 +9,8 @@ import { FotoIrmao } from '../foto-irmao';
 import { PerfilIrmaoView, linkOuro } from '../perfil-irmao-view';
 import { getBusinessSnapshot } from '@/lib/business/snapshot';
 import { findOwnMember } from '@/lib/membership/find-own-member';
+import { resolvePublicationViewer } from '@vl6/domain';
+import { carregarVinculosDoPerfil } from '../perfil-vinculos';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Meu perfil · Portal do Irmão · Verdadeira Luz nº 06' };
@@ -97,7 +99,6 @@ export default async function MeuPerfilPage() {
     profile?.redes?.facebook ? `Facebook: ${profile.redes.facebook}` : null,
     profile?.redes?.linkedin ? `LinkedIn: ${profile.redes.linkedin}` : null,
   ].filter((linha): linha is string => Boolean(linha));
-  const fotos = profile?.memoriaFotografica ?? [];
   // Aniversário do próprio Irmão, com o ano (pedido de Luís, 18/12/2026).
   // Na tela dos outros Irmãos a regra de autorização continua valendo.
   const MESES = [
@@ -183,17 +184,6 @@ export default async function MeuPerfilPage() {
     </div>
   );
 
-  const memoria = (
-    <div>
-      <p className={rotuloBloco}>MEMÓRIA FOTOGRÁFICA</p>
-      <p className={texto}>
-        {fotos.length > 0
-          ? `${fotos.length} fotografia(s) do Acervo com o Irmão identificado.`
-          : 'Nenhuma fotografia identificada no Acervo até o momento.'}
-      </p>
-    </div>
-  );
-
   const privacidade = (
     <div>
       <p className={rotuloBloco}>O QUE OS IRMÃOS VEEM DO SEU CONTATO</p>
@@ -211,6 +201,21 @@ export default async function MeuPerfilPage() {
       </Link>
     </div>
   );
+
+  const vinculos = profile
+    ? await carregarVinculosDoPerfil({
+        container,
+        ctx,
+        memberId: member.id,
+        nome,
+        proprio: true,
+        fotosAutorizadas: true,
+        viewer: await resolvePublicationViewer(
+          { memberRepository: container.repositories.member },
+          ctx,
+        ),
+      })
+    : undefined;
 
   if (!profile) {
     return (
@@ -240,10 +245,11 @@ export default async function MeuPerfilPage() {
       tenantId={tenantId}
       snap={snap}
       visitante={null}
+      vinculos={vinculos}
       proprio={{
         aniversario,
         honrarias,
-        memoria,
+        memoria: null,
         privacidade,
         cunhada: cunhadaNome
           ? { id: cunhada?.id ?? null, nome: cunhadaNome, fotoUrl: cunhadaFoto }

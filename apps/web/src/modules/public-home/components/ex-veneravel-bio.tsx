@@ -267,6 +267,7 @@ function BioDialog({ bio, onClose }: { bio: PublicBiographyView; onClose: () => 
     bio.vida || bio.datas?.cidadeNatal ? ['bio-vida', 'Vida profana'] : null,
     bio.palavras ? ['bio-pal', 'Em suas palavras'] : null,
     bio.memoria ? ['bio-mem', 'Memória da família'] : null,
+    bio.publicacoes?.length ? ['bio-pub', 'Publicações'] : null,
   ].filter((item): item is [string, string] => item !== null);
   const datas = bio.datas
     ? bio.inMemoriam
@@ -469,6 +470,25 @@ function BioDialog({ bio, onClose }: { bio: PublicBiographyView; onClose: () => 
             {bio.memoria.assinatura ? (
               <p className="vl6-bio-note">{bio.memoria.assinatura}</p>
             ) : null}
+          </section>
+        ) : null}
+
+        {bio.publicacoes?.length ? (
+          <section className="vl6-bio-sec" id="bio-pub">
+            <h3>Publicações</h3>
+            <ul className="m-0 grid list-none gap-2 p-0">
+              {bio.publicacoes.map((p) => (
+                <li key={p.slug}>
+                  <a
+                    href={`${basePath().replace(/ex-veneraveis$/, 'publicacoes')}/${p.slug}`}
+                    className="font-bold underline"
+                  >
+                    {p.titulo}
+                  </a>
+                  <span className="vl6-bio-note"> · {p.rotulo}</span>
+                </li>
+              ))}
+            </ul>
           </section>
         ) : null}
 

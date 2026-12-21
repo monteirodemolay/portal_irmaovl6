@@ -85,6 +85,18 @@ export const PUBLISH_TYPES: PublishType[] = [
     primary: true,
   },
   {
+    key: 'publicacao-irmao',
+    title: 'Publicação de Irmão',
+    cta: 'Abrir as Publicações dos Irmãos',
+    href: '/admin/conteudo/publicacoes-irmaos',
+    what: 'Artigo, peça de arquitetura, estudo ou poema de um Irmão. O próprio Irmão publica no Portal; aqui a Gestão lança em nome dele e aprova o site.',
+    appearsIn: 'Publicações do Portal, perfil do Irmão e, se aprovada, Produções dos Irmãos no site.',
+    howPublishes:
+      'Lançada pela Gestão, vale para quem o Irmão escolheu ver. Para o site, o Venerável Mestre ou a Administração aprova na fila.',
+    permission: 'memberCentral:manage',
+    primary: false,
+  },
+  {
     key: 'documento',
     title: 'Documento da Loja',
     cta: 'Enviar documento',

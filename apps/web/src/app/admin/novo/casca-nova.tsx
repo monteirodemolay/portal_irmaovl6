@@ -104,6 +104,11 @@ const IRMAO_NAV = [
     icone: '▤',
   },
   {
+    href: '/admin/novo/teste-irmao/publicacoes',
+    titulo: 'Publicações',
+    icone: '✒',
+  },
+  {
     href: '/admin/novo/teste-irmao/cartas',
     titulo: 'Minhas cartas',
     icone: '✉',

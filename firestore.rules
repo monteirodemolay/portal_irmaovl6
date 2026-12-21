@@ -64,6 +64,10 @@ service cloud.firestore {
     match /knowledgeAttempts/{id} { allow read, write: if false; }
     match /knowledgeAssets/{id} { allow read, write: if false; }
 
+    // Publicações dos Irmãos: só Server Actions; grau e público conferidos
+    // no servidor a partir do cadastro (docs/architecture/33).
+    match /memberPublications/{id} { allow read, write: if false; }
+
     // Mensagens exclusivas do Chanceler para o dia do Irmão — só o servidor.
     match /celebracaoMensagensV1/{id} { allow read, write: if false; }
 

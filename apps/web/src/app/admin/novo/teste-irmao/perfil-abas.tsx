@@ -18,8 +18,16 @@ export function PerfilAbas({
       <div
         role="tablist"
         aria-label="Seções do perfil"
-        className="sticky top-0 z-10 -mx-4 grid border-b border-[#e4dcc6] bg-[#f8f4ea] px-4 md:hidden"
-        style={{ gridTemplateColumns: `repeat(${paineis.length}, minmax(0, 1fr))` }}
+        className={`sticky top-0 z-10 -mx-4 border-b border-[#e4dcc6] bg-[#f8f4ea] px-4 md:hidden ${
+          paineis.length > 4
+            ? 'flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+            : 'grid'
+        }`}
+        style={
+          paineis.length > 4
+            ? undefined
+            : { gridTemplateColumns: `repeat(${paineis.length}, minmax(0, 1fr))` }
+        }
       >
         {paineis.map((p) => (
           <button
@@ -29,7 +37,9 @@ export function PerfilAbas({
             aria-selected={ativa === p.id}
             aria-controls={`painel-${p.id}`}
             onClick={() => setAtiva(p.id)}
-            className={`min-h-12 border-b-[3px] text-sm font-extrabold ${
+            className={`min-h-12 shrink-0 border-b-[3px] text-sm font-extrabold ${
+              paineis.length > 4 ? 'px-3' : ''
+            } ${
               ativa === p.id
                 ? 'border-[#c9a54a] text-[#0b1f3a]'
                 : 'border-transparent text-[#5b6472]'

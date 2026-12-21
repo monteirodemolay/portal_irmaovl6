@@ -418,3 +418,17 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido e aprovação de Luís em 21/12/2026 ("Tudo como sugerido" e "Aprovo" na prévia): Central única, que marca tudo como lido ao abrir, só com o que pede atenção do Irmão.
 - **Itens alterados:** inventário de dados (seção 3.6, `Notification`); Política de Privacidade, tabela de retenção (notificações internas). Termos de Uso: sem alteração.
 - **Novo aceite:** não.
+
+### Publicações dos Irmãos
+
+- **Classificação:** `alteracao_relevante` (dado novo: produções autorais do Irmão, com divulgação pública por escolha do titular e aprovação da Loja; nome de coautor de fora).
+- **Motivo:** pedido de Luís em 21/12/2026, com as 15 escolhas "tudo como sugerido" e a prévia aprovada ("Pode construir"): espaço de publicações maçônicas e gerais, separando o que vai ao site do que fica no Portal.
+- **Itens alterados:** inventário de dados ("Publicações dos Irmãos"); Política de Privacidade (seção "Publicações dos Irmãos"); Termos de Uso (seção de mesmo nome).
+- **Novo aceite:** não obrigatório, porque nada é publicado sem o Irmão escrever e escolher quem vê, e o site depende de aprovação. Recomenda-se aviso aos Irmãos quando o recurso for apresentado.
+
+### Perfil do Irmão interligado
+
+- **Classificação:** `ajuste_informativo` (nenhum dado novo; o perfil volta a mostrar aos Irmãos o que já era mostrado no perfil antigo ou já estava autorizado: fotos do Acervo em que o Irmão está marcado, conforme a autorização de memória fotográfica dele, Constelação da Memória, Palavras que assinou, contribuições aprovadas, honrarias e títulos, que já estão na Galeria de Honra, paramaçônicas, comissões, formação, competências, serviços e instituições).
+- **Motivo:** pedido de Luís em 21/12/2026 ("no Perfil do irmão o que tá vinculado não tá aparecendo, como fotos e etc").
+- **Itens alterados:** nenhum texto jurídico.
+- **Novo aceite:** não.

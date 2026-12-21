@@ -301,6 +301,15 @@ A Loja mostra no site público uma biografia de cada Ex-Venerável, em pop-up na
 - **O que nunca sai do Portal:** graus, cargos internos, sessões, cerimônias e a linha do tempo maçônica completa.
 - Toda gravação fica registrada na Auditoria, e a Administração pode corrigir ou retirar uma biografia.
 
+## Publicações dos Irmãos
+
+O Irmão pode publicar no Portal artigos, peças de arquitetura, estudos, poemas e outras produções, em duas estantes: Conhecimento maçônico e Conhecimento geral.
+
+- **Quem vê:** o autor escolhe em cada publicação: todos os Irmãos, só a partir de um grau ou o site público. O grau é conferido no cadastro.
+- **Site público:** só aparece depois do sim do Venerável Mestre da Gestão vigente ou da Administração. Ali ficam o nome do autor e dos coautores, o texto, o PDF ou o link e a capa. Conteúdo ritualístico reservado nunca vai ao site; para pedir o site, o autor declara que o texto maçônico não o contém.
+- **Coautores de fora da Loja** aparecem só pelo nome digitado pelo autor.
+- O autor pode editar, tirar do ar ou excluir a publicação a qualquer tempo. A Secretaria e a Administração podem lançar em nome de um Irmão e tirar do ar. Toda gravação fica registrada na Auditoria.
+
 ## VL6 Business (negócios, vagas e currículos entre Irmãos)
 
 O VL6 Business é uma área fechada aos Irmãos logados, sem publicação no site público. Nela o Irmão informa, por vontade própria, a profissão, onde trabalha e como (inclusive locais de atendimento, público ou particular), a vitrine da empresa, vagas, o próprio currículo e, se quiser, currículos de familiares e pessoas de confiança.

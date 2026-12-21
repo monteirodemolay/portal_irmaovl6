@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { hasPermission } from '@vl6/domain';
+import { hasPermission, resolvePublicationViewer } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { DadosDaAdministracao } from '@/modules/central/components/dados-da-administracao';
 import { requireSession } from '@/lib/auth/require-session';
@@ -7,6 +7,7 @@ import { getBusinessSnapshot } from '@/lib/business/snapshot';
 import { card, linkAcaoClaro, safe, selo, vazio } from '../../etapa2-ui';
 import { PERFIL_COMUNIDADE, PerfilIrmaoView } from '../../perfil-irmao-view';
 import { findOwnMember } from '@/lib/membership/find-own-member';
+import { carregarVinculosDoPerfil } from '../../perfil-vinculos';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Perfil do Irmão · Portal do Irmão · Verdadeira Luz nº 06' };
@@ -57,6 +58,20 @@ export default async function PerfilIrmaoPage({
     );
   }
 
+  const vinculos = await carregarVinculosDoPerfil({
+    container,
+    ctx,
+    memberId,
+    nome: perfil.nomeCompleto,
+    proprio: visitante?.id === memberId,
+    // Memória fotográfica conforme a autorização do próprio Irmão.
+    fotosAutorizadas: visitante?.id === memberId || perfil.memoriaFotografica !== null,
+    viewer: await resolvePublicationViewer(
+      { memberRepository: container.repositories.member },
+      ctx,
+    ),
+  });
+
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       {memberParaAdministracao ? (
@@ -71,6 +86,7 @@ export default async function PerfilIrmaoPage({
         tenantId={ctx.tenantId}
         snap={snap}
         visitante={visitante}
+        vinculos={vinculos}
       />
     </div>
   );
