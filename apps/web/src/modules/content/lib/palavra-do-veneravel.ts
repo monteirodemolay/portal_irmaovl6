@@ -1,4 +1,5 @@
 import { PALAVRA_DO_VENERAVEL_CATEGORIA, type News } from '@vl6/domain';
+import { negritoParaAsteriscos, negritoPorAsteriscos } from './palavra-negrito';
 
 export { PALAVRA_DO_VENERAVEL_CATEGORIA };
 
@@ -90,27 +91,53 @@ export interface PalavraDoVeneravelInput {
  * parágrafos espaçados e assinatura da Gestão. O Venerável escreve só o
  * texto; fonte, cor e espaçamento nunca dependem dele.
  */
+function semAsteriscos(texto: string): string {
+  return texto.replace(/\*/g, '').replace(/[“”"]/g, '').trim();
+}
+
+/** "Meus queridos Irmãos," e variações curtas, como "... e amigos,". */
+export function ehSaudacao(paragrafo: string): boolean {
+  const texto = semAsteriscos(paragrafo);
+  return texto.length <= 80 && /^meus (queridos|estimados|caros)\b/i.test(texto);
+}
+
+/**
+ * A assinatura entra sempre pelo cadastro da Gestão. Se o autor colou a
+ * dele no fim do texto (nome, "Venerável Mestre", Loja, lema), sai aqui
+ * para não aparecer duas vezes (Luís, 21/12/2026).
+ */
+function semAssinaturaColada(paragrafos: string[]): string[] {
+  const resultado = [...paragrafos];
+  while (resultado.length > 0) {
+    const ultimo = semAsteriscos(resultado[resultado.length - 1]!);
+    const lema = /^fortalecendo la[cç]os,? construindo o futuro\.?$/i.test(ultimo);
+    const assinatura =
+      /vener[aá]vel mestre/i.test(ultimo) && ultimo.split('\n').length >= 2 && ultimo.length <= 240;
+    if (!lema && !assinatura) break;
+    resultado.pop();
+  }
+  return resultado;
+}
+
 export function buildPalavraDoVeneravelHtml(input: PalavraDoVeneravelInput): string {
   const tema = input.tema.trim().toLocaleUpperCase('pt-BR');
-  const paragrafos = input.texto
-    .split(/\n\s*\n/)
-    .map((paragrafo) => paragrafo.trim())
-    .filter(Boolean)
-    // A saudação entra pelo modelo; se ele já a escreveu, não duplica.
-    .filter((paragrafo, index) => {
-      if (index !== 0) return true;
-      return !/^meus (queridos|estimados|queridos e estimados) irm[aã]os,?$/i.test(
-        paragrafo,
-      );
-    });
+  const paragrafos = semAssinaturaColada(
+    input.texto
+      .split(/\n\s*\n/)
+      .map((paragrafo) => paragrafo.trim())
+      .filter(Boolean),
+  );
+  // A saudação entra pelo modelo; se ele já escreveu a dele ("Meus queridos
+  // Irmãos e amigos,"), fica só a dele.
+  const autorSaudou = ehSaudacao(paragrafos[0] ?? '');
 
   const blocos: string[] = [`<p><strong>${escapeHtml(tema)}</strong></p>`];
   if (input.subtitulo?.trim()) {
     blocos.push(`<p><em>${escapeHtml(input.subtitulo.trim())}</em></p>`);
   }
-  blocos.push('<p>Meus queridos Irmãos,</p>');
+  if (!autorSaudou) blocos.push('<p>Meus queridos Irmãos,</p>');
   for (const paragrafo of paragrafos) {
-    blocos.push(`<p>${escapeHtml(paragrafo).replace(/\n/g, '<br />')}</p>`);
+    blocos.push(`<p>${negritoPorAsteriscos(escapeHtml(paragrafo)).replace(/\n/g, '<br />')}</p>`);
   }
   blocos.push(
     [
@@ -177,7 +204,7 @@ export function parsePalavraDoVeneravelHtml(conteudoHtml: string): {
   let tema = '';
   const texto: string[] = [];
   paragrafos.forEach((paragrafo, index) => {
-    const limpo = decodeHtml(paragrafo);
+    const limpo = decodeHtml(index === 0 ? paragrafo : negritoParaAsteriscos(paragrafo));
     if (!limpo) return;
     if (index === 0 && /<strong>/i.test(paragrafo)) {
       tema = limpo.charAt(0) + limpo.slice(1).toLocaleLowerCase('pt-BR');

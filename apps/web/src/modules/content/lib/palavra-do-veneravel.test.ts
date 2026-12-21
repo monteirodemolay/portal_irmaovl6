@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { News } from '@vl6/domain';
 import {
   buildPalavraDoVeneravelHtml,
+  parsePalavraDoVeneravelHtml,
   isPalavraDoVeneravel,
   palavraDoVeneravelSlug,
   palavraDoVeneravelTitulo,
@@ -83,6 +84,25 @@ describe('buildPalavraDoVeneravelHtml', () => {
     expect(html.match(/Meus queridos Irmãos,/g)).toHaveLength(1);
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');
+  });
+});
+
+describe('negrito e colagens na Palavra', () => {
+  it('asteriscos viram negrito, saudação do autor fica e assinatura colada sai', () => {
+    const html = buildPalavraDoVeneravelHtml({
+      tema: 'Tema',
+      subtitulo: null,
+      texto:
+        'Meus queridos Irmãos e amigos,\n\nUm trecho **forte** e *outro*.\n\n**Dino Moraes de Sousa**\nVenerável Mestre\nLoja Maçônica Verdadeira Luz nº 06\n\n*Fortalecendo Laços, Construindo o Futuro.*',
+      veneravelNome: 'Dino Moraes de Sousa',
+      gestaoNome: '2026/2027',
+    });
+    expect(html).not.toContain('<p>Meus queridos Irmãos,</p>');
+    expect(html).toContain('<p>Meus queridos Irmãos e amigos,</p>');
+    expect(html).toContain('Um trecho <strong>forte</strong> e <strong>outro</strong>.');
+    expect(html.match(/Dino Moraes de Sousa/g)).toHaveLength(1);
+    expect(html.match(/Fortalecendo Laços/g)).toHaveLength(1);
+    expect(parsePalavraDoVeneravelHtml(html).texto).toContain('Um trecho **forte** e **outro**.');
   });
 });
 

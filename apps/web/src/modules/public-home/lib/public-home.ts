@@ -1,3 +1,4 @@
+import { negritoPorAsteriscos } from '@/modules/content/lib/palavra-negrito';
 /**
  * Página pública servida pelo Portal do Irmão (docs/architecture/26).
  *
@@ -130,6 +131,9 @@ function removeParagraph(html: string, paragraph: HtmlParagraph): string {
 export function palavraPresentation(htmlInput: string): PublicPalavraPresentation {
   let html = sanitizePublicHtml(htmlInput)
     .replace(/<div\b[^>]*data-news-gallery[^>]*>[\s\S]*?<\/div>/gi, '')
+    // *texto* e **texto** viram negrito também nas Palavras já publicadas
+    // (Luís, 21/12/2026); só no texto, nunca dentro das tags.
+    .replace(/>([^<]+)</g, (_, texto: string) => `>${negritoPorAsteriscos(texto)}<`)
     .trim();
 
   // "Fonte original: <url>" é registro de importação, não leitura.
@@ -170,6 +174,42 @@ export function palavraPresentation(htmlInput: string): PublicPalavraPresentatio
       gestaoNome: linhas.find((linha) => /^gest[aã]o\b/i.test(linha.texto))?.texto ?? null,
     };
     for (const paragraph of [...linhas].reverse()) html = removeParagraph(html, paragraph);
+  }
+
+  // Assinatura e lema colados no corpo, num parágrafo só com quebras de
+  // linha (Palavra de 21/12/2026): o cadastro já assina embaixo.
+  for (const paragraph of significativos().slice(-4).reverse()) {
+    const lema = /^[“"*]*fortalecendo la[cç]os,? construindo o futuro\.?[”"*]*$/i.test(
+      paragraph.texto,
+    );
+    const assinatura =
+      /<br\s*\/?>/i.test(paragraph.inner) &&
+      /vener[aá]vel mestre/i.test(paragraph.texto) &&
+      /verdadeira luz/i.test(paragraph.texto) &&
+      paragraph.texto.length <= 260;
+    if (!lema && !assinatura) break;
+    if (assinatura && !assinaturaGuardada) {
+      const nome = /^<strong\b[^>]*>([\s\S]*?)<\/strong>/i.exec(paragraph.inner.trim())?.[1];
+      if (nome) {
+        assinaturaGuardada = {
+          veneravelNome: stripHtml(nome),
+          gestaoNome: /gest[aã]o\s+(\d{4}\/\d{4})/i.exec(paragraph.texto)?.[0] ?? null,
+        };
+      }
+    }
+    html = removeParagraph(html, paragraph);
+  }
+
+  // Saudação em dobro: a do modelo e a que o autor escreveu logo abaixo.
+  const [primeiraSaudacao, segundaSaudacao] = significativos();
+  if (
+    primeiraSaudacao &&
+    segundaSaudacao &&
+    /^meus queridos irm[aã]os,?$/i.test(primeiraSaudacao.texto) &&
+    /^meus (queridos|estimados|caros)\b/i.test(segundaSaudacao.texto) &&
+    segundaSaudacao.texto.length <= 80
+  ) {
+    html = removeParagraph(html, primeiraSaudacao);
   }
 
   return { tema, subtitulo, corpoHtml: html.trim(), assinaturaGuardada };

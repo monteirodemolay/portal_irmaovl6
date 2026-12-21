@@ -136,6 +136,9 @@ const CSS_TOPO = `
    sozinho no meio do topo. Agora fica à direita, ao lado do Portal do
    Irmão (ou da foto, com login); o brasão segue à esquerda. */
 .site-topo .vl6-marca{margin-right:auto}.site-topo .vl6-portal-btn,.site-topo .site-sino-topo,.site-topo .site-foto-topo{order:1}.site-topo .vl6-burger{order:2}
+/* Celular com login (Luís, 21/12/2026): brasão, sino, foto e Menu numa
+   linha só. O nome encolhe e a linha de baixo do nome sai. */
+@container site (max-width:560px){.site-topo.logado .vl6-header-in{flex-wrap:nowrap;gap:8px}.site-topo.logado .vl6-marca{gap:8px;flex:1 1 auto}.site-topo.logado .vl6-marca img{width:38px;height:38px}.site-topo.logado .vl6-marca>span{min-width:0;overflow:hidden}.site-topo.logado .vl6-marca-nome{font-size:16px;overflow:hidden;text-overflow:ellipsis}.site-topo.logado .vl6-marca-sub{display:none}.site-topo.logado .site-sino-topo{margin-right:0}.site-topo.logado .vl6-burger{width:42px;height:42px;min-width:42px}}
 @container site (max-width:1080px){.vl6-nav.open .site-menu-botao{padding:10px;border-bottom:1px solid #ece6d6}.vl6-nav.open .site-menu-botao .vl6-nav-titulo{font-size:16px}}
 `;
 

@@ -9,6 +9,7 @@ import {
 } from '../actions/palavra-do-veneravel-actions';
 import { DeleteButton } from '@/components/admin/delete-button';
 import { uploadPhotoFromBrowser } from '@/lib/media/upload-photo-from-browser';
+import { htmlColadoParaTexto } from '../lib/palavra-negrito';
 
 export interface PalavraDoVeneravelFormInitial {
   id: string | null;
@@ -169,10 +170,25 @@ export function PalavraDoVeneravelForm({
             rows={14}
             value={texto}
             onChange={(event) => setTexto(event.target.value)}
+            onPaste={(event) => {
+              // Texto colado do Word, do Google Docs ou de um e-mail: o
+              // negrito entra como **texto**, para ninguém perder o destaque.
+              const html = event.clipboardData.getData('text/html');
+              if (!html) return;
+              const colado = htmlColadoParaTexto(html);
+              if (!colado.includes('**')) return;
+              event.preventDefault();
+              const caixa = event.currentTarget;
+              const inicio = caixa.selectionStart ?? texto.length;
+              const fim = caixa.selectionEnd ?? texto.length;
+              setTexto(texto.slice(0, inicio) + colado + texto.slice(fim));
+            }}
             placeholder="Escreva com calma, um parágrafo de cada vez. A saudação e a assinatura entram sozinhas, no padrão de sempre."
           />
           <p className="text-muted min-w-0 break-words text-xs [overflow-wrap:anywhere]">
-            Separe os parágrafos com uma linha em branco. A formatação é automática e sempre igual.
+            Separe os parágrafos com uma linha em branco. Para negrito, use *texto* ou **texto**; ao
+            colar um texto com negrito, ele já vem marcado assim. O resto da formatação é automática
+            e sempre igual.
           </p>
         </div>
 

@@ -116,6 +116,23 @@ describe('página pública pelo Portal — lista branca', () => {
     expect(palavras[0]?.excerpt).toBe('Uma reflexão sobre o ano');
   });
 
+  it('Palavra de 21/12: negrito por asteriscos e sem saudação nem assinatura em dobro', () => {
+    const html =
+      '<p><strong>A LUZ</strong></p><p>Meus queridos Irmãos,</p><p>Meus queridos Irmãos e amigos,</p>' +
+      '<p>"**Uma frase forte.**"</p><p>Um forte e fraterno abraço!</p>' +
+      '<p>**Dino Moraes de Sousa**<br />Venerável Mestre<br />Loja Maçônica Verdadeira Luz nº 06<br />Rio Verde – Goiás | Gestão 2026/2027</p>' +
+      '<p>*Fortalecendo Laços, Construindo o Futuro.*</p>' +
+      '<p><strong>Dino Moraes de Sousa</strong><br />Venerável Mestre<br />Loja Maçônica Verdadeira Luz nº 06<br />Gestão 2026/2027<br /><em>“Fortalecendo Laços, Construindo o Futuro.”</em></p>';
+    const apresentacao = palavraPresentation(html);
+    expect(apresentacao.corpoHtml).toContain('<strong>Uma frase forte.</strong>');
+    expect(apresentacao.corpoHtml).not.toContain('*');
+    expect(apresentacao.corpoHtml).not.toContain('<p>Meus queridos Irmãos,</p>');
+    expect(apresentacao.corpoHtml).toContain('Meus queridos Irmãos e amigos,');
+    expect(apresentacao.corpoHtml).not.toContain('Dino Moraes de Sousa');
+    expect(apresentacao.corpoHtml).not.toContain('Fortalecendo');
+    expect(apresentacao.corpoHtml).toContain('Um forte e fraterno abraço!');
+  });
+
   it('Gestão: endereço pelo ano e matérias só do período do cadastro', () => {
     expect(gestaoSlug('2026/2027')).toBe('2026-2027');
     expect(gestaoSlug('Gestão 2025/2026')).toBe('2025-2026');
