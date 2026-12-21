@@ -31,7 +31,7 @@ export const PORTAL_GRUPOS: GrupoPortal[] = [
     titulo: 'A Loja',
     itens: [
       { href: '/portal/agenda', titulo: 'Agenda e presença', sub: 'Sessões e eventos' },
-      { href: '/portal/avisos', titulo: 'Avisos', sub: 'O que pede atenção' },
+      { href: '/portal/avisos', titulo: 'Notificações', sub: 'O que pede atenção' },
       {
         href: '/portal/palavra-e-noticias',
         titulo: 'Palavra e Notícias',

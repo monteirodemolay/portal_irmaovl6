@@ -411,3 +411,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** aprovação de Luís em 20/12/2026 da prévia do Painel de Métricas ("Aprovo"), com relatório mensal, PDF só com números para mostrar em sessão e Excel com os dados tratados.
 - **Itens alterados:** inventário de dados (seção 3.8, "Métricas de uso"); Política de Privacidade, seção 8.7 (registro de uso e relatórios). Termos de Uso: sem alteração.
 - **Novo aceite:** não.
+
+### Central de Notificações enxuta
+
+- **Classificação:** `ajuste_informativo` (nenhum dado novo nem terceiro novo; as notificações lidas passam a ser apagadas mais cedo, 15 dias depois da leitura em vez de 30; menos notificações são criadas; a tela deixa de oferecer canais externos que nunca enviaram nada).
+- **Motivo:** pedido e aprovação de Luís em 21/12/2026 ("Tudo como sugerido" e "Aprovo" na prévia): Central única, que marca tudo como lido ao abrir, só com o que pede atenção do Irmão.
+- **Itens alterados:** inventário de dados (seção 3.6, `Notification`); Política de Privacidade, tabela de retenção (notificações internas). Termos de Uso: sem alteração.
+- **Novo aceite:** não.

@@ -4,54 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 
-export async function markNotificationAsReadAction(notificationId: string): Promise<void> {
-  const session = await requireSession();
-  const container = createServerContainer();
-  const result = await container.useCases.markNotificationAsRead.execute(
-    session.authContext,
-    notificationId,
-  );
-  if (!result.ok) throw new Error(result.error.message);
-
-  revalidatePath('/', 'layout');
-}
-
-export async function markNotificationAsUnreadAction(notificationId: string): Promise<void> {
-  const session = await requireSession();
-  const container = createServerContainer();
-  const result = await container.useCases.markNotificationAsUnread.execute(
-    session.authContext,
-    notificationId,
-  );
-  if (!result.ok) throw new Error(result.error.message);
-
-  revalidatePath('/', 'layout');
-}
-
-export async function toggleNotificationImportantAction(notificationId: string): Promise<void> {
-  const session = await requireSession();
-  const container = createServerContainer();
-  const result = await container.useCases.toggleNotificationImportant.execute(
-    session.authContext,
-    notificationId,
-  );
-  if (!result.ok) throw new Error(result.error.message);
-
-  revalidatePath('/', 'layout');
-}
-
-export async function toggleNotificationArchivedAction(notificationId: string): Promise<void> {
-  const session = await requireSession();
-  const container = createServerContainer();
-  const result = await container.useCases.toggleNotificationArchived.execute(
-    session.authContext,
-    notificationId,
-  );
-  if (!result.ok) throw new Error(result.error.message);
-
-  revalidatePath('/', 'layout');
-}
-
+/** "Estou ciente" na Central de Notificações. */
 export async function acknowledgeNotificationAction(notificationId: string): Promise<void> {
   const session = await requireSession();
   const container = createServerContainer();
@@ -64,7 +17,11 @@ export async function acknowledgeNotificationAction(notificationId: string): Pro
   revalidatePath('/', 'layout');
 }
 
-/** "Marcar todas como lidas" — sino e Central de Avisos. */
+/**
+ * Abriu a Central, ficou lido (docs/architecture/32): marca todas as não
+ * lidas do próprio Irmão e o sino zera. Cada uma passa a sumir 15 dias
+ * depois (`expiresAtAfterSeen`); a que exige ciência espera o "Estou ciente".
+ */
 export async function markAllNotificationsAsReadAction(): Promise<void> {
   const session = await requireSession();
   const container = createServerContainer();
@@ -80,28 +37,4 @@ export async function markAllNotificationsAsReadAction(): Promise<void> {
   );
 
   revalidatePath('/', 'layout');
-}
-
-/** Exclui do próprio painel — só notificações já lidas (ver `DeleteReadNotificationUseCase`). */
-export async function deleteReadNotificationAction(notificationId: string): Promise<void> {
-  const session = await requireSession();
-  const container = createServerContainer();
-  const result = await container.useCases.deleteReadNotification.execute(
-    session.authContext,
-    notificationId,
-  );
-  if (!result.ok) throw new Error(result.error.message);
-
-  revalidatePath('/', 'layout');
-}
-
-/** "Excluir lidas" em massa — mesmo espírito, o painel inteiro de uma vez. */
-export async function deleteAllReadNotificationsAction(): Promise<number> {
-  const session = await requireSession();
-  const container = createServerContainer();
-  const result = await container.useCases.deleteAllReadNotifications.execute(session.authContext);
-  if (!result.ok) throw new Error(result.error.message);
-
-  revalidatePath('/', 'layout');
-  return result.value;
 }

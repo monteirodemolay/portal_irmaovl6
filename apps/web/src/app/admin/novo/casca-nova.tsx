@@ -66,7 +66,7 @@ const IRMAO_NAV = [
     icone: '⌂',
   },
   { href: '/admin/novo/teste-irmao/agenda', titulo: 'Agenda', icone: '◷' },
-  { href: '/admin/novo/teste-irmao/avisos', titulo: 'Avisos', icone: '♪' },
+  { href: '/admin/novo/teste-irmao/avisos', titulo: 'Notificações', icone: '♪' },
   {
     href: '/admin/novo/teste-irmao/palavra-e-noticias',
     titulo: 'Palavra e Notícias',
@@ -116,6 +116,7 @@ export function CascaIrmaoNovo({
   ehAdmin,
   podePublicarPalavra,
   extras,
+  naoLidas = 0,
   children,
 }: {
   nomeIrmao: string;
@@ -128,6 +129,8 @@ export function CascaIrmaoNovo({
    * já filtrados por permissão por quem chama (member/layout).
    */
   extras: { href: string; titulo: string }[];
+  /** Notificações não lidas, mostradas no sino do topo. */
+  naoLidas?: number;
   children: ReactNode;
 }) {
   return (
@@ -163,6 +166,7 @@ export function CascaIrmaoNovo({
           <MenuIrmaoTopo
             nome={nomeIrmao}
             fotoUrl={fotoUrl}
+            naoLidas={naoLidas}
             itens={
               [
                 ...IRMAO_NAV,

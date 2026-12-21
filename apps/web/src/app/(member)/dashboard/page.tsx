@@ -18,7 +18,6 @@ import { AcervoPanel } from '@/modules/dashboard/components/acervo-panel';
 import { AgendaPanel } from '@/modules/dashboard/components/agenda-panel';
 import { AnniversariesPanel } from '@/modules/dashboard/components/anniversaries-panel';
 import { AvisosCard } from '@/modules/dashboard/components/avisos-card';
-import { CentralAvisosCard } from '@/modules/dashboard/components/central-avisos-card';
 import { DailyQuoteCard } from '@/modules/dashboard/components/daily-quote-card';
 import { GovernanceHighlightCard } from '@/modules/dashboard/components/governance-highlight-card';
 import { NewsHighlights } from '@/modules/dashboard/components/news-highlights';
@@ -50,7 +49,6 @@ export default async function DashboardPage() {
 
   const [
     announcements,
-    notificationsPage,
     events,
     anniversaries,
     documentos,
@@ -65,7 +63,6 @@ export default async function DashboardPage() {
     hasPermission(authContext, 'announcement:read')
       ? container.useCases.listActiveAnnouncements.execute(authContext.tenantId)
       : Promise.resolve([]),
-    container.useCases.listMyNotifications.execute(authContext, { limit: 20 }),
     getUpcomingEventsForPortal(),
     hasPermission(authContext, 'member:read')
       ? container.useCases.listUpcomingAnniversaries.execute(authContext)
@@ -227,7 +224,6 @@ export default async function DashboardPage() {
         <UpcomingEventsPanel events={agendaLodgeEvents} />
         <div className="flex flex-col gap-4 lg:col-span-2 xl:col-span-1">
           <AvisosCard announcements={announcements} />
-          <CentralAvisosCard notifications={notificationsPage.items} />
         </div>
       </div>
 

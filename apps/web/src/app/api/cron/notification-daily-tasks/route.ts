@@ -5,6 +5,10 @@ import { createServerContainer, getAdminFirestore } from '@vl6/infra';
 import { withApiLogging } from '@/lib/api/with-api-logging';
 import { requireCronSecret } from '@/lib/api/require-cron-secret';
 import { notifyAllActiveUsers } from '@/modules/notification/lib/notify-all-active-users';
+import {
+  eventoMereceLembreteDoDia,
+  notificacaoDeTipoCortado,
+} from '@/modules/notification/lib/regras-de-aviso';
 
 const ROUTE = 'GET /api/cron/notification-daily-tasks';
 
@@ -25,8 +29,9 @@ function isoDate(date: Date): string {
  * roda 1x/dia, ver docs/architecture) — varre todos os tenants (mesmo
  * padrão de `/api/cron/birthday-reminder`) e faz:
  *
- * 1. Lembrete de sessão no dia — uma notificação por Evento de hoje pra
- *    cada usuário ativo, com `dedupeKey` por evento+dia+usuário (nunca
+ * 1. Lembrete de sessão no dia — só Sessões e eventos de presença
+ *    indispensável (`eventoMereceLembreteDoDia`, nunca aniversário nem
+ *    recesso), uma notificação por evento pra cada usuário ativo, com `dedupeKey` por evento+dia+usuário (nunca
  *    duplica em reexecuções). Quando o Evento exige confirmação de
  *    presença, a notificação já nasce com `requiresAcknowledgement` e um
  *    botão de ação — cobre também o item "pendência de confirmação de
@@ -58,6 +63,7 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
   let libraryOverdueRemindersSent = 0;
   let notificationsArchived = 0;
   let notificationsPurged = 0;
+  const limpezaCentral = await limparAvisosCortadosUmaVez(db, now);
 
   for (const tenantDoc of tenantsSnap.docs) {
     const tenantId = tenantDoc.id;
@@ -70,6 +76,7 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
 
     for (const event of eventsToday) {
       if (event.deletedAt) continue;
+      if (!eventoMereceLembreteDoDia(event)) continue;
       await notifyAllActiveUsers(container, tenantId, {
         tipo: 'event',
         titulo: `Lembrete: ${event.titulo} é hoje`,
@@ -160,8 +167,10 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
     libraryOverdueRemindersSent,
     notificationsArchived,
     notificationsPurged,
+    limpezaCentral,
   });
   return NextResponse.json({
+    limpezaCentral,
     sessionRemindersSent,
     libraryPickupReservationsReleased,
     libraryOverdueLoansMarked,
@@ -170,6 +179,37 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
     notificationsPurged,
   });
 });
+
+const MARCA_LIMPEZA_CENTRAL = 'central-notificacoes-limpeza-2026-12';
+
+/**
+ * Limpeza única da Central de Notificações enxuta (aprovada por Luís em
+ * 21/12/2026, docs/architecture/32): apaga as notificações antigas dos
+ * tipos cortados (`notificacaoDeTipoCortado`). Roda na primeira execução
+ * do job depois da publicação e grava uma marca em `systemJobs` com a
+ * contagem; nas seguintes só lê a marca (1 leitura). Sem botão na tela.
+ */
+async function limparAvisosCortadosUmaVez(
+  db: ReturnType<typeof getAdminFirestore>,
+  now: Date,
+): Promise<{ apagadas: number; jaFeita: boolean }> {
+  const marca = db.collection('systemJobs').doc(MARCA_LIMPEZA_CENTRAL);
+  const feita = await marca.get();
+  if (feita.exists) return { apagadas: Number(feita.get('apagadas') ?? 0), jaFeita: true };
+
+  const snap = await db.collection('notifications').get();
+  const alvos = snap.docs.filter((doc) => {
+    const dados = doc.data() as { tipo?: string; titulo?: string };
+    return notificacaoDeTipoCortado({ tipo: dados.tipo ?? '', titulo: dados.titulo ?? '' });
+  });
+  for (let i = 0; i < alvos.length; i += 400) {
+    const lote = db.batch();
+    for (const doc of alvos.slice(i, i + 400)) lote.delete(doc.ref);
+    await lote.commit();
+  }
+  await marca.set({ apagadas: alvos.length, total: snap.size, feitaEm: now });
+  return { apagadas: alvos.length, jaFeita: false };
+}
 
 async function createLibraryLoanEvent(
   container: ReturnType<typeof createServerContainer>,

@@ -1,21 +1,13 @@
-import { Suspense, type ComponentProps } from 'react';
+import type { ComponentProps } from 'react';
 import type { AuthContext } from '@vl6/domain';
-import { createServerContainer } from '@vl6/infra';
 import { TopbarUser } from './topbar-user';
 
-type Props = Omit<ComponentProps<typeof TopbarUser>, 'notifications'> & { authContext: AuthContext };
+type Props = ComponentProps<typeof TopbarUser> & { authContext: AuthContext };
 
-async function LoadedTopbarUser({ authContext, ...props }: Props) {
-  const container = createServerContainer();
-  const notifications = await container.useCases.listMyNotifications.execute(authContext, { limit: 20 });
-  return <TopbarUser {...props} notifications={notifications.items} />;
-}
-
-/** Optional notification content streams without holding the entire navigation shell. */
-export function ServerTopbarUser(props: Props) {
-  return (
-    <Suspense fallback={<p role="status" className="text-muted text-xs">Carregando notificações…</p>}>
-      <LoadedTopbarUser {...props} />
-    </Suspense>
-  );
+/**
+ * Topo da casca antiga (só a Cripta no projetor ainda usa). O sino é só um
+ * atalho com o número de não lidas, então não carrega mais a lista.
+ */
+export function ServerTopbarUser({ authContext: _authContext, ...props }: Props) {
+  return <TopbarUser {...props} />;
 }

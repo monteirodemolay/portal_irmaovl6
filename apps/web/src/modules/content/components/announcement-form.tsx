@@ -130,7 +130,7 @@ export function AnnouncementForm({
           disabled={notificationChoice !== 'sim'}
           defaultChecked={announcement?.requiresAcknowledgement}
         />
-        Exigir confirmação de ciência de cada Irmão na Central de Avisos
+        Exigir confirmação de ciência de cada Irmão na Central de Notificações
       </label>
       {state.success && (
         <p role="status" className="text-sm text-emerald-700">

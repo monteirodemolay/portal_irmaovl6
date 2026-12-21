@@ -179,20 +179,20 @@ O Portal utiliza cookies estritamente funcionais. O principal é o cookie de ses
 
 ## 15. Retenção de dados
 
-| Categoria                                                      | Prazo de retenção                                                                                                                     |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Cadastro de Irmão (Diretório) e histórico de situação maçônica | Por prazo indeterminado, durante e após o vínculo institucional do Irmão com a Loja, como parte do acervo histórico institucional     |
-| Conta de acesso ao Portal (login)                              | Até solicitação de exclusão pelo próprio titular ou desligamento formal, conforme Seção 16                                            |
-| Registros de auditoria                                         | Mantidos de forma permanente e imutável, para fins de segurança e responsabilização, enquanto o Portal estiver em operação            |
-| Cópias de segurança (backup)                                   | Mantidas por prazo indeterminado, enquanto o Portal estiver em operação                                                               |
-| Registro de uso (Métricas), detalhe                            | Mês atual e os 3 meses anteriores; depois, apagado automaticamente                                                                    |
-| Registro de uso (Métricas), resumo mensal                      | Por prazo indeterminado, enquanto o Portal estiver em operação                                                                        |
-| Notificações internas                                          | Até 30 dias após a leitura ou expiração, com exclusão definitiva automática 7 dias depois de arquivadas                               |
-| Registros de consentimento de publicação                       | Mantidos de forma permanente, como prova de conformidade                                                                              |
-| Rascunhos da Cripta                                            | Durante a janela de escrita e até sua inclusão no ciclo de guarda/restauração aplicável                                               |
-| Cartas seladas e anexos da Cripta                              | Conforme o ciclo de custódia institucional e as cópias físicas externas; metadados de auditoria podem permanecer para rastreabilidade |
-| Ficha da carta (apelido, modo de entrega, retenção) da Cripta  | Enquanto a carta selada correspondente existir; visível e alterável apenas pelo próprio autor                                         |
-| Registro das cerimônias da Cripta (presença, sorteio, ata)     | Mantido de forma permanente, para auditoria e para o registro histórico da Loja                                                       |
+| Categoria                                                      | Prazo de retenção                                                                                                                                               |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cadastro de Irmão (Diretório) e histórico de situação maçônica | Por prazo indeterminado, durante e após o vínculo institucional do Irmão com a Loja, como parte do acervo histórico institucional                               |
+| Conta de acesso ao Portal (login)                              | Até solicitação de exclusão pelo próprio titular ou desligamento formal, conforme Seção 16                                                                      |
+| Registros de auditoria                                         | Mantidos de forma permanente e imutável, para fins de segurança e responsabilização, enquanto o Portal estiver em operação                                      |
+| Cópias de segurança (backup)                                   | Mantidas por prazo indeterminado, enquanto o Portal estiver em operação                                                                                         |
+| Registro de uso (Métricas), detalhe                            | Mês atual e os 3 meses anteriores; depois, apagado automaticamente                                                                                              |
+| Registro de uso (Métricas), resumo mensal                      | Por prazo indeterminado, enquanto o Portal estiver em operação                                                                                                  |
+| Notificações internas                                          | Até 15 dias após a leitura (ou após o "Estou ciente"), 30 dias se não lidas ou o prazo do aviso, com exclusão definitiva automática 7 dias depois de arquivadas |
+| Registros de consentimento de publicação                       | Mantidos de forma permanente, como prova de conformidade                                                                                                        |
+| Rascunhos da Cripta                                            | Durante a janela de escrita e até sua inclusão no ciclo de guarda/restauração aplicável                                                                         |
+| Cartas seladas e anexos da Cripta                              | Conforme o ciclo de custódia institucional e as cópias físicas externas; metadados de auditoria podem permanecer para rastreabilidade                           |
+| Ficha da carta (apelido, modo de entrega, retenção) da Cripta  | Enquanto a carta selada correspondente existir; visível e alterável apenas pelo próprio autor                                                                   |
+| Registro das cerimônias da Cripta (presença, sorteio, ata)     | Mantido de forma permanente, para auditoria e para o registro histórico da Loja                                                                                 |
 
 ## 16. Direitos do titular
 

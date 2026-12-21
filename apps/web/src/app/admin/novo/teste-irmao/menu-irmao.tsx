@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { signOut } from 'firebase/auth';
 import { firebaseAuth } from '@/lib/firebase/client';
+import { SinoNotificacoes } from '@/modules/notification/components/sino-notificacoes';
 import { FotoIrmao } from './foto-irmao';
 
 export interface ItemMenuIrmao {
@@ -37,10 +38,13 @@ export function MenuIrmaoTopo({
   nome,
   fotoUrl,
   itens,
+  naoLidas = 0,
 }: {
   nome: string;
   fotoUrl: string | null;
   itens: ItemMenuIrmao[];
+  /** Notificações não lidas, mostradas no sino ao lado da foto. */
+  naoLidas?: number;
 }) {
   const [aberto, setAberto] = useState<Painel>(null);
   const raizRef = useRef<HTMLDivElement>(null);
@@ -128,6 +132,7 @@ export function MenuIrmaoTopo({
           <path d="m20 20-3.8-3.8" />
         </svg>
       </button>
+      <SinoNotificacoes naoLidas={naoLidas} />
       <button
         type="button"
         aria-label={`Foto e conta de ${nome}`}
@@ -144,24 +149,20 @@ export function MenuIrmaoTopo({
           <p className="m-0 px-2 pb-2 text-sm font-extrabold text-[#0b1f3a]">Portal do Irmão</p>
           {itens.map((item, indice) => (
             <div key={item.href} className="contents">
-            {item.grupo && item.grupo !== itens[indice - 1]?.grupo ? (
-              <p className="m-0 mt-2 px-3 pb-1 pt-2 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#8a6d12]">
-                {item.grupo}
-              </p>
-            ) : null}
-            <Link
-              href={item.href}
-              onClick={() => setAberto(null)}
-              className={itemClasse}
-            >
-              <span
-                aria-hidden="true"
-                className="mr-2 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f7f1df] text-sm font-extrabold text-[#8a6d12]"
-              >
-                {item.icone}
-              </span>
-              <span className="min-w-0">{item.titulo}</span>
-            </Link>
+              {item.grupo && item.grupo !== itens[indice - 1]?.grupo ? (
+                <p className="m-0 mt-2 px-3 pb-1 pt-2 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#8a6d12]">
+                  {item.grupo}
+                </p>
+              ) : null}
+              <Link href={item.href} onClick={() => setAberto(null)} className={itemClasse}>
+                <span
+                  aria-hidden="true"
+                  className="mr-2 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f7f1df] text-sm font-extrabold text-[#8a6d12]"
+                >
+                  {item.icone}
+                </span>
+                <span className="min-w-0">{item.titulo}</span>
+              </Link>
             </div>
           ))}
           <a

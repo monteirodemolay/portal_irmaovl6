@@ -27,6 +27,7 @@ import {
 } from '@/modules/archive/lib/resolve-archive-item';
 import { parseArchiveItemId } from '@/modules/archive/lib/archive-item-id';
 import { notifyAllActiveUsers } from '@/modules/notification/lib/notify-all-active-users';
+import { eventoNaJanelaDeAviso } from '@/modules/notification/lib/regras-de-aviso';
 import { uploadEventCover, validateEventCoverFile } from '@/lib/agenda/event-cover-upload';
 import { scrapeNewsMetadata } from '@/lib/content/scrape-news-metadata';
 import { toggleAnnouncementPublishedAction } from '@/modules/content/actions/content-actions';
@@ -74,30 +75,6 @@ async function syncEventToConnectedGoogleCalendars(
   }
 }
 
-/**
- * Avisa (notificação interna) cada Irmão com a Agenda da Loja sincronizada
- * ao Google sempre que um evento é criado — mesma proteção do fan-out
- * acima: nunca pode impedir a criação do evento em si.
- */
-async function notifyConnectedUsersOfNewEvent(
-  container: ServerContainer,
-  tenantId: string,
-  event: Event,
-): Promise<void> {
-  try {
-    await container.useCases.notifyConnectedUsersOfNewVl6Event.execute(tenantId, event);
-  } catch (error) {
-    logger.error('Falha inesperada ao notificar Irmãos sobre novo evento VL6', {
-      route: 'notifyConnectedUsersOfNewEvent',
-      eventId: event.id,
-      ...errorToLogContext(error),
-    });
-    Sentry.captureException(error, {
-      tags: { route: 'notifyConnectedUsersOfNewEvent', eventId: event.id },
-    });
-  }
-}
-
 function formatEventDateTime(date: Date): string {
   return new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'long',
@@ -107,29 +84,12 @@ function formatEventDateTime(date: Date): string {
 }
 
 /**
- * Gatilhos imediatos da Central de Avisos (docs/architecture) — sempre
- * roda DEPOIS que `createEvent`/`updateEvent`/`deleteEvent` já teve
- * sucesso, nunca impede a ação em si. Audiência: todos os usuários ativos
- * do tenant — diferente do fan-out específico do Google Agenda acima
- * (`notifyConnectedUsersOfNewEvent`), que só alcança quem sincronizou.
+ * Gatilhos da Central de Notificações (docs/architecture/32): rodam DEPOIS
+ * que `updateEvent`/`deleteEvent` já teve sucesso e nunca impedem a ação.
+ * Evento novo não avisa ninguém (a Agenda já mostra). Mudança de data ou
+ * local e cancelamento avisam todos os Irmãos ativos só quando o evento é
+ * nos próximos 30 dias (`eventoNaJanelaDeAviso`).
  */
-async function notifyEventCreated(
-  container: ServerContainer,
-  tenantId: string,
-  event: Event,
-): Promise<void> {
-  // Título sempre dizia "Nova Sessão" mesmo pra Eventos comuns (curso,
-  // palestra, confraternização etc.) — usa o rótulo do Tipo real, achado
-  // ao investigar por que um "Almoço Sertanejo" (Confraternização) chegou
-  // anunciado como Sessão na Central de Notificações.
-  await notifyAllActiveUsers(container, tenantId, {
-    tipo: 'event',
-    titulo: `Novo(a) ${EVENT_KIND_LABELS[event.tipo]}: ${event.titulo}`,
-    mensagem: `${formatEventDateTime(event.dataInicio)} · ${event.local}`,
-    link: '/agenda',
-  });
-}
-
 async function notifyEventRescheduled(
   container: ServerContainer,
   tenantId: string,
@@ -139,6 +99,7 @@ async function notifyEventRescheduled(
   const changedDate = before.dataInicio.getTime() !== after.dataInicio.getTime();
   const changedLocal = before.local !== after.local;
   if (!changedDate && !changedLocal) return;
+  if (!eventoNaJanelaDeAviso([before.dataInicio, after.dataInicio], new Date())) return;
 
   await notifyAllActiveUsers(container, tenantId, {
     tipo: 'event',
@@ -154,6 +115,7 @@ async function notifyEventCancelled(
   tenantId: string,
   event: Event,
 ): Promise<void> {
+  if (!eventoNaJanelaDeAviso([event.dataInicio], new Date())) return;
   await notifyAllActiveUsers(container, tenantId, {
     tipo: 'event',
     titulo: `${event.tipo === 'sessao' ? 'Sessão' : EVENT_KIND_LABELS[event.tipo]} cancelada(o): ${event.titulo}`,
@@ -305,8 +267,6 @@ async function saveNewEvent(
       session.authContext.tenantId,
       result.value,
     );
-    await notifyConnectedUsersOfNewEvent(container, session.authContext.tenantId, result.value);
-    await notifyEventCreated(container, session.authContext.tenantId, result.value);
   }
 
   revalidatePath('/admin/conteudo/agenda');
@@ -741,8 +701,6 @@ export async function publishEventFromStepsAction(
     try {
       if (wantAgenda) {
         await syncEventToConnectedGoogleCalendars(container, ctx.tenantId, event);
-        await notifyConnectedUsersOfNewEvent(container, ctx.tenantId, event);
-        await notifyEventCreated(container, ctx.tenantId, event);
       }
       if (newsId) await toggleNewsPublishedWithArchiveAction(newsId, true);
       if (announcementId) await toggleAnnouncementPublishedAction(announcementId, true);

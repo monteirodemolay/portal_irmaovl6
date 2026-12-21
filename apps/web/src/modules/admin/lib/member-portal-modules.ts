@@ -41,8 +41,8 @@ export const MEMBER_PORTAL_MODULES: MemberPortalModule[] = [
   },
   {
     label: 'Notificações',
-    href: '/avisos',
-    description: 'Avisos e notificações pessoais, com contador de não lidas.',
+    href: '/portal/avisos',
+    description: 'Central de Notificações: abriu, ficou lido; só o que pede atenção.',
     subpages: [],
     feedsFrom: 'Avisos e Notificação pessoal',
     data: 'Lê announcements e notifications; leitura grava na notificação do próprio Irmão',

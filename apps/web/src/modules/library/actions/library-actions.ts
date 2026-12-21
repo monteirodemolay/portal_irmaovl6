@@ -1,6 +1,10 @@
 'use server';
 
 import { randomInt } from 'node:crypto';
+import {
+  avisoDeSituacaoDeEmprestimo,
+  situacaoDeEmprestimoAvisa,
+} from '@/modules/notification/lib/regras-de-aviso';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import {
@@ -1142,17 +1146,8 @@ export async function registerLibraryDirectLoanAction(
     `Empréstimo registrado presencialmente pelo Bibliotecário para ${member.nomeCompleto}.`,
     session.authContext.uid,
   );
-  if (member.userId) {
-    await c.useCases.notifyRecipient.execute({
-      tenantId: session.authContext.tenantId,
-      destinatarioId: member.userId,
-      tipo: 'acervo',
-      titulo: 'Empréstimo registrado',
-      mensagem: `"${item.titulo}" foi registrado como retirado. Devolução até ${p.data.dueAt.toLocaleDateString('pt-BR')}.`,
-      link: '/acervo/biblioteca/emprestimos',
-      priority: 'normal',
-    });
-  }
+  // Registro e devolução no balcão não avisam: o Irmão estava presente
+  // (Central de Notificações enxuta, docs/architecture/32).
   revalidateLibrary();
   return {
     error: null,
@@ -1185,10 +1180,7 @@ export async function registerLibraryDirectReturnAction(
     copyId,
   );
   if (!loan) return { error: 'Este exemplar não está emprestado no momento.' };
-  const [item, member] = await Promise.all([
-    c.repositories.libraryItem.findById(loan.libraryItemId),
-    loan.borrowerMemberId ? c.repositories.member.findById(loan.borrowerMemberId) : null,
-  ]);
+  const item = await c.repositories.libraryItem.findById(loan.libraryItemId);
   const now = new Date();
   const updated: LibraryLoan = {
     ...loan,
@@ -1206,17 +1198,8 @@ export async function registerLibraryDirectReturnAction(
     'Devolução registrada presencialmente pelo Bibliotecário.',
     session.authContext.uid,
   );
-  if (member?.userId) {
-    await c.useCases.notifyRecipient.execute({
-      tenantId: session.authContext.tenantId,
-      destinatarioId: member.userId,
-      tipo: 'acervo',
-      titulo: 'Empréstimo devolvido',
-      mensagem: `"${item?.titulo ?? 'Obra'}" foi devolvido com sucesso. Obrigado!`,
-      link: '/acervo/biblioteca/emprestimos',
-      priority: 'normal',
-    });
-  }
+  // Registro e devolução no balcão não avisam: o Irmão estava presente
+  // (Central de Notificações enxuta, docs/architecture/32).
   revalidateLibrary();
   return {
     error: null,
@@ -1345,15 +1328,20 @@ export async function updateLibraryLoanStatusAction(
     reason ? `${next}: ${reason}` : `Situação alterada para ${next}.`,
     session.authContext.uid,
   );
-  await c.useCases.notifyRecipient.execute({
-    tenantId: current.tenantId,
-    destinatarioId: current.borrowerUserId,
-    tipo: 'acervo',
-    titulo: `Empréstimo ${next}`,
-    mensagem: `Situação atualizada para ${next}.`,
-    link: '/acervo/biblioteca/emprestimos',
-    priority: next === 'atrasado' ? 'urgent' : 'normal',
-  });
+  // Só avisa o que pede ação do Irmão: liberado para retirar, recusado e
+  // atrasado (`situacaoDeEmprestimoAvisa`, docs/architecture/32).
+  if (situacaoDeEmprestimoAvisa(next)) {
+    const aviso = avisoDeSituacaoDeEmprestimo(next);
+    await c.useCases.notifyRecipient.execute({
+      tenantId: current.tenantId,
+      destinatarioId: current.borrowerUserId,
+      tipo: 'acervo',
+      titulo: aviso.titulo,
+      mensagem: reason ? `${aviso.mensagem} Motivo: ${reason}` : aviso.mensagem,
+      link: '/acervo/biblioteca/emprestimos',
+      priority: next === 'atrasado' ? 'urgent' : 'normal',
+    });
+  }
   revalidateLibrary();
 }
 

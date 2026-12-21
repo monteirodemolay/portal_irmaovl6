@@ -7,7 +7,6 @@ import { DeleteAccountSection } from '@/modules/identity-access/components/delet
 import { MfaEnrollmentPanel } from '@/modules/identity-access/components/mfa-enrollment-panel';
 import { PersonalizationPreferences } from '@/modules/identity-access/components/personalization-preferences';
 import { GoogleConnectionCard } from '@/modules/integrations/components/google-connection-card';
-import { NotificationPreferenceForm } from '@/modules/notification/components/notification-preference-form';
 import { EDITAR_PERFIL_PATH } from '@/lib/membership/portal-paths';
 import { card, linkAcao, linkPrimario, safe, selo, texto, titulo, vazio } from '../etapa2-ui';
 import { findOwnMember } from '@/lib/membership/find-own-member';
@@ -67,11 +66,9 @@ export default async function ContaIrmaoPage() {
       )
     : null;
   const efetivo = resolveEffectivePublication(settings);
-  const [preference, connection] = await Promise.all([
-    safe(() => container.repositories.notificationPreference.findByUserId(ctx.tenantId, ctx.uid)),
-    safe(() => container.repositories.googleCalendarConnection.findByUserId(ctx.tenantId, ctx.uid)),
-  ]);
-  const channels = preference?.canaisHabilitados ?? ['interno'];
+  const connection = await safe(() =>
+    container.repositories.googleCalendarConnection.findByUserId(ctx.tenantId, ctx.uid),
+  );
 
   const canais: { rotulo: string; visivel: boolean }[] = [
     { rotulo: 'Telefone', visivel: efetivo.contacts.telefone },
@@ -203,13 +200,14 @@ export default async function ContaIrmaoPage() {
 
       <section className={card}>
         <span className={selo}>Avisos</span>
-        <h2 className={`${titulo} mt-3`}>Por onde receber os avisos</h2>
-        <div className="mt-4">
-          <NotificationPreferenceForm canaisHabilitados={channels} />
-        </div>
+        <h2 className={`${titulo} mt-3`}>Onde chegam os avisos</h2>
+        <p className={texto}>
+          Os avisos da Loja chegam aqui no Portal, na Central de Notificações. O sino no topo mostra
+          quantos são novos.
+        </p>
         <p className="m-0 mt-4 flex flex-wrap gap-2">
           <Link href="/admin/novo/teste-irmao/avisos" className={linkAcao}>
-            Ver avisos
+            Abrir as notificações
           </Link>
         </p>
       </section>

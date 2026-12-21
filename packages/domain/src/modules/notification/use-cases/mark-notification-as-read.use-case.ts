@@ -2,6 +2,7 @@ import type { AuthContext } from '../../../shared/auth-context';
 import type { IClock } from '../../../shared/ports';
 import { ForbiddenError, NotFoundError, ok, err, type Result } from '../../../shared/result';
 import type { Notification } from '../entities/notification.entity';
+import { expiresAtAfterSeen } from '../entities/notification-retention';
 import type { INotificationRepository } from '../repositories/notification.repository';
 
 export interface MarkNotificationAsReadDeps {
@@ -23,10 +24,12 @@ export class MarkNotificationAsReadUseCase {
     }
 
     const now = this.deps.clock.now();
+    const readAt = notification.readAt ?? now;
     const updated: Notification = {
       ...notification,
       lida: true,
-      readAt: notification.readAt ?? now,
+      readAt,
+      expiresAt: expiresAtAfterSeen(notification, readAt),
       updatedAt: now,
       updatedBy: ctx.uid,
     };
