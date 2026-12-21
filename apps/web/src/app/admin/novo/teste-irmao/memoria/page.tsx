@@ -134,16 +134,14 @@ export default async function MemoriaIrmaoPage({
       rodape: 'Ligações, caminhos e lembranças',
     },
     {
-      href: '/acervo/colecoes',
+      href: `${MEMORIA_BASE}/colecoes`,
       titulo: 'Coleções e Exposições',
-      texto: 'Seleções temáticas montadas pela Loja.',
-      rodape: 'Versão nova em breve',
-      futura: true,
+      texto: 'Histórias montadas pela Loja com fotos, documentos e livros.',
+      rodape: 'Exposições e coleções publicadas',
     },
   ];
   const outrosCaminhos = [
-    { href: '/admin/novo/teste-irmao/contribuir', titulo: 'Contribuir com fotos' },
-    { href: '/acervo/exposicoes', titulo: 'Exposições' },
+    { href: '/admin/novo/teste-irmao/contribuir', titulo: 'Contribuir' },
     { href: '/admin/novo/teste-irmao/comunidade?filtro=in-memoriam', titulo: 'In Memoriam' },
   ];
 

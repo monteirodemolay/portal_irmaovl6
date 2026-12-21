@@ -12,6 +12,13 @@ const ACERVO_PARA_MEMORIA: Array<[string, string]> = [
   ['/acervo/gestoes/:gestaoId', `${MEMORIA}/gestoes/:gestaoId`],
   ['/acervo/pessoas', `${MEMORIA}/pessoas`],
   ['/acervo/constelacao', `${MEMORIA}/constelacao`],
+  ['/acervo/exposicoes', `${MEMORIA}/colecoes`],
+  ['/acervo/exposicoes/:slug', `${MEMORIA}/colecoes/exposicao/:slug`],
+  ['/acervo/colecoes', `${MEMORIA}/colecoes`],
+  ['/acervo/colecoes/:slug', `${MEMORIA}/colecoes/colecao/:slug`],
+  ['/acervo/contribuir', '/admin/novo/teste-irmao/contribuir'],
+  ['/acervo/descobrir', MEMORIA],
+  ['/acervo/pesquisar', MEMORIA],
 ];
 
 const nextConfig: NextConfig = {
