@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { ArchiveItemCard, FileText } from '@vl6/ui';
 import { getEventAttachmentsAction } from '../actions/agenda-actions';
 import type { ResolvedArchiveItem } from '@/modules/archive/lib/resolve-archive-item';

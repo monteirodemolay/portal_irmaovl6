@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { loadPublicBiographies } from '@/modules/public-home/lib/load-public-biographies';
 import type { PublicBiographyView } from '@/modules/public-home/lib/public-biography-view';
 import { PublicPageHeader, PublicShell } from '@/modules/public-home/components/public-shell';

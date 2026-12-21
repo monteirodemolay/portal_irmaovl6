@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { BookOpen, Card, cn, Download, FileText, Image as GalleryIcon } from '@vl6/ui';
 import { DashboardSectionHeading } from './dashboard-section-heading';
 import { MemoryConstellationCard } from './memory-constellation-card';

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { createServerContainer } from '@vl6/infra';
 import { FRATERNAL_AFFILIATION_LABELS, PARAMASONIC_ENTITY_STATUS_LABELS } from '@vl6/shared';
 import { ArrowLeft, Badge } from '@vl6/ui';

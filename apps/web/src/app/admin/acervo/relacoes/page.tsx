@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { createServerContainer } from '@vl6/infra';
 import type { ArchiveRelation } from '@vl6/domain';
 import { ARCHIVE_RELATION_TYPE_LABELS } from '@vl6/shared';

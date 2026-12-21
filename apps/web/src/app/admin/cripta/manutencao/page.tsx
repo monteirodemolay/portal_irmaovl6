@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import { ResetPanel } from '../reset-panel';
 export default async function CriptaMaintenancePage() {

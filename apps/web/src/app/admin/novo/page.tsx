@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { createServerContainer } from '@vl6/infra';
 import { requireAdminAreaPage } from '@/lib/auth/require-area-page';
 import { canSeeGestao } from '@/lib/auth/is-admin-tier';

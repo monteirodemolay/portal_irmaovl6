@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/link';
 import { useTransition } from 'react';
 import type { NewsComment } from '@vl6/domain';
 import { Button, Card, CardContent, EmptyState } from '@vl6/ui';

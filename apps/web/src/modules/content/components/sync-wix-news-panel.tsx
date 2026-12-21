@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Button } from '@vl6/ui';
 import { syncWixNewsNowAction, type SyncWixNewsActionResult } from '../actions/content-actions';
 

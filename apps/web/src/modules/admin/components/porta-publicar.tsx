@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { hasPermission } from '@vl6/domain';
 import type { CurrentSession } from '@/lib/auth/get-current-session';
 import { isAdminPathAllowed } from '@/lib/auth/is-admin-tier';

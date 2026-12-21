@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { PUBLICATION_SHELF_LABELS, canViewPublicationInPortal, hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { getBoardPositionLabel } from '@vl6/shared';

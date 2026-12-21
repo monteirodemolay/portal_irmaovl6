@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Button, WifiOff } from '@vl6/ui';
 
 /**

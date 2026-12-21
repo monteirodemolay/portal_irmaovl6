@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { ReactNode } from 'react';
 import { MEMORIA_BASE } from '@/modules/archive/lib/memoria-portas';
 import { card, selo, texto, titulo } from '../etapa2-ui';

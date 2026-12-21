@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { createServerContainer } from '@vl6/infra';
 import { FRATERNAL_AFFILIATION_LABELS, PARAMASONIC_ENTITY_STATUS_LABELS } from '@vl6/shared';
 import { Badge, EmptyState, Handshake } from '@vl6/ui';

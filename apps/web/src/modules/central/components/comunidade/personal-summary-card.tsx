@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { Member } from '@vl6/domain';
 import { calculateProfileCompletion, type MemberCentralProfile } from '@vl6/domain';
 import { Card, CardContent, Eye, Heart, Settings } from '@vl6/ui';

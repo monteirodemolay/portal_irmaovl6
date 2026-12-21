@@ -2,7 +2,7 @@
 import { normalizeForSearch } from '@vl6/shared';
 
 import { useState, useTransition } from 'react';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { useRouter } from 'next/navigation';
 import { upload } from '@vercel/blob/client';
 import type { KnowledgeCourse, KnowledgeProgress, KnowledgeAttempt } from '@vl6/domain';

@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/link';
 import { useActionState, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { MARITAL_STATUSES, MEMBER_DEGREES, type MaritalStatus } from '@vl6/shared';

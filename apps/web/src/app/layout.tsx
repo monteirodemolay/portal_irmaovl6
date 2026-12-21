@@ -5,7 +5,6 @@ import { brandingToCssVariables, cssVariablesToStyleString } from '@vl6/ui';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import { getDictionary } from '@/lib/i18n/get-dictionary';
 import { ServiceWorkerRegister } from '@/lib/pwa/service-worker-register';
-import { WebVitalsReporter } from '@/lib/observability/web-vitals-reporter';
 import { Providers } from './providers';
 import { RegistroDeAcesso } from '@/modules/metricas/components/registro-de-acesso';
 import './globals.css';
@@ -93,7 +92,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Providers dictionary={dictionary}>{children}</Providers>
         <RegistroDeAcesso />
         <ServiceWorkerRegister />
-        <WebVitalsReporter />
+        {/* Sem WebVitalsReporter desde 21/12/2026: mandava até 5 chamadas ao
+            servidor por página, só para virar log, e gastava a cota de CPU
+            grátis da Vercel. O Sentry já mede o desempenho por amostragem. */}
       </body>
     </html>
   );

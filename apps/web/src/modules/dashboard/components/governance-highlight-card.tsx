@@ -1,5 +1,5 @@
 import type { ActiveBoard } from '@vl6/domain';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { MemberAvatar } from '@/components/membership/member-avatar';
 
 /**

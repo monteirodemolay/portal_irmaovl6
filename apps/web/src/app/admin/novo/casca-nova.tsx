@@ -1,5 +1,5 @@
 import { cormorant, manrope } from '@/lib/fonts/publico';
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { ReactNode } from 'react';
 import { MenuIrmaoTopo, type ItemMenuIrmao } from './teste-irmao/menu-irmao';
 import '../../inicio/inicio.css';

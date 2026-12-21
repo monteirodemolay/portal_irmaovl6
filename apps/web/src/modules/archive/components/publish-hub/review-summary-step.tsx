@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Button } from '@vl6/ui';
 import { updateArchiveMediaFieldsAction } from '../../actions/publish-hub-actions';
 import { CoverPositionPicker } from '../cover-position-picker';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { cn } from '@vl6/ui';
 
 /** Duas abas da tela "Baixas e ocorrências": registrar uma baixa direta e revisar relatos pendentes. */

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Card, Compass } from '@vl6/ui';
 import type { OnThisDayResult } from '@/modules/archive/lib/find-on-this-day-archive-item';
 import { DashboardSectionHeading } from './dashboard-section-heading';

@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { UpcomingAnniversaryEntry } from '@vl6/domain';
 import {
   Card,

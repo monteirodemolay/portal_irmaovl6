@@ -1,5 +1,5 @@
 import { withCriptaOperation } from '@/modules/cripta/lib/reset-control';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { randomUUID } from 'node:crypto';

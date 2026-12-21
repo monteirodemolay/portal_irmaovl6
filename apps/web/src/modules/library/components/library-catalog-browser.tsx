@@ -2,7 +2,7 @@
 import { normalizeForSearch } from '@vl6/shared';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Badge, Button, Card, CardContent, DataTable, EmptyState, Input } from '@vl6/ui';
 import type { DataTableColumn } from '@vl6/ui';
 

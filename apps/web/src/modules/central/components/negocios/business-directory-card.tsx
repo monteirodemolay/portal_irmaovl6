@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { BusinessDirectoryEntryDTO } from '@vl6/domain';
 import { FORMA_ATENDIMENTO_LABELS } from '@vl6/shared';
 import { Building2, Card, CardContent, Clock, Gift, LodgeTenureBadge, MapPin } from '@vl6/ui';

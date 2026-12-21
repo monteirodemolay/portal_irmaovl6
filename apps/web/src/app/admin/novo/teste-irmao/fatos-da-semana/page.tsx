@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { requireSession } from '@/lib/auth/require-session';
 import { carregarComemoracoes, type FatoComMensagem } from '@/modules/celebracoes/carregar';
 import { montarRoteiro, type GrupoFato } from '@/modules/celebracoes/fatos';

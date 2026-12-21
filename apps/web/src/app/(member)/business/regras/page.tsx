@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { card, subtitulo, titulo } from '@/modules/business/components/ui';
 
 export const metadata = { title: 'Regras de uso · VL6 Business' };

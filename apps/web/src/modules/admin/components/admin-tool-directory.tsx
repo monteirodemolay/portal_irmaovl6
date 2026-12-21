@@ -1,7 +1,7 @@
 'use client';
 import { normalizeForSearch } from '@vl6/shared';
 
-import Link from 'next/link';
+import Link from '@/components/link';
 import { useState } from 'react';
 import type { AdminTool } from '../lib/admin-tool-directory';
 export function AdminToolDirectory({

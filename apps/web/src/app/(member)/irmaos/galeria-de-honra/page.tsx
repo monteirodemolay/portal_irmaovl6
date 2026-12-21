@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { hasPermission } from '@vl6/domain';
 import { HONOR_TYPE_LABELS, type HonorTypeKey } from '@vl6/shared';
 import { createServerContainer } from '@vl6/infra';

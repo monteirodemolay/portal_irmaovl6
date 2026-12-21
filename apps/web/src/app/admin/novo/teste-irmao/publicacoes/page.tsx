@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import {
   PUBLICATION_TYPE_LABELS,
   canViewPublicationInPortal,

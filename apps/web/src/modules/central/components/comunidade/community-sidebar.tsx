@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { Member } from '@vl6/domain';
 import { Briefcase, Card, CardContent, ChevronRight } from '@vl6/ui';
 import { MemberAvatar } from '@/components/membership/member-avatar';

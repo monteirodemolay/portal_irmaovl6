@@ -1,6 +1,6 @@
 import 'server-only';
 import { cormorant, manrope } from '@/lib/fonts/publico';
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { ReactNode } from 'react';
 import type { CurrentSession } from '@/lib/auth/get-current-session';
 import { podePublicarPalavraDoVeneravel } from '@/modules/content/lib/palavra-do-veneravel-access';

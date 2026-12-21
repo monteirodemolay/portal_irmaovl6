@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { notFound } from 'next/navigation';
 import { PARAMACONICAS } from '@/modules/public-home/lib/institutional-content';
 import { PublicShare } from '@/modules/public-home/components/public-share';

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { A_MACONARIA } from '@/modules/public-home/lib/institutional-content';
 import { PublicInstitutionalText } from '@/modules/public-home/components/public-institutional';
 import { PublicPageHeader, PublicShell } from '@/modules/public-home/components/public-shell';

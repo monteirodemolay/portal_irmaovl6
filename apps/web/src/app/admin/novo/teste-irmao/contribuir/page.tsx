@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { Event } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { EVENT_KIND_LABELS } from '@vl6/shared';

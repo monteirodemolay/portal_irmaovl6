@@ -439,6 +439,13 @@ function rotear(request: NextRequest): NextResponse {
   return NextResponse.next({ request: { headers: requestHeaders } });
 }
 
+// Imagens, fontes, vídeos e PDFs da pasta public não passam pelo
+// middleware: são arquivos, não páginas, e cada passagem gastava CPU da
+// cota grátis da Vercel (aviso de 75% em 21/12/2026). Ficam de fora só
+// essas extensões; sw.js, manifest.webmanifest, robots.txt e sitemap.xml
+// continuam passando, porque o domínio público trata esses endereços aqui.
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|api).*)'],
+  matcher: [
+    '/((?!_next/static|_next/image|favicon.ico|api|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|mp4|webm|mp3|pdf)$).*)',
+  ],
 };

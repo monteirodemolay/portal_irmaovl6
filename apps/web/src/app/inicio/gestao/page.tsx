@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { loadPublicHome } from '@/modules/public-home/lib/load-public-home';
 import { GESTAO_LEMA } from '@/modules/public-home/lib/institutional-content';
 import type { PublicBoardSeat } from '@/modules/public-home/lib/public-home';

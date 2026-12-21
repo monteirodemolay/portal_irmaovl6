@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { createServerContainer } from '@vl6/infra';
 import { hasPermission, type ParamasonicEntityMemberDTO } from '@vl6/domain';
 import {

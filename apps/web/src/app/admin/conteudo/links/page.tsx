@@ -1,4 +1,4 @@
-import NextLink from 'next/link';
+import NextLink from '@/components/link';
 import { createServerContainer } from '@vl6/infra';
 import type { Link, LinkSuggestion } from '@vl6/domain';
 import { LINK_ACCESS_TYPE_LABELS, LINK_CATEGORY_LABELS } from '@vl6/shared';

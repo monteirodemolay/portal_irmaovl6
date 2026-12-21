@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { LINHA_DO_TEMPO } from '@/modules/public-home/lib/institutional-content';
 import { PublicShare } from '@/modules/public-home/components/public-share';
 import { PublicPageHeader, PublicShell } from '@/modules/public-home/components/public-shell';

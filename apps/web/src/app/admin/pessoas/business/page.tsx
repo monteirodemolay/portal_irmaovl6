@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { TERMINAL_MEMBER_SITUATION_STATUSES } from '@vl6/shared';
 import {
   BUSINESS_PAGE_KIND_LABELS,

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { BoardPositionKey, MEMBER_SITUATION_STATUSES } from '@vl6/shared';
 import { MEMBER_SITUATION_STATUS_LABELS } from '@vl6/shared';
 import { createServerContainer } from '@vl6/infra';

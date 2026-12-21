@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { createServerContainer } from '@vl6/infra';
 import type { ArchiveExhibition } from '@vl6/domain';
 import { Badge, Button, DataTable, EmptyState, type DataTableColumn } from '@vl6/ui';

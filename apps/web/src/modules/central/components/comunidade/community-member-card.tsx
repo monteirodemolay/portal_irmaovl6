@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { DirectoryMemberDTO } from '@vl6/domain';
 import { Briefcase, Building2, Card, ChevronRight, LodgeTenureBadge, MapPin } from '@vl6/ui';
 import { MemberAvatar } from '@/components/membership/member-avatar';

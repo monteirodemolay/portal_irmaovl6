@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { useRouter } from 'next/navigation';
 import { cn } from '@vl6/ui';
 import type { AppShellModuleNavigation } from './app-shell';

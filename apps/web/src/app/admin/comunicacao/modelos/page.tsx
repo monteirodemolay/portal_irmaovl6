@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { createServerContainer } from '@vl6/infra';
 import type { ArtTemplate } from '@vl6/domain';
 import { ART_TEMPLATE_TYPE_LABELS } from '@vl6/shared';

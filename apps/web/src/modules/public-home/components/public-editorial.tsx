@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { GESTAO_LEMA } from '../lib/institutional-content';
 import {
   palavraPresentation,

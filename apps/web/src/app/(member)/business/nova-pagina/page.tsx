@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { mergeCategories } from '@vl6/domain';
 import { requireSession } from '@/lib/auth/require-session';
 import { getBusinessSnapshot } from '@/lib/business/snapshot';

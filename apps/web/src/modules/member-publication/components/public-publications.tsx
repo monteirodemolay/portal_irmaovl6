@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { PublicShare } from '@/modules/public-home/components/public-share';
 import { PublicPageHeader, formatPublicDate } from '@/modules/public-home/components/public-shell';
 import type { PublicPublication } from '../lib/load-public-publications';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { notFound } from 'next/navigation';
 import { hasPermission, isActiveActivity, mergeCategories, pageCompleteness } from '@vl6/domain';
 import { requireSession } from '@/lib/auth/require-session';

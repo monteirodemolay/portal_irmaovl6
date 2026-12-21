@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { gestaoUi as ui } from '@/modules/admin/components/gestao-ui';
 
 export const ABAS_METRICAS = [

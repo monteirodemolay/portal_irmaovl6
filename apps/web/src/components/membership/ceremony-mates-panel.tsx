@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { CeremonyMatesGroup } from '@vl6/domain';
 import { Users } from '@vl6/ui';
 import { MemberAvatar } from './member-avatar';

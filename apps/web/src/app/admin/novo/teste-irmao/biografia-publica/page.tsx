@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { createServerContainer } from '@vl6/infra';
 import { isMestreInstalado } from '@vl6/domain';
 import { requireSession } from '@/lib/auth/require-session';

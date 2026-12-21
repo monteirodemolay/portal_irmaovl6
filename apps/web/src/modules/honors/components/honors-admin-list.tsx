@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/link';
 import { useMemo, useState } from 'react';
 import { HONOR_TYPE_LABELS } from '@vl6/shared';
 import { EmptyState, Search } from '@vl6/ui';

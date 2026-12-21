@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 
 /** Endereço único da Central de Notificações (www e portal.vl6.com.br). */
 export const CENTRAL_NOTIFICACOES_PATH = '/portal/avisos';

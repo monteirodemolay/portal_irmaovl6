@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { hasPermission, resolvePublicationViewer } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { DadosDaAdministracao } from '@/modules/central/components/dados-da-administracao';

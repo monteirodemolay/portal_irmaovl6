@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { notFound, redirect } from 'next/navigation';
 import { hasPermission } from '@vl6/domain';
 import { requireAdminAreaPage } from '@/lib/auth/require-area-page';

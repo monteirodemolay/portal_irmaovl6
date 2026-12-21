@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Avatar, AvatarFallback } from '@vl6/ui';
 import { AppShell } from '@/components/layout/app-shell';
 import { requirePlatformAdmin } from '@/lib/auth/require-platform-admin';

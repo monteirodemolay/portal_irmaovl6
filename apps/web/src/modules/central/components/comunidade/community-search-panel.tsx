@@ -3,7 +3,7 @@ import { LiveSearchForm } from '@/components/search/live-search-form';
 
 
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/link';
 import type {
   AreaFacet,
   BusinessDirectoryFilterOptions,

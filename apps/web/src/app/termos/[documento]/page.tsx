@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { createServerContainer } from '@vl6/infra';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import { resolveLegalDocumentKey, LEGAL_DOCUMENT_TITLES } from '@/lib/legal/document-slug';

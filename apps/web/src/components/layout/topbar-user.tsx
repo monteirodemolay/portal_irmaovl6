@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { MemberDegree } from '@vl6/shared';
 import { cn } from '@vl6/ui';
 import { MemberAvatar } from '@/components/membership/member-avatar';

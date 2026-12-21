@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { PublicFamiliaLegadoItemDTO, PublicMemberProfileDTO } from '@vl6/domain';
 import { FAMILY_DISPLAY_GROUPS, FAMILY_DISPLAY_GROUP_LABELS } from '@vl6/shared';
 import { ArrowUpRight, Badge, EmptyState, Heart } from '@vl6/ui';

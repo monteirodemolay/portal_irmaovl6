@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { PublicMemberProfileDTO } from '@vl6/domain';
 import { getBoardPositionLabel } from '@vl6/shared';
 import {

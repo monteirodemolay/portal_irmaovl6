@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { notFound } from 'next/navigation';
 import { createServerContainer } from '@vl6/infra';
 import { PUBLICATION_STATUS_LABELS } from '@vl6/shared';

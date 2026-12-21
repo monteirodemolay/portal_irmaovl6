@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import {
   ACTIVITY_ROLE_LABELS,
   AVAILABILITY_LABELS,

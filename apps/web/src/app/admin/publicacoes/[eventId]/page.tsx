@@ -4,7 +4,7 @@ import {
   sortHomeAnnouncements,
 } from '@/modules/dashboard/lib/home-editorial-selection';
 import { EventPublishStatus } from '@/modules/admin/components/event-publish-status';
-import Link from 'next/link';
+import Link from '@/components/link';
 import {
   resolveEventDistribution,
   isEventConstellationEligible,

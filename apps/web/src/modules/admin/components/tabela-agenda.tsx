@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { LinhaSessao } from '@/modules/admin/lib/acompanhamentos';
 import { AjudaBotao } from './ajuda-botao';
 import { gestaoUi as ui } from './gestao-ui';

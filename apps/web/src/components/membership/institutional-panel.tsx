@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 
 export type IconType = React.ComponentType<{
   size?: number;

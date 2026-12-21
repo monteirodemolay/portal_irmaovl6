@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/link';
 import {
   PARAMASONIC_ENTITY_MEMBER_CATEGORY_GROUP_BY_CATEGORY,
   PARAMASONIC_ENTITY_MEMBER_CATEGORY_GROUP_LABELS,

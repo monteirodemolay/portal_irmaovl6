@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { loadPublicGestoes } from '@/modules/public-home/lib/load-public-home';
 import { loadPublicBiographies } from '@/modules/public-home/lib/load-public-biographies';
 import {

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { notFound } from 'next/navigation';
 import { Button } from '@vl6/ui';
 import { createServerContainer } from '@vl6/infra';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { BUSINESS_PAGE_KIND_LABELS, benefitHeadline, type BusinessPage } from '@vl6/domain';
 import { etiqueta, etiquetaAzul } from './ui';
 

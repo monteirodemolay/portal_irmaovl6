@@ -3,7 +3,7 @@ import { LiveSearchForm } from '@/components/search/live-search-form';
 
 
 import { useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { AreaFacet, DirectoryFilterOptions } from '@vl6/domain';
 import { AREA_ATUACAO_LABELS, type AreaAtuacaoKey } from '@vl6/shared';
 import { ChevronRight, Input, Search, Select, SlidersHorizontal } from '@vl6/ui';

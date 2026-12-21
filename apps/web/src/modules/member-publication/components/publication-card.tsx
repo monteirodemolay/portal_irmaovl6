@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { PublicationCard } from '../lib/publication-view';
 
 /** Tipografia do texto do Irmão (HTML gerado pela marcação simples). */

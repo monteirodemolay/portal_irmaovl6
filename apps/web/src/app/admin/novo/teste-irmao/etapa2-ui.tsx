@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 
 // Etapa 2 do Portal do Irmão, aprovada por Luís em 18/12/2026:
 // Comunidade, perfil do outro Irmão, Negócios, Galeria de Honra e Conta e

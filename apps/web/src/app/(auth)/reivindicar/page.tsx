@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { createServerContainer } from '@vl6/infra';
 import { Card, CardContent } from '@vl6/ui';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';

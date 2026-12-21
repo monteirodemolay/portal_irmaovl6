@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { createServerContainer } from '@vl6/infra';
 import { ArrowLeft } from '@vl6/ui';
 import { requirePagePermission } from '@/lib/auth/require-permission';

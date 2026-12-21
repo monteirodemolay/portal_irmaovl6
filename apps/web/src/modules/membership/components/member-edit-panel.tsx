@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { notFound } from 'next/navigation';
 import * as Sentry from '@sentry/nextjs';
 import { hasPermission } from '@vl6/domain';

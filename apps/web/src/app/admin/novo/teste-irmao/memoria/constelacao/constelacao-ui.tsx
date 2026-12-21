@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { ServerContainer } from '@vl6/infra';
 import type { CurrentSession } from '@/lib/auth/get-current-session';
 import { MEMORIA_BASE } from '@/modules/archive/lib/memoria-portas';

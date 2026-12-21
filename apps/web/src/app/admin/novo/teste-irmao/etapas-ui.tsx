@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { abaAcao, abaAtiva, faixaAbas } from './etapa2-ui';
 
 const ABAS = [
