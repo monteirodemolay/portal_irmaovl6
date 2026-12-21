@@ -128,11 +128,10 @@ export default async function MemoriaIrmaoPage({
       rodape: 'Liga ao Perfil e ao Legado',
     },
     {
-      href: '/acervo/constelacao',
+      href: `${MEMORIA_BASE}/constelacao`,
       titulo: 'Constelação',
-      texto: 'Como os Irmãos, eventos e registros se ligam.',
-      rodape: 'Versão nova em breve',
-      futura: true,
+      texto: 'Como os Irmãos, famílias, gestões e cerimônias se ligam.',
+      rodape: 'Ligações, caminhos e lembranças',
     },
     {
       href: '/acervo/colecoes',

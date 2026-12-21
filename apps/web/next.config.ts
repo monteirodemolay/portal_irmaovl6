@@ -11,6 +11,7 @@ const ACERVO_PARA_MEMORIA: Array<[string, string]> = [
   ['/acervo/gestoes', `${MEMORIA}/linha-do-tempo?ver=gestoes`],
   ['/acervo/gestoes/:gestaoId', `${MEMORIA}/gestoes/:gestaoId`],
   ['/acervo/pessoas', `${MEMORIA}/pessoas`],
+  ['/acervo/constelacao', `${MEMORIA}/constelacao`],
 ];
 
 const nextConfig: NextConfig = {
