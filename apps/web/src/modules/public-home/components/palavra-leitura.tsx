@@ -76,12 +76,15 @@ export function PalavraLeitura({
             alt={`Foto oficial de ${nome}`}
             width={1000}
             height={1250}
+            // No celular a foto preenche a largura do cartão; no computador
+            // aparece inteira (Luís, 21/12/2026: cortava o rosto), com o
+            // fundo esfumaçado da própria foto nas laterais.
+            className="object-cover sm:object-contain"
             style={{
               position: 'relative',
               zIndex: 1,
               width: '100%',
               height: 'clamp(340px, 48dvh, 480px)',
-              objectFit: 'cover',
               objectPosition: '50% 8%',
               transform: 'scale(1.03)',
               display: 'block',
