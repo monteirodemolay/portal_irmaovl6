@@ -215,19 +215,51 @@ async function alterarEmPartes(
 }
 
 /**
+ * Tempo de cópia por rodada. A função da limpeza tem 60 s ao todo; o que não
+ * couber fica para a rodada da noite seguinte, que continua de onde parou.
+ */
+const PRAZO_DA_COPIA_MS = 35_000;
+
+export type ResultadoDaCopia = {
+  migrado: boolean;
+  /** A rodada parou pelo prazo; a próxima continua. */
+  parcial?: boolean;
+  /** Partes copiadas nesta rodada (dias, meses de Irmãos e resumo geral). */
+  copiadasAgora?: number;
+  dias?: number;
+  acessos?: number;
+  irmaos?: number;
+};
+
+/**
  * Cópia única do que as Métricas guardaram no Firestore (desde 19/12/2026)
- * para o Wix. Roda uma vez; a marca fica em PortalMetricasConfig. Os
- * registros antigos do Firestore saem depois pela limpeza de 12 meses.
+ * para o Wix. A marca final fica em PortalMetricasConfig (`migradoEm`); cada
+ * parte copiada também fica marcada (`copiados`), para a cópia poder parar
+ * pelo prazo e continuar na rodada seguinte sem somar nada duas vezes (21/12/2026).
+ * Os registros antigos do Firestore saem depois pela limpeza de 12 meses.
  */
 export async function migrarDoFirestore(
   cfg: ConfigWixMetricas,
   tenantId: string,
   agora = new Date(),
-): Promise<{ migrado: boolean; dias?: number; acessos?: number; irmaos?: number }> {
+  prazoMs = PRAZO_DA_COPIA_MS,
+): Promise<ResultadoDaCopia> {
   const idEstado = idConfig(tenantId, 'estado');
   const estado = await obterItem(cfg, COLECAO_WIX_CONFIG, idEstado);
   const valorEstado = (estado?.valor ?? {}) as Record<string, unknown>;
   if (typeof valorEstado.migradoEm === 'string') return { migrado: false };
+
+  const copiados = (valorEstado.copiados ?? {}) as Record<string, unknown>;
+  const inicio = Date.now();
+  let copiadasAgora = 0;
+  const semTempo = () => Date.now() - inicio > prazoMs;
+  const parou = (): ResultadoDaCopia => ({ migrado: false, parcial: true, copiadasAgora });
+  const marcar = async (chave: string) => {
+    await alterarItem(cfg, COLECAO_WIX_CONFIG, idEstado, { valor: {} }, [
+      { fieldPath: `valor.copiados.${chave}`, action: 'SET_FIELD', setFieldOptions: { value: true } },
+    ]);
+    copiadasAgora += 1;
+  };
 
   const db = getAdminFirestore();
   const [diarios, acessos, resumos] = await Promise.all([
@@ -241,6 +273,9 @@ export async function migrarDoFirestore(
     const d = doc.data() as Record<string, unknown>;
     const dia = String(d.dia ?? '');
     if (!dia) continue;
+    const chaveDia = `dia_${chaveWix(dia)}`;
+    if (copiados[chaveDia]) continue;
+    if (semTempo()) return parou();
     const semana = typeof d.semana === 'number' ? d.semana : new Date(`${dia}T12:00:00`).getDay();
     const mods: ModificacaoWix[] = [
       { fieldPath: 'bloco.semana', action: 'SET_FIELD', setFieldOptions: { value: semana } },
@@ -254,6 +289,7 @@ export async function migrarDoFirestore(
       { dia, bloco: { semana } },
       mods,
     );
+    await marcar(chaveDia);
   }
 
   // 2. Páginas de cada Irmão, por mês, com as mais recentes.
@@ -271,6 +307,9 @@ export async function migrarDoFirestore(
     porIrmaoMes.set(chave, g);
   }
   for (const g of porIrmaoMes.values()) {
+    const chaveIrmaoMes = `mes_${chaveWix(g.userId)}_${g.mes}`;
+    if (copiados[chaveIrmaoMes]) continue;
+    if (semTempo()) return parou();
     g.lista.sort(
       (x, y) => (x.timestamp as Timestamp).toMillis() - (y.timestamp as Timestamp).toMillis(),
     );
@@ -335,33 +374,44 @@ export async function migrarDoFirestore(
       { total: 0, contagens: {}, recentes: {} },
       mods,
     );
+    await marcar(chaveIrmaoMes);
   }
 
   // 3. Resumo geral de cada Irmão (total e último acesso).
-  const idIrmaos = idConfig(tenantId, 'irmaos');
-  const geral = await obterItem(cfg, COLECAO_WIX_CONFIG, idIrmaos);
-  const valor = { ...((geral?.valor ?? {}) as Record<string, Record<string, unknown>>) };
-  for (const doc of resumos.docs) {
-    const r = doc.data() as Record<string, unknown>;
-    const chave = chaveWix(doc.id);
-    const noWix = valor[chave] ?? {};
-    const ultimoFs =
-      r.ultimoAcesso instanceof Timestamp ? r.ultimoAcesso.toDate().toISOString() : null;
-    const ultimoWix = typeof noWix.ultimoAcesso === 'string' ? noWix.ultimoAcesso : null;
-    const fsMaisNovo = ultimoFs && (!ultimoWix || ultimoFs > ultimoWix);
-    valor[chave] = {
-      total:
-        (typeof noWix.total === 'number' ? noWix.total : 0) +
-        (typeof r.total === 'number' ? r.total : 0),
-      ultimoAcesso: fsMaisNovo ? ultimoFs : ultimoWix,
-      ultimaTela: fsMaisNovo ? (r.ultimaTela ?? null) : (noWix.ultimaTela ?? null),
-      ultimoAparelho: fsMaisNovo ? (r.ultimoAparelho ?? null) : (noWix.ultimoAparelho ?? null),
-    };
+  if (!copiados.geral) {
+    if (semTempo()) return parou();
+    const idIrmaos = idConfig(tenantId, 'irmaos');
+    const geral = await obterItem(cfg, COLECAO_WIX_CONFIG, idIrmaos);
+    const valor = { ...((geral?.valor ?? {}) as Record<string, Record<string, unknown>>) };
+    for (const doc of resumos.docs) {
+      const r = doc.data() as Record<string, unknown>;
+      const chave = chaveWix(doc.id);
+      const noWix = valor[chave] ?? {};
+      const ultimoFs =
+        r.ultimoAcesso instanceof Timestamp ? r.ultimoAcesso.toDate().toISOString() : null;
+      const ultimoWix = typeof noWix.ultimoAcesso === 'string' ? noWix.ultimoAcesso : null;
+      const fsMaisNovo = ultimoFs && (!ultimoWix || ultimoFs > ultimoWix);
+      valor[chave] = {
+        total:
+          (typeof noWix.total === 'number' ? noWix.total : 0) +
+          (typeof r.total === 'number' ? r.total : 0),
+        ultimoAcesso: fsMaisNovo ? ultimoFs : ultimoWix,
+        ultimaTela: fsMaisNovo ? (r.ultimaTela ?? null) : (noWix.ultimaTela ?? null),
+        ultimoAparelho: fsMaisNovo ? (r.ultimoAparelho ?? null) : (noWix.ultimoAparelho ?? null),
+      };
+    }
+    await salvarItem(cfg, COLECAO_WIX_CONFIG, idIrmaos, { valor });
+    await marcar('geral');
   }
-  await salvarItem(cfg, COLECAO_WIX_CONFIG, idIrmaos, { valor });
 
-  await salvarItem(cfg, COLECAO_WIX_CONFIG, idEstado, {
-    valor: { ...valorEstado, migradoEm: agora.toISOString() },
-  });
-  return { migrado: true, dias: diarios.size, acessos: acessos.size, irmaos: resumos.size };
+  await alterarItem(cfg, COLECAO_WIX_CONFIG, idEstado, { valor: {} }, [
+    { fieldPath: 'valor.migradoEm', action: 'SET_FIELD', setFieldOptions: { value: agora.toISOString() } },
+  ]);
+  return {
+    migrado: true,
+    copiadasAgora,
+    dias: diarios.size,
+    acessos: acessos.size,
+    irmaos: resumos.size,
+  };
 }
