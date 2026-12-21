@@ -256,6 +256,13 @@ function rotear(request: NextRequest): NextResponse {
   const isPublicHost = host === PUBLIC_HOST || previa === 'www';
   const isApexHost = host === APEX_HOST;
 
+  // Imagens fixas da página inicial (public/inicio), como a da Palavra do
+  // Venerável: são arquivos, não páginas, e passam direto em qualquer
+  // endereço (Luís, 21/12/2026: a imagem aparecia quebrada no celular).
+  if (/^\/inicio\/[\w.-]+\.(webp|png|jpe?g|svg|avif|gif)$/i.test(pathname)) {
+    return NextResponse.next();
+  }
+
   if (isApexHost) {
     const url = new URL(request.url);
     url.protocol = 'https:';
