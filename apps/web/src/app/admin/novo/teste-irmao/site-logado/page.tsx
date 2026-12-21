@@ -24,7 +24,7 @@ export const metadata = {
 const BRASAO_URL =
   'https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp';
 const FACHADA_URL =
-  'https://static.wixstatic.com/media/fda302_3cd6de1c638c42bc8cfa44c142220f57~mv2.jpg';
+  'https://static.wixstatic.com/media/fda302_968f8b3fc3df4e6d90f084a86bb4b972~mv2.jpg/v1/fill/w_1152,h_2048,al_c,q_85/fachada-templo.jpg';
 
 async function safe<T>(load: () => Promise<T>): Promise<T | null> {
   try {
@@ -48,13 +48,11 @@ function dataHoraBr(data: Date | null | undefined): string | null {
   }).format(valor);
 }
 
-
 function FachadaSiteClone({ boasVindas }: { boasVindas?: ReactNode }) {
   return (
     <main className="min-w-0">
       <div className="vl6-capa-inicio">
         <section className="vl6-entrada">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={FACHADA_URL}
             alt="Fachada do Templo Ivan Damasceno, da Loja Maçônica Verdadeira Luz nº 06, em Rio Verde"
@@ -69,9 +67,8 @@ function FachadaSiteClone({ boasVindas }: { boasVindas?: ReactNode }) {
             <h1 className="vl6-h1">Construindo homens melhores para uma sociedade melhor.</h1>
             <div className="vl6-filete" aria-hidden="true" />
             <p className="vl6-lead" style={{ marginTop: 24, maxWidth: 720 }}>
-              Loja Maçônica Verdadeira Luz nº 06, uma das mais tradicionais Oficinas da
-              Maçonaria Goiana, em Rio Verde. Jurisdicionada à Grande Loja Maçônica do
-              Estado de Goiás.
+              Loja Maçônica Verdadeira Luz nº 06, uma das mais tradicionais Oficinas da Maçonaria
+              Goiana, em Rio Verde. Jurisdicionada à Grande Loja Maçônica do Estado de Goiás.
             </p>
           </div>
         </section>
@@ -137,19 +134,14 @@ export default async function SiteLogadoClonePage() {
     (session.user.memberId
       ? await safe(() => container.repositories.member.findById(session.user.memberId!))
       : null) ??
-    (await safe(() =>
-      container.repositories.member.findByUserId(tenantId, session.user.id),
-    )) ??
+    (await safe(() => container.repositories.member.findByUserId(tenantId, session.user.id))) ??
     (await safe(() =>
       container.repositories.member.findByUserId(tenantId, session.authContext.uid),
     ));
 
   const [naoLidas, eventos] = await Promise.all([
     safe(() =>
-      container.repositories.notification.countUnreadByRecipient(
-        tenantId,
-        session.authContext.uid,
-      ),
+      container.repositories.notification.countUnreadByRecipient(tenantId, session.authContext.uid),
     ),
     safe(() => getUpcomingEventsForPortal()),
   ]);
@@ -186,10 +178,7 @@ export default async function SiteLogadoClonePage() {
               <span className="vl6-marca-nome" style={{ fontSize: 19 }}>
                 Verdadeira Luz nº 06
               </span>
-              <span
-                className="vl6-marca-sub"
-                style={{ fontSize: 9.5, letterSpacing: '0.11em' }}
-              >
+              <span className="vl6-marca-sub" style={{ fontSize: 9.5, letterSpacing: '0.11em' }}>
                 Loja Maçônica · Rio Verde
               </span>
             </span>
@@ -202,12 +191,12 @@ export default async function SiteLogadoClonePage() {
           >
             <FotoIrmao fotoUrl={fotoUrl} nome={nome} tamanho="pequena" />
             {(naoLidas ?? 0) > 0 ? (
-                <span
-                  aria-label={`${naoLidas} avisos não lidos`}
-                  className="absolute -right-1 -top-1 grid h-[19px] min-w-[19px] place-items-center rounded-full border-2 border-[#f7f4ec] bg-[#a33b32] px-1 text-[11px] font-extrabold leading-none text-white"
-                >
-                  {naoLidas}
-                </span>
+              <span
+                aria-label={`${naoLidas} avisos não lidos`}
+                className="absolute -right-1 -top-1 grid h-[19px] min-w-[19px] place-items-center rounded-full border-2 border-[#f7f4ec] bg-[#a33b32] px-1 text-[11px] font-extrabold leading-none text-white"
+              >
+                {naoLidas}
+              </span>
             ) : null}
           </Link>
           <MenuSiteLogado
@@ -240,28 +229,30 @@ export default async function SiteLogadoClonePage() {
         </div>
       </header>
 
-      <FachadaSiteClone boasVindas={(
-        <section
-          aria-label="Boas-vindas do Irmão"
-          className="mx-auto mb-10 grid w-[calc(100%-32px)] max-w-[1180px] min-w-0 grid-cols-[minmax(0,1fr)] items-center gap-4 rounded-[22px] bg-[#0b1f3a] p-5 text-white shadow-[0_18px_45px_rgba(11,31,58,0.18)] min-[760px]:mb-14 min-[760px]:w-[calc(100%-10%)] min-[760px]:grid-cols-[minmax(0,1fr)_auto] min-[760px]:p-6"
-          style={{ boxSizing: 'border-box' }}
-        >
-          <div className="min-w-0">
-            <strong className="font-display block text-[22px] font-semibold leading-tight [overflow-wrap:anywhere]">
-              Bem-vindo, Ir∴ {nome}
-            </strong>
-            <span className="mt-1 block text-sm font-semibold leading-relaxed text-[#dbe4f2]">
-              {resumoBoasVindas}
-            </span>
-          </div>
-          <Link
-            href="/admin/novo/teste-irmao"
-            className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#f2cf7a] px-5 font-extrabold text-[#0b1f3a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2cf7a]"
+      <FachadaSiteClone
+        boasVindas={
+          <section
+            aria-label="Boas-vindas do Irmão"
+            className="mx-auto mb-10 grid w-[calc(100%-32px)] min-w-0 max-w-[1180px] grid-cols-[minmax(0,1fr)] items-center gap-4 rounded-[22px] bg-[#0b1f3a] p-5 text-white shadow-[0_18px_45px_rgba(11,31,58,0.18)] min-[760px]:mb-14 min-[760px]:w-[calc(100%-10%)] min-[760px]:grid-cols-[minmax(0,1fr)_auto] min-[760px]:p-6"
+            style={{ boxSizing: 'border-box' }}
           >
-            Abrir minha área
-          </Link>
-        </section>
-      )} />
+            <div className="min-w-0">
+              <strong className="font-display block text-[22px] font-semibold leading-tight [overflow-wrap:anywhere]">
+                Bem-vindo, Ir∴ {nome}
+              </strong>
+              <span className="mt-1 block text-sm font-semibold leading-relaxed text-[#dbe4f2]">
+                {resumoBoasVindas}
+              </span>
+            </div>
+            <Link
+              href="/admin/novo/teste-irmao"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#f2cf7a] px-5 font-extrabold text-[#0b1f3a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2cf7a]"
+            >
+              Abrir minha área
+            </Link>
+          </section>
+        }
+      />
 
       <RodapeSiteClone logado />
     </>

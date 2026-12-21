@@ -76,7 +76,7 @@ export default async function PublicHomePage() {
       <div className="vl6-capa-inicio">
         <section className="vl6-entrada">
           <img
-            src="https://static.wixstatic.com/media/fda302_3cd6de1c638c42bc8cfa44c142220f57~mv2.jpg"
+            src="https://static.wixstatic.com/media/fda302_968f8b3fc3df4e6d90f084a86bb4b972~mv2.jpg/v1/fill/w_1152,h_2048,al_c,q_85/fachada-templo.jpg"
             alt="Fachada do Templo Ivan Damasceno, da Loja Maçônica Verdadeira Luz nº 06, em Rio Verde"
             width={1152}
             height={2048}
