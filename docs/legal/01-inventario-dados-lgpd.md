@@ -373,3 +373,13 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **Dado de terceiro:** nome de coautor de fora da Loja, digitado pelo autor.
 - **Auditoria:** toda gravação passa por `withAudit`.
 - **Retenção:** enquanto o autor mantiver a publicação. Tirar do ar a deixa como Encerrada; excluir faz exclusão lógica. Os arquivos no Wix Media seguem a regra da pasta restrita do Portal.
+
+### Legado da família, adicionado em 21/12/2026
+
+- **O que é:** o Irmão registra, no Editar perfil, pais, avós, irmãos, filhos, sogros, padrinho e afilhados, Irmãos da Loja ou pessoas de fora do Portal. O Portal calcula avô, neto, tio, primo, sogro, genro e cunhado. Aparece na aba "Família e Legado" do perfil, em "Ver a árvore", na página "Legado da Loja" e na busca da Comunidade, só para Irmãos logados.
+- **Coleções (Firestore, já existentes):** `familyPersons` (ganha o campo opcional `sexo`, masculino ou feminino, usado só para escrever avô ou avó), `familyRelationships` (novo tipo `sponsor_of`, padrinho maçônico, entre dois Irmãos) e `personFraternalRecords` (vínculo maçônico ou paramaçônico do familiar: organização, Loja ou Capítulo, número, potência, grau).
+- **Laços entre Irmãos:** valem na hora com a marca "Informado por"; o Irmão citado recebe notificação interna só para ele e pode confirmar ou excluir. Quem cadastrou e o Irmão citado excluem a qualquer momento. Laço excluído pelo Irmão citado fica guardado como recusado, some dos perfis e não pode ser cadastrado de novo pelo mesmo autor; só a Secretaria (`member:update`) remove o registro.
+- **Quem vê:** cada familiar segue a escolha do Irmão "Mostrar a família aos Irmãos" (`Member.familiaVisivelIrmaos`) ou fica "Só eu e a Administração". Menores de idade nunca aparecem para os outros Irmãos. Nada vai ao site público.
+- **Dado de terceiro:** nome, sexo, nascimento, falecimento, cidade, foto e vínculo maçônico de familiar sem conta, informados pelo Irmão, que declara ter autorização ao salvar.
+- **Auditoria:** gravações passam por `withAudit`.
+- **Retenção:** enquanto o laço existir. Excluir faz exclusão lógica; o laço recusado fica guardado até a Secretaria remover.

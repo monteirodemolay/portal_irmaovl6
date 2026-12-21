@@ -84,3 +84,24 @@ export function notificacaoDeTipoCortado(n: { tipo: string; titulo: string }): b
   if (n.tipo === 'news') return t === 'Notícia do site VL6 publicada no Portal';
   return false;
 }
+
+/**
+ * Legado da família (21/12/2026): laço entre dois Irmãos cadastrado por um
+ * deles avisa só o Irmão citado, para confirmar ou excluir. Laço com
+ * familiar de fora do Portal não avisa ninguém. Devolve o id do Irmão a
+ * avisar, ou `null`.
+ */
+export function irmaoAAvisarDoLaco(laco: {
+  fromKind: string;
+  fromId: string;
+  toKind: string;
+  toId: string;
+  confirmationStatus: string;
+  quemCadastrouMemberId: string;
+}): string | null {
+  if (laco.confirmationStatus !== 'pending') return null;
+  if (laco.fromKind !== 'member' || laco.toKind !== 'member') return null;
+  if (laco.fromId === laco.quemCadastrouMemberId) return laco.toId;
+  if (laco.toId === laco.quemCadastrouMemberId) return laco.fromId;
+  return null;
+}

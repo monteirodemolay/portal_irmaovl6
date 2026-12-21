@@ -5,7 +5,7 @@ import type { PublicationSettings } from '../entities/publication-settings.entit
 import { resolveAreaAtuacao } from '../lib/resolve-area-atuacao';
 import { resolveEspecializacao } from '../lib/resolve-especializacao';
 import { resolveEffectivePublication } from '../lib/resolve-effective-publication';
-import type { PublicFamiliaLegadoDTO } from '../lib/build-public-familia-legado';
+import type { FiliacaoMaconicaDTO, PublicFamiliaLegadoDTO } from '../lib/build-public-familia-legado';
 import type {
   CeremonyMatesGroup,
   MemberCeremonyEventIds,
@@ -247,6 +247,8 @@ export interface PublicMemberProfileDTO {
    * pura não recebe).
    */
   familia: PublicFamiliaLegadoDTO | null;
+  /** Padrinho e afilhados (laço `sponsor_of` entre Irmãos), 21/12/2026. */
+  filiacaoMaconica?: FiliacaoMaconicaDTO | null;
 }
 
 /**

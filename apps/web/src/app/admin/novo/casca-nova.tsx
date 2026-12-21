@@ -84,6 +84,11 @@ const IRMAO_NAV = [
     icone: '✦',
   },
   {
+    href: '/admin/novo/teste-irmao/legado',
+    titulo: 'Legado da Loja',
+    icone: '⚘',
+  },
+  {
     href: '/admin/novo/teste-irmao/conta',
     titulo: 'Conta e privacidade',
     icone: '⚿',

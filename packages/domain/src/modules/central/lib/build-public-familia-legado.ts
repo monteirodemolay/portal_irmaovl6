@@ -1,5 +1,10 @@
 import type { FamilyDisplayGroup, FamilyVisibilityLevel, PersonLifeStatus } from '@vl6/shared';
-import { classifyFamilyDisplayGroup } from '@vl6/shared';
+import {
+  classifyFamilyDisplayGroup,
+  FRATERNAL_AFFILIATION_LABELS,
+  genderizeKinshipLabel,
+  type FamilyPersonSexo,
+} from '@vl6/shared';
 import type { IFamilyPersonRepository } from '../../family-legacy/repositories/family-person.repository';
 import type { IFamilyRelationshipRepository } from '../../family-legacy/repositories/family-relationship.repository';
 import type { IMemberRepository } from '../../membership/repositories/member.repository';
@@ -35,6 +40,21 @@ export interface PublicFamiliaLegadoItemDTO {
    * paramaçônica — DeMolay, Filhas de Jó etc. — sem ser Maçom).
    */
   isMacom: boolean;
+  /** Geração em relação ao titular (avós -2, pais -1, irmãos e cônjuge 0, filhos 1). */
+  geracao: number;
+  /**
+   * Laço com outro Irmão (21/12/2026): `informado` até o Irmão citado
+   * confirmar, `confirmado` depois. `null` quando o laço não envolve outro
+   * Irmão (não precisa de confirmação).
+   */
+  confirmacao: 'informado' | 'confirmado' | null;
+  /** Nome de quem cadastrou, para a marca "Informado por". */
+  informadoPor: string | null;
+  sexo: FamilyPersonSexo | null;
+  cidade: string | null;
+  dataFalecimento: Date | null;
+  /** Vínculo maçônico ou paramaçônico visível, já em texto ("Maçonaria · Estrela do Sul nº 3"). */
+  vinculoFraterno: string | null;
 }
 
 export type PublicFamiliaLegadoDTO = Partial<Record<FamilyDisplayGroup, PublicFamiliaLegadoItemDTO[]>>;
@@ -85,7 +105,12 @@ export async function buildPublicFamiliaLegado(
   targetMemberId: string,
 ): Promise<PublicFamiliaLegadoDTO | null> {
   const allRelations = await deps.familyRelationshipRepository.listByTenant(tenantId);
-  const activeRelations = allRelations.filter((relation) => !relation.deletedAt);
+  const activeRelations = allRelations.filter(
+    (relation) =>
+      !relation.deletedAt &&
+      relation.confirmationStatus !== 'declined' &&
+      relation.relationKind !== 'sponsor_of',
+  );
   const relationshipById = new Map(activeRelations.map((r) => [r.id, r]));
 
   const anchor: FamilyRef = { kind: 'member', id: targetMemberId };
@@ -99,7 +124,7 @@ export async function buildPublicFamiliaLegado(
   }));
   const derivedKinships = deriveKinships(anchor, edges);
 
-  type Entry = { ref: FamilyRef; label: string };
+  type Entry = { ref: FamilyRef; label: string; generation: number; pathIds: string[] };
   const visibleEntries: Entry[] = [];
 
   for (const kinship of derivedKinships) {
@@ -107,7 +132,14 @@ export async function buildPublicFamiliaLegado(
       const relation = relationshipById.get(id);
       return relation && PUBLIC_VISIBILITY_LEVELS.includes(relation.visibility);
     });
-    if (chainVisible) visibleEntries.push({ ref: kinship.person, label: kinship.label });
+    if (chainVisible) {
+      visibleEntries.push({
+        ref: kinship.person,
+        label: kinship.label,
+        generation: kinship.generation,
+        pathIds: kinship.pathRelationshipIds,
+      });
+    }
   }
 
   // Vínculos declarados/responsável/padrasto direto no titular não passam
@@ -135,7 +167,7 @@ export async function buildPublicFamiliaLegado(
           : isFrom
             ? 'Padrasto ou madrasta de'
             : 'Enteado(a) de';
-    visibleEntries.push({ ref: other, label });
+    visibleEntries.push({ ref: other, label, generation: 0, pathIds: [relation.id] });
   }
 
   if (visibleEntries.length === 0) return null;
@@ -177,6 +209,45 @@ export async function buildPublicFamiliaLegado(
         record.affiliationKind === 'mason' && PUBLIC_VISIBILITY_LEVELS.includes(record.visibility),
     );
 
+  const vinculoFraternoDe = (id: string): string | null => {
+    const record = (fraternalRecordsById.get(id) ?? []).find(
+      (r) => !r.deletedAt && PUBLIC_VISIBILITY_LEVELS.includes(r.visibility),
+    );
+    if (!record) return null;
+    const unidade = [record.unidadeNome ?? record.organizacaoNome, record.unidadeNumero ? `nº ${record.unidadeNumero}` : null]
+      .filter(Boolean)
+      .join(' ');
+    return [FRATERNAL_AFFILIATION_LABELS[record.affiliationKind], unidade || null].filter(Boolean).join(' · ');
+  };
+
+  // "Informado por": nome de quem cadastrou um laço entre Irmãos ainda não
+  // confirmado. `createdBy` é o uid do usuário; resolve uma vez por uid.
+  const creatorUids = new Set<string>();
+  for (const entry of visibleEntries) {
+    for (const id of entry.pathIds) {
+      const relation = relationshipById.get(id);
+      if (relation?.confirmationStatus === 'pending' && relation.createdBy) creatorUids.add(relation.createdBy);
+    }
+  }
+  const creatorNameByUid = new Map<string, string>();
+  await Promise.all(
+    [...creatorUids].map(async (uid) => {
+      const creator = await deps.memberRepository.findByUserId(tenantId, uid).catch(() => null);
+      if (creator) creatorNameByUid.set(uid, creator.nomeCompleto.split(/\s+/)[0] ?? creator.nomeCompleto);
+    }),
+  );
+  const confirmacaoDe = (entry: Entry): { confirmacao: 'informado' | 'confirmado' | null; informadoPor: string | null } => {
+    const relations = entry.pathIds.map((id) => relationshipById.get(id)).filter((r) => r !== undefined);
+    const pendente = relations.find((r) => r.confirmationStatus === 'pending');
+    if (pendente) {
+      return { confirmacao: 'informado', informadoPor: creatorNameByUid.get(pendente.createdBy) ?? null };
+    }
+    if (relations.some((r) => r.confirmationStatus === 'confirmed')) {
+      return { confirmacao: 'confirmado', informadoPor: null };
+    }
+    return { confirmacao: null, informadoPor: null };
+  };
+
   const groups: PublicFamiliaLegadoDTO = {};
   for (const entry of visibleEntries) {
     // Uma pessoa marcada como `familyPerson` com o próprio registro fora de
@@ -185,6 +256,8 @@ export async function buildPublicFamiliaLegado(
     const familyPerson = entry.ref.kind === 'familyPerson' ? familyPersonById.get(entry.ref.id) : null;
     if (entry.ref.kind === 'familyPerson') {
       if (!familyPerson || !PUBLIC_VISIBILITY_LEVELS.includes(familyPerson.visibility)) continue;
+      // Menor de idade só aparece para o próprio Irmão e a Administração.
+      if (familyPerson.menorDeIdade) continue;
     }
     const member = entry.ref.kind === 'member' ? memberById.get(entry.ref.id) : null;
     if (entry.ref.kind === 'member' && !member) continue;
@@ -197,13 +270,83 @@ export async function buildPublicFamiliaLegado(
       id: entry.ref.id,
       nomeCompleto: displayName,
       fotoUrl: member?.fotoUrl ?? familyPerson?.fotoUrl ?? null,
-      parentesco: entry.ref.kind === 'member' ? masculinizeKinshipLabel(entry.label) : entry.label,
+      parentesco:
+        entry.ref.kind === 'member'
+          ? masculinizeKinshipLabel(entry.label)
+          : genderizeKinshipLabel(entry.label, familyPerson?.sexo ?? null),
       lifeStatus: familyPerson?.lifeStatus ?? null,
       dataNascimento: familyPerson?.dataNascimento ?? null,
       isMacom: entry.ref.kind === 'member' ? true : isFamilyPersonMacom(entry.ref.id),
+      geracao: entry.generation,
+      ...confirmacaoDe(entry),
+      sexo: entry.ref.kind === 'member' ? 'masculino' : (familyPerson?.sexo ?? null),
+      cidade: familyPerson?.cidade ?? null,
+      dataFalecimento: familyPerson?.dataFalecimento ?? null,
+      vinculoFraterno: entry.ref.kind === 'familyPerson' ? vinculoFraternoDe(entry.ref.id) : null,
     };
     (groups[group] ??= []).push(item);
   }
 
   return Object.keys(groups).length > 0 ? groups : null;
+}
+
+export interface FiliacaoMaconicaItemDTO {
+  memberId: string;
+  nomeCompleto: string;
+  fotoUrl: string | null;
+  confirmacao: 'informado' | 'confirmado';
+  informadoPor: string | null;
+  desde: Date | null;
+}
+
+export interface FiliacaoMaconicaDTO {
+  padrinhos: FiliacaoMaconicaItemDTO[];
+  afilhados: FiliacaoMaconicaItemDTO[];
+}
+
+/**
+ * Filiação maçônica (21/12/2026): padrinho que apresentou o Irmão e os
+ * afilhados dele, laço `sponsor_of` entre dois Irmãos. Segue a mesma regra
+ * dos laços de família entre Irmãos (vale na hora como "informado", o
+ * citado confirma ou exclui), mas não depende da escolha de mostrar a
+ * família: é registro maçônico.
+ */
+export async function buildFiliacaoMaconica(
+  deps: Pick<BuildPublicFamiliaLegadoDeps, 'familyRelationshipRepository' | 'memberRepository'>,
+  tenantId: string,
+  targetMemberId: string,
+): Promise<FiliacaoMaconicaDTO | null> {
+  const relations = (
+    await deps.familyRelationshipRepository.listByEndpoint(tenantId, 'member', targetMemberId)
+  ).filter(
+    (r) =>
+      !r.deletedAt &&
+      r.relationKind === 'sponsor_of' &&
+      r.confirmationStatus !== 'declined' &&
+      r.fromKind === 'member' &&
+      r.toKind === 'member',
+  );
+  if (relations.length === 0) return null;
+  const result: FiliacaoMaconicaDTO = { padrinhos: [], afilhados: [] };
+  for (const relation of relations) {
+    const souPadrinho = relation.fromId === targetMemberId;
+    const otherId = souPadrinho ? relation.toId : relation.fromId;
+    const [other, creator] = await Promise.all([
+      deps.memberRepository.findById(otherId),
+      relation.confirmationStatus === 'pending' && relation.createdBy
+        ? deps.memberRepository.findByUserId(tenantId, relation.createdBy).catch(() => null)
+        : Promise.resolve(null),
+    ]);
+    if (!other) continue;
+    const item: FiliacaoMaconicaItemDTO = {
+      memberId: other.id,
+      nomeCompleto: other.nomeCompleto,
+      fotoUrl: other.fotoUrl ?? null,
+      confirmacao: relation.confirmationStatus === 'confirmed' ? 'confirmado' : 'informado',
+      informadoPor: creator ? (creator.nomeCompleto.split(/\s+/)[0] ?? creator.nomeCompleto) : null,
+      desde: souPadrinho ? (other.dataIniciacao ?? null) : null,
+    };
+    (souPadrinho ? result.afilhados : result.padrinhos).push(item);
+  }
+  return result.padrinhos.length + result.afilhados.length > 0 ? result : null;
 }

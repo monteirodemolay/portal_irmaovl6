@@ -27,7 +27,7 @@ import type { IFamilyRelationshipRepository } from '../../family-legacy/reposito
 import type { IFamilyPersonRepository } from '../../family-legacy/repositories/family-person.repository';
 import type { IPersonFraternalRecordRepository } from '../../family-legacy/repositories/person-fraternal-record.repository';
 import type { ITenantRepository } from '../../tenancy/repositories/tenant.repository';
-import { buildPublicFamiliaLegado } from '../lib/build-public-familia-legado';
+import { buildFiliacaoMaconica, buildPublicFamiliaLegado } from '../lib/build-public-familia-legado';
 import { resolveImmediateFamilyAffiliations } from '../lib/resolve-immediate-family-affiliations';
 
 import type { IPhilosophicalJourneyRepository } from '../../honors/repositories/philosophical-journey.repository';
@@ -144,6 +144,7 @@ export class GetPublicMemberProfileUseCase {
       vigenteSituationRecord,
       tenant,
       immediateFamilyAffiliations,
+      filiacaoMaconica,
     ] = await Promise.all([
       getMemberJourneyCargos(this.deps, targetMemberId),
       getMemberJourneyCommittees(this.deps, ctx.tenantId, targetMemberId),
@@ -161,6 +162,7 @@ export class GetPublicMemberProfileUseCase {
         member.conjugeNome,
         ...member.filhos.map((filho) => filho.nome),
       ]),
+      buildFiliacaoMaconica(this.deps, ctx.tenantId, targetMemberId).catch(() => null),
     ]);
 
     // O fim da trajetória — só existe pra situação terminal, e só com o
@@ -233,6 +235,7 @@ export class GetPublicMemberProfileUseCase {
         },
         memoriaFotografica,
         familia: null,
+        filiacaoMaconica,
         irmaosGemeos,
       });
     }
@@ -264,6 +267,7 @@ export class GetPublicMemberProfileUseCase {
       },
       memoriaFotografica,
       familia,
+      filiacaoMaconica,
       irmaosGemeos,
     });
   }

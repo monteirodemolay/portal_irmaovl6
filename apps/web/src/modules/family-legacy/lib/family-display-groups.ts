@@ -23,6 +23,14 @@ export const DIRECT_LINK_KINDS = [
   'responsavel',
   'padrasto_madrasta',
   'outro',
+  // Legado da família (21/12/2026): escolhas com sexo já definido e a
+  // filiação maçônica entre Irmãos.
+  'filho',
+  'filha',
+  'irmao',
+  'irma',
+  'padrinho',
+  'afilhado',
 ] as const;
 export type DirectLinkKind = (typeof DIRECT_LINK_KINDS)[number];
 
@@ -47,7 +55,40 @@ export const DIRECT_LINK_LABELS: Record<DirectLinkKind, string> = {
   responsavel: 'Ele(a) é meu(minha) responsável (tutor/guardião)',
   padrasto_madrasta: 'Ele(a) é meu padrasto ou minha madrasta',
   outro: 'Outro vínculo (declarar)',
+  filho: 'Ele é meu filho',
+  filha: 'Ela é minha filha',
+  irmao: 'Ele é meu irmão',
+  irma: 'Ela é minha irmã',
+  padrinho: 'Ele é meu padrinho maçônico',
+  afilhado: 'Ele é meu afilhado maçônico',
 };
+
+/** Opções do "Quem é essa pessoa?" do Legado da família, na ordem da prévia aprovada. */
+export const LEGADO_QUEM_E: { value: DirectLinkKind; label: string; sexo: 'masculino' | 'feminino' | null }[] = [
+  { value: 'pai', label: 'Pai', sexo: 'masculino' },
+  { value: 'mae', label: 'Mãe', sexo: 'feminino' },
+  { value: 'filho', label: 'Filho', sexo: 'masculino' },
+  { value: 'filha', label: 'Filha', sexo: 'feminino' },
+  { value: 'irmao', label: 'Irmão', sexo: 'masculino' },
+  { value: 'irma', label: 'Irmã', sexo: 'feminino' },
+  { value: 'conjuge', label: 'Cônjuge', sexo: null },
+  { value: 'companheiro', label: 'Companheiro ou companheira', sexo: null },
+  { value: 'padrasto_madrasta', label: 'Padrasto ou madrasta', sexo: null },
+  { value: 'responsavel', label: 'Responsável', sexo: null },
+  { value: 'padrinho', label: 'Padrinho maçônico', sexo: 'masculino' },
+  { value: 'afilhado', label: 'Afilhado maçônico', sexo: 'masculino' },
+  { value: 'outro', label: 'Outro parentesco (escrever)', sexo: null },
+];
+
+/** Sexo que a própria escolha já diz (pai, filha...), para não perguntar de novo. */
+export function sexoDoVinculo(linkKind: DirectLinkKind): 'masculino' | 'feminino' | null {
+  return LEGADO_QUEM_E.find((o) => o.value === linkKind)?.sexo ?? null;
+}
+
+/** Padrinho e afilhado só existem entre dois Irmãos cadastrados. */
+export function vinculoSoEntreIrmaos(linkKind: DirectLinkKind): boolean {
+  return linkKind === 'padrinho' || linkKind === 'afilhado';
+}
 
 export interface RelationEndpoints {
   fromKind: 'member' | 'familyPerson';
@@ -61,7 +102,8 @@ export interface RelationEndpoints {
     | 'sibling_of'
     | 'guardian_of'
     | 'step_parent_of'
-    | 'declared_kinship';
+    | 'declared_kinship'
+    | 'sponsor_of';
   parentRole: 'pai' | 'mae' | 'responsavel' | null;
   childRole: 'filho' | 'filha' | 'descendente' | null;
 }
@@ -96,6 +138,48 @@ export function resolveRelationEndpoints(
         toId: anchor.id,
         relationKind: 'parent_of',
         parentRole: 'pai',
+        childRole: null,
+      };
+    case 'filho':
+    case 'filha':
+      return {
+        fromKind: anchor.kind,
+        fromId: anchor.id,
+        toKind: person.kind,
+        toId: person.id,
+        relationKind: 'parent_of',
+        parentRole: null,
+        childRole: linkKind,
+      };
+    case 'irmao':
+    case 'irma':
+      return {
+        fromKind: anchor.kind,
+        fromId: anchor.id,
+        toKind: person.kind,
+        toId: person.id,
+        relationKind: 'sibling_of',
+        parentRole: null,
+        childRole: null,
+      };
+    case 'padrinho':
+      return {
+        fromKind: person.kind,
+        fromId: person.id,
+        toKind: anchor.kind,
+        toId: anchor.id,
+        relationKind: 'sponsor_of',
+        parentRole: null,
+        childRole: null,
+      };
+    case 'afilhado':
+      return {
+        fromKind: anchor.kind,
+        fromId: anchor.id,
+        toKind: person.kind,
+        toId: person.id,
+        relationKind: 'sponsor_of',
+        parentRole: null,
         childRole: null,
       };
     case 'filho_filha':

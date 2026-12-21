@@ -15,6 +15,7 @@ import {
 } from '@/lib/membership/perfil-publico';
 import { BusinessNoPerfil } from '@/modules/business/components/business-no-perfil';
 import { instagramHref, whatsappHref } from '@/modules/business/components/pieces';
+import { FamiliaLegadoPainel } from './familia-legado-painel';
 import { FotoIrmao } from './foto-irmao';
 import { formatarDataCivil, vazio } from './etapa2-ui';
 import { PerfilAbas } from './perfil-abas';
@@ -420,87 +421,16 @@ export function PerfilIrmaoView({
     </div>
   );
 
-  const semFamilia = familia.length === 0 && familiaSimples.length === 0 && !cunhada;
-  const familiaPainel = semFamilia ? (
-    <p className={vazio}>
-      {proprio ? (
-        <>
-          Nenhum familiar informado.{' '}
-          <Link href={`${EDITAR}#familia`} className={linkOuro}>
-            Informar
-          </Link>
-        </>
-      ) : (
-        'Nenhum familiar autorizado para exibição.'
-      )}
-    </p>
-  ) : (
-    <ul className="m-0 flex list-none flex-wrap gap-4 p-0">
-      {cunhada ? (
-        <li className="flex w-24 flex-col items-center gap-1.5 text-center">
-          <span className="rounded-full border-[3px] border-[#e4dcc6]">
-            <FotoIrmao fotoUrl={cunhada.fotoUrl} nome={cunhada.nome} tamanho="grande" />
-          </span>
-          <strong className="text-sm leading-tight text-[#0b1f3a]">
-            {cunhada.nome.split(' ')[0]}
-          </strong>
-          <span className="-mt-1 text-xs text-[#5b6472]">Cunhada</span>
-          {!cunhada.fotoUrl ? (
-            <Link href={`${EDITAR}#familia`} className={`text-xs ${linkOuro}`}>
-              incluir foto
-            </Link>
-          ) : null}
-        </li>
-      ) : null}
-      {familia.map((p) => {
-        const falecido = p.lifeStatus === 'deceased';
-        const conteudo = (
-          <>
-            <span
-              className={`rounded-full border-[3px] ${p.isMacom ? 'border-[#c9a54a]' : 'border-[#e4dcc6]'}`}
-            >
-              <FotoIrmao fotoUrl={p.fotoUrl} nome={p.nomeCompleto} tamanho="grande" />
-            </span>
-            <strong className="text-sm leading-tight text-[#0b1f3a]">
-              {p.nomeCompleto.split(' ')[0]}
-            </strong>
-            <span className="-mt-1 text-xs text-[#5b6472]">
-              {p.parentesco}
-              {falecido ? ' · Oriente Eterno' : ''}
-            </span>
-          </>
-        );
-        return (
-          <li key={p.key} className="w-24 text-center">
-            {p.kind === 'member' ? (
-              <Link
-                href={`${PERFIL_COMUNIDADE}/${p.id}`}
-                title={`Ver o perfil de ${p.nomeCompleto}`}
-                className="flex flex-col items-center gap-1.5 no-underline hover:opacity-90"
-              >
-                {conteudo}
-              </Link>
-            ) : (
-              <div className="flex flex-col items-center gap-1.5" title={p.nomeCompleto}>
-                {conteudo}
-              </div>
-            )}
-          </li>
-        );
-      })}
-      {familiaSimples.map((p) => (
-        <li
-          key={`${p.parentesco}-${p.nome}`}
-          className="flex w-24 flex-col items-center gap-1.5 text-center"
-        >
-          <span className="rounded-full border-[3px] border-[#e4dcc6]">
-            <FotoIrmao fotoUrl={null} nome={p.nome} tamanho="grande" />
-          </span>
-          <strong className="text-sm leading-tight text-[#0b1f3a]">{p.nome.split(' ')[0]}</strong>
-          <span className="-mt-1 text-xs text-[#5b6472]">{p.parentesco}</span>
-        </li>
-      ))}
-    </ul>
+  const familiaPainel = (
+    <FamiliaLegadoPainel
+      memberId={memberId}
+      titularNome={perfil.nomeCompleto}
+      familia={perfil.familia}
+      filiacao={perfil.filiacaoMaconica ?? null}
+      cunhada={cunhada}
+      simples={familiaSimples}
+      proprio={!!proprio}
+    />
   );
 
   const trabalho = (
@@ -735,7 +665,7 @@ export function PerfilIrmaoView({
         paineis={[
           { id: 'sobre', rotulo: 'Sobre', conteudo: sobre },
           { id: 'caminho', rotulo: 'Caminho', conteudo: caminhoPainel },
-          { id: 'familia', rotulo: 'Família', conteudo: familiaPainel },
+          { id: 'familia', rotulo: 'Família e Legado', conteudo: familiaPainel, largo: true },
           { id: 'trabalho', rotulo: 'Trabalho', conteudo: trabalho },
           ...(vinculos
             ? [

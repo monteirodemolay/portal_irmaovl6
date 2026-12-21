@@ -17,6 +17,14 @@ export interface CreateFamilyRelationshipDeps {
   idGenerator: IIdGenerator;
 }
 
+/**
+ * Laço excluído pelo Irmão citado (21/12/2026): o registro fica guardado com
+ * `confirmationStatus: 'declined'`, some dos perfis e quem cadastrou não
+ * consegue colocar o mesmo laço de novo. Só a Secretaria refaz.
+ */
+export const DECLINED_MESSAGE =
+  'Esse laço foi excluído pelo outro Irmão. Só a Secretaria pode refazer.';
+
 const SYMMETRIC_RELATION_KINDS = new Set(['spouse_of', 'partner_of', 'sibling_of']);
 const ANCESTRY_RELATION_KINDS = new Set(['parent_of', 'adoptive_parent_of']);
 /** `conjuge`/`companheiro` no formulário — as duas modalidades de vínculo conjugal do vocabulário fechado. */
@@ -85,7 +93,19 @@ export class CreateFamilyRelationshipUseCase {
       },
     );
     if (existingEquivalent) {
-      return err(new ConflictError('Esse vínculo familiar já está registrado.'));
+      return err(
+        new ConflictError(
+          existingEquivalent.confirmationStatus === 'declined'
+            ? DECLINED_MESSAGE
+            : 'Esse vínculo familiar já está registrado.',
+        ),
+      );
+    }
+    if (
+      input.relationKind === 'sponsor_of' &&
+      (input.fromKind !== 'member' || input.toKind !== 'member')
+    ) {
+      return err(new ConflictError('Padrinho e afilhado precisam ser Irmãos cadastrados.'));
     }
 
     if (SYMMETRIC_RELATION_KINDS.has(input.relationKind)) {
@@ -98,7 +118,11 @@ export class CreateFamilyRelationshipUseCase {
       });
       if (inverse) {
         return err(
-          new ConflictError('Esse vínculo familiar já está registrado (em ordem invertida).'),
+          new ConflictError(
+            inverse.confirmationStatus === 'declined'
+              ? DECLINED_MESSAGE
+              : 'Esse vínculo familiar já está registrado (em ordem invertida).',
+          ),
         );
       }
     }

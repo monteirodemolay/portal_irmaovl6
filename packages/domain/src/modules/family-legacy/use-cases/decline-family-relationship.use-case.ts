@@ -42,7 +42,7 @@ export class DeclineFamilyRelationshipUseCase {
       return err(new ForbiddenError('familyLegacy:not-a-party'));
     }
 
-    if (relation.confirmationStatus !== 'pending') {
+    if (relation.confirmationStatus !== 'pending' && relation.confirmationStatus !== 'confirmed') {
       return err(new ConflictError('Esse vínculo não está aguardando confirmação.'));
     }
 

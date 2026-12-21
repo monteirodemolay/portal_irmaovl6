@@ -57,6 +57,7 @@ export class UpdateFamilyPersonUseCase {
       pais: input.pais,
       biografia: input.biografia,
       menorDeIdade,
+      sexo: input.sexo ?? existing.sexo ?? null,
       fraternalLinkStatus: input.fraternalLinkStatus,
       visibility,
       sourceKind: input.sourceKind,

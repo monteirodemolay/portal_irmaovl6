@@ -32,7 +32,14 @@ export class ListOwnerFamilyNetworkUseCase {
     requirePermission(ctx, 'familyLegacy:read');
 
     const allRelations = await this.deps.familyRelationshipRepository.listByTenant(ctx.tenantId);
-    const activeRelations = allRelations.filter((relation) => !relation.deletedAt);
+    // Laço excluído pelo Irmão citado (`declined`, 21/12/2026) e filiação
+    // maçônica (`sponsor_of`) não entram na cadeia de parentesco.
+    const activeRelations = allRelations.filter(
+      (relation) =>
+        !relation.deletedAt &&
+        relation.confirmationStatus !== 'declined' &&
+        relation.relationKind !== 'sponsor_of',
+    );
 
     const owner = { kind: 'member' as const, id: ownerMemberId };
     const edges = activeRelations.map((relation) => ({

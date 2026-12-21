@@ -45,6 +45,7 @@ export const PORTAL_GRUPOS: GrupoPortal[] = [
       { href: '/portal/comunidade', titulo: 'Comunidade', sub: 'Irmãos e famílias' },
       { href: '/business', titulo: 'VL6 Business', sub: 'Negócios e vagas' },
       { href: '/portal/galeria-de-honra', titulo: 'Galeria de Honra', sub: 'Quem marcou a Loja' },
+      { href: '/portal/legado', titulo: 'Legado da Loja', sub: 'Famílias e padrinhos' },
     ],
   },
   {

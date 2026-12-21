@@ -322,3 +322,7 @@ O VL6 Business é uma área fechada aos Irmãos logados, sem publicação no sit
 - **Avisos** desta área são apenas internos ao Portal.
 - **Registros e certificações** são declarados pelo Irmão; o Portal não confere documentos.
 - Toda alteração fica no histórico de auditoria. O titular pode editar ou remover seus dados a qualquer tempo em "Meu espaço no Business".
+
+## Legado da família
+
+O Irmão pode registrar parentes e padrinhos no Portal. Para familiares de fora, guardamos nome, sexo (opcional, só para escrever avô ou avó), datas de nascimento e falecimento, cidade, foto e vínculo maçônico ou paramaçônico, informados pelo Irmão, que declara ter autorização. Esses dados aparecem só para Irmãos logados, conforme a escolha do Irmão de mostrar a família, e nunca no site público. Menores de idade ficam visíveis só ao próprio Irmão e à Administração. Quando um Irmão registra outro Irmão como parente ou padrinho, o citado recebe uma notificação interna e pode confirmar ou excluir o laço. Familiar de fora que queira sair do Legado pode pedir à Secretaria da Loja.

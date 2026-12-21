@@ -44,6 +44,11 @@ const IRMAO_ITENS: Item[] = [
     sub: 'Honrarias e legado',
   },
   {
+    href: '/admin/novo/teste-irmao/legado',
+    titulo: 'Legado da Loja',
+    sub: 'Famílias e padrinhos',
+  },
+  {
     href: '/admin/novo/teste-irmao/biblioteca',
     titulo: 'Biblioteca',
     sub: 'Livros e empréstimos',

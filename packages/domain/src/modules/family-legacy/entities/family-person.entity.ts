@@ -4,6 +4,7 @@ import type {
   FamilyVisibilityLevel,
   PersonFraternalLinkStatus,
   PersonLifeStatus,
+  FamilyPersonSexo,
 } from '@vl6/shared';
 import type { BaseEntity } from '../../../shared/base-entity';
 
@@ -28,6 +29,8 @@ export interface FamilyPerson extends BaseEntity {
   pais: string | null;
   biografia: string | null;
   menorDeIdade: boolean;
+  /** Opcional (21/12/2026): só para escrever avô ou avó, genro ou nora. Registros antigos não têm o campo. */
+  sexo?: FamilyPersonSexo | null;
   /** Nunca deduzido pelo parentesco — sempre uma resposta explícita de quem cadastrou. */
   fraternalLinkStatus: PersonFraternalLinkStatus;
   visibility: FamilyVisibilityLevel;

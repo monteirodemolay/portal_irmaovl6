@@ -221,3 +221,7 @@ O Mestre Instalado que publica a própria biografia declara que o texto é seu e
 ## Publicações dos Irmãos
 
 O Irmão que publica declara que o texto e os arquivos são seus ou que tem autorização dos coautores, e que o que escolhe mostrar pode ser divulgado ao público que marcou. Ao pedir o site público para um texto maçônico, declara que ele não traz conteúdo ritualístico reservado. A Loja pode devolver o pedido de site, tirar do ar ou retirar qualquer publicação.
+
+## Legado da família
+
+Ao registrar um parente, o Irmão declara que tem autorização para informar os dados dessa pessoa e que o laço é verdadeiro. O laço com outro Irmão aparece com a marca "Informado por" até o outro Irmão confirmar ou excluir. Quem cadastrou e o Irmão citado podem excluir o laço a qualquer momento; um laço excluído pelo Irmão citado só volta pela Secretaria. Laço com pessoa falecida só é corrigido por quem cadastrou ou pela Secretaria.

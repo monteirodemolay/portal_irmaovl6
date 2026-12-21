@@ -3,6 +3,7 @@ import {
   avisoDeSituacaoDeEmprestimo,
   eventoMereceLembreteDoDia,
   eventoNaJanelaDeAviso,
+  irmaoAAvisarDoLaco,
   situacaoDeEmprestimoAvisa,
 } from './regras-de-aviso';
 
@@ -64,5 +65,24 @@ describe('notificacaoDeTipoCortado', () => {
     expect(notificacaoDeTipoCortado({ tipo: 'acervo', titulo: 'Livro com devolução atrasada' })).toBe(false);
     expect(notificacaoDeTipoCortado({ tipo: 'announcement', titulo: 'Novo(a) qualquer' })).toBe(false);
     expect(notificacaoDeTipoCortado({ tipo: 'system', titulo: 'Política atualizada' })).toBe(false);
+  });
+});
+
+describe('irmaoAAvisarDoLaco', () => {
+  const base = {
+    fromKind: 'member',
+    fromId: 'joao',
+    toKind: 'member',
+    toId: 'carlos',
+    confirmationStatus: 'pending',
+    quemCadastrouMemberId: 'joao',
+  };
+  it('avisa só o Irmão citado', () => {
+    expect(irmaoAAvisarDoLaco(base)).toBe('carlos');
+    expect(irmaoAAvisarDoLaco({ ...base, quemCadastrouMemberId: 'carlos' })).toBe('joao');
+  });
+  it('não avisa laço com familiar de fora nem laço já resolvido', () => {
+    expect(irmaoAAvisarDoLaco({ ...base, toKind: 'familyPerson' })).toBeNull();
+    expect(irmaoAAvisarDoLaco({ ...base, confirmationStatus: 'confirmed' })).toBeNull();
   });
 });

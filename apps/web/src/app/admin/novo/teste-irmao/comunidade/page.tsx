@@ -3,6 +3,7 @@ import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
+import { loadLegadoDaLojaDTO } from '@/modules/family-legacy/lib/load-legado-da-loja';
 import { FotoIrmao } from '../foto-irmao';
 import { card, linkAcao, linkAtivo, safe, selo, texto, titulo, vazio } from '../etapa2-ui';
 
@@ -57,6 +58,15 @@ export default async function ComunidadeIrmaoPage({
     irmaos = irmaos.filter((irmao) => ids.has(irmao.memberId));
   }
 
+  // Legado da família (21/12/2026): a busca acha também familiares de fora
+  // do Portal, com o recorte autorizado do Legado da Loja.
+  const familiares =
+    termo && podeLer
+      ? ((await safe(() => loadLegadoDaLojaDTO(container, ctx, termo)))?.encontrados ?? []).filter(
+          (e) => e.kind === 'familyPerson',
+        )
+      : [];
+
   // Ordem alfabética única, sem separar quem tem cargo, conforme correção
   // aprovada por Luís em 18/12/2026. Cargo é só informação no cartão.
   irmaos = [...irmaos].sort((a, b) =>
@@ -109,7 +119,30 @@ export default async function ComunidadeIrmaoPage({
         <section className={card}>
           <p className={vazio}>A Comunidade não está liberada para o seu acesso.</p>
         </section>
-      ) : irmaos.length === 0 ? (
+      ) : null}
+
+      {familiares.length > 0 ? (
+        <section className={card}>
+          <span className={selo}>Familiares no Legado</span>
+          <ul className="m-0 mt-3 grid list-none gap-2 p-0">
+            {familiares.map((f) => (
+              <li key={f.id} className="rounded-2xl border border-[#e7ddc4] bg-white p-3 text-[15px] text-[#24344d]">
+                <strong className="text-[#0b1f3a]">{f.nome}</strong>
+                {f.parenteDe.length > 0 ? (
+                  <span className="text-[#43536b]"> · família de {f.parenteDe.join(', ')}</span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          <p className={texto}>
+            <Link href={`/admin/novo/teste-irmao/legado?q=${encodeURIComponent(termo ?? '')}`} className={linkAcao}>
+              Ver no Legado da Loja
+            </Link>
+          </p>
+        </section>
+      ) : null}
+
+      {!podeLer ? null : irmaos.length === 0 ? (
         <section className={card}>
           <p className={vazio}>
             Nenhum Irmão encontrado neste recorte. Confira a busca ou volte

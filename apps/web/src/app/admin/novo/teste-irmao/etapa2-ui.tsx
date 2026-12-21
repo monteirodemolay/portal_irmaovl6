@@ -36,6 +36,7 @@ const ABAS = [
   { href: '/admin/novo/teste-irmao/comunidade', rotulo: 'Comunidade' },
   { href: '/business', rotulo: 'VL6 Business' },
   { href: '/admin/novo/teste-irmao/galeria-de-honra', rotulo: 'Galeria de Honra' },
+  { href: '/admin/novo/teste-irmao/legado', rotulo: 'Legado da Loja' },
   { href: '/admin/novo/teste-irmao/conta', rotulo: 'Conta e privacidade' },
 ] as const;
 

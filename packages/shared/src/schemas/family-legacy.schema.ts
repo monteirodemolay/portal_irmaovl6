@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   FAMILY_CHILD_ROLES,
+  FAMILY_PERSON_SEXOS,
   FAMILY_PARENT_ROLES,
   FAMILY_PERSON_REF_KINDS,
   FAMILY_RELATION_KINDS,
@@ -32,6 +33,7 @@ export const familyPersonSchema = z
     pais: z.string().trim().max(100).nullable(),
     biografia: z.string().trim().max(8000).nullable(),
     menorDeIdade: z.boolean(),
+    sexo: z.enum(FAMILY_PERSON_SEXOS).nullable().optional().default(null),
     fraternalLinkStatus: z.enum(PERSON_FRATERNAL_LINK_STATUSES),
     visibility: z.enum(FAMILY_VISIBILITY_LEVELS),
     sourceKind: z.enum(FAMILY_SOURCE_KINDS),

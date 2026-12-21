@@ -63,6 +63,7 @@ export class CreateFamilyPersonUseCase {
       pais: input.pais,
       biografia: input.biografia,
       menorDeIdade,
+      sexo: input.sexo ?? null,
       fraternalLinkStatus: input.fraternalLinkStatus,
       visibility,
       reviewStatus: 'draft',

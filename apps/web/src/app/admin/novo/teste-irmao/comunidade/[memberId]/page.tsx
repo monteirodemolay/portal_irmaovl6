@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { hasPermission, resolvePublicationViewer } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { DadosDaAdministracao } from '@/modules/central/components/dados-da-administracao';
+import { LegadoSecretariaCard } from '@/modules/family-legacy/components/legado-secretaria-card';
 import { requireSession } from '@/lib/auth/require-session';
 import { getBusinessSnapshot } from '@/lib/business/snapshot';
 import { card, linkAcaoClaro, safe, selo, vazio } from '../../etapa2-ui';
@@ -88,6 +89,9 @@ export default async function PerfilIrmaoPage({
         visitante={visitante}
         vinculos={vinculos}
       />
+      {hasPermission(ctx, 'member:update') ? (
+        <LegadoSecretariaCard container={container} ctx={ctx} memberId={memberId} />
+      ) : null}
     </div>
   );
 }

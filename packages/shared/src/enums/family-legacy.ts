@@ -18,6 +18,7 @@ export const FAMILY_RELATION_KINDS = [
   'step_parent_of',
   'guardian_of',
   'declared_kinship',
+  'sponsor_of',
 ] as const;
 export type FamilyRelationKind = (typeof FAMILY_RELATION_KINDS)[number];
 
@@ -30,7 +31,38 @@ export const FAMILY_RELATION_LABELS: Record<FamilyRelationKind, string> = {
   step_parent_of: 'Padrasto ou madrasta de',
   guardian_of: 'Responsável por',
   declared_kinship: 'Parentesco declarado',
+  sponsor_of: 'Padrinho maçônico de',
 };
+
+/**
+ * Sexo do familiar sem cadastro de Irmão (`FamilyPerson.sexo`), pedido de
+ * Luís em 21/12/2026 para o Portal escrever avô ou avó, genro ou nora, em
+ * vez de "avô ou avó". Opcional: sem resposta, o rótulo fica no par.
+ */
+export const FAMILY_PERSON_SEXOS = ['masculino', 'feminino'] as const;
+export type FamilyPersonSexo = (typeof FAMILY_PERSON_SEXOS)[number];
+export const FAMILY_PERSON_SEXO_LABELS: Record<FamilyPersonSexo, string> = {
+  masculino: 'Masculino',
+  feminino: 'Feminino',
+};
+
+/**
+ * Escolhe o lado do par num rótulo de parentesco calculado ("Avô ou avó
+ * paterno(a)" vira "Avô paterno" ou "Avó paterna"). Sem sexo, devolve o
+ * rótulo como veio. Um Irmão cadastrado é sempre `masculino`.
+ */
+export function genderizeKinshipLabel(label: string, sexo: FamilyPersonSexo | null | undefined): string {
+  if (!sexo) return label;
+  const feminino = sexo === 'feminino';
+  let out = label.replace(/^(\S+) ou (\S+)/, (_m, masc: string, fem: string) => {
+    if (!feminino) return masc;
+    return fem.charAt(0).toUpperCase() + fem.slice(1);
+  });
+  out = out.replace(/(\S+)\(a\)/g, (_m, base: string) =>
+    feminino ? base.replace(/o$/, '') + 'a' : base,
+  );
+  return out.replace(/\s+/g, ' ').trim();
+}
 
 export const FAMILY_PARENT_ROLES = ['pai', 'mae', 'responsavel'] as const;
 export type FamilyParentRole = (typeof FAMILY_PARENT_ROLES)[number];

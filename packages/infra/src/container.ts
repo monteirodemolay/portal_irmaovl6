@@ -2172,6 +2172,7 @@ export function createServerContainer() {
     }),
     softDeleteFamilyRelationship: new SoftDeleteFamilyRelationshipUseCase({
       familyRelationshipRepository: repositories.familyRelationship,
+      familyPersonRepository: repositories.familyPerson,
       clock,
     }),
     updateFamilyRelationshipLabel: new UpdateFamilyRelationshipLabelUseCase({

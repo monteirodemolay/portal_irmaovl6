@@ -5,7 +5,9 @@ import { PORTAL_IRMAO_BASE } from '@/lib/membership/portal-paths';
 import { findSpouseLink } from '@/lib/family-legacy/find-spouse-family-person';
 import { grauFilosoficoDasJornadas, isMestreInstalado } from '@vl6/domain';
 import { MEMBER_SITUATION_STATUS_LABELS } from '@vl6/shared';
+import { loadLegadoEditorDTO } from '@/modules/family-legacy/lib/load-legado-editor';
 import { EditarPerfilForm, type EditarPerfilDados } from './editar-perfil-form';
+import { LegadoFamiliaEditor } from './legado-familia-editor';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Editar Perfil · Portal do Irmão' };
@@ -46,7 +48,7 @@ export default async function EditarPerfilPage() {
     );
   }
 
-  const [central, settings, cunhada, jornadas, honrarias, mestreInstalado] = await Promise.all([
+  const [central, settings, cunhada, jornadas, honrarias, mestreInstalado, legado] = await Promise.all([
     container.repositories.memberCentralProfile
       .findByMemberId(tenantId, member.id)
       .catch(() => null),
@@ -57,6 +59,7 @@ export default async function EditarPerfilPage() {
     container.repositories.philosophicalJourney.listByMemberId(tenantId, member.id).catch(() => []),
     container.useCases.listHonors.execute(session.authContext, member.id).catch(() => null),
     isMestreInstalado(container.repositories.memberTitle, tenantId, member.id).catch(() => false),
+    loadLegadoEditorDTO(container, session.authContext, member.id).catch(() => null),
   ]);
 
   const dados: EditarPerfilDados = {
@@ -161,7 +164,10 @@ export default async function EditarPerfilPage() {
           </Link>
         ) : null}
       </header>
-      <EditarPerfilForm dados={dados} />
+      <EditarPerfilForm
+        dados={dados}
+        depoisDaFamilia={legado ? <LegadoFamiliaEditor legado={legado} /> : null}
+      />
     </div>
   );
 }

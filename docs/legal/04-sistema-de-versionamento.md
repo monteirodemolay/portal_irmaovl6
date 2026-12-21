@@ -432,3 +432,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido de Luís em 21/12/2026 ("no Perfil do irmão o que tá vinculado não tá aparecendo, como fotos e etc").
 - **Itens alterados:** nenhum texto jurídico.
 - **Novo aceite:** não.
+
+### Legado da família
+
+- **Classificação:** `alteracao_relevante` (dado novo de terceiro: sexo do familiar; novo laço entre Irmãos, padrinho e afilhado; nova divulgação aos Irmãos logados da rede familiar, página Legado da Loja e busca de familiares na Comunidade).
+- **Motivo:** pedido de Luís em 21/12/2026, com as 15 escolhas "tudo como sugerido", a regra dos laços ajustada ("Pode ajustar") e a prévia aprovada ("Pode construir").
+- **Itens alterados:** inventário de dados ("Legado da família"); Política de Privacidade (seção "Legado da família"); Termos de Uso (seção de mesmo nome).
+- **Novo aceite:** não obrigatório, porque nada aparece aos outros Irmãos sem o Irmão registrar e escolher mostrar a família, e nada vai ao site público. Recomenda-se aviso aos Irmãos quando o recurso for apresentado.

@@ -219,7 +219,14 @@ function Secao({
   );
 }
 
-export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
+export function EditarPerfilForm({
+  dados,
+  depoisDaFamilia,
+}: {
+  dados: EditarPerfilDados;
+  /** Legado da família (21/12/2026), com formulários próprios, logo depois da seção 5. */
+  depoisDaFamilia?: ReactNode;
+}) {
   const [popupFoto, setPopupFoto] = useState(false);
   const [zoom, setZoom] = useState(dados.fotoAjuste?.zoom ?? 1);
   const [posX, setPosX] = useState(dados.fotoAjuste?.x ?? 50);
@@ -625,11 +632,13 @@ export function EditarPerfilForm({ dados }: { dados: EditarPerfilDados }) {
             defaultChecked={dados.familiaVisivel}
             className="h-5 w-5"
           />
-          Mostrar a cunhada (com foto) e os filhos aos Irmãos no meu perfil
+          Mostrar a cunhada (com foto), os filhos e o Legado da família aos Irmãos no meu perfil
         </label>
         <input type="hidden" name="familiaVisivel.__present" value="1" />
         <input type="hidden" name="filhos" value={JSON.stringify(dados.filhos)} />
       </Secao>
+
+      {depoisDaFamilia}
 
       <Secao titulo="6. Maçonaria" action={(fd) => updateMyIdentityAction({ error: null }, fd)}>
         <CampoTravado nome="Grau na Loja Simbólica" valor={MEMBER_DEGREE_LABELS[dados.grau]} />
