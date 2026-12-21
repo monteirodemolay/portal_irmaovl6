@@ -17,6 +17,8 @@ import type { CentralSeparada, ItemCentral } from '../lib/central-notificacoes';
  */
 
 const ROTULO = 'm-0 mt-6 text-sm font-extrabold uppercase tracking-wide text-[#8a6d12] first:mt-0';
+// O layout do Portal aumenta todo h2 no celular; o rótulo do grupo fica pequeno.
+const ROTULO_ESTILO = { fontSize: 14, lineHeight: 1.3 } as const;
 const BOTAO =
   'mt-3 inline-flex min-h-10 items-center rounded-full border border-[#d8c98f] px-4 text-sm font-extrabold text-[#0b1f3a] hover:bg-[#f7f1df] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58a2a]';
 
@@ -129,7 +131,9 @@ export function CentralNotificacoes({
     <div className="min-w-0">
       {central.paraConfirmar.length > 0 ? (
         <>
-          <h2 className={ROTULO}>Para confirmar</h2>
+          <h2 className={ROTULO} style={ROTULO_ESTILO}>
+            Para confirmar
+          </h2>
           <ul className="m-0 mt-3 grid list-none gap-3 p-0">
             {central.paraConfirmar.map((item) => (
               <li
@@ -170,7 +174,9 @@ export function CentralNotificacoes({
 
       {central.novas.length > 0 ? (
         <>
-          <h2 className={ROTULO}>Novas · {central.novas.length}</h2>
+          <h2 className={ROTULO} style={ROTULO_ESTILO}>
+            Novas · {central.novas.length}
+          </h2>
           <ul className="m-0 mt-3 grid list-none gap-3 p-0">
             {central.novas.map((item) => (
               <Item key={item.id} item={item} estilo="nova" />
@@ -181,7 +187,9 @@ export function CentralNotificacoes({
 
       {central.emVigor.length > 0 ? (
         <>
-          <h2 className={ROTULO}>Avisos da Loja em vigor</h2>
+          <h2 className={ROTULO} style={ROTULO_ESTILO}>
+            Avisos da Loja em vigor
+          </h2>
           <ul className="m-0 mt-3 grid list-none gap-3 p-0">
             {central.emVigor.map((aviso) => (
               <li
@@ -207,7 +215,9 @@ export function CentralNotificacoes({
 
       {central.vistas.length > 0 ? (
         <>
-          <h2 className={ROTULO}>Já vistas</h2>
+          <h2 className={ROTULO} style={ROTULO_ESTILO}>
+            Já vistas
+          </h2>
           <ul className="m-0 mt-3 grid list-none gap-3 p-0">
             {central.vistas.map((item) => (
               <Item key={item.id} item={item} estilo="vista" />

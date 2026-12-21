@@ -130,7 +130,7 @@ const CSS_TOPO = `
 .site-menu-botao:focus-visible{outline:2px solid #b58a2a;outline-offset:2px}
 .site-foto-topo{position:relative;display:inline-flex;flex:none;border-radius:999px}
 .site-foto-topo:focus-visible{outline:2px solid #b58a2a;outline-offset:2px}
-.site-sino-topo{display:inline-flex;flex:none;margin-right:8px}
+.site-sino-topo{display:inline-flex;flex:none;margin-left:auto;margin-right:8px}
 @container site (min-width:1081px){.site-topo.logado{position:relative}}
 /* Tablet e celular (20/12/2026, Luís achou feio): o botão de menu ficava
    sozinho no meio do topo. Agora fica à direita, ao lado do Portal do
