@@ -5,7 +5,10 @@ import type { PublicationSettings } from '../entities/publication-settings.entit
 import { resolveAreaAtuacao } from '../lib/resolve-area-atuacao';
 import { resolveEspecializacao } from '../lib/resolve-especializacao';
 import { resolveEffectivePublication } from '../lib/resolve-effective-publication';
-import type { FiliacaoMaconicaDTO, PublicFamiliaLegadoDTO } from '../lib/build-public-familia-legado';
+import type {
+  FiliacaoMaconicaDTO,
+  PublicFamiliaLegadoDTO,
+} from '../lib/build-public-familia-legado';
 import type {
   CeremonyMatesGroup,
   MemberCeremonyEventIds,

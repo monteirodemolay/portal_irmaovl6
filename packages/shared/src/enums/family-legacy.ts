@@ -51,7 +51,10 @@ export const FAMILY_PERSON_SEXO_LABELS: Record<FamilyPersonSexo, string> = {
  * paterno(a)" vira "Avô paterno" ou "Avó paterna"). Sem sexo, devolve o
  * rótulo como veio. Um Irmão cadastrado é sempre `masculino`.
  */
-export function genderizeKinshipLabel(label: string, sexo: FamilyPersonSexo | null | undefined): string {
+export function genderizeKinshipLabel(
+  label: string,
+  sexo: FamilyPersonSexo | null | undefined,
+): string {
   if (!sexo) return label;
   const feminino = sexo === 'feminino';
   let out = label.replace(/^(\S+) ou (\S+)/, (_m, masc: string, fem: string) => {

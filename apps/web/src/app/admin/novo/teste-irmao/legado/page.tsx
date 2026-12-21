@@ -24,19 +24,22 @@ export default async function LegadoDaLojaPage({
   const session = await requireSession();
   const { q } = await searchParams;
   const termo = q?.trim() ?? '';
-  const dados =
-    (await safe(() => loadLegadoDaLojaDTO(createServerContainer(), session.authContext, termo))) ?? {
-      familias: [],
-      padrinhos: [],
-      encontrados: [],
-    };
+  const dados = (await safe(() =>
+    loadLegadoDaLojaDTO(createServerContainer(), session.authContext, termo),
+  )) ?? {
+    familias: [],
+    padrinhos: [],
+    encontrados: [],
+  };
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       <header className="rounded-3xl bg-[#0b1f3a] px-5 pb-12 pt-8 text-white">
         <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#c9a54a]">IRMÃOS</p>
         <h1 className="font-display m-0 mt-2 text-4xl font-bold leading-tight">Legado da Loja</h1>
-        <p className="m-0 mt-2 text-base italic text-[#e9dcb8]">Fortalecendo Laços, Construindo o Futuro</p>
+        <p className="m-0 mt-2 text-base italic text-[#e9dcb8]">
+          Fortalecendo Laços, Construindo o Futuro
+        </p>
       </header>
 
       <form className={`${card} -mt-10 grid gap-2`} role="search">
@@ -50,7 +53,10 @@ export default async function LegadoDaLojaPage({
             defaultValue={termo}
             className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#d8cfb4] bg-white px-3 py-2 text-[15px] text-[#24344d]"
           />
-          <button type="submit" className="min-h-11 rounded-full bg-[#0b1f3a] px-5 py-2 text-sm font-extrabold text-[#f3d98b]">
+          <button
+            type="submit"
+            className="min-h-11 rounded-full bg-[#0b1f3a] px-5 py-2 text-sm font-extrabold text-[#f3d98b]"
+          >
             Buscar
           </button>
         </div>
@@ -67,9 +73,15 @@ export default async function LegadoDaLojaPage({
           ) : (
             <ul className="m-0 grid list-none gap-2 p-0">
               {dados.encontrados.map((e) => (
-                <li key={`${e.kind}:${e.id}`} className="rounded-2xl border border-[#e4dcc6] bg-white p-3 text-[15px] text-[#24344d]">
+                <li
+                  key={`${e.kind}:${e.id}`}
+                  className="rounded-2xl border border-[#e4dcc6] bg-white p-3 text-[15px] text-[#24344d]"
+                >
                   {e.kind === 'member' ? (
-                    <Link href={`${PERFIL_COMUNIDADE}/${e.id}`} className="font-extrabold text-[#0b1f3a]">
+                    <Link
+                      href={`${PERFIL_COMUNIDADE}/${e.id}`}
+                      className="font-extrabold text-[#0b1f3a]"
+                    >
                       Ir∴ {e.nome}
                     </Link>
                   ) : (
@@ -113,10 +125,18 @@ export default async function LegadoDaLojaPage({
                   {f.pessoas
                     .filter((p) => p.macom)
                     .map((p) => (
-                      <li key={`${p.kind}:${p.id}`} style={{ paddingLeft: `${(p.geracao - menor) * 14}px` }}>
-                        {p.geracao > menor ? <span className="font-extrabold text-[#c9a54a]">↳ </span> : null}
+                      <li
+                        key={`${p.kind}:${p.id}`}
+                        style={{ paddingLeft: `${(p.geracao - menor) * 14}px` }}
+                      >
+                        {p.geracao > menor ? (
+                          <span className="font-extrabold text-[#c9a54a]">↳ </span>
+                        ) : null}
                         {p.kind === 'member' ? (
-                          <Link href={`${PERFIL_COMUNIDADE}/${p.id}`} className="font-extrabold text-[#0b1f3a]">
+                          <Link
+                            href={`${PERFIL_COMUNIDADE}/${p.id}`}
+                            className="font-extrabold text-[#0b1f3a]"
+                          >
                             Ir∴ {p.nome}
                           </Link>
                         ) : (
@@ -141,7 +161,9 @@ export default async function LegadoDaLojaPage({
       {dados.padrinhos.length > 0 ? (
         <section className={`${card} grid gap-3`}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-display m-0 text-2xl font-bold text-[#0b1f3a]">Padrinhos e afilhados</h2>
+            <h2 className="font-display m-0 text-2xl font-bold text-[#0b1f3a]">
+              Padrinhos e afilhados
+            </h2>
             <span className="rounded-full bg-[#0b1f3a] px-2.5 py-0.5 text-xs font-extrabold text-white">
               Filiação maçônica
             </span>
@@ -149,12 +171,21 @@ export default async function LegadoDaLojaPage({
           <ul className="m-0 grid list-none gap-2 p-0">
             {dados.padrinhos.map((p) => (
               <li key={p.padrinho.id} className="flex flex-wrap items-center gap-2 text-sm">
-                <Link href={`${PERFIL_COMUNIDADE}/${p.padrinho.id}`} className="inline-flex min-h-10 items-center rounded-full border border-[#e4dcc6] bg-white px-3 font-extrabold text-[#0b1f3a]">
+                <Link
+                  href={`${PERFIL_COMUNIDADE}/${p.padrinho.id}`}
+                  className="inline-flex min-h-10 items-center rounded-full border border-[#e4dcc6] bg-white px-3 font-extrabold text-[#0b1f3a]"
+                >
                   {p.padrinho.nome.split(' ').slice(0, 2).join(' ')}
                 </Link>
-                <span aria-label="apresentou" className="font-extrabold text-[#c9a54a]">→</span>
+                <span aria-label="apresentou" className="font-extrabold text-[#c9a54a]">
+                  →
+                </span>
                 {p.afilhados.map((a) => (
-                  <Link key={a.id} href={`${PERFIL_COMUNIDADE}/${a.id}`} className="inline-flex min-h-10 items-center rounded-full border border-[#e4dcc6] bg-white px-3 font-extrabold text-[#0b1f3a]">
+                  <Link
+                    key={a.id}
+                    href={`${PERFIL_COMUNIDADE}/${a.id}`}
+                    className="inline-flex min-h-10 items-center rounded-full border border-[#e4dcc6] bg-white px-3 font-extrabold text-[#0b1f3a]"
+                  >
                     {a.nome.split(' ').slice(0, 2).join(' ')}
                   </Link>
                 ))}
@@ -165,8 +196,8 @@ export default async function LegadoDaLojaPage({
       ) : null}
 
       <p className="m-0 rounded-xl bg-[#f1ede3] px-3.5 py-2.5 text-[13px] text-[#43536b]">
-        Só entram laços autorizados pelos Irmãos. Esta página fica só para Irmãos logados, fora do site
-        público.
+        Só entram laços autorizados pelos Irmãos. Esta página fica só para Irmãos logados, fora do
+        site público.
       </p>
     </div>
   );

@@ -48,19 +48,22 @@ export default async function EditarPerfilPage() {
     );
   }
 
-  const [central, settings, cunhada, jornadas, honrarias, mestreInstalado, legado] = await Promise.all([
-    container.repositories.memberCentralProfile
-      .findByMemberId(tenantId, member.id)
-      .catch(() => null),
-    container.repositories.publicationSettings
-      .findByMemberId(tenantId, member.id)
-      .catch(() => null),
-    findSpouseLink(container, tenantId, member.id).catch(() => null),
-    container.repositories.philosophicalJourney.listByMemberId(tenantId, member.id).catch(() => []),
-    container.useCases.listHonors.execute(session.authContext, member.id).catch(() => null),
-    isMestreInstalado(container.repositories.memberTitle, tenantId, member.id).catch(() => false),
-    loadLegadoEditorDTO(container, session.authContext, member.id).catch(() => null),
-  ]);
+  const [central, settings, cunhada, jornadas, honrarias, mestreInstalado, legado] =
+    await Promise.all([
+      container.repositories.memberCentralProfile
+        .findByMemberId(tenantId, member.id)
+        .catch(() => null),
+      container.repositories.publicationSettings
+        .findByMemberId(tenantId, member.id)
+        .catch(() => null),
+      findSpouseLink(container, tenantId, member.id).catch(() => null),
+      container.repositories.philosophicalJourney
+        .listByMemberId(tenantId, member.id)
+        .catch(() => []),
+      container.useCases.listHonors.execute(session.authContext, member.id).catch(() => null),
+      isMestreInstalado(container.repositories.memberTitle, tenantId, member.id).catch(() => false),
+      loadLegadoEditorDTO(container, session.authContext, member.id).catch(() => null),
+    ]);
 
   const dados: EditarPerfilDados = {
     nomeCompleto: member.nomeCompleto,

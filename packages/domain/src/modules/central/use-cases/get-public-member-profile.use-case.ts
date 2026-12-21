@@ -27,7 +27,10 @@ import type { IFamilyRelationshipRepository } from '../../family-legacy/reposito
 import type { IFamilyPersonRepository } from '../../family-legacy/repositories/family-person.repository';
 import type { IPersonFraternalRecordRepository } from '../../family-legacy/repositories/person-fraternal-record.repository';
 import type { ITenantRepository } from '../../tenancy/repositories/tenant.repository';
-import { buildFiliacaoMaconica, buildPublicFamiliaLegado } from '../lib/build-public-familia-legado';
+import {
+  buildFiliacaoMaconica,
+  buildPublicFamiliaLegado,
+} from '../lib/build-public-familia-legado';
 import { resolveImmediateFamilyAffiliations } from '../lib/resolve-immediate-family-affiliations';
 
 import type { IPhilosophicalJourneyRepository } from '../../honors/repositories/philosophical-journey.repository';

@@ -23,7 +23,11 @@ type Item = PublicFamiliaLegadoItemDTO;
 
 function No({ item }: { item: Item }) {
   const falecido = item.lifeStatus === 'deceased';
-  const borda = falecido ? 'border-[#9aa1ab]' : item.isMacom ? 'border-[#c9a54a]' : 'border-[#e4dcc6]';
+  const borda = falecido
+    ? 'border-[#9aa1ab]'
+    : item.isMacom
+      ? 'border-[#c9a54a]'
+      : 'border-[#e4dcc6]';
   const conteudo = (
     <>
       <span className={`rounded-full border-[3px] ${borda}`}>
@@ -78,7 +82,8 @@ export default async function ArvorePage({ params }: { params: Promise<{ memberI
     .filter((p, i, lista) => lista.findIndex((q) => q.key === p.key) === i);
   const geracoes = [...new Set([0, ...itens.map((p) => p.geracao)])].sort((a, b) => a - b);
   const primeiroNome = perfil.nomeCompleto.split(' ')[0] ?? perfil.nomeCompleto;
-  const maconsPorGeracao = new Set([0, ...itens.filter((p) => p.isMacom).map((p) => p.geracao)]).size;
+  const maconsPorGeracao = new Set([0, ...itens.filter((p) => p.isMacom).map((p) => p.geracao)])
+    .size;
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
@@ -109,30 +114,44 @@ export default async function ArvorePage({ params }: { params: Promise<{ memberI
       <section className={`${card} grid gap-1`}>
         {geracoes.map((g, indice) => {
           const daGeracao = itens.filter((p) => p.geracao === g);
-          const conjuges = g === 0 ? daGeracao.filter((p) => /^(Cônjuge|Companheir)/i.test(p.parentesco)) : [];
+          const conjuges =
+            g === 0 ? daGeracao.filter((p) => /^(Cônjuge|Companheir)/i.test(p.parentesco)) : [];
           const resto = daGeracao.filter((p) => !conjuges.includes(p));
           return (
             <div key={g} className="grid gap-1">
-              {indice > 0 ? <div className="mx-auto h-6 w-0.5 bg-[#c9a54a]" aria-hidden="true" /> : null}
+              {indice > 0 ? (
+                <div className="mx-auto h-6 w-0.5 bg-[#c9a54a]" aria-hidden="true" />
+              ) : null}
               <p className="m-0 text-center text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]">
-                {g === 0 ? `GERAÇÃO DE ${primeiroNome.toUpperCase()}` : (NOME_DA_GERACAO[String(g)] ?? `GERAÇÃO ${g}`)}
+                {g === 0
+                  ? `GERAÇÃO DE ${primeiroNome.toUpperCase()}`
+                  : (NOME_DA_GERACAO[String(g)] ?? `GERAÇÃO ${g}`)}
               </p>
               <div className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center sm:overflow-visible">
                 {g === 0 ? (
                   <div className="flex shrink-0 rounded-3xl bg-[#0b1f3a] px-1">
                     <div className="flex w-32 shrink-0 flex-col items-center gap-1.5 px-1.5 py-2 text-center">
                       <span className="rounded-full border-[3px] border-[#c9a54a]">
-                        <FotoIrmao fotoUrl={perfil.fotoUrl} nome={perfil.nomeCompleto} tamanho="grande" />
+                        <FotoIrmao
+                          fotoUrl={perfil.fotoUrl}
+                          nome={perfil.nomeCompleto}
+                          tamanho="grande"
+                        />
                       </span>
                       <strong className="text-sm leading-tight text-white">{primeiroNome}</strong>
                       <span className="-mt-1 text-xs text-[#e9dcb8]">Este perfil</span>
                     </div>
                     {conjuges.map((p) => (
-                      <div key={p.key} className="flex w-32 shrink-0 flex-col items-center gap-1.5 px-1.5 py-2 text-center">
+                      <div
+                        key={p.key}
+                        className="flex w-32 shrink-0 flex-col items-center gap-1.5 px-1.5 py-2 text-center"
+                      >
                         <span className="rounded-full border-[3px] border-[#e4dcc6]">
                           <FotoIrmao fotoUrl={p.fotoUrl} nome={p.nomeCompleto} tamanho="grande" />
                         </span>
-                        <strong className="text-sm leading-tight text-white">{p.nomeCompleto.split(' ')[0]}</strong>
+                        <strong className="text-sm leading-tight text-white">
+                          {p.nomeCompleto.split(' ')[0]}
+                        </strong>
                         <span className="-mt-1 text-xs text-[#e9dcb8]">{p.parentesco}</span>
                       </div>
                     ))}
@@ -145,12 +164,15 @@ export default async function ArvorePage({ params }: { params: Promise<{ memberI
             </div>
           );
         })}
-        {itens.length === 0 ? <p className={vazio}>Nenhum familiar autorizado para exibição.</p> : null}
+        {itens.length === 0 ? (
+          <p className={vazio}>Nenhum familiar autorizado para exibição.</p>
+        ) : null}
       </section>
 
       {maconsPorGeracao > 1 ? (
         <p className="m-0 rounded-2xl border border-[#e4dcc6] bg-white p-4 text-[15px] text-[#43536b]">
-          <strong className="text-[#0b1f3a]">{maconsPorGeracao} gerações de maçons</strong> nesta família.
+          <strong className="text-[#0b1f3a]">{maconsPorGeracao} gerações de maçons</strong> nesta
+          família.
         </p>
       ) : null}
       <p className="m-0 text-[13px] text-[#687386]">

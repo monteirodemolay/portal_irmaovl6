@@ -50,7 +50,11 @@ export class SoftDeleteFamilyRelationshipUseCase {
       ] as const) {
         if (kind !== 'familyPerson') continue;
         const person = await this.deps.familyPersonRepository.findById(id);
-        if (person && person.tenantId === ctx.tenantId && person.managedByMemberId === actingMemberId) {
+        if (
+          person &&
+          person.tenantId === ctx.tenantId &&
+          person.managedByMemberId === actingMemberId
+        ) {
           managesFamilyPerson = true;
         }
       }

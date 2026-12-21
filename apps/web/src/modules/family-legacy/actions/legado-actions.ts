@@ -104,7 +104,9 @@ export async function buscarPessoasLegadoAction(nome: string): Promise<PessoaEnc
         kind: 'member',
         id: membro.id,
         nomeCompleto: membro.nomeCompleto,
-        detalhe: [GRAU_LABEL[membro.grau as string] ?? null, 'Irmão da Loja'].filter(Boolean).join(' · '),
+        detalhe: [GRAU_LABEL[membro.grau as string] ?? null, 'Irmão da Loja']
+          .filter(Boolean)
+          .join(' · '),
       });
     } else {
       const pessoa = await container.repositories.familyPerson.findById(candidato.id);
@@ -133,7 +135,10 @@ function lerVinculoFraterno(valor: string | null): {
   affiliationKind: FraternalAffiliationKind | null;
 } {
   if (valor && (FRATERNAL_AFFILIATION_KINDS as readonly string[]).includes(valor)) {
-    return { fraternalLinkStatus: 'has_affiliation', affiliationKind: valor as FraternalAffiliationKind };
+    return {
+      fraternalLinkStatus: 'has_affiliation',
+      affiliationKind: valor as FraternalAffiliationKind,
+    };
   }
   if (valor === 'none') return { fraternalLinkStatus: 'none', affiliationKind: null };
   return { fraternalLinkStatus: 'unknown', affiliationKind: null };
@@ -155,7 +160,10 @@ export async function salvarParenteAction(
     return { error: 'Escolha quem é essa pessoa.' };
   }
   const linkKind = linkKindRaw as DirectLinkKind;
-  const anchor = parseRef(texto(formData, 'anchorRef')) ?? { kind: 'member' as const, id: member.id };
+  const anchor = parseRef(texto(formData, 'anchorRef')) ?? {
+    kind: 'member' as const,
+    id: member.id,
+  };
   if (vinculoSoEntreIrmaos(linkKind) && anchor.kind !== 'member') {
     return { error: 'Padrinho e afilhado são sempre seus, entre Irmãos da Loja.' };
   }
@@ -175,7 +183,8 @@ export async function salvarParenteAction(
     const vinculo = lerVinculoFraterno(texto(formData, 'vinculoFraterno'));
     const sexoForm = texto(formData, 'sexo');
     const sexo =
-      sexoDoVinculo(linkKind) ?? (sexoForm === 'masculino' || sexoForm === 'feminino' ? sexoForm : null);
+      sexoDoVinculo(linkKind) ??
+      (sexoForm === 'masculino' || sexoForm === 'feminino' ? sexoForm : null);
     const falecimento = texto(formData, 'dataFalecimento');
     const parsed = familyPersonSchema.safeParse({
       linkedMemberId: null,
@@ -209,7 +218,11 @@ export async function salvarParenteAction(
     if (foto instanceof File && foto.size > 0) {
       const erroFoto = validatePhotoFile(foto);
       if (erroFoto) return { error: erroFoto };
-      const fotoUrl = await uploadFamilyPersonPhoto(foto, session.authContext.tenantId, criada.value.id);
+      const fotoUrl = await uploadFamilyPersonPhoto(
+        foto,
+        session.authContext.tenantId,
+        criada.value.id,
+      );
       const atualizada = await container.useCases.updateFamilyPerson.execute(
         session.authContext,
         member.id,

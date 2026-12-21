@@ -38,22 +38,35 @@ export async function LegadoSecretariaCard({
       const id = outroEhFrom ? r.fromId : r.toId;
       const nome =
         kind === 'member'
-          ? ((await container.repositories.member.findById(id).catch(() => null))?.nomeCompleto ?? 'Irmão')
-          : ((await container.repositories.familyPerson.findById(id).catch(() => null))?.nomeCompleto ??
-            'Familiar');
-      return { id: r.id, nome, rotulo: rotuloDoOutroNoLaco(r, memberId), situacao: SITUACAO[r.confirmationStatus] ?? '' };
+          ? ((await container.repositories.member.findById(id).catch(() => null))?.nomeCompleto ??
+            'Irmão')
+          : ((await container.repositories.familyPerson.findById(id).catch(() => null))
+              ?.nomeCompleto ?? 'Familiar');
+      return {
+        id: r.id,
+        nome,
+        rotulo: rotuloDoOutroNoLaco(r, memberId),
+        situacao: SITUACAO[r.confirmationStatus] ?? '',
+      };
     }),
   );
 
   return (
     <section className="min-w-0 rounded-3xl border border-[#e7dfca] bg-white/90 p-5">
-      <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]">LEGADO DA FAMÍLIA · SECRETARIA</p>
+      <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]">
+        LEGADO DA FAMÍLIA · SECRETARIA
+      </p>
       <ul className="m-0 mt-3 grid list-none gap-0 p-0">
         {linhas.map((l) => (
-          <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eee6d3] py-2 text-[15px] text-[#24344d]">
+          <li
+            key={l.id}
+            className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eee6d3] py-2 text-[15px] text-[#24344d]"
+          >
             <span className="min-w-0 [overflow-wrap:anywhere]">
               <strong>{l.nome}</strong> <span className="text-[#687386]">· {l.rotulo}</span>
-              {l.situacao ? <span className="block text-xs text-[#687386]">{l.situacao}</span> : null}
+              {l.situacao ? (
+                <span className="block text-xs text-[#687386]">{l.situacao}</span>
+              ) : null}
             </span>
             <LegadoSecretariaBotao lacoId={l.id} nome={l.nome} />
           </li>

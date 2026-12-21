@@ -86,7 +86,9 @@ function BotaoLaco({
       <button type="submit" disabled={enviando} className={primario ? btn : linkAcao}>
         {enviando ? 'Aguarde…' : rotulo}
       </button>
-      {estado.error ? <span className="text-xs font-bold text-[#9b2c2c]">{estado.error}</span> : null}
+      {estado.error ? (
+        <span className="text-xs font-bold text-[#9b2c2c]">{estado.error}</span>
+      ) : null}
     </form>
   );
 }
@@ -166,15 +168,22 @@ export function LegadoFamiliaEditor({ legado }: { legado: LegadoEditorDTO }) {
 
       {legado.recebidos.length > 0 ? (
         <div className="mt-4 grid gap-2 rounded-2xl border border-[#c9a227] bg-[#fbf8f1] p-4">
-          <p className="m-0 text-sm font-extrabold text-[#0b1f3a]">Laços que outros Irmãos informaram</p>
+          <p className="m-0 text-sm font-extrabold text-[#0b1f3a]">
+            Laços que outros Irmãos informaram
+          </p>
           {legado.recebidos.map((r) => (
             <div key={r.lacoId} className="grid gap-2">
               <p className="m-0 text-[15px] text-[#24344d]">
-                <strong>{r.quemCadastrou}</strong> registrou você como <strong>{r.comoVoceAparece}</strong>{' '}
-                dele.
+                <strong>{r.quemCadastrou}</strong> registrou você como{' '}
+                <strong>{r.comoVoceAparece}</strong> dele.
               </p>
               <div className="flex flex-wrap items-center gap-3">
-                <BotaoLaco lacoId={r.lacoId} acao={confirmarLacoAction} rotulo="Confirmar" primario />
+                <BotaoLaco
+                  lacoId={r.lacoId}
+                  acao={confirmarLacoAction}
+                  rotulo="Confirmar"
+                  primario
+                />
                 <BotaoLaco
                   lacoId={r.lacoId}
                   acao={excluirLacoAction}
@@ -287,7 +296,9 @@ export function LegadoFamiliaEditor({ legado }: { legado: LegadoEditorDTO }) {
 
           {!soEntreIrmaos ? (
             <fieldset className="m-0 grid gap-2 border-0 p-0">
-              <legend className="mb-2 text-sm font-bold text-[#0b1f3a]">Essa pessoa é Irmão da Loja?</legend>
+              <legend className="mb-2 text-sm font-bold text-[#0b1f3a]">
+                Essa pessoa é Irmão da Loja?
+              </legend>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -335,19 +346,25 @@ export function LegadoFamiliaEditor({ legado }: { legado: LegadoEditorDTO }) {
                   type="button"
                   onClick={() => setEscolhido(p)}
                   className={`flex min-h-11 items-center gap-3 rounded-2xl border bg-white px-3 py-2 text-left ${
-                    escolhido?.id === p.id ? 'border-[#0b1f3a] ring-2 ring-[#c9a227]' : 'border-[#e7dfca]'
+                    escolhido?.id === p.id
+                      ? 'border-[#0b1f3a] ring-2 ring-[#c9a227]'
+                      : 'border-[#e7dfca]'
                   }`}
                 >
                   <span className="min-w-0">
-                    <strong className="block text-[15px] text-[#0b1f3a]">Ir∴ {p.nomeCompleto}</strong>
+                    <strong className="block text-[15px] text-[#0b1f3a]">
+                      Ir∴ {p.nomeCompleto}
+                    </strong>
                     <span className="text-[13px] text-[#687386]">{p.detalhe}</span>
                   </span>
                 </button>
               ))}
-              {escolhido ? <input type="hidden" name="existingRef" value={`member|${escolhido.id}`} /> : null}
+              {escolhido ? (
+                <input type="hidden" name="existingRef" value={`member|${escolhido.id}`} />
+              ) : null}
               <p className={ajuda}>
-                O laço já aparece no perfil como "Informado por você". O outro Irmão recebe um aviso no
-                sino e pode confirmar ou excluir quando quiser.
+                O laço já aparece no perfil como "Informado por você". O outro Irmão recebe um aviso
+                no sino e pode confirmar ou excluir quando quiser.
               </p>
             </div>
           ) : (
@@ -382,7 +399,11 @@ export function LegadoFamiliaEditor({ legado }: { legado: LegadoEditorDTO }) {
                       </div>
                     </div>
                   ))}
-                  <button type="button" className={btnGhost} onClick={() => setDescartouSugestao(true)}>
+                  <button
+                    type="button"
+                    className={btnGhost}
+                    onClick={() => setDescartouSugestao(true)}
+                  >
                     Não, é outra pessoa
                   </button>
                 </div>
@@ -436,7 +457,12 @@ export function LegadoFamiliaEditor({ legado }: { legado: LegadoEditorDTO }) {
                     </label>
                     <label className={label}>
                       Foto, opcional
-                      <input name="foto" type="file" accept="image/jpeg,image/png,image/webp" className={input} />
+                      <input
+                        name="foto"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className={input}
+                      />
                     </label>
                   </div>
                   <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:[grid-template-columns:repeat(2,minmax(0,1fr))]">
@@ -500,7 +526,9 @@ export function LegadoFamiliaEditor({ legado }: { legado: LegadoEditorDTO }) {
               Menores de idade ficam sempre só para você e a Administração.
             </span>
           </label>
-          <p className={ajuda}>Ao salvar, você declara que tem autorização para registrar os dados desse familiar.</p>
+          <p className={ajuda}>
+            Ao salvar, você declara que tem autorização para registrar os dados desse familiar.
+          </p>
 
           {revisao ? (
             <div
@@ -508,7 +536,9 @@ export function LegadoFamiliaEditor({ legado }: { legado: LegadoEditorDTO }) {
               aria-label="Confirme o laço"
               className="grid gap-3 rounded-2xl border-2 border-[#0b1f3a] bg-white p-4"
             >
-              <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6d12]">SEGUNDA CONFIRMAÇÃO</p>
+              <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6d12]">
+                SEGUNDA CONFIRMAÇÃO
+              </p>
               <p className="m-0 text-base leading-snug text-[#0b1f3a]">{fraseRevisao}</p>
               <ul className="m-0 grid gap-1 pl-5 text-sm text-[#43536b]">
                 <li>O laço aparece no seu perfil assim que você confirmar.</li>
@@ -550,7 +580,9 @@ export function LegadoFamiliaEditor({ legado }: { legado: LegadoEditorDTO }) {
               </button>
             </div>
           )}
-          {estado.error ? <p className="m-0 text-sm font-bold text-[#9b2c2c]">{estado.error}</p> : null}
+          {estado.error ? (
+            <p className="m-0 text-sm font-bold text-[#9b2c2c]">{estado.error}</p>
+          ) : null}
         </form>
       )}
     </section>

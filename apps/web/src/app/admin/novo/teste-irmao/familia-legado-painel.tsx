@@ -102,7 +102,11 @@ function Pessoa({
     falecido ? 'bg-[#f8f6f1]' : 'bg-white'
   }`;
   return item.kind === 'member' ? (
-    <Link href={`${PERFIL}/${item.id}`} className={classe} title={`Ver o perfil de ${item.nomeCompleto}`}>
+    <Link
+      href={`${PERFIL}/${item.id}`}
+      className={classe}
+      title={`Ver o perfil de ${item.nomeCompleto}`}
+    >
       {conteudo}
     </Link>
   ) : (
@@ -150,12 +154,14 @@ export function FamiliaLegadoPainel({
   const conjuges = proxima.filter((p) => /^(Cônjuge|Companheir)/i.test(p.parentesco));
   const irmaos = proxima.filter((p) => !conjuges.includes(p));
   const descendentes = (familia?.descendentes ?? []).filter((p) => todos.includes(p));
-  const outros = [...(familia?.familia_por_afinidade ?? []), ...(familia?.outros_vinculos ?? [])].filter(
-    (p, i, lista) => todos.includes(p) && lista.findIndex((q) => q.key === p.key) === i,
-  );
+  const outros = [
+    ...(familia?.familia_por_afinidade ?? []),
+    ...(familia?.outros_vinculos ?? []),
+  ].filter((p, i, lista) => todos.includes(p) && lista.findIndex((q) => q.key === p.key) === i);
 
   const parentesNaLoja = todos.filter((p) => p.kind === 'member');
-  const geracoesMaconicas = new Set([0, ...todos.filter((p) => p.isMacom).map((p) => p.geracao)]).size;
+  const geracoesMaconicas = new Set([0, ...todos.filter((p) => p.isMacom).map((p) => p.geracao)])
+    .size;
 
   const abrir = (item: Item) => {
     setAberta(item);
@@ -163,7 +169,10 @@ export function FamiliaLegadoPainel({
   };
 
   const temAlgo =
-    todos.length > 0 || simples.length > 0 || !!cunhada || (filiacao && (filiacao.padrinhos.length + filiacao.afilhados.length > 0));
+    todos.length > 0 ||
+    simples.length > 0 ||
+    !!cunhada ||
+    (filiacao && filiacao.padrinhos.length + filiacao.afilhados.length > 0);
 
   if (!temAlgo) {
     return (
@@ -213,18 +222,26 @@ export function FamiliaLegadoPainel({
   return (
     <div className="flex min-w-0 flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="m-0 text-sm italic text-[#5b6472]">Fortalecendo Laços, Construindo o Futuro</p>
+        <p className="m-0 text-sm italic text-[#5b6472]">
+          Fortalecendo Laços, Construindo o Futuro
+        </p>
         <div className="flex flex-wrap items-center gap-2">
           {geracoesMaconicas > 1 ? (
             <span className="rounded-2xl bg-[#f8f4ea] px-3 py-1.5 text-center">
-              <strong className="font-display block text-2xl leading-none text-[#0b1f3a]">{geracoesMaconicas}</strong>
+              <strong className="font-display block text-2xl leading-none text-[#0b1f3a]">
+                {geracoesMaconicas}
+              </strong>
               <span className="text-xs text-[#5b6472]">gerações de maçons</span>
             </span>
           ) : null}
           {parentesNaLoja.length > 0 ? (
             <span className="rounded-2xl bg-[#f8f4ea] px-3 py-1.5 text-center">
-              <strong className="font-display block text-2xl leading-none text-[#0b1f3a]">{parentesNaLoja.length}</strong>
-              <span className="text-xs text-[#5b6472]">{parentesNaLoja.length === 1 ? 'parente na Loja' : 'parentes na Loja'}</span>
+              <strong className="font-display block text-2xl leading-none text-[#0b1f3a]">
+                {parentesNaLoja.length}
+              </strong>
+              <span className="text-xs text-[#5b6472]">
+                {parentesNaLoja.length === 1 ? 'parente na Loja' : 'parentes na Loja'}
+              </span>
             </span>
           ) : null}
           {todos.length > 0 ? (
@@ -232,7 +249,16 @@ export function FamiliaLegadoPainel({
               href={`${ARVORE}/${memberId}`}
               className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#0b1f3a] px-4 text-sm font-extrabold text-white no-underline"
             >
-              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9a54a" strokeWidth="2" strokeLinecap="round">
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#c9a54a"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
                 <circle cx="12" cy="5" r="2.5" />
                 <circle cx="5" cy="19" r="2.5" />
                 <circle cx="19" cy="19" r="2.5" />
@@ -254,7 +280,10 @@ export function FamiliaLegadoPainel({
           <div className="flex min-w-0 flex-col gap-2.5">
             <p className={rotuloGrupo}>FAMÍLIA</p>
             {simples.map((p) => (
-              <div key={`${p.parentesco}-${p.nome}`} className="flex items-center gap-3 rounded-2xl border border-[#e4dcc6] bg-white p-3">
+              <div
+                key={`${p.parentesco}-${p.nome}`}
+                className="flex items-center gap-3 rounded-2xl border border-[#e4dcc6] bg-white p-3"
+              >
                 <FotoIrmao fotoUrl={null} nome={p.nome} tamanho="grande" />
                 <span>
                   <strong className="block text-[15px] text-[#0b1f3a]">{p.nome}</strong>
@@ -266,7 +295,8 @@ export function FamiliaLegadoPainel({
         ) : null}
       </div>
 
-      {parentesNaLoja.length > 0 || (filiacao && filiacao.padrinhos.length + filiacao.afilhados.length > 0) ? (
+      {parentesNaLoja.length > 0 ||
+      (filiacao && filiacao.padrinhos.length + filiacao.afilhados.length > 0) ? (
         <div className="grid min-w-0 gap-5 border-t border-[#e4dcc6] pt-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))]">
           {parentesNaLoja.length > 0 ? (
             <div className="flex min-w-0 flex-col gap-2.5">
@@ -300,7 +330,9 @@ export function FamiliaLegadoPainel({
                     <FotoIrmao fotoUrl={p.fotoUrl} nome={p.nomeCompleto} tamanho="grande" />
                   </span>
                   <span className="min-w-0">
-                    <strong className="block text-[15px] text-[#0b1f3a]">Ir∴ {p.nomeCompleto}</strong>
+                    <strong className="block text-[15px] text-[#0b1f3a]">
+                      Ir∴ {p.nomeCompleto}
+                    </strong>
                     <span className="text-[13px] text-[#5b6472]">{p.papel}</span>
                     <span className="mt-1 flex flex-wrap gap-1.5">
                       {p.confirmacao === 'confirmado' ? (
@@ -336,11 +368,15 @@ export function FamiliaLegadoPainel({
         {aberta ? (
           <div>
             <div className="relative flex items-center gap-4 bg-[#0b1f3a] p-5 text-white">
-              <span className={`shrink-0 rounded-full border-[3px] ${aberta.lifeStatus === 'deceased' ? 'border-[#9aa1ab]' : 'border-[#c9a54a]'}`}>
+              <span
+                className={`shrink-0 rounded-full border-[3px] ${aberta.lifeStatus === 'deceased' ? 'border-[#9aa1ab]' : 'border-[#c9a54a]'}`}
+              >
                 <FotoIrmao fotoUrl={aberta.fotoUrl} nome={aberta.nomeCompleto} tamanho="grande" />
               </span>
               <div className="min-w-0 pr-10">
-                <h3 className="font-display m-0 text-2xl font-bold leading-tight [overflow-wrap:anywhere]">{aberta.nomeCompleto}</h3>
+                <h3 className="font-display m-0 text-2xl font-bold leading-tight [overflow-wrap:anywhere]">
+                  {aberta.nomeCompleto}
+                </h3>
                 <p className="m-0 mt-1 text-sm text-[#e9dcb8]">
                   {[anos(aberta), aberta.cidade].filter(Boolean).join(' · ') || aberta.parentesco}
                 </p>
@@ -356,7 +392,16 @@ export function FamiliaLegadoPainel({
                 onClick={() => dialogRef.current?.close()}
                 className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center text-white"
               >
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <svg
+                  aria-hidden="true"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                >
                   <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
               </button>
@@ -374,7 +419,9 @@ export function FamiliaLegadoPainel({
                   <p className="m-0 mt-1 text-[15px] text-[#0b1f3a]">{aberta.vinculoFraterno}</p>
                 </div>
               ) : null}
-              <p className="m-0 text-xs text-[#5b6472]">Só Irmãos logados veem. Não aparece no site público.</p>
+              <p className="m-0 text-xs text-[#5b6472]">
+                Só Irmãos logados veem. Não aparece no site público.
+              </p>
             </div>
           </div>
         ) : null}

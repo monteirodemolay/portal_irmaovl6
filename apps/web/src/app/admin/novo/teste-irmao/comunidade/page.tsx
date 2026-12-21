@@ -43,7 +43,8 @@ export default async function ComunidadeIrmaoPage({
   let irmaos = resultado?.ok ? resultado.value.items : [];
 
   if (filtro === 'ex-veneraveis') {
-    const gestoes = (await safe(() => container.repositories.boardTerm.listByTenant(ctx.tenantId))) ?? [];
+    const gestoes =
+      (await safe(() => container.repositories.boardTerm.listByTenant(ctx.tenantId))) ?? [];
     const atribuicoes = await Promise.all(
       gestoes.map((gestao) =>
         safe(() =>
@@ -69,9 +70,7 @@ export default async function ComunidadeIrmaoPage({
 
   // Ordem alfabética única, sem separar quem tem cargo, conforme correção
   // aprovada por Luís em 18/12/2026. Cargo é só informação no cartão.
-  irmaos = [...irmaos].sort((a, b) =>
-    a.nomeCompleto.localeCompare(b.nomeCompleto, 'pt-BR'),
-  );
+  irmaos = [...irmaos].sort((a, b) => a.nomeCompleto.localeCompare(b.nomeCompleto, 'pt-BR'));
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">
@@ -79,11 +78,9 @@ export default async function ComunidadeIrmaoPage({
         <span className={selo}>Pessoas e vínculos</span>
         <h1 className={`${titulo} mt-3`}>Comunidade VL6</h1>
         <p className={texto}>
-          Irmãos, vínculos e memória em um só lugar. Contato somente
-          quando o Irmão autorizar.
+          Irmãos, vínculos e memória em um só lugar. Contato somente quando o Irmão autorizar.
         </p>
-        <div className="mt-4">
-        </div>
+        <div className="mt-4"></div>
         <form method="get" className="mt-4 flex min-w-0 flex-wrap gap-2">
           <input
             type="search"
@@ -126,7 +123,10 @@ export default async function ComunidadeIrmaoPage({
           <span className={selo}>Familiares no Legado</span>
           <ul className="m-0 mt-3 grid list-none gap-2 p-0">
             {familiares.map((f) => (
-              <li key={f.id} className="rounded-2xl border border-[#e7ddc4] bg-white p-3 text-[15px] text-[#24344d]">
+              <li
+                key={f.id}
+                className="rounded-2xl border border-[#e7ddc4] bg-white p-3 text-[15px] text-[#24344d]"
+              >
                 <strong className="text-[#0b1f3a]">{f.nome}</strong>
                 {f.parenteDe.length > 0 ? (
                   <span className="text-[#43536b]"> · família de {f.parenteDe.join(', ')}</span>
@@ -135,7 +135,10 @@ export default async function ComunidadeIrmaoPage({
             ))}
           </ul>
           <p className={texto}>
-            <Link href={`/admin/novo/teste-irmao/legado?q=${encodeURIComponent(termo ?? '')}`} className={linkAcao}>
+            <Link
+              href={`/admin/novo/teste-irmao/legado?q=${encodeURIComponent(termo ?? '')}`}
+              className={linkAcao}
+            >
               Ver no Legado da Loja
             </Link>
           </p>
@@ -145,8 +148,7 @@ export default async function ComunidadeIrmaoPage({
       {!podeLer ? null : irmaos.length === 0 ? (
         <section className={card}>
           <p className={vazio}>
-            Nenhum Irmão encontrado neste recorte. Confira a busca ou volte
-            para Todos.
+            Nenhum Irmão encontrado neste recorte. Confira a busca ou volte para Todos.
           </p>
         </section>
       ) : (
@@ -171,9 +173,7 @@ export default async function ComunidadeIrmaoPage({
                     </strong>
                     <span className="mt-1 block text-sm text-[#43536b]">{linha}</span>
                     {profissional?.profissao ? (
-                      <span className="block text-sm text-[#43536b]">
-                        {profissional.profissao}
-                      </span>
+                      <span className="block text-sm text-[#43536b]">{profissional.profissao}</span>
                     ) : null}
                   </span>
                 </Link>
@@ -181,8 +181,8 @@ export default async function ComunidadeIrmaoPage({
             })}
           </div>
           <p className={texto}>
-            Sem foto cadastrada, entram as iniciais do Irmão. Nenhum contato
-            oculto aparece na busca.
+            Sem foto cadastrada, entram as iniciais do Irmão. Nenhum contato oculto aparece na
+            busca.
           </p>
         </section>
       )}

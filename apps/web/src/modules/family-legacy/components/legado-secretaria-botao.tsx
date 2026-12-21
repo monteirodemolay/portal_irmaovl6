@@ -11,7 +11,8 @@ export function LegadoSecretariaBotao({ lacoId, nome }: { lacoId: string; nome: 
     <form
       action={enviar}
       onSubmit={(e) => {
-        if (!window.confirm(`Excluir o laço com ${nome}? Fica registrado na Auditoria.`)) e.preventDefault();
+        if (!window.confirm(`Excluir o laço com ${nome}? Fica registrado na Auditoria.`))
+          e.preventDefault();
       }}
       className="inline-flex items-center gap-2"
     >
@@ -23,7 +24,9 @@ export function LegadoSecretariaBotao({ lacoId, nome }: { lacoId: string; nome: 
       >
         {enviando ? 'Aguarde…' : 'Excluir'}
       </button>
-      {estado.error ? <span className="text-xs font-bold text-[#9b2c2c]">{estado.error}</span> : null}
+      {estado.error ? (
+        <span className="text-xs font-bold text-[#9b2c2c]">{estado.error}</span>
+      ) : null}
     </form>
   );
 }
