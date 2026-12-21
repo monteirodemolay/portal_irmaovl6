@@ -73,7 +73,7 @@ export function PublicMenu({
       <nav
         id="menu-publico"
         aria-label="Páginas do site"
-        className={`vl6-nav${open ? 'open' : ''}`}
+        className={open ? 'vl6-nav open' : 'vl6-nav'}
       >
         {PUBLIC_MENU.map((item) => {
           const active = isActive(pathname, item.href);
