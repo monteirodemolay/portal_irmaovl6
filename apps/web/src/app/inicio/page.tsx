@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { loadPublicHome } from '@/modules/public-home/lib/load-public-home';
-import { CONTATO, GESTAO_LEMA, PARAMACONICAS } from '@/modules/public-home/lib/institutional-content';
+import {
+  CONTATO,
+  GESTAO_LEMA,
+  PARAMACONICAS,
+} from '@/modules/public-home/lib/institutional-content';
 import {
   formatPublicDate,
   PublicSectionHead,
@@ -53,9 +57,7 @@ const CONHECA = [
 export default async function PublicHomePage() {
   const data = await loadPublicHome();
   const palavra = data.palavras[0] ?? null;
-  const veneravel = data.gestaoVigente?.diretoria.find(
-    (seat) => seat.cargo === 'veneravel_mestre',
-  );
+  const veneravel = data.gestaoVigente?.diretoria.find((seat) => seat.cargo === 'veneravel_mestre');
   const vigilantes = (data.gestaoVigente?.diretoria ?? []).filter((seat) =>
     seat.cargo.includes('vigilante'),
   );
@@ -72,38 +74,37 @@ export default async function PublicHomePage() {
   return (
     <PublicShell>
       <div className="vl6-capa-inicio">
-      <section className="vl6-entrada">
-        <img
-          src="https://static.wixstatic.com/media/fda302_3cd6de1c638c42bc8cfa44c142220f57~mv2.jpg"
-          alt="Fachada do Templo Ivan Damasceno, da Loja Maçônica Verdadeira Luz nº 06, em Rio Verde"
-          width={1152}
-          height={2048}
-          fetchPriority="high"
-        />
-      </section>
+        <section className="vl6-entrada">
+          <img
+            src="https://static.wixstatic.com/media/fda302_3cd6de1c638c42bc8cfa44c142220f57~mv2.jpg"
+            alt="Fachada do Templo Ivan Damasceno, da Loja Maçônica Verdadeira Luz nº 06, em Rio Verde"
+            width={1152}
+            height={2048}
+            fetchPriority="high"
+          />
+        </section>
 
-      <section className="vl6-sec vl6-capa-texto" style={{ paddingTop: 44, paddingBottom: 56 }}>
-        <div className="vl6-wrap" style={{ maxWidth: 980 }}>
-          <p className="vl6-eyebrow vl6-rise">Desde 31 de julho de 1947</p>
-          <h1 className="vl6-h1 vl6-rise vl6-d1">
-            Construindo homens melhores para uma sociedade melhor.
-          </h1>
-          <div className="vl6-filete" aria-hidden="true" />
-          <p className="vl6-lead vl6-rise vl6-d2" style={{ marginTop: 24, maxWidth: 720 }}>
-            Loja Maçônica Verdadeira Luz nº 06, uma das mais tradicionais Oficinas da
-            Maçonaria Goiana, em Rio Verde. Jurisdicionada à Grande Loja Maçônica do Estado de
-            Goiás.
-          </p>
-          <div className="vl6-stackM vl6-rise vl6-d3 mt-9 flex flex-wrap gap-3">
-            <Link href="/inicio/historia" className="vl6-btn">
-              Conheça a nossa história
-            </Link>
-            <Link href="/inicio/contato" className="vl6-btn vl6-btn-ghost">
-              Fale com a Loja
-            </Link>
+        <section className="vl6-sec vl6-capa-texto" style={{ paddingTop: 44, paddingBottom: 56 }}>
+          <div className="vl6-wrap" style={{ maxWidth: 980 }}>
+            <p className="vl6-eyebrow vl6-rise">Desde 31 de julho de 1947</p>
+            <h1 className="vl6-h1 vl6-rise vl6-d1">
+              Construindo homens melhores para uma sociedade melhor.
+            </h1>
+            <div className="vl6-filete" aria-hidden="true" />
+            <p className="vl6-lead vl6-rise vl6-d2" style={{ marginTop: 24, maxWidth: 720 }}>
+              Loja Maçônica Verdadeira Luz nº 06, uma das mais tradicionais Oficinas da Maçonaria
+              Goiana, em Rio Verde. Jurisdicionada à Grande Loja Maçônica do Estado de Goiás.
+            </p>
+            <div className="vl6-stackM vl6-rise vl6-d3 mt-9 flex flex-wrap gap-3">
+              <Link href="/inicio/historia" className="vl6-btn">
+                Conheça a nossa história
+              </Link>
+              <Link href="/inicio/contato" className="vl6-btn vl6-btn-ghost">
+                Fale com a Loja
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
       </div>
 
       <section className="vl6-numeros" aria-label="A Loja em números">
@@ -157,7 +158,9 @@ export default async function PublicHomePage() {
       <section className="vl6-azul vl6-sec">
         <div className="vl6-wrap vl6-c2" style={{ alignItems: 'center' }}>
           <img
-            src={palavra?.imagemCapaUrl ?? '/inicio/banner-palavra-do-veneravel.webp'}
+            // Imagem fixa da Palavra do Venerável (Luís, 21/12/2026): não troca
+            // pela capa de cada Palavra.
+            src="/inicio/banner-palavra-do-veneravel.webp"
             alt="Palavra do Venerável"
             width={1000}
             height={580}
@@ -168,10 +171,13 @@ export default async function PublicHomePage() {
           <div>
             <p className="vl6-eyebrow">Palavra do Venerável · Toda semana</p>
             <blockquote className="vl6-citacao" style={{ margin: '22px 0 0' }}>
-              {palavra?.titulo ?? 'Reflexão, orientação e fraternidade para o fortalecimento da nossa Oficina.'}
+              {palavra?.titulo ??
+                'Reflexão, orientação e fraternidade para o fortalecimento da nossa Oficina.'}
             </blockquote>
             {palavra?.subtitulo && (
-              <p className="mt-4 text-[17px] italic leading-relaxed text-[#e8e2d2]">{palavra.subtitulo}</p>
+              <p className="mt-4 text-[17px] italic leading-relaxed text-[#e8e2d2]">
+                {palavra.subtitulo}
+              </p>
             )}
             <p className="mt-6 text-[15px] text-[#e8e2d2]">
               {veneravel?.nome ?? 'Dino Moraes de Sousa'} · Venerável Mestre
@@ -284,7 +290,14 @@ export default async function PublicHomePage() {
         >
           <span className="vl6-marquee-track">
             {[...fotosLetreiro, ...fotosLetreiro].map((src, index) => (
-              <img key={`${src}-${index}`} src={src} alt="" loading="lazy" width={230} height={230} />
+              <img
+                key={`${src}-${index}`}
+                src={src}
+                alt=""
+                loading="lazy"
+                width={230}
+                height={230}
+              />
             ))}
           </span>
         </a>
@@ -299,7 +312,9 @@ export default async function PublicHomePage() {
                 <li key={`${evento.titulo}-${evento.dataInicio}`} className="vl6-card p-7">
                   <p className="vl6-meta">{formatPublicDate(evento.dataInicio)}</p>
                   <p className="vl6-h3 mt-2.5">{evento.titulo}</p>
-                  {evento.local && <p className="mt-2 text-[15px] text-[#4a4c5c]">{evento.local}</p>}
+                  {evento.local && (
+                    <p className="mt-2 text-[15px] text-[#4a4c5c]">{evento.local}</p>
+                  )}
                   {evento.descricaoCurta && (
                     <p className="mt-2 text-[15px] leading-relaxed text-[#4a4c5c]">
                       {evento.descricaoCurta}
