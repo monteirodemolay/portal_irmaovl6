@@ -1,6 +1,18 @@
 import type { NextConfig } from 'next';
 import { withSentryConfig } from '@sentry/nextjs';
 
+const MEMORIA = '/admin/novo/teste-irmao/memoria';
+const ACERVO_PARA_MEMORIA: Array<[string, string]> = [
+  ['/acervo', MEMORIA],
+  ['/acervo/fotografias', `${MEMORIA}/fotos`],
+  ['/acervo/audiovisual', `${MEMORIA}/fotos?tipo=videos`],
+  ['/acervo/documentos', `${MEMORIA}/documentos`],
+  ['/acervo/linha-do-tempo', `${MEMORIA}/linha-do-tempo`],
+  ['/acervo/gestoes', `${MEMORIA}/linha-do-tempo?ver=gestoes`],
+  ['/acervo/gestoes/:gestaoId', `${MEMORIA}/gestoes/:gestaoId`],
+  ['/acervo/pessoas', `${MEMORIA}/pessoas`],
+];
+
 const nextConfig: NextConfig = {
   // Os pacotes do monorepo são consumidos como TypeScript-fonte (não
   // pré-compilados) — ver docs/architecture/02-estrutura-diretorios.md.
@@ -77,6 +89,14 @@ const nextConfig: NextConfig = {
   // estrutura estabiliza — promover pra 308 depois (ver plano).
   async redirects() {
     return [
+      // Memória da Loja em portas (fase 2, aprovada por Luís em 21/12/2026):
+      // as telas antigas do Acervo passam a abrir as páginas novas do Portal.
+      // As telas antigas continuam no código; tirar a linha daqui as traz de volta.
+      ...ACERVO_PARA_MEMORIA.map(([source, destination]) => ({
+        source,
+        destination,
+        permanent: false,
+      })),
       { source: '/admin/arquivos', destination: '/admin/acervo/arquivos', permanent: false },
       {
         source: '/admin/arquivos/novo',
@@ -184,16 +204,16 @@ const nextConfig: NextConfig = {
 // que estourou em 17/12/2026. Com token, o comportamento é o mesmo.
 export default process.env.SENTRY_AUTH_TOKEN
   ? withSentryConfig(nextConfig, {
-  org: process.env.SENTRY_ORG,
-  project: process.env.SENTRY_PROJECT,
-  authToken: process.env.SENTRY_AUTH_TOKEN,
-  // Mesmo SHA usado em `Sentry.init({ release })` (server e client) — sem
-  // isso o plugin geraria um nome de release próprio na hora do upload de
-  // sourcemap, que não bateria com o release setado em runtime, e os stack
-  // traces no Sentry voltariam a aparecer minificados.
-  release: { name: process.env.VERCEL_GIT_COMMIT_SHA },
-  silent: true,
-  widenClientFileUpload: false,
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      // Mesmo SHA usado em `Sentry.init({ release })` (server e client) — sem
+      // isso o plugin geraria um nome de release próprio na hora do upload de
+      // sourcemap, que não bateria com o release setado em runtime, e os stack
+      // traces no Sentry voltariam a aparecer minificados.
+      release: { name: process.env.VERCEL_GIT_COMMIT_SHA },
+      silent: true,
+      widenClientFileUpload: false,
       webpack: { treeshake: { removeDebugLogging: true } },
     })
   : nextConfig;

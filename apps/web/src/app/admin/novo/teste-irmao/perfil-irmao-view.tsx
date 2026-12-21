@@ -35,10 +35,10 @@ function linkDoMarco(
 ): string | null {
   if (m.tipo === 'cerimonia') {
     const id = eventos[m.chave as 'iniciacao' | 'elevacao' | 'exaltacao'];
-    return id ? `/acervo/eventos/${id}` : null;
+    return id ? `/admin/novo/teste-irmao/memoria/fotos/${id}` : null;
   }
   if (m.tipo === 'cargo') {
-    return m.gestaoId ? `/acervo/gestoes/${m.gestaoId}` : null;
+    return m.gestaoId ? `/admin/novo/teste-irmao/memoria/gestoes/${m.gestaoId}` : null;
   }
   return null;
 }
@@ -408,7 +408,10 @@ export function PerfilIrmaoView({
             {comissoes.map((c) => (
               <li key={`${c.nome}-${c.gestaoId}`}>
                 {c.nome} ·{' '}
-                <Link href={`/acervo/gestoes/${c.gestaoId}`} className={linkOuro}>
+                <Link
+                  href={`/admin/novo/teste-irmao/memoria/gestoes/${c.gestaoId}`}
+                  className={linkOuro}
+                >
                   {c.gestaoNome}
                 </Link>
               </li>
