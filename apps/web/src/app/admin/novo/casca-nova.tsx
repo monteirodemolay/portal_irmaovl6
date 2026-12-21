@@ -161,6 +161,8 @@ export function CascaIrmaoNovo({
             />
             <span className="min-w-0 leading-tight">
               <span className="font-display block whitespace-nowrap text-[15px] font-bold text-[#0b1f3a] min-[420px]:text-lg">
+                {/* Nome completo da Loja em todos os topos (Luís, 21/12/2026). */}
+                <span className="block sm:inline">Loja Maçônica </span>
                 Verdadeira Luz nº 06
               </span>
               <span className="block whitespace-nowrap text-[11px] font-bold uppercase tracking-wide text-[#8a6d12] sm:text-xs">

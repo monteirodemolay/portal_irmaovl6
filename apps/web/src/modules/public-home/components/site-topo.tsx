@@ -136,7 +136,10 @@ const CSS_TOPO = `
    sozinho no meio do topo. Agora fica à direita, ao lado do Portal do
    Irmão (ou da foto, com login); o brasão segue à esquerda. */
 .site-topo .vl6-marca{margin-right:auto}.site-topo .vl6-portal-btn,.site-topo .site-sino-topo,.site-topo .site-foto-topo{order:1}.site-topo .vl6-burger{order:2}
-.site-marca-prefixo{display:none}
+/* Nome completo da Loja em todos os topos (Luís, 21/12/2026): numa linha
+   no computador, com Loja Maçônica em cima no celular. */
+.site-marca-prefixo{display:inline}
+@container site (max-width:760px){.site-marca-prefixo{display:block}}
 /* Celular com login (Luís, 21/12/2026): brasão, sino, foto e Menu numa
    linha só. O nome fica completo em duas linhas, Loja Maçônica em cima (Luís,
    21/12/2026), e a linha Rio Verde sai. */

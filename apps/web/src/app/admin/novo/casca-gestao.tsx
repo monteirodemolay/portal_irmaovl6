@@ -129,7 +129,11 @@ export async function CascaGestao({
           >
             <img src={BRASAO_URL} alt="Brasão da Verdadeira Luz nº 06" />
             <span className="min-w-0">
-              <span className="vl6-marca-nome">Verdadeira Luz nº 06</span>
+              <span className="vl6-marca-nome">
+                {/* Nome completo da Loja em todos os topos (Luís, 21/12/2026). */}
+                <span className="block sm:inline">Loja Maçônica </span>
+                Verdadeira Luz nº 06
+              </span>
               <span className="vl6-marca-sub">Gestão VL6</span>
             </span>
           </Link>
