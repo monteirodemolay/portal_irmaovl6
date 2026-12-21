@@ -39,6 +39,8 @@ export interface Periodo {
   /** Período anterior do mesmo tamanho, logo antes. */
   anterior: string[];
   rotulo: string;
+  /** O período numa frase ("nos últimos 30 dias", "em novembro de 2026"). */
+  rotuloEm: string;
   rotuloAnterior: string;
   /** Mês (AAAA-MM) quando o período é um mês fechado. */
   mes?: string;
@@ -132,6 +134,7 @@ export function lerPeriodo(
       anterior,
       mes,
       rotulo: nomeDoMes(mes),
+      rotuloEm: `em ${nomeDoMes(mes)}`,
       rotuloAnterior: nomeDoMes(ant),
       busca: { mes },
     };
@@ -150,6 +153,7 @@ export function lerPeriodo(
         dias,
         anterior,
         rotulo: `${dataCurta(inicio)} a ${dataCurta(fim)}`,
+        rotuloEm: `de ${dataCurta(inicio)} a ${dataCurta(fim)}`,
         rotuloAnterior: `os ${dias.length} dias anteriores`,
         busca: { de: inicio, ate: fim },
       };
@@ -165,6 +169,7 @@ export function lerPeriodo(
     dias,
     anterior,
     rotulo: `os últimos ${quantos} dias`,
+    rotuloEm: `nos últimos ${quantos} dias`,
     rotuloAnterior: `os ${quantos} dias anteriores`,
     busca: { dias: String(quantos) },
   };
@@ -240,9 +245,7 @@ export function diasPorIrmao(dias: DiaDoPainel[]): Map<string, number> {
 }
 
 export function tinhaDados(dias: DiaDoPainel[]): boolean {
-  return dias.some(
-    (d) => d.site.total + d.siteIrmaos.total + d.portal.total + d.gestao.total > 0,
-  );
+  return dias.some((d) => d.site.total + d.siteIrmaos.total + d.portal.total + d.gestao.total > 0);
 }
 
 export function ordenar(m: Mapa, n = 8): { rotulo: string; valor: number }[] {
@@ -296,7 +299,9 @@ export function mapaDeCalor(dias: DiaDoPainel[]): number[][] {
   return m;
 }
 
-export function horarioDePico(m: number[][]): { semana: number; hora: number; valor: number } | null {
+export function horarioDePico(
+  m: number[][],
+): { semana: number; hora: number; valor: number } | null {
   let melhor: { semana: number; hora: number; valor: number } | null = null;
   m.forEach((linha, semana) =>
     linha.forEach((valor, hora) => {
@@ -431,7 +436,7 @@ export function escreverLeituras(args: {
         ? `acima da meta de ${META_ADESAO}%`
         : `abaixo da meta de ${META_ADESAO}%`;
     frases.push(
-      `${ind.adesao}% dos Irmãos com conta entraram em ${periodo.rotulo} (${ind.irmaosQueEntraram} de ${ind.contas}), ${meta}.`,
+      `${ind.adesao}% dos Irmãos com conta entraram ${periodo.rotuloEm} (${ind.irmaosQueEntraram} de ${ind.contas}), ${meta}.`,
     );
   }
   const origem = ordenar(site.origens, 1)[0];
@@ -441,7 +446,12 @@ export function escreverLeituras(args: {
       v.tipo === 'porcentagem' && v.porcentagem !== 0
         ? `As visitas do público ${v.porcentagem > 0 ? 'subiram' : 'caíram'} ${Math.abs(v.porcentagem)}% sobre ${periodo.rotuloAnterior}`
         : `O Site recebeu ${ind.visitas} ${ind.visitas === 1 ? 'visita' : 'visitas'} do público`;
-    if (origem) frase += `, e a maior parte veio de ${origem.rotulo}`;
+    if (origem) {
+      frase +=
+        origem.rotulo === 'Direto'
+          ? ', e a maior parte chegou direto, sem vir de outro site'
+          : `, e a maior parte veio de ${origem.rotulo}`;
+    }
     frases.push(`${frase}.`);
   }
   if (ind.contatos > 0) {

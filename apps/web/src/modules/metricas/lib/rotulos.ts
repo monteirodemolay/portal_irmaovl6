@@ -20,6 +20,28 @@ const FIXOS: Record<string, string> = {
   '/login': 'Entrar',
   '/admin/novo': 'Gestão VL6 (entrada)',
   '/gestao': 'Gestão vigente',
+  // Site único (20/12/2026): páginas públicas sem /inicio e Portal em /portal.
+  '/gestoes': 'Gestões',
+  '/historia': 'História',
+  '/linha-do-tempo': 'Linha do Tempo',
+  '/ex-veneraveis': 'Ex-Veneráveis',
+  '/a-maconaria': 'A Maçonaria',
+  '/paramaconicas': 'Paramaçônicas',
+  '/contato': 'Contato',
+  '/portal': 'Início do Portal',
+  '/portal/agenda': 'Agenda e presença',
+  '/portal/avisos': 'Avisos',
+  '/portal/palavra-e-noticias': 'Palavra e Notícias',
+  '/portal/comunidade': 'Comunidade',
+  '/portal/galeria-de-honra': 'Galeria de Honra',
+  '/portal/biblioteca': 'Biblioteca',
+  '/portal/conhecimento': 'Conhecimento',
+  '/portal/memoria': 'Memória da Loja',
+  '/portal/contribuir': 'Contribuir com fotos',
+  '/portal/meu-perfil': 'Meu perfil',
+  '/portal/cartas': 'Cartas',
+  '/portal/conta': 'Conta e privacidade',
+  '/business': 'VL6 Business',
 };
 
 /** Nome da tela, em português, a partir do endereço guardado. */
@@ -31,11 +53,23 @@ export function rotuloDoCaminho(caminho: string): string {
     return `Gestão · ${caminho.replace('/admin/', '')}`;
   }
   const partes = caminho.split('/').filter(Boolean);
-  const base = `/${partes[0] ?? ''}`;
-  if (FIXOS[base] && partes[1]) {
-    return partes[1] === ':id' ? `${FIXOS[base]} · uma ficha` : `${FIXOS[base]} · ${humanizar(partes[1])}`;
+  // A parte mais longa já conhecida dá o nome; o resto vira "uma ficha" ou o trecho.
+  for (let n = partes.length - 1; n >= 1; n--) {
+    const base = `/${partes.slice(0, n).join('/')}`;
+    if (FIXOS[base]) {
+      const resto = partes.slice(n);
+      return `${FIXOS[base]} · ${resto.map((p) => (p === ':id' ? 'uma ficha' : humanizar(p))).join(' · ')}`;
+    }
   }
   return humanizar(partes.join(' · ') || caminho);
 }
 
-export const DIAS_DA_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+export const DIAS_DA_SEMANA = [
+  'Domingo',
+  'Segunda',
+  'Terça',
+  'Quarta',
+  'Quinta',
+  'Sexta',
+  'Sábado',
+];

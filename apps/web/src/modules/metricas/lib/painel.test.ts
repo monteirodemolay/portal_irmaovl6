@@ -86,7 +86,10 @@ describe('Comparação', () => {
 
 describe('Indicadores', () => {
   const dias = [
-    dia('2026-12-19', { portal: bloco({ irmaos: { a: 3 } }), site: bloco({ visitas: 4, total: 6 }) }),
+    dia('2026-12-19', {
+      portal: bloco({ irmaos: { a: 3 } }),
+      site: bloco({ visitas: 4, total: 6 }),
+    }),
     dia('2026-12-20', {
       siteIrmaos: bloco({ irmaos: { a: 1, b: 2 } }),
       site: bloco({ visitas: 6, total: 9, contatos: { WhatsApp: 2 } }),
@@ -124,8 +127,24 @@ describe('Indicadores', () => {
       contasAtivas: ['a'],
       comunicacao: {
         avisos: [
-          { id: '1', titulo: 'A', publicadoEm: '', total: 10, lidas: 5, pedeCiencia: false, ciente: 0 },
-          { id: '2', titulo: 'B', publicadoEm: '', total: 30, lidas: 27, pedeCiencia: true, ciente: 20 },
+          {
+            id: '1',
+            titulo: 'A',
+            publicadoEm: '',
+            total: 10,
+            lidas: 5,
+            pedeCiencia: false,
+            ciente: 0,
+          },
+          {
+            id: '2',
+            titulo: 'B',
+            publicadoEm: '',
+            total: 30,
+            lidas: 27,
+            pedeCiencia: true,
+            ciente: 20,
+          },
         ],
         eventos: [],
       },
@@ -149,9 +168,7 @@ describe('Afastados, calor e leituras', () => {
   });
 
   it('acha o horário de pico', () => {
-    const m = mapaDeCalor([
-      dia('2026-12-21', { portal: bloco({ horas: { '20': 9, '10': 2 } }) }),
-    ]);
+    const m = mapaDeCalor([dia('2026-12-21', { portal: bloco({ horas: { '20': 9, '10': 2 } }) })]);
     expect(horarioDePico(m)).toEqual({ semana: 1, hora: 20, valor: 9 });
   });
 
@@ -185,5 +202,14 @@ describe('Afastados, calor e leituras', () => {
     );
     expect(frases.some((f) => f.includes('contato'))).toBe(false);
     expect(frases).toContain('O maior movimento é na segunda, por volta das 20h.');
+  });
+});
+
+describe('Nomes das telas', async () => {
+  const { rotuloDoCaminho } = await import('./rotulos');
+  it('dá nome às páginas do site único e às fichas', () => {
+    expect(rotuloDoCaminho('/portal/comunidade/:id')).toBe('Comunidade · uma ficha');
+    expect(rotuloDoCaminho('/gestoes')).toBe('Gestões');
+    expect(rotuloDoCaminho('/portal')).toBe('Início do Portal');
   });
 });
