@@ -7,13 +7,9 @@ import { signOut } from 'firebase/auth';
 import { firebaseAuth } from '@/lib/firebase/client';
 import { FotoIrmao } from '@/app/admin/novo/teste-irmao/foto-irmao';
 import { LoginPopup } from '@/app/admin/novo/teste-irmao/site-logado/login-popup';
-import {
-  itensGestaoSite,
-  PORTAL_GRUPOS,
-  PORTAL_INICIO,
-  type ItemPortal,
-} from '../lib/portal-menu';
+import { itensGestaoSite, PORTAL_GRUPOS, PORTAL_INICIO, type ItemPortal } from '../lib/portal-menu';
 import type { SiteSessao } from '../lib/site-session';
+import { SinoNotificacoes } from '@/modules/notification/components/sino-notificacoes';
 import { PublicMenu } from './public-menu';
 
 const BRASAO_URL =
@@ -76,7 +72,11 @@ function ItensDoIrmao({ sessao, pathname }: { sessao: SiteSessao; pathname: stri
       <>
         <SeparadorMenu>{`Portal do Irmão · Ir∴ ${sessao.nome}`}</SeparadorMenu>
         <ItemMenu
-          item={{ href: '/portal-em-aprimoramento', titulo: 'Portal do Irmão', sub: 'Em aprimoramento' }}
+          item={{
+            href: '/portal-em-aprimoramento',
+            titulo: 'Portal do Irmão',
+            sub: 'Em aprimoramento',
+          }}
           ativo={false}
         />
         {botaoSair}
@@ -95,13 +95,11 @@ function ItensDoIrmao({ sessao, pathname }: { sessao: SiteSessao; pathname: stri
             <ItemMenu
               key={item.href}
               item={
-                item.titulo === 'Avisos'
+                item.titulo === 'Notificações'
                   ? {
                       ...item,
                       sub:
-                        avisos > 0
-                          ? `${avisos} ${avisos === 1 ? 'não lido' : 'não lidos'}`
-                          : 'Nenhum pendente',
+                        avisos > 0 ? `${avisos} ${avisos === 1 ? 'nova' : 'novas'}` : 'Nada novo',
                     }
                   : item
               }
@@ -132,12 +130,12 @@ const CSS_TOPO = `
 .site-menu-botao:focus-visible{outline:2px solid #b58a2a;outline-offset:2px}
 .site-foto-topo{position:relative;display:inline-flex;flex:none;border-radius:999px}
 .site-foto-topo:focus-visible{outline:2px solid #b58a2a;outline-offset:2px}
-.site-foto-selo{position:absolute;right:-4px;top:-4px;display:grid;place-items:center;height:19px;min-width:19px;padding:0 4px;border-radius:999px;border:2px solid #f7f4ec;background:#a33b32;color:#fff;font-size:11px;font-weight:800;line-height:1;box-sizing:border-box}
+.site-sino-topo{display:inline-flex;flex:none;margin-right:8px}
 @container site (min-width:1081px){.site-topo.logado{position:relative}}
 /* Tablet e celular (20/12/2026, Luís achou feio): o botão de menu ficava
    sozinho no meio do topo. Agora fica à direita, ao lado do Portal do
    Irmão (ou da foto, com login); o brasão segue à esquerda. */
-@container site (max-width:1080px){.site-topo .vl6-marca{margin-right:auto}.site-topo .vl6-portal-btn,.site-topo .site-foto-topo{order:1}.site-topo .vl6-burger{order:2}}
+@container site (max-width:1080px){.site-topo .vl6-marca{margin-right:auto}.site-topo .vl6-portal-btn,.site-topo .site-sino-topo,.site-topo .site-foto-topo{order:1}.site-topo .vl6-burger{order:2}}
 @container site (max-width:1080px){.vl6-nav.open .site-menu-botao{padding:10px;border-bottom:1px solid #ece6d6}.vl6-nav.open .site-menu-botao .vl6-nav-titulo{font-size:16px}}
 `;
 
@@ -174,7 +172,6 @@ export function SiteTopo({ sessao }: { sessao: SiteSessao | null }) {
       <header className="vl6-header">
         <div className="vl6-header-in">
           <Link href="/inicio" aria-label="Verdadeira Luz nº 06, início" className="vl6-marca">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={BRASAO_URL} alt="" width={46} height={46} />
             <span>
               <span className="vl6-marca-nome">Verdadeira Luz nº 06</span>
@@ -184,17 +181,15 @@ export function SiteTopo({ sessao }: { sessao: SiteSessao | null }) {
           {sessao ? (
             <>
               <PublicMenu extra={<ItensDoIrmao sessao={sessao} pathname={pathname} />} />
+              <span className="site-sino-topo">
+                <SinoNotificacoes naoLidas={sessao.naoLidas} />
+              </span>
               <Link
                 href="/portal"
                 aria-label={`Portal do Irmão de ${sessao.nome}`}
                 className="site-foto-topo"
               >
                 <FotoIrmao fotoUrl={sessao.fotoUrl} nome={sessao.nome} tamanho="pequena" />
-                {sessao.naoLidas > 0 ? (
-                  <span className="site-foto-selo" aria-label={`${sessao.naoLidas} avisos não lidos`}>
-                    {sessao.naoLidas}
-                  </span>
-                ) : null}
               </Link>
             </>
           ) : (

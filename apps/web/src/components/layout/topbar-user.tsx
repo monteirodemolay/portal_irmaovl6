@@ -2,13 +2,12 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import type { Notification } from '@vl6/domain';
 import type { MemberDegree } from '@vl6/shared';
 import { cn } from '@vl6/ui';
 import { MemberAvatar } from '@/components/membership/member-avatar';
 import { MemberDegreeBadge } from '@/components/membership/member-degree-badge';
 import { LogoutButton } from '@/modules/identity-access/components/logout-button';
-import { NotificationCenter } from '@/modules/notification/components/notification-center';
+import { SinoNotificacoes } from '@/modules/notification/components/sino-notificacoes';
 
 /**
  * Menu do usuário no topo — substitui o antigo link único pra "Meu Espaço"
@@ -26,7 +25,6 @@ export function TopbarUser({
   email,
   grau,
   memberId,
-  notifications,
   unreadCount,
 }: {
   displayName: string;
@@ -36,14 +34,13 @@ export function TopbarUser({
   grau: MemberDegree | null;
   /** Id do cadastro de Irmão vinculado, quando existe — habilita "Ver meu perfil". */
   memberId?: string | null;
-  notifications: Notification[];
   unreadCount: number;
 }) {
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      <NotificationCenter notifications={notifications} unreadCount={unreadCount} />
+      <SinoNotificacoes naoLidas={unreadCount} />
       <div
         className="relative hidden sm:block"
         onMouseEnter={() => setOpen(true)}

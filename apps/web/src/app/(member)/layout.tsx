@@ -173,6 +173,7 @@ export default async function MemberLayout({ children }: { children: React.React
             ehAdmin={canSeeGestao(session.role)}
             podePublicarPalavra={hasPermission(session.authContext, 'news:create')}
             extras={extras}
+            naoLidas={unreadCount}
           >
             {children}
           </CascaIrmaoNovo>

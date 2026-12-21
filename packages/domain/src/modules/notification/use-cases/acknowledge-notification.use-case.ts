@@ -9,6 +9,7 @@ import {
   type Result,
 } from '../../../shared/result';
 import type { Notification } from '../entities/notification.entity';
+import { expiresAtAfterSeen } from '../entities/notification-retention';
 import type { INotificationRepository } from '../repositories/notification.repository';
 
 export interface AcknowledgeNotificationDeps {
@@ -38,9 +39,13 @@ export class AcknowledgeNotificationUseCase {
     }
 
     const now = this.deps.clock.now();
+    const acknowledgedAt = notification.acknowledgedAt ?? now;
     const updated: Notification = {
       ...notification,
-      acknowledgedAt: notification.acknowledgedAt ?? now,
+      acknowledgedAt,
+      lida: true,
+      readAt: notification.readAt ?? now,
+      expiresAt: expiresAtAfterSeen({ ...notification, acknowledgedAt }, now),
       updatedAt: now,
       updatedBy: ctx.uid,
     };
