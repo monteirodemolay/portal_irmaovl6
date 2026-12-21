@@ -140,6 +140,9 @@ export function PublicMenu({
         >
           {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
         </svg>
+        <span className="vl6-burger-texto" aria-hidden="true">
+          {open ? 'Fechar' : 'Menu'}
+        </span>
       </button>
     </>
   );

@@ -135,7 +135,7 @@ const CSS_TOPO = `
 /* Tablet e celular (20/12/2026, Luís achou feio): o botão de menu ficava
    sozinho no meio do topo. Agora fica à direita, ao lado do Portal do
    Irmão (ou da foto, com login); o brasão segue à esquerda. */
-@container site (max-width:1080px){.site-topo .vl6-marca{margin-right:auto}.site-topo .vl6-portal-btn,.site-topo .site-sino-topo,.site-topo .site-foto-topo{order:1}.site-topo .vl6-burger{order:2}}
+.site-topo .vl6-marca{margin-right:auto}.site-topo .vl6-portal-btn,.site-topo .site-sino-topo,.site-topo .site-foto-topo{order:1}.site-topo .vl6-burger{order:2}
 @container site (max-width:1080px){.vl6-nav.open .site-menu-botao{padding:10px;border-bottom:1px solid #ece6d6}.vl6-nav.open .site-menu-botao .vl6-nav-titulo{font-size:16px}}
 `;
 

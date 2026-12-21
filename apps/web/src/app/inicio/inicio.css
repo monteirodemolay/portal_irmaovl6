@@ -281,14 +281,27 @@
   white-space: nowrap;
   display: block;
 }
+/* Menu recolhido em todas as telas (Luís, 21/12/2026): no computador a
+   grade fixa cobria a página. O botão Menu abre a mesma grade por cima. */
 .vl6-nav {
   order: 3;
-  flex-basis: 100%;
+  display: none;
+}
+.vl6-nav.open {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 2px 12px;
-  padding-top: 10px;
-  border-top: 1px solid #ece6d6;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 0;
+  right: 0;
+  gap: 4px 12px;
+  background: #f7f4ec;
+  border-bottom: 1px solid #ddd5c2;
+  padding: 16px max(5%, calc((100% - 1240px) / 2 + 5%)) 20px;
+  box-shadow: 0 18px 34px rgba(19, 35, 79, 0.14);
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+  z-index: 50;
 }
 .vl6-nav a {
   color: #13234f;
@@ -330,11 +343,18 @@
   white-space: nowrap;
 }
 .vl6-burger {
-  display: none;
-  width: 46px;
+  display: flex;
   height: 46px;
+  min-width: 46px;
+  padding: 0 14px;
+  gap: 8px;
   align-items: center;
   justify-content: center;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   border: 1px solid #c9bfa6;
   border-radius: 10px;
   background: #fff;
@@ -690,23 +710,10 @@
   }
 }
 @container site (max-width:1080px) {
-  .vl6-nav {
-    display: none;
-  }
   .vl6-nav.open {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    position: absolute;
-    top: calc(100% + 1px);
-    left: 0;
-    right: 0;
     gap: 4px 10px;
-    background: #f7f4ec;
-    border-bottom: 1px solid #ddd5c2;
     padding: 14px 5% 18px;
-    box-shadow: 0 18px 34px rgba(19, 35, 79, 0.14);
-    max-height: calc(100dvh - 120px);
-    overflow-y: auto;
   }
   .vl6-nav.open a {
     padding: 10px 10px;
@@ -716,7 +723,11 @@
     font-size: 16px;
   }
   .vl6-burger {
-    display: flex;
+    padding: 0;
+    width: 46px;
+  }
+  .vl6-burger-texto {
+    display: none;
   }
   .vl6-c6 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
