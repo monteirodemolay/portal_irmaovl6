@@ -91,7 +91,7 @@ export default async function LigacoesPage({
             defaultValue={termo}
             placeholder="Trocar o Irmão do centro"
             aria-label="Trocar o Irmão do centro"
-            className="min-h-11 min-w-0 flex-1 rounded-full border border-[#d8c98f] bg-white px-4 text-[15px] text-[#0b1f3a]"
+            className="min-h-11 min-w-[12rem] flex-1 rounded-full border border-[#d8c98f] bg-white px-4 text-[15px] text-[#0b1f3a]"
           />
           {centro ? <input type="hidden" name="centro" value={centro.key} /> : null}
           <button type="submit" className={linkPrimario}>

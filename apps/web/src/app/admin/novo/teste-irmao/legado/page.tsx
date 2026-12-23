@@ -42,7 +42,7 @@ export default async function LegadoDaLojaPage({
         </p>
       </header>
 
-      <form className={`${card} -mt-10 grid gap-2`} role="search">
+      <form className={`${card} relative -mt-10 grid gap-2 !bg-white`} role="search">
         <label htmlFor="busca-parente" className="text-sm font-bold text-[#0b1f3a]">
           Buscar parente por nome ou sobrenome
         </label>
@@ -194,6 +194,23 @@ export default async function LegadoDaLojaPage({
           </ul>
         </section>
       ) : null}
+
+      {/* Ligação com a Constelação e com o cadastro (revisão de 23/12/2026):
+          quem chega ao Legado acha o próximo passo sem voltar ao menu. */}
+      <p className="m-0 flex flex-wrap gap-2">
+        <Link
+          href="/admin/novo/teste-irmao/editar-perfil#legado-da-familia"
+          className="inline-flex min-h-11 items-center rounded-full border border-[#d8c98f] bg-white px-4 text-sm font-extrabold text-[#0b1f3a] hover:border-[#c9a54a]"
+        >
+          Cadastrar a minha família
+        </Link>
+        <Link
+          href="/admin/novo/teste-irmao/memoria/constelacao"
+          className="inline-flex min-h-11 items-center rounded-full border border-[#d8c98f] bg-white px-4 text-sm font-extrabold text-[#0b1f3a] hover:border-[#c9a54a]"
+        >
+          Ver as ligações na Constelação
+        </Link>
+      </p>
 
       <p className="m-0 rounded-xl bg-[#f1ede3] px-3.5 py-2.5 text-[13px] text-[#43536b]">
         Só entram laços autorizados pelos Irmãos. Esta página fica só para Irmãos logados, fora do

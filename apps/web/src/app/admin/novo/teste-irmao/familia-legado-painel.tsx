@@ -295,25 +295,10 @@ export function FamiliaLegadoPainel({
         ) : null}
       </div>
 
-      {parentesNaLoja.length > 0 ||
-      (filiacao && filiacao.padrinhos.length + filiacao.afilhados.length > 0) ? (
+      {/* "Parentes na Loja" repetia, em botões, os mesmos Irmãos dos cartões
+          acima; saiu na revisão de 23/12/2026. A contagem continua no topo. */}
+      {filiacao && filiacao.padrinhos.length + filiacao.afilhados.length > 0 ? (
         <div className="grid min-w-0 gap-5 border-t border-[#e4dcc6] pt-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))]">
-          {parentesNaLoja.length > 0 ? (
-            <div className="flex min-w-0 flex-col gap-2.5">
-              <p className={rotuloGrupo}>PARENTES NA LOJA</p>
-              <div className="flex flex-wrap gap-2">
-                {parentesNaLoja.map((p) => (
-                  <Link
-                    key={p.key}
-                    href={`${PERFIL}/${p.id}`}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#e4dcc6] bg-white px-3.5 text-sm text-[#0b1f3a] no-underline hover:border-[#c9a54a]"
-                  >
-                    <strong>{p.nomeCompleto.split(' ')[0]}</strong> {p.parentesco.toLowerCase()}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          ) : null}
           {filiacao && filiacao.padrinhos.length + filiacao.afilhados.length > 0 ? (
             <div className="flex min-w-0 flex-col gap-2.5">
               <p className={rotuloGrupo}>FILIAÇÃO MAÇÔNICA</p>

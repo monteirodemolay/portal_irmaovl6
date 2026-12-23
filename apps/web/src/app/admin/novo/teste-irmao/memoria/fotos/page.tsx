@@ -51,7 +51,7 @@ export default async function MemoriaFotosPage({
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">
       <CabecalhoPorta
         nome="Fotos e vídeos"
-        descricao="Cada evento vira um álbum. Toque em um álbum para ver as fotos em tela cheia."
+        descricao="Cada evento ou notícia com fotos vira um álbum. Toque em um álbum para ver as fotos em tela cheia."
       >
         <p className="m-0 mt-4 flex flex-wrap gap-2">
           {TIPOS.map((t) => (

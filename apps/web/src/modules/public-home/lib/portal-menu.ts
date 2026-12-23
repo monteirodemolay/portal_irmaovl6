@@ -54,8 +54,16 @@ export const PORTAL_GRUPOS: GrupoPortal[] = [
       { href: '/portal/biblioteca', titulo: 'Biblioteca', sub: 'Livros e empréstimos' },
       { href: '/portal/conhecimento', titulo: 'Conhecimento', sub: 'Estudos por grau' },
       { href: '/portal/publicacoes', titulo: 'Publicações', sub: 'Produções dos Irmãos' },
-      { href: '/portal/memoria', titulo: 'Memória da Loja', sub: 'Acervo e fotos' },
-      { href: '/portal/contribuir', titulo: 'Contribuir com fotos', sub: 'Enviar ao Acervo' },
+      {
+        href: '/portal/memoria',
+        titulo: 'Memória da Loja',
+        sub: 'Fotos, documentos e Constelação',
+      },
+      {
+        href: '/portal/contribuir',
+        titulo: 'Contribuir',
+        sub: 'Fotos e documentos para a Memória',
+      },
     ],
   },
   {

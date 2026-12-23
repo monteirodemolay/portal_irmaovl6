@@ -82,7 +82,7 @@ export default async function ConstelacaoPage({
             defaultValue={termo}
             placeholder="Começar por um Irmão: digite o nome"
             aria-label="Começar por um Irmão"
-            className="min-h-11 min-w-0 flex-1 rounded-full border border-[#d8c98f] bg-white px-4 text-[15px] text-[#0b1f3a]"
+            className="min-h-11 min-w-[12rem] flex-1 rounded-full border border-[#d8c98f] bg-white px-4 text-[15px] text-[#0b1f3a]"
           />
           <button type="submit" className={linkPrimario}>
             Buscar

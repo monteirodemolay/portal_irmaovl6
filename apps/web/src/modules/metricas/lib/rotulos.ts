@@ -39,7 +39,7 @@ const FIXOS: Record<string, string> = {
   '/portal/biblioteca': 'Biblioteca',
   '/portal/conhecimento': 'Conhecimento',
   '/portal/memoria': 'Memória da Loja',
-  '/portal/contribuir': 'Contribuir com fotos',
+  '/portal/contribuir': 'Contribuir',
   '/portal/publicacoes': 'Publicações',
   '/portal/meu-perfil': 'Meu perfil',
   '/portal/cartas': 'Cartas',

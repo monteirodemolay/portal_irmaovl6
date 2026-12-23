@@ -217,7 +217,9 @@ async function adicionarGestoes(
             tipo: 'evento',
             id: c.eventId,
             nome: c.eventTitulo,
-            detalhe: `${nome.evento} · ${new Date(c.data).getUTCFullYear()}`,
+            // Só o ano: o tipo (Iniciação, Elevação) vai na ligação de cada
+            // Irmão, porque o mesmo evento pode ter mais de uma cerimônia.
+            detalhe: String(new Date(c.data).getUTCFullYear()),
             fotoUrl: null,
           });
         }

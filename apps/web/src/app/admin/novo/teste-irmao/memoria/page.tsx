@@ -45,7 +45,6 @@ interface Porta {
   titulo: string;
   texto: string;
   rodape: string;
-  futura?: boolean;
 }
 
 // Etapa 4 aprovada: busca única sobre fontes reais já autorizadas.
@@ -106,7 +105,7 @@ export default async function MemoriaIrmaoPage({
     {
       href: `${MEMORIA_BASE}/fotos`,
       titulo: 'Fotos e vídeos',
-      texto: 'Álbuns por evento, do mais novo ao mais antigo.',
+      texto: 'Álbuns de eventos e de notícias, do mais novo ao mais antigo.',
       rodape: `${albuns.length} ${albuns.length === 1 ? 'álbum' : 'álbuns'}${totalVideos ? ` · ${totalVideos} ${totalVideos === 1 ? 'vídeo' : 'vídeos'}` : ''}`,
     },
     {
@@ -161,7 +160,7 @@ export default async function MemoriaIrmaoPage({
             defaultValue={termo}
             placeholder="Buscar foto, documento, evento ou Irmão"
             aria-label="Buscar na Memória da Loja"
-            className="min-h-11 min-w-0 flex-1 rounded-full border border-[#d8c98f] bg-white px-4 text-[15px] text-[#0b1f3a]"
+            className="min-h-11 min-w-[12rem] flex-1 rounded-full border border-[#d8c98f] bg-white px-4 text-[15px] text-[#0b1f3a]"
           />
           {filtro.chave !== 'tudo' ? (
             <input type="hidden" name="filtro" value={filtro.chave} />
@@ -233,11 +232,7 @@ export default async function MemoriaIrmaoPage({
               <Link
                 key={porta.titulo}
                 href={porta.href}
-                className={
-                  porta.futura
-                    ? 'grid min-w-0 content-start gap-2 rounded-3xl border border-dashed border-[#c9a54a] bg-[#f7f1df] p-5 hover:bg-[#f1e7cd]'
-                    : `${card} grid content-start gap-2 hover:border-[#c9a54a]`
-                }
+                className={`${card} grid content-start gap-2 hover:border-[#c9a54a]`}
               >
                 <strong className="font-display text-2xl font-bold leading-tight text-[#0b1f3a]">
                   {porta.titulo}

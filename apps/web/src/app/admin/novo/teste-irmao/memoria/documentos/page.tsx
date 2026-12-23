@@ -61,7 +61,7 @@ export default async function MemoriaDocumentosPage({
             defaultValue={termo}
             placeholder="Buscar pelo título ou pela descrição"
             aria-label="Buscar documento"
-            className="min-h-11 min-w-0 flex-1 rounded-full border border-[#d8c98f] bg-white px-4 text-[15px] text-[#0b1f3a]"
+            className="min-h-11 min-w-[12rem] flex-1 rounded-full border border-[#d8c98f] bg-white px-4 text-[15px] text-[#0b1f3a]"
           />
           {tipo ? <input type="hidden" name="tipo" value={tipo} /> : null}
           {ano ? <input type="hidden" name="ano" value={ano} /> : null}

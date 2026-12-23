@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  fotosDaNoticia,
   agruparPorAno,
   anosDisponiveis,
   contarPorCategoria,
@@ -142,5 +143,23 @@ describe('linha do tempo', () => {
     const grupos = montarLinhaDoTempo(entradas, true);
     expect(grupos).toHaveLength(1);
     expect(grupos[0]!.itens.map((e) => e.key)).toEqual(['g']);
+  });
+});
+
+describe('fotosDaNoticia', () => {
+  it('lê as fotos https na ordem, sem repetir e sem http', () => {
+    const html =
+      '<p>texto</p><img src="https://a.com/1.jpg"><figure><img alt="x" src=\'https://a.com/2.jpg?w=1&amp;h=2\'></figure>' +
+      '<img src="https://a.com/1.jpg"><img src="http://inseguro.com/3.jpg"><img src="/relativa.jpg">';
+    expect(fotosDaNoticia(html)).toEqual(['https://a.com/1.jpg', 'https://a.com/2.jpg?w=1&h=2']);
+  });
+
+  it('junta as variantes do Wix e pede a foto em tamanho bom', () => {
+    const html =
+      '<img src="https://static.wixstatic.com/media/abc~mv2.jpg/v1/fill/w_147,h_98,blur_2/abc~mv2.jpg">' +
+      '<img src="https://static.wixstatic.com/media/abc~mv2.jpg/v1/fit/w_980,h_653/abc~mv2.jpg">';
+    expect(fotosDaNoticia(html)).toEqual([
+      'https://static.wixstatic.com/media/abc~mv2.jpg/v1/fit/w_1600,h_1600,q_85,enc_auto/abc~mv2.jpg',
+    ]);
   });
 });

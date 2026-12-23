@@ -10,7 +10,7 @@ import { ArchiveContributionForm } from '@/modules/archive/components/archive-co
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
-  title: 'Contribuir com fotos · Portal do Irmão · Verdadeira Luz nº 06',
+  title: 'Contribuir · Portal do Irmão · Verdadeira Luz nº 06',
 };
 
 const DIA = 24 * 60 * 60 * 1000;

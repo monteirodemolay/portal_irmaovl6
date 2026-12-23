@@ -6,6 +6,7 @@ import {
   getBoardPositionHierarchyRank,
   getBoardPositionOrdinalLabel,
 } from '@vl6/shared';
+import { loadAlbunsDeNoticias } from './albuns-de-noticias';
 import { archiveItemHref } from './archive-item-id';
 import { loadEventArchiveSummary } from './load-event-album';
 import {
@@ -37,13 +38,14 @@ export async function loadMemoriaAlbuns(
 ): Promise<MemoriaAlbum[]> {
   const ctx = sessao.authContext;
   if (!hasPermission(ctx, 'gallery:read')) return [];
-  const [albunsAntigos, eventos, itens, arquivos] = await Promise.all([
+  const [albunsAntigos, eventos, itens, arquivos, daNoticias] = await Promise.all([
     container.useCases.listGalleryAlbums.execute(ctx),
     loadPublishedArchiveEventCards(container, ctx, sessao.role),
     container.repositories.archiveItem.findByTenant(ctx.tenantId, { limit: 500 }),
     hasPermission(ctx, 'file:read')
       ? container.useCases.listAllFileAssets.execute(ctx, { limit: 200 })
       : Promise.resolve({ items: [] as Array<never> }),
+    loadAlbunsDeNoticias(ctx.tenantId).catch(() => []),
   ]);
   const vivos = itens.items.filter((item) => !item.deletedAt);
   const albunsMigrados = new Set(
@@ -62,6 +64,22 @@ export async function loadMemoriaAlbuns(
       capa: e.coverSrc,
       fotos: e.counts.foto,
       videos: e.counts.video,
+    }));
+  // Notícia com galeria entra como álbum próprio só quando o Evento dela
+  // ainda não tem álbum no Acervo (23/12/2026), para não repetir.
+  const eventosComAlbum = new Set(deEventos.map((a) => a.key.slice('evento-'.length)));
+  const titulosComAlbum = new Set(deEventos.map((a) => a.titulo.trim().toLowerCase()));
+  const deNoticias: MemoriaAlbum[] = daNoticias
+    .filter((n) => !(n.eventId && eventosComAlbum.has(n.eventId)))
+    .filter((n) => !titulosComAlbum.has(n.titulo.trim().toLowerCase()))
+    .map((n) => ({
+      key: `noticia-${n.newsId}`,
+      href: `${MEMORIA_BASE}/fotos/noticia/${n.slug}`,
+      titulo: n.titulo,
+      data: new Date(n.data),
+      capa: n.capa,
+      fotos: n.fotos.length,
+      videos: 0,
     }));
   const antigos: MemoriaAlbum[] = albunsAntigos
     .filter((album) => !albunsMigrados.has(album.id))
@@ -85,7 +103,7 @@ export async function loadMemoriaAlbuns(
       fotos: 0,
       videos: 1,
     }));
-  return [...deEventos, ...antigos, ...videosAvulsos].sort(
+  return [...deEventos, ...deNoticias, ...antigos, ...videosAvulsos].sort(
     (a, b) => b.data.getTime() - a.data.getTime(),
   );
 }

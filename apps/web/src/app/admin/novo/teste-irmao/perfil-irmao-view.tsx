@@ -545,8 +545,11 @@ export function PerfilIrmaoView({
         </div>
 
         <div className="px-4 pb-5 md:px-8 md:pb-7">
-          <div className="-mt-14 flex min-w-0 flex-col gap-4 md:-mt-20 md:flex-row md:items-end md:gap-6">
-            <div className="relative w-fit shrink-0">
+          {/* Só a foto sobe sobre a capa; o nome fica sempre abaixo dela, no
+              claro (revisão de 23/12/2026: no computador o nome sumia atrás
+              da capa azul). */}
+          <div className="flex min-w-0 flex-col gap-4 md:flex-row md:items-start md:gap-6">
+            <div className="relative -mt-14 w-fit shrink-0 md:-mt-20">
               <FotoIrmao fotoUrl={perfil.fotoUrl} nome={perfil.nomeCompleto} tamanho="redonda" />
               <span
                 title={grauSelo.nome}
@@ -560,7 +563,7 @@ export function PerfilIrmaoView({
                 />
               </span>
             </div>
-            <div className="min-w-0 flex-1 md:pb-1">
+            <div className="min-w-0 flex-1 md:pt-5">
               <h1 className="font-display m-0 text-[30px] font-bold leading-tight text-[#0b1f3a] [overflow-wrap:anywhere] md:text-4xl">
                 Ir. {perfil.nomeCompleto}
               </h1>
