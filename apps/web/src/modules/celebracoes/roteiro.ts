@@ -115,7 +115,7 @@ const INTRO_FAMILIARES = [
 const CONGRATULACOES = [
   'A todos os aniversariantes, as nossas fraternas congratulações, com votos de saúde, paz e prosperidade.',
   'Que o Grande Arquiteto do Universo derrame as Suas bênçãos sobre os aniversariantes e os seus lares.',
-  'Aos aniversariantes e às suas famílias, o nosso tríplice e fraternal abraço.',
+  'Aos aniversariantes e às suas famílias, o nosso fraternal abraço.',
   'Que a Luz que nos une ilumine os caminhos dos aniversariantes e de suas famílias.',
   'Aos aniversariantes, os votos de que o Grande Arquiteto do Universo lhes conceda saúde, sabedoria e longos dias de alegria.',
 ] as const;
@@ -123,9 +123,13 @@ const CONGRATULACOES = [
 /** Despedida maçônica antes do encerramento do Chanceler. */
 const DESPEDIDAS = [
   'Que o Grande Arquiteto do Universo continue a guiar os nossos trabalhos.',
-  'Que a Sabedoria, a Força e a Beleza presidam os nossos trabalhos nesta semana.',
+  'Que a Sabedoria, a Força e a Beleza nos acompanhem ao longo desta semana.',
   'Sigamos unidos, em Força e União, sob as bênçãos do Grande Arquiteto do Universo.',
   'Que a Paz, a Harmonia e a Concórdia permaneçam entre nós.',
+  'Que a Luz que buscamos ilumine os nossos passos dentro e fora desta Loja.',
+  'Que os ideais de Liberdade, Igualdade e Fraternidade sigam orientando as nossas ações.',
+  'Que cada um de nós siga lapidando a sua pedra bruta, com fé, trabalho e perseverança.',
+  'Que o esquadro e o compasso continuem a nortear as nossas condutas.',
 ] as const;
 
 function parentesco(f: Fato, plural: boolean): string {
