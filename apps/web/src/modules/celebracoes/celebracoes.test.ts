@@ -148,7 +148,7 @@ describe('crítica das comemorações', () => {
     expect(texto).toContain('• 31/12, quinta-feira, às 20h30: Confraternização.');
     expect(texto.indexOf('Confraternização')).toBeLessThan(texto.indexOf('Sessão Magna'));
     expect(texto).toContain('Local: Templo.');
-    expect(texto.indexOf('Sessão Magna')).toBeLessThan(texto.indexOf('Não há aniversários'));
+    expect(texto.indexOf('Não há aniversários')).toBeLessThan(texto.indexOf('Confraternização'));
   });
 
   it('filtra eventos: só da Loja, sem sessão comum', () => {

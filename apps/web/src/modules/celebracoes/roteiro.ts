@@ -103,20 +103,29 @@ const ABERTURAS = [
 ] as const;
 
 const INTRO_FAMILIARES = [
-  'Não nos esquecendo dos familiares, que tanto apoiam o nosso trabalho:',
-  'Estendemos as nossas felicitações às famílias dos nossos Irmãos:',
-  'Também é semana de festa nos lares dos nossos Irmãos:',
-  'Lembramos, com carinho, dos familiares que aniversariam:',
-  'As famílias dos Irmãos também têm motivo para celebrar:',
-  'Com a mesma alegria, saudamos os familiares dos nossos Irmãos:',
+  'Não nos esquecendo dos familiares, que tanto sustentam os nossos trabalhos com o seu apoio:',
+  'Estendemos as nossas fraternas felicitações às famílias dos nossos Irmãos:',
+  'Com a mesma alegria fraterna, saudamos as Cunhadas, os Sobrinhos e os familiares que aniversariam:',
+  'Lembramos, com fraterno carinho, dos familiares dos nossos Irmãos:',
+  'Também os lares dos nossos Irmãos se alegram nesta semana:',
+  'Não poderíamos esquecer das Cunhadas, dos Sobrinhos e dos familiares que aniversariam:',
 ] as const;
 
-const FECHOS = [
-  'A todos, as nossas fraternas congratulações.',
-  'Aos aniversariantes e às suas famílias, os nossos votos de saúde, paz e prosperidade.',
-  'Que o Grande Arquiteto do Universo ilumine os aniversariantes e os seus lares.',
-  'A todos, os nossos sinceros votos de felicidade.',
-  'Aos aniversariantes, o nosso fraterno abraço e os votos de muitas alegrias.',
+/** Congratulação logo após os aniversários (formal, com linguagem maçônica). */
+const CONGRATULACOES = [
+  'A todos os aniversariantes, as nossas fraternas congratulações, com votos de saúde, paz e prosperidade.',
+  'Que o Grande Arquiteto do Universo derrame as Suas bênçãos sobre os aniversariantes e os seus lares.',
+  'Aos aniversariantes e às suas famílias, o nosso tríplice e fraternal abraço.',
+  'Que a Luz que nos une ilumine os caminhos dos aniversariantes e de suas famílias.',
+  'Aos aniversariantes, os votos de que o Grande Arquiteto do Universo lhes conceda saúde, sabedoria e longos dias de alegria.',
+] as const;
+
+/** Despedida maçônica antes do encerramento do Chanceler. */
+const DESPEDIDAS = [
+  'Que o Grande Arquiteto do Universo continue a guiar os nossos trabalhos.',
+  'Que a Sabedoria, a Força e a Beleza presidam os nossos trabalhos nesta semana.',
+  'Sigamos unidos, em Força e União, sob as bênçãos do Grande Arquiteto do Universo.',
+  'Que a Paz, a Harmonia e a Concórdia permaneçam entre nós.',
 ] as const;
 
 function parentesco(f: Fato, plural: boolean): string {
@@ -224,6 +233,12 @@ export function montarRoteiro(
     }
   }
 
+  if (!nasc.length && !inic.length && !fam.length) {
+    partes.push('', 'Não há aniversários registrados nesta semana.');
+  } else {
+    partes.push('', sorteio(CONGRATULACOES, semente, 'fecho'));
+  }
+
   if (outros.length) {
     partes.push('', '*Outros compromissos da semana*', ...outros.map(linhaEvento));
   }
@@ -236,12 +251,11 @@ export function montarRoteiro(
     );
   }
 
-  if (!nasc.length && !inic.length && !fam.length) {
-    partes.push('', 'Não há aniversários registrados nesta semana.');
-  } else {
-    partes.push('', sorteio(FECHOS, semente, 'fecho'));
-  }
-
-  partes.push('', 'É o que tenho a informar, Venerável Mestre.');
+  partes.push(
+    '',
+    sorteio(DESPEDIDAS, semente, 'despedida'),
+    '',
+    'É o que tenho a informar, Venerável Mestre.',
+  );
   return partes.join('\n');
 }
