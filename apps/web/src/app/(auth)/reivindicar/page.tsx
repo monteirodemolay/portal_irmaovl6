@@ -17,7 +17,7 @@ export default async function ClaimAccountPage() {
 
   if (!current) {
     return (
-      <main className="bg-background flex min-h-screen items-center justify-center p-6">
+      <main className="bg-background flex min-h-[calc(100vh-76px)] items-center justify-center p-6">
         <Card className="max-w-md">
           <CardContent className="text-muted p-6 text-center text-sm">
             Não foi possível identificar sua Loja. Acesse pelo endereço do Portal enviado pela
@@ -39,7 +39,7 @@ export default async function ClaimAccountPage() {
   ]);
 
   return (
-    <main className="bg-background flex min-h-screen items-center justify-center p-6">
+    <main className="bg-background flex min-h-[calc(100vh-76px)] items-center justify-center p-6">
       <div className="border-accent/25 bg-surface/95 w-full max-w-lg rounded-[26px] border p-8 shadow-md sm:p-10">
         <h1 className="font-display text-center text-2xl font-medium">Criar meu acesso</h1>
         <p className="text-muted mb-8 mt-2 text-center text-sm">

@@ -9,6 +9,8 @@ Pedido e aprovação de Luís em 20/12/2026: "o mesmo site sem login e com login
 - **Áreas acrescentadas** (`modules/public-home/lib/portal-menu.ts`), sob "Portal do Irmão · Ir∴ Nome": Início do Portal; Agenda e presença, Avisos, Palavra e Notícias; Comunidade, VL6 Business, Galeria de Honra; Biblioteca, Conhecimento, Memória da Loja, Contribuir com fotos; Meu perfil, Cartas, Conta e privacidade; Sair. Depois, sob "Gestão", só as portas que cada um tem permissão para abrir.
 - **Telas do Portal do Irmão:** usam o mesmo topo (`SiteHeader`) e o mesmo rodapé (`PublicFooter`) do site.
 
+- **Desde 28/12/2026** as telas antigas do Portal, a Gestão VL6, o Painel da Plataforma e as telas avulsas também usam este topo, agora com a lupa de busca (documento 40).
+
 ## Endereços
 
 - No www, o Portal fica em `/portal` e `/portal/<área>`, servido pela rota atual `/admin/novo/teste-irmao/<área>` (reescrita no middleware). Quem abrir a rota antiga no www é levado ao endereço limpo.

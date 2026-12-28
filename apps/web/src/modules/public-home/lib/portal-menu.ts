@@ -1,3 +1,5 @@
+import type { PermissionKey } from '@vl6/shared';
+
 /**
  * Menu do Portal do Irmão dentro do Site (site único, aprovado por Luís
  * em 20/12/2026). O Site é o mesmo com e sem login: com login, o menu
@@ -76,51 +78,83 @@ export const PORTAL_GRUPOS: GrupoPortal[] = [
   },
 ];
 
-/** Portas da Gestão, cada uma só com a permissão dela (decidida no servidor). */
-export interface PermissoesGestaoSite {
-  administracao: boolean;
-  evento: boolean;
-  publicacoes: boolean;
-  cuidarIrmaos: boolean;
-  guardarMemoria: boolean;
-  biblioteca: boolean;
+type Pode = (permissao: PermissionKey) => boolean;
+
+/**
+ * Atalhos que só existiam no menu das telas antigas do Portal e entraram
+ * no menu único (28/12/2026). Cada um só com a permissão da própria tela.
+ */
+export function itensMaisDoPortal(pode: Pode): ItemPortal[] {
+  return [
+    { href: '/irmaos/meu-espaco', titulo: 'Meu Espaço', sub: 'Minha página no Portal' },
+    ...(pode('file:read')
+      ? [{ href: '/acervo/documentos', titulo: 'Documentos', sub: 'Documentos do Acervo' }]
+      : []),
+    ...(pode('libraryItem:read')
+      ? [{ href: '/downloads', titulo: 'Favoritos e downloads', sub: 'O que guardei para ler' }]
+      : []),
+    ...(pode('link:read')
+      ? [{ href: '/links-uteis', titulo: 'Links Úteis', sub: 'Endereços indicados' }]
+      : []),
+  ];
+}
+
+/**
+ * Telas de arquivo que já têm porta nas áreas novas do Portal. Não
+ * alongam o menu: aparecem só na busca, com a permissão de cada uma.
+ */
+export function itensDeArquivoDoPortal(pode: Pode): ItemPortal[] {
+  return [
+    { href: '/agenda', titulo: 'Agenda completa', sub: 'Todas as sessões e eventos' },
+    ...(pode('memberDirectory:read')
+      ? [{ href: '/irmaos', titulo: 'Diretório de Irmãos', sub: 'Lista completa, com filtros' }]
+      : []),
+    ...(pode('archiveItem:read')
+      ? [{ href: '/acervo', titulo: 'Acervo completo', sub: 'Tudo o que a Loja guarda' }]
+      : []),
+    ...(pode('gallery:read')
+      ? [{ href: '/acervo/fotografias', titulo: 'Fotos e vídeos', sub: 'Álbuns do Acervo' }]
+      : []),
+    ...(pode('paramasonicCommunity:read')
+      ? [{ href: '/paramaconicas', titulo: 'Paramaçônicas', sub: 'Página das entidades' }]
+      : []),
+    ...(pode('boardTerm:read')
+      ? [{ href: '/acervo/gestoes', titulo: 'Gestões no Acervo', sub: 'Diretorias e mandatos' }]
+      : []),
+  ];
+}
+
+export interface PortasDaGestao {
+  /** Vê a porta da Gestão VL6 (`canSeeGestao`). */
+  painel: boolean;
+  /** Módulos com ao menos uma tela liberada (`buildGestaoAreas`). */
+  modulos: { href: string; title: string; description: string }[];
   publicarPalavra: boolean;
 }
 
-export function itensGestaoSite(p: PermissoesGestaoSite): ItemPortal[] {
+/** Grupo Gestão do menu único: a entrada, os módulos liberados e a Palavra. */
+export function itensGestaoSite(p: PortasDaGestao): ItemPortal[] {
   return [
-    ...(p.administracao
-      ? [{ href: '/admin/novo', titulo: 'Gestão VL6', sub: 'Hoje, áreas e atalhos' }]
-      : []),
-    ...(p.evento
-      ? [{ href: '/admin/novo/evento', titulo: 'Evento', sub: 'Registrar e publicar' }]
-      : []),
-    ...(p.publicacoes
-      ? [{ href: '/admin/publicacoes', titulo: 'Publicações', sub: 'Notícias e avisos' }]
-      : []),
-    ...(p.cuidarIrmaos
-      ? [{ href: '/admin/novo/irmaos', titulo: 'Cuidar dos Irmãos', sub: 'Cadastros e vínculos' }]
-      : []),
-    ...(p.guardarMemoria
-      ? [{ href: '/admin/novo/acervo', titulo: 'Guardar na Memória', sub: 'Acervo e arquivos' }]
-      : []),
-    ...(p.biblioteca
+    ...(p.painel
       ? [
-          {
-            href: '/admin/acervo/biblioteca/emprestimos',
-            titulo: 'Biblioteca administrativa',
-            sub: 'Fila, empréstimo e catálogo',
-          },
+          { href: '/admin/novo', titulo: 'Gestão VL6', sub: 'Todos os módulos' },
+          ...p.modulos.map((m) => ({ href: m.href, titulo: m.title, sub: m.description })),
         ]
       : []),
     ...(p.publicarPalavra
       ? [
           {
             href: '/palavra-do-veneravel/publicar',
-            titulo: 'Palavra do Venerável',
-            sub: 'Publicar a Palavra',
+            titulo: 'Publicar a Palavra',
+            sub: 'Palavra do Venerável',
           },
         ]
       : []),
   ];
 }
+
+/** Painel da Plataforma (Administrador Geral), no mesmo menu. */
+export const PLATAFORMA_ITENS: ItemPortal[] = [
+  { href: '/plataforma', titulo: 'Lojas', sub: 'Lojas cadastradas' },
+  { href: '/plataforma/lojas/nova', titulo: 'Nova Loja', sub: 'Cadastrar uma Loja' },
+];

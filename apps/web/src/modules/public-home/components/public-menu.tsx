@@ -2,27 +2,8 @@
 
 import Link from '@/components/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
-import { PORTAL_LOGIN_HREF } from '@/lib/auth/portal-routes';
-
-// Menu unificado do site público: cada item com título e subtítulo,
-// cobrindo todas as telas públicas existentes, sem faltar nenhuma.
-// Gestões reúne a vigente e as anteriores em um só item;
-// Palavra reúne a atual e as passadas; História vem acompanhada da
-// Linha do Tempo e dos ex-Veneráveis.
-export const PUBLIC_MENU = [
-  { href: '/inicio', label: 'Início', sub: 'A Verdadeira Luz' },
-  { href: '/inicio/gestoes', label: 'Gestões', sub: 'Atual e anteriores' },
-  { href: '/inicio/palavra-do-veneravel', label: 'Palavra do Venerável', sub: 'Atual e passadas' },
-  { href: '/inicio/historia', label: 'História', sub: 'Desde 1947' },
-  { href: '/inicio/linha-do-tempo', label: 'Linha do Tempo', sub: 'Marcos da Oficina' },
-  { href: '/inicio/ex-veneraveis', label: 'Ex-Veneráveis', sub: 'Quem conduziu a Loja' },
-  { href: '/inicio/a-maconaria', label: 'A Maçonaria', sub: 'Tradição e valores' },
-  { href: '/inicio/noticias', label: 'Notícias', sub: 'Acontece na Loja' },
-  { href: '/inicio/publicacoes', label: 'Produções dos Irmãos', sub: 'Textos e obras' },
-  { href: '/inicio/paramaconicas', label: 'Paramaçônicas', sub: 'Família Verdadeira Luz' },
-  { href: '/inicio/contato', label: 'Contato', sub: 'Fale com a Loja' },
-] as const;
+import { useEffect, useRef, type ReactNode } from 'react';
+import { PUBLIC_MENU } from '../lib/public-menu-itens';
 
 function isActive(pathname: string, href: string): boolean {
   if (href === '/inicio') return pathname === '/inicio';
@@ -35,69 +16,60 @@ function isActive(pathname: string, href: string): boolean {
  * 1080px no CSS de /inicio). O Portal do Irmão continua acessível no
  * celular, dentro do painel. */
 export function PublicMenu({
-  onPortalClick,
-  portalSub = 'Área fechada do Irmão',
-  portalAberto,
+  aberto,
+  aoMudar,
+  aoAbrirPortal,
   extra,
 }: {
-  onPortalClick?: () => void;
-  /** Subtítulo do item Portal do Irmão (com login: áreas exclusivas). */
-  portalSub?: string;
-  /** Com login, o item Portal do Irmão abre o painel das áreas exclusivas. */
-  portalAberto?: boolean;
+  /** Quem abre e fecha é o topo: menu e busca nunca ficam abertos juntos. */
+  aberto: boolean;
+  aoMudar: (aberto: boolean) => void;
+  /** Sem login, o item Portal do Irmão abre o login em pop-up. */
+  aoAbrirPortal?: () => void;
   /**
    * Site único (20/12/2026, ajuste de Luís): com login o menu é o mesmo
    * do site, item por item, e só acrescenta ao final o que o Irmão tem
    * no Portal. `extra` entra no lugar do item Portal do Irmão.
    */
   extra?: ReactNode;
-} = {}) {
-  const [open, setOpen] = useState(false);
+}) {
   const pathname = usePathname() ?? '/inicio';
+  const navRef = useRef<HTMLElement>(null);
 
+  // Nas telas da Gestão o menu é o mesmo e abre já no grupo Gestão, que
+  // fica no fim da lista; basta rolar para cima para ver o resto.
   useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+    const nav = navRef.current;
+    if (!aberto || !nav) return;
+    const grupo = /^\/(admin|plataforma)(\/|$)/.test(pathname)
+      ? nav.querySelector<HTMLElement>('[data-grupo="gestao"]')
+      : null;
+    nav.scrollTop = grupo && !pathname.startsWith('/admin/novo/teste-irmao') ? grupo.offsetTop : 0;
+  }, [aberto, pathname]);
 
   return (
     <>
       <nav
         id="menu-publico"
+        ref={navRef}
         aria-label="Páginas do site"
-        className={open ? 'vl6-nav open' : 'vl6-nav'}
+        className={aberto ? 'vl6-nav open' : 'vl6-nav'}
       >
         {PUBLIC_MENU.map((item) => {
           const active = isActive(pathname, item.href);
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? 'page' : undefined}
-              onClick={() => setOpen(false)}
-            >
+            <Link key={item.href} href={item.href} aria-current={active ? 'page' : undefined}>
               <span className="vl6-nav-titulo">{item.label}</span>
               <span className="vl6-nav-sub">{item.sub}</span>
             </Link>
           );
         })}
-        {extra ? (
-          extra
-        ) : onPortalClick ? (
+        {extra ?? (
           <button
             type="button"
-            aria-expanded={portalAberto}
             onClick={() => {
-              setOpen(false);
-              onPortalClick();
+              aoMudar(false);
+              aoAbrirPortal?.();
             }}
             className="min-w-0 rounded-[10px] px-[9px] py-[7px] text-left hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58a2a]"
             style={{
@@ -110,24 +82,17 @@ export function PublicMenu({
             <span className="vl6-nav-titulo" style={{ color: '#9a7424' }}>
               Portal do Irmão
             </span>
-            <span className="vl6-nav-sub">{portalSub}</span>
-          </button>
-        ) : (
-          <Link href={PORTAL_LOGIN_HREF} onClick={() => setOpen(false)}>
-            <span className="vl6-nav-titulo" style={{ color: '#9a7424' }}>
-              Portal do Irmão
-            </span>
             <span className="vl6-nav-sub">Área fechada do Irmão</span>
-          </Link>
+          </button>
         )}
       </nav>
       <button
         type="button"
         className="vl6-burger"
-        aria-label={open ? 'Fechar menu' : 'Abrir menu'}
-        aria-expanded={open}
+        aria-label={aberto ? 'Fechar menu' : 'Abrir menu'}
+        aria-expanded={aberto}
         aria-controls="menu-publico"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => aoMudar(!aberto)}
       >
         <svg
           width="22"
@@ -138,10 +103,10 @@ export function PublicMenu({
           strokeWidth="2"
           aria-hidden="true"
         >
-          {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          {aberto ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
         </svg>
         <span className="vl6-burger-texto" aria-hidden="true">
-          {open ? 'Fechar' : 'Menu'}
+          {aberto ? 'Fechar' : 'Menu'}
         </span>
       </button>
     </>

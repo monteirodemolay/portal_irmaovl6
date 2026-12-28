@@ -1,4 +1,5 @@
 import Link from '@/components/link';
+import { CascaAvulsa } from '@/modules/public-home/components/casca-avulsa';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 
 /**
@@ -9,8 +10,8 @@ import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 export default async function NotFound() {
   const current = await getCurrentTenant();
 
-  return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
+  const aviso = (
+    <main className="flex min-h-[70vh] flex-col items-center justify-center gap-4 px-6 text-center">
       <h1 className="font-display text-3xl font-semibold">
         {current ? 'Página não encontrada' : 'Domínio não configurado'}
       </h1>
@@ -24,4 +25,6 @@ export default async function NotFound() {
       </Link>
     </main>
   );
+  // Domínio sem Loja não tem Site: só o aviso.
+  return current ? <CascaAvulsa>{aviso}</CascaAvulsa> : aviso;
 }

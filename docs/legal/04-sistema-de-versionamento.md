@@ -439,3 +439,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido de Luís em 21/12/2026, com as 15 escolhas "tudo como sugerido", a regra dos laços ajustada ("Pode ajustar") e a prévia aprovada ("Pode construir").
 - **Itens alterados:** inventário de dados ("Legado da família"); Política de Privacidade (seção "Legado da família"); Termos de Uso (seção de mesmo nome).
 - **Novo aceite:** não obrigatório, porque nada aparece aos outros Irmãos sem o Irmão registrar e escolher mostrar a família, e nada vai ao site público. Recomenda-se aviso aos Irmãos quando o recurso for apresentado.
+
+### Menu único e busca do topo
+
+- **Classificação:** `ajuste_informativo` (nenhum dado novo, finalidade, terceiro ou prazo novo; a busca reúne o que cada pessoa já podia ver, com as mesmas permissões, e o Portal não guarda o termo digitado; sem login, só aparecem matérias públicas).
+- **Motivo:** pedido de Luís em 28/12/2026: lupa de busca no menu e um só menu em todas as páginas.
+- **Itens alterados:** nenhum texto jurídico.
+- **Novo aceite:** não.

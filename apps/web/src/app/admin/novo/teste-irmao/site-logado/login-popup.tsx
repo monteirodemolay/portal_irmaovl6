@@ -1,6 +1,5 @@
 'use client';
 
-import Link from '@/components/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -13,7 +12,6 @@ import {
   type UserCredential,
 } from 'firebase/auth';
 import { firebaseAuth } from '@/lib/firebase/client';
-import { PublicMenu } from '@/modules/public-home/components/public-menu';
 
 const BRASAO_URL =
   'https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp';
@@ -213,7 +211,7 @@ export function LoginPopup({
       >
         <div className="mb-5 flex min-w-0 items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {}
             <img src={BRASAO_URL} alt="" width={46} height={46} className="shrink-0" />
             <div className="min-w-0">
               <p className="m-0 text-[11px] font-extrabold uppercase tracking-[0.15em] text-[#8a6d12]">
@@ -398,59 +396,5 @@ export function LoginPopup({
         )}
       </div>
     </div>
-  );
-}
-
-/**
- * Topo deslogado do clone: mesmo padrão enxuto do Site, menu público e
- * botão Portal do Irmão abrindo o pop-up na própria página. No celular,
- * o item Portal do Irmão dentro do menu abre o mesmo pop-up.
- */
-export function CabecalhoSiteCloneDeslogado() {
-  const [loginAberto, setLoginAberto] = useState(false);
-  const abrirLogin = () => setLoginAberto(true);
-
-  return (
-    <>
-      <header className="vl6-header" style={{ position: 'static' }}>
-        <div
-          className="vl6-header-in site-logado-header-in"
-          style={{
-            boxSizing: 'border-box',
-            paddingInline: 14,
-            columnGap: 10,
-            rowGap: 10,
-          }}
-        >
-          <Link
-            href="/admin/novo/teste-irmao/site-logado"
-            aria-label="Verdadeira Luz nº 06, Site"
-            className="vl6-marca"
-            style={{ flex: '1 1 auto' }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={BRASAO_URL} alt="" width={46} height={46} />
-            <span className="min-w-0">
-              <span className="vl6-marca-nome" style={{ fontSize: 19 }}>
-                Verdadeira Luz nº 06
-              </span>
-              <span className="vl6-marca-sub" style={{ fontSize: 9.5, letterSpacing: '0.11em' }}>
-                Loja Maçônica · Rio Verde
-              </span>
-            </span>
-          </Link>
-          <PublicMenu onPortalClick={abrirLogin} />
-          <button
-            type="button"
-            onClick={abrirLogin}
-            className="vl6-portal-btn vl6-hideM"
-            style={{ border: 0, cursor: 'pointer', fontFamily: 'inherit' }}
-          >
-            Portal do Irmão
-          </button>
-        </div>
-      </header>
-      <LoginPopup aberto={loginAberto} aoFechar={() => setLoginAberto(false)} />
-    </>
   );
 }

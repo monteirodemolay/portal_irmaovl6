@@ -15,7 +15,7 @@ Sempre que uma alteração de código (nova funcionalidade, novo campo de dado p
 
 Ao criar ou alterar telas, menus, formulários ou listas do `/admin`, siga as normas permanentes do `docs/architecture/29-gestao-vl6-areas.md` (e as normas de publicação 3 a 7 do documento 20). Em resumo:
 
-1. Uma casca só (`app/admin/novo/casca-gestao.tsx`), no padrão do Site Novo, com página Hoje em `/admin/novo` e seis áreas em `/admin/novo/<área>`: Publicar, Sessão e agenda, Irmãos e Gestões, Memória e acervo, Comunicação, Portal e Sistema. Não crie abas, menu lateral nem segunda barra de navegação na página.
+1. Uma casca só (`app/admin/novo/casca-gestao.tsx`), no padrão do Site Novo, com página Hoje em `/admin/novo` e seis áreas em `/admin/novo/<área>`: Publicar, Sessão e agenda, Irmãos e Gestões, Memória e acervo, Comunicação, Portal e Sistema. O topo e o menu são os do Site (`SiteHeader`), iguais em todas as telas do Site, do Portal e da Gestão (documento 40); não crie outro menu. Não crie abas, menu lateral nem segunda barra de navegação na página.
 2. Toda tela nova entra em `ADMIN_TOOLS` (ou `ADMIN_CHILD_ROUTES` e `ADMIN_REDIRECT_ROUTES`), com área e no máximo 5 telas `destaque` por área. Não deixe rota órfã.
 3. Todo tipo de conteúdo que se cria tem cartão em `publish-types.ts`. Criação nova passa por `/admin/publicar` ou por Publicar pelo Evento (`/admin/novo/evento`).
 4. Cadastrar uma vez, relacionar sempre: o acontecimento é a origem; não crie cópia de dado nem segundo cadastro.

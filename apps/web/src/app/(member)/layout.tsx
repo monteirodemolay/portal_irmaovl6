@@ -28,7 +28,7 @@ import {
   type PendingLegalDoc,
 } from '@/modules/legal/components/first-access-welcome-overlay';
 import { PATHNAME_HEADER } from '@/middleware';
-import { canSeeGestao } from '@/lib/auth/is-admin-tier';
+import { CascaAvulsa } from '@/modules/public-home/components/casca-avulsa';
 import { CascaIrmaoNovo, ehDestinoIrmaoEmoldurado } from '../admin/novo/casca-nova';
 
 const TERMOS_E_PRIVACIDADE_PATH = '/irmaos/configuracoes/termos-e-privacidade';
@@ -44,24 +44,14 @@ export default async function MemberLayout({ children }: { children: React.React
 
   if (!(await canSeePortalUnderConstruction(session))) {
     // Única exceção à trava: a página do link de confirmação de presença,
-    // sem menu nem acesso às demais áreas (Luís, 19/12/2026).
+    // sem acesso às demais áreas (Luís, 19/12/2026). O topo é o do Site:
+    // para quem a trava barra, o menu só traz as páginas públicas.
     const lockedHeaders = await headers();
     if (isPresenceLinkPath(lockedHeaders.get(PATHNAME_HEADER))) {
       return (
-        <div className="bg-background min-h-screen">
-          <header className="bg-primary text-white">
-            <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-4">
-              <img src="/branding/brasao.png" alt="" className="h-9 w-9 rounded bg-white p-0.5" />
-              <div className="leading-tight">
-                <p className="font-display text-base font-semibold">Portal do Irmão</p>
-                <p className="text-accent text-[11px] uppercase tracking-widest">
-                  Verdadeira Luz nº 06
-                </p>
-              </div>
-            </div>
-          </header>
+        <CascaAvulsa>
           <main className="px-4 py-6">{children}</main>
-        </div>
+        </CascaAvulsa>
       );
     }
     redirect(PORTAL_EM_APRIMORAMENTO_PATH);
@@ -78,10 +68,14 @@ export default async function MemberLayout({ children }: { children: React.React
   const isOnTermosPage = pathname.startsWith(TERMOS_E_PRIVACIDADE_PATH);
 
   const layoutDataPromise = Promise.all([
-    container.repositories.notification.countUnreadByRecipient(
-      session.authContext.tenantId,
-      session.authContext.uid,
-    ),
+    // Só a casca antiga do projetor usa este número; nas demais telas o
+    // topo único já conta as notificações.
+    ehDestinoIrmaoEmoldurado(pathname)
+      ? Promise.resolve(0)
+      : container.repositories.notification.countUnreadByRecipient(
+          session.authContext.tenantId,
+          session.authContext.uid,
+        ),
     getCurrentTenant(),
     container.repositories.member.findByUserId(session.authContext.tenantId, session.user.id),
     getUpcomingEventsForPortal(),
@@ -131,52 +125,10 @@ export default async function MemberLayout({ children }: { children: React.React
   // gates acima (sessão, trava Luís/Dino, aceite legal) e mesmo
   // AgendaProvider, só sem a casca antiga. Ver admin/novo/casca-nova.
   if (ehDestinoIrmaoEmoldurado(pathname)) {
-    const extras = [
-      { href: '/agenda', titulo: 'Agenda completa' },
-      ...(hasPermission(session.authContext, 'memberDirectory:read')
-        ? [{ href: '/irmaos', titulo: 'Diretório de Irmãos' }]
-        : []),
-      ...(hasPermission(session.authContext, 'paramasonicCommunity:read')
-        ? [{ href: '/paramaconicas', titulo: 'Paramaçônicas' }]
-        : []),
-      { href: '/palavra-do-veneravel', titulo: 'Arquivo da Palavra' },
-      { href: '/noticias', titulo: 'Arquivo de Notícias' },
-      ...(hasPermission(session.authContext, 'archiveItem:read')
-        ? [{ href: '/acervo', titulo: 'Acervo completo' }]
-        : []),
-      ...(hasPermission(session.authContext, 'libraryItem:read')
-        ? [{ href: '/downloads', titulo: 'Favoritos e downloads' }]
-        : []),
-      ...(hasPermission(session.authContext, 'link:read')
-        ? [{ href: '/links-uteis', titulo: 'Links Úteis' }]
-        : []),
-      // Navegação interna que a casca antiga mostrava acima do conteúdo
-      // (Irmãos e Acervo), com as mesmas permissões de nav-items.tsx.
-      { href: '/irmaos/meu-espaco', titulo: 'Meu Espaço' },
-      ...(hasPermission(session.authContext, 'file:read')
-        ? [{ href: '/acervo/documentos', titulo: 'Documentos do Acervo' }]
-        : []),
-      ...(hasPermission(session.authContext, 'gallery:read')
-        ? [{ href: '/acervo/fotografias', titulo: 'Fotos e vídeos' }]
-        : []),
-      ...(hasPermission(session.authContext, 'boardTerm:read')
-        ? [{ href: '/acervo/gestoes', titulo: 'Gestões' }]
-        : []),
-      { href: '/acervo/pesquisar', titulo: 'Pesquisar tudo' },
-    ];
     return (
       <AgendaProvider events={agendaEvents} canManageEvents={canManageEvents}>
         <>
-          <CascaIrmaoNovo
-            nomeIrmao={displayName}
-            fotoUrl={member?.fotoUrl ?? null}
-            ehAdmin={canSeeGestao(session.role)}
-            podePublicarPalavra={hasPermission(session.authContext, 'news:create')}
-            extras={extras}
-            naoLidas={unreadCount}
-          >
-            {children}
-          </CascaIrmaoNovo>
+          <CascaIrmaoNovo>{children}</CascaIrmaoNovo>
           {pendingDocs.length > 0 && (
             <FirstAccessWelcomeOverlay
               displayName={displayName.split(' ')[0] ?? displayName}

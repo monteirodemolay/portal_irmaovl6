@@ -27,7 +27,7 @@ export default async function LoginPage() {
   const crestUrl = branding?.brasaoUrl ?? '/branding/brasao.png';
 
   return (
-    <main className="bg-background grid min-h-screen lg:grid-cols-[minmax(480px,0.95fr)_minmax(480px,1.05fr)]">
+    <main className="bg-background grid min-h-[calc(100vh-76px)] lg:grid-cols-[minmax(480px,0.95fr)_minmax(480px,1.05fr)]">
       {/* ================= Painel institucional ================= */}
       <section className="from-primary via-primary to-primary-dark relative hidden flex-col items-center justify-center overflow-hidden bg-gradient-to-br px-10 py-16 text-white lg:flex">
         <div

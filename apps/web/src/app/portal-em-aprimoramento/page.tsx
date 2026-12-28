@@ -7,7 +7,7 @@ const BRASAO_URL =
 
 export default function PortalEmAprimoramentoPage() {
   return (
-    <main className="min-h-screen bg-[#fffdf7] px-[max(16px,5%)] py-10 text-[#0b1f3a]">
+    <main className="min-h-[calc(100vh-76px)] bg-[#fffdf7] px-[max(16px,5%)] py-10 text-[#0b1f3a]">
       <section className="mx-auto max-w-2xl rounded-[2rem] border border-[#e7dfca] bg-white p-6 text-center shadow-[0_24px_60px_rgba(11,31,58,0.12)] sm:p-10">
         <img
           src={BRASAO_URL}
@@ -21,13 +21,13 @@ export default function PortalEmAprimoramentoPage() {
           Portal do Irmão em aprimoramento
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-[#43536b]">
-          Estamos organizando o Portal do Irmão com cuidado, para guardar a
-          história da Loja e facilitar a vida de cada Irmão. O acesso fechado
-          volta assim que a conferência estiver concluída.
+          Estamos organizando o Portal do Irmão com cuidado, para guardar a história da Loja e
+          facilitar a vida de cada Irmão. O acesso fechado volta assim que a conferência estiver
+          concluída.
         </p>
         <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-[#43536b]">
-          O Site da Loja continua disponível normalmente, com notícias, a
-          Palavra do Venerável, Gestões, História e contato.
+          O Site da Loja continua disponível normalmente, com notícias, a Palavra do Venerável,
+          Gestões, História e contato.
         </p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <a

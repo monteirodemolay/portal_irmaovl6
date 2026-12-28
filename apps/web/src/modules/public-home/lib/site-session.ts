@@ -2,11 +2,20 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
+import { PLATFORM_TENANT_ID, type PermissionKey } from '@vl6/shared';
 import { getCurrentSessionUnfiltered } from '@/lib/auth/get-current-session';
-import { canSeeAdministracao, isAdminPathAllowed } from '@/lib/auth/is-admin-tier';
+import { canSeeGestao } from '@/lib/auth/is-admin-tier';
 import { canSeePortalUnderConstruction } from '@/lib/auth/portal-construction-lock';
 import { SESSION_COOKIE_NAME } from '@/lib/auth/session-constants';
-import type { PermissoesGestaoSite } from './portal-menu';
+import { buildGestaoAreas } from '@/modules/admin/lib/admin-workspace';
+import { podePublicarPalavraDoVeneravel } from '@/modules/content/lib/palavra-do-veneravel-access';
+import {
+  itensDeArquivoDoPortal,
+  itensGestaoSite,
+  itensMaisDoPortal,
+  PLATAFORMA_ITENS,
+  type ItemPortal,
+} from './portal-menu';
 
 /**
  * O que o topo do Site precisa saber do Irmão logado (site único,
@@ -21,7 +30,14 @@ export interface SiteSessao {
   naoLidas: number;
   /** Falso quando a trava do Portal barra este Irmão. */
   liberado: boolean;
-  gestao: PermissoesGestaoSite;
+  /** Administrador Geral: sem Loja, só o Painel da Plataforma. */
+  plataforma: boolean;
+  /** Atalhos do Portal fora dos grupos, já filtrados por permissão. */
+  mais: ItemPortal[];
+  /** Telas de arquivo que só aparecem na busca, já filtradas. */
+  soNaBusca: ItemPortal[];
+  /** Grupo Gestão do menu, já filtrado por permissão. */
+  gestao: ItemPortal[];
 }
 
 async function seguro<T>(carregar: () => Promise<T>): Promise<T | null> {
@@ -38,6 +54,19 @@ export async function loadSiteSessao(): Promise<SiteSessao | null> {
 
   const session = await getCurrentSessionUnfiltered();
   if (!session) return null;
+
+  if (session.authContext.tenantId === PLATFORM_TENANT_ID) {
+    return {
+      nome: 'Administrador Geral',
+      fotoUrl: null,
+      naoLidas: 0,
+      liberado: false,
+      plataforma: true,
+      mais: [],
+      soNaBusca: [],
+      gestao: PLATAFORMA_ITENS,
+    };
+  }
 
   const container = createServerContainer();
   const tenantId = session.authContext.tenantId;
@@ -57,37 +86,27 @@ export async function loadSiteSessao(): Promise<SiteSessao | null> {
   ]);
 
   const ctx = session.authContext;
-  return {
+  const base = {
     nome: member?.nomeCompleto ?? 'Irmão',
     fotoUrl: member?.fotoUrl ?? null,
     naoLidas: naoLidas ?? 0,
     liberado,
-    gestao: liberado
-      ? {
-          administracao: canSeeAdministracao(session.role),
-          evento: hasPermission(ctx, 'event:create'),
-          publicacoes:
-            (hasPermission(ctx, 'news:create') ||
-              hasPermission(ctx, 'announcement:create') ||
-              hasPermission(ctx, 'event:create')) &&
-            isAdminPathAllowed(session.role, '/admin/publicacoes'),
-          cuidarIrmaos:
-            hasPermission(ctx, 'member:update') &&
-            isAdminPathAllowed(session.role, '/admin/pessoas/irmaos'),
-          guardarMemoria:
-            hasPermission(ctx, 'archiveItem:create') &&
-            isAdminPathAllowed(session.role, '/admin/acervo/publicar'),
-          biblioteca: hasPermission(ctx, 'libraryItem:manage'),
-          publicarPalavra: hasPermission(ctx, 'news:create'),
-        }
-      : {
-          administracao: false,
-          evento: false,
-          publicacoes: false,
-          cuidarIrmaos: false,
-          guardarMemoria: false,
-          biblioteca: false,
-          publicarPalavra: false,
-        },
+    plataforma: false,
+  };
+  if (!liberado) return { ...base, mais: [], soNaBusca: [], gestao: [] };
+
+  const pode = (permissao: PermissionKey) => hasPermission(ctx, permissao);
+  const painel = canSeeGestao(session.role);
+  return {
+    ...base,
+    mais: itensMaisDoPortal(pode),
+    soNaBusca: itensDeArquivoDoPortal(pode),
+    gestao: itensGestaoSite({
+      painel,
+      modulos: painel ? buildGestaoAreas(ctx, session.role) : [],
+      // A conferência do cargo lê o banco: só para quem já vê a Gestão.
+      publicarPalavra:
+        pode('news:create') || (painel && (await podePublicarPalavraDoVeneravel(ctx))),
+    }),
   };
 }

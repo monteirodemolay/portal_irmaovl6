@@ -2,14 +2,15 @@
 
 import Link from '@/components/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { signOut } from 'firebase/auth';
 import { firebaseAuth } from '@/lib/firebase/client';
 import { FotoIrmao } from '@/app/admin/novo/teste-irmao/foto-irmao';
 import { LoginPopup } from '@/app/admin/novo/teste-irmao/site-logado/login-popup';
-import { itensGestaoSite, PORTAL_GRUPOS, PORTAL_INICIO, type ItemPortal } from '../lib/portal-menu';
+import { PORTAL_GRUPOS, PORTAL_INICIO, type ItemPortal } from '../lib/portal-menu';
 import type { SiteSessao } from '../lib/site-session';
 import { SinoNotificacoes } from '@/modules/notification/components/sino-notificacoes';
+import { BuscaTopo, IconeLupa } from './busca-topo';
 import { PublicMenu } from './public-menu';
 
 const BRASAO_URL =
@@ -32,9 +33,9 @@ function ItemMenu({ item, ativo }: { item: ItemPortal; ativo: boolean }) {
   );
 }
 
-function SeparadorMenu({ children }: { children: string }) {
+function SeparadorMenu({ children, grupo }: { children: string; grupo?: string }) {
   return (
-    <p className="site-menu-separador" role="presentation">
+    <p className="site-menu-separador" role="presentation" data-grupo={grupo}>
       {children}
     </p>
   );
@@ -67,6 +68,27 @@ function ItensDoIrmao({ sessao, pathname }: { sessao: SiteSessao; pathname: stri
     </button>
   );
 
+  const gestao =
+    sessao.gestao.length > 0 ? (
+      <>
+        <SeparadorMenu grupo="gestao">
+          {sessao.plataforma ? 'Painel da Plataforma' : 'Gestão'}
+        </SeparadorMenu>
+        {sessao.gestao.map((item) => (
+          <ItemMenu key={item.href} item={item} ativo={ativo(item.href)} />
+        ))}
+      </>
+    ) : null;
+
+  if (sessao.plataforma) {
+    return (
+      <>
+        {gestao}
+        {botaoSair}
+      </>
+    );
+  }
+
   if (!sessao.liberado) {
     return (
       <>
@@ -84,7 +106,6 @@ function ItensDoIrmao({ sessao, pathname }: { sessao: SiteSessao; pathname: stri
     );
   }
 
-  const gestao = itensGestaoSite(sessao.gestao);
   return (
     <>
       <SeparadorMenu>{`Portal do Irmão · Ir∴ ${sessao.nome}`}</SeparadorMenu>
@@ -108,15 +129,11 @@ function ItensDoIrmao({ sessao, pathname }: { sessao: SiteSessao; pathname: stri
           ))}
         </Fragment>
       ))}
+      {sessao.mais.map((item) => (
+        <ItemMenu key={item.href} item={item} ativo={ativo(item.href)} />
+      ))}
       {botaoSair}
-      {gestao.length > 0 ? (
-        <>
-          <SeparadorMenu>Gestão</SeparadorMenu>
-          {gestao.map((item) => (
-            <ItemMenu key={item.href} item={item} ativo={ativo(item.href)} />
-          ))}
-        </>
-      ) : null}
+      {gestao}
     </>
   );
 }
@@ -124,18 +141,21 @@ function ItensDoIrmao({ sessao, pathname }: { sessao: SiteSessao; pathname: stri
 const CSS_TOPO = `
 .site-topo{position:sticky;top:0;z-index:40}
 .site-topo .vl6-header{position:relative;top:auto}
+/* O painel aberto ocupa a janela inteira, não só a faixa de 1240 px. */
+.site-topo .vl6-header-in{position:static}
+.site-topo a{text-decoration:none}
 .site-menu-separador{grid-column:1/-1;margin:8px 0 0;padding:10px 9px 2px;border-top:1px solid #ece6d6;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9a7424;overflow-wrap:anywhere}
 .site-menu-botao{display:block;width:100%;min-width:0;box-sizing:border-box;padding:7px 9px;border:0;border-radius:10px;background:transparent;text-align:left;cursor:pointer;font-family:inherit}
 .site-menu-botao:hover{background:#fff}
 .site-menu-botao:focus-visible{outline:2px solid #b58a2a;outline-offset:2px}
 .site-foto-topo{position:relative;display:inline-flex;flex:none;border-radius:999px}
 .site-foto-topo:focus-visible{outline:2px solid #b58a2a;outline-offset:2px}
-.site-sino-topo{display:inline-flex;flex:none;margin-left:auto;margin-right:8px}
+.site-sino-topo{display:inline-flex;flex:none}
 @container site (min-width:1081px){.site-topo.logado{position:relative}}
 /* Tablet e celular (20/12/2026, Luís achou feio): o botão de menu ficava
    sozinho no meio do topo. Agora fica à direita, ao lado do Portal do
    Irmão (ou da foto, com login); o brasão segue à esquerda. */
-.site-topo .vl6-marca{margin-right:auto}.site-topo .vl6-portal-btn,.site-topo .site-sino-topo,.site-topo .site-foto-topo{order:1}.site-topo .vl6-burger{order:2}
+.site-topo .vl6-marca{margin-right:auto}.site-topo .vl6-portal-btn,.site-topo .vl6-burger.site-lupa,.site-topo .site-sino-topo,.site-topo .site-foto-topo{order:1}.site-topo .vl6-burger:not(.site-lupa){order:2}
 /* Nome completo da Loja em todos os topos (Luís, 21/12/2026): numa linha
    no computador, com Loja Maçônica em cima no celular. */
 .site-marca-prefixo{display:inline}
@@ -143,7 +163,27 @@ const CSS_TOPO = `
 /* Celular com login (Luís, 21/12/2026): brasão, sino, foto e Menu numa
    linha só. O nome fica completo em duas linhas, Loja Maçônica em cima (Luís,
    21/12/2026), e a linha Rio Verde sai. */
-@container site (max-width:560px){.site-topo.logado .vl6-header-in{flex-wrap:nowrap;gap:8px}.site-topo.logado .vl6-marca{gap:8px;flex:1 1 auto}.site-topo.logado .vl6-marca img{width:38px;height:38px}.site-topo.logado .vl6-marca>span{min-width:0;overflow:hidden}.site-topo.logado .vl6-marca-nome{font-size:15px;line-height:1.15;overflow:hidden;text-overflow:ellipsis}.site-topo.logado .site-marca-prefixo{display:block}.site-topo.logado .vl6-marca-sub{display:none}.site-topo.logado .site-sino-topo{margin-right:0}.site-topo.logado .vl6-burger{width:42px;height:42px;min-width:42px}}
+@container site (max-width:560px){.site-topo .vl6-header-in{flex-wrap:nowrap;gap:8px}.site-topo .vl6-marca{flex:1 1 auto}.site-topo .vl6-marca>span{min-width:0}.site-topo.logado .vl6-header-in{gap:6px;padding-inline:12px}.site-topo.logado .vl6-marca{gap:7px}.site-topo.logado .vl6-marca img{width:36px;height:36px}.site-topo.logado .vl6-marca-nome{font-size:14px;line-height:1.15;white-space:normal}.site-topo.logado .site-marca-prefixo{display:block}.site-topo.logado .vl6-marca-sub{display:none}.site-topo.logado .vl6-burger,.site-topo.logado .site-lupa{width:40px;height:42px;min-width:40px}}
+@container site (max-width:380px){.site-topo:not(.logado) .vl6-marca{gap:8px}.site-topo:not(.logado) .vl6-marca-nome{font-size:16px;white-space:normal}.site-topo:not(.logado) .vl6-marca-sub{display:none}.site-topo.logado .vl6-header-in{padding-inline:10px;gap:5px}.site-topo.logado .vl6-marca{gap:5px}.site-topo.logado .vl6-marca img{width:30px;height:30px}.site-topo.logado .vl6-marca-nome{font-size:12.5px}}
+/* Lupa ao lado do Menu e painel da busca (Luís, 28/12/2026). */
+.site-topo .site-lupa.aberta{background:#13234f;border-color:#13234f;color:#fff}
+.site-topo .site-lupa:focus-visible,.site-topo .vl6-burger:focus-visible{outline:2px solid #b58a2a;outline-offset:2px}
+.site-busca{position:absolute;top:calc(100% + 1px);left:0;right:0;z-index:50;box-sizing:border-box;max-height:calc(100dvh - 120px);overflow-y:auto;padding:16px max(5%,calc((100% - 1240px) / 2 + 5%)) 20px;background:#f7f4ec;border-bottom:1px solid #ddd5c2;box-shadow:0 18px 34px rgba(19,35,79,.14)}
+.site-busca-campo{display:flex;align-items:center;gap:10px;margin:0;padding:0 14px;height:52px;box-sizing:border-box;border:2px solid #b58a2a;border-radius:12px;background:#fff;color:#13234f}
+.site-busca-campo svg{flex:none}
+.site-busca-campo input{flex:1 1 auto;min-width:0;height:100%;padding:0;border:0;outline:0;box-shadow:none;background:transparent;font-family:inherit;font-size:17px;color:#13234f;appearance:none}
+.site-busca-aviso{margin:10px 0 0;font-size:13px;font-weight:600;color:#6b6656}
+.site-busca-grupos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 32px;align-items:start}
+.site-busca-grupos section{min-width:0;margin-top:14px}
+.site-busca-grupos h2{margin:0 0 2px;font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8a6620}
+.site-busca-grupos a,.site-busca-grupos button{display:block;width:100%;box-sizing:border-box;padding:10px 0;border:0;border-bottom:1px solid #e7dfca;background:transparent;text-align:left;font-family:inherit;cursor:pointer;overflow-wrap:anywhere}
+.site-busca-grupos a:hover .vl6-nav-titulo,.site-busca-grupos button:hover .vl6-nav-titulo{color:#9a7424}
+.site-busca-grupos a:focus-visible,.site-busca-grupos button:focus-visible{outline:2px solid #b58a2a;outline-offset:2px}
+.site-busca-grupos .vl6-nav-titulo{font-size:15.5px;line-height:1.3}
+.site-busca-grupos .vl6-nav-sub{font-size:13px}
+.site-busca-grupos mark{border-radius:4px;background:#efdca6;color:inherit}
+@container site (max-width:1080px){.site-busca-grupos{grid-template-columns:repeat(2,minmax(0,1fr))}.site-lupa .vl6-burger-texto{display:none}}
+@container site (max-width:760px){.site-busca-grupos{grid-template-columns:minmax(0,1fr)}}
 @container site (max-width:1080px){.vl6-nav.open .site-menu-botao{padding:10px;border-bottom:1px solid #ece6d6}.vl6-nav.open .site-menu-botao .vl6-nav-titulo{font-size:16px}}
 `;
 
@@ -157,6 +197,32 @@ export function SiteTopo({ sessao }: { sessao: SiteSessao | null }) {
   const pathname = usePathname() ?? '';
   const [entrar, setEntrar] = useState<string | null>(null);
   const [loginAberto, setLoginAberto] = useState(false);
+  // Um painel por vez: abrir a busca fecha o menu e vice-versa.
+  const [painel, setPainel] = useState<'menu' | 'busca' | null>(null);
+  const topoRef = useRef<HTMLDivElement>(null);
+  const lupaRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setPainel(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!painel) return;
+    const comEsc = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setPainel(null);
+      if (painel === 'busca') lupaRef.current?.focus();
+    };
+    const tocarFora = (event: PointerEvent) => {
+      if (!topoRef.current?.contains(event.target as Node)) setPainel(null);
+    };
+    window.addEventListener('keydown', comEsc);
+    document.addEventListener('pointerdown', tocarFora);
+    return () => {
+      window.removeEventListener('keydown', comEsc);
+      document.removeEventListener('pointerdown', tocarFora);
+    };
+  }, [painel]);
 
   // Área fechada pedida sem login: o Site volta para a página inicial
   // com ?entrar=<destino> e o pop-up abre sozinho.
@@ -169,13 +235,59 @@ export function SiteTopo({ sessao }: { sessao: SiteSessao | null }) {
     }
   }, [sessao, pathname]);
 
-  const abrirLogin = () => setLoginAberto(true);
+  const abrirLogin = () => {
+    setPainel(null);
+    setLoginAberto(true);
+  };
+  const buscando = painel === 'busca';
+  const menu = {
+    aberto: painel === 'menu',
+    aoMudar: (aberto: boolean) => setPainel(aberto ? 'menu' : null),
+  };
+  const lupa = (
+    <button
+      ref={lupaRef}
+      type="button"
+      className={buscando ? 'vl6-burger site-lupa aberta' : 'vl6-burger site-lupa'}
+      aria-label={buscando ? 'Fechar busca' : 'Buscar'}
+      aria-expanded={buscando}
+      aria-controls="busca-do-site"
+      onClick={() => setPainel(buscando ? null : 'busca')}
+    >
+      {buscando ? (
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          aria-hidden="true"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      ) : (
+        <IconeLupa />
+      )}
+      <span className="vl6-burger-texto" aria-hidden="true">
+        {buscando ? 'Fechar' : 'Buscar'}
+      </span>
+    </button>
+  );
 
   return (
     // No computador, com login o menu fica mais longo (itens do site mais
     // os do Irmão): o topo deixa de acompanhar a rolagem para não cobrir a
     // página. No celular o menu fica recolhido no botão, como sempre.
-    <div className={sessao ? 'site-topo logado' : 'site-topo'}>
+    <div
+      ref={topoRef}
+      id="topo-do-site"
+      className={sessao ? 'site-topo logado' : 'site-topo'}
+      // Tocar num item da mesma página não muda o endereço: fecha aqui.
+      onClick={(event) => {
+        if ((event.target as Element).closest('a')) setPainel(null);
+      }}
+    >
       <style>{CSS_TOPO}</style>
       <header className="vl6-header">
         <div className="vl6-header-in">
@@ -184,20 +296,25 @@ export function SiteTopo({ sessao }: { sessao: SiteSessao | null }) {
             <span>
               <span className="vl6-marca-nome">
                 <span className="site-marca-prefixo">Loja Maçônica </span>
-                Verdadeira Luz nº 06
+                Verdadeira Luz nº{'\u00a0'}06
               </span>
               <span className="vl6-marca-sub">Loja Maçônica · Rio Verde</span>
             </span>
           </Link>
           {sessao ? (
             <>
-              <PublicMenu extra={<ItensDoIrmao sessao={sessao} pathname={pathname} />} />
-              <span className="site-sino-topo">
-                <SinoNotificacoes naoLidas={sessao.naoLidas} />
-              </span>
+              <PublicMenu {...menu} extra={<ItensDoIrmao sessao={sessao} pathname={pathname} />} />
+              {lupa}
+              {sessao.plataforma ? null : (
+                <span className="site-sino-topo">
+                  <SinoNotificacoes naoLidas={sessao.naoLidas} />
+                </span>
+              )}
               <Link
-                href="/portal"
-                aria-label={`Portal do Irmão de ${sessao.nome}`}
+                href={sessao.plataforma ? '/plataforma' : '/portal'}
+                aria-label={
+                  sessao.plataforma ? 'Painel da Plataforma' : `Portal do Irmão de ${sessao.nome}`
+                }
                 className="site-foto-topo"
               >
                 <FotoIrmao fotoUrl={sessao.fotoUrl} nome={sessao.nome} tamanho="pequena" />
@@ -205,7 +322,8 @@ export function SiteTopo({ sessao }: { sessao: SiteSessao | null }) {
             </>
           ) : (
             <>
-              <PublicMenu onPortalClick={abrirLogin} />
+              <PublicMenu {...menu} aoAbrirPortal={abrirLogin} />
+              {lupa}
               <button
                 type="button"
                 onClick={abrirLogin}
@@ -217,6 +335,7 @@ export function SiteTopo({ sessao }: { sessao: SiteSessao | null }) {
             </>
           )}
         </div>
+        {buscando ? <BuscaTopo sessao={sessao} aoEntrar={abrirLogin} /> : null}
       </header>
       {!sessao ? (
         <LoginPopup aberto={loginAberto} aoFechar={() => setLoginAberto(false)} destino={entrar} />

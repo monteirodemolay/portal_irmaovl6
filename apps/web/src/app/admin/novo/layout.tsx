@@ -36,22 +36,9 @@ const CSS_IRMAO = `
 export default async function GestaoNovoLayout({ children }: { children: ReactNode }) {
   const pathname = (await headers()).get(PATHNAME_HEADER) ?? '';
 
-  // Clone da camada logada do Site: a página traz o próprio topo do
-  // Site, sem a casca do Portal por cima. Com o login em pop-up, ela
-  // também abre deslogada mostrando só fachada pública; sessão e
-  // trava são decididas na própria página, no servidor. O Site
-  // público deslogado não é tocado.
-  if (pathname === '/admin/novo/teste-irmao/site-logado') {
-    return (
-      <div className={`vl6pub ${manrope.variable} ${cormorant.variable}`}>
-        <style>{`.vl6pub .font-display{font-family:var(--font-publico-serif),'Cormorant Garamond',serif}`}</style>
-        {children}
-      </div>
-    );
-  }
+  // Antigo clone do Site: a página só redireciona, sem casca.
+  if (pathname === '/admin/novo/teste-irmao/site-logado') return <>{children}</>;
 
-  // Irmão comum: menu suprimido. Topo fino padrão Site Novo, conteúdo
-  // ocupando a tela. Navegação secundária só ao tocar menu, busca ou foto.
   if (pathname === '/admin/novo/teste-irmao' || pathname.startsWith('/admin/novo/teste-irmao/')) {
     // Site único (aprovado por Luís em 20/12/2026): o Portal do Irmão usa
     // o mesmo topo, o mesmo menu e o mesmo rodapé do Site. O item Portal

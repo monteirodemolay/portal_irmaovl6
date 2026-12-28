@@ -35,7 +35,7 @@ export default async function PublicLegalDocumentPage({
   );
 
   return (
-    <main className="bg-background flex min-h-screen justify-center p-6">
+    <main className="bg-background flex min-h-[calc(100vh-76px)] justify-center p-6">
       <div className="border-accent/25 bg-surface/95 w-full max-w-2xl rounded-[26px] border p-8 shadow-md sm:p-10">
         <p className="text-accent text-xs font-semibold uppercase tracking-wide">
           {current.tenant.nome}

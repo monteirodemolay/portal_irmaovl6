@@ -17,11 +17,9 @@ import { CascaGestao } from './novo/casca-gestao';
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = (await headers()).get(PATHNAME_HEADER) ?? '';
 
-  // Clone do Site com login em pop-up: esta rota exata precisa abrir
-  // deslogada para mostrar só a fachada pública e o login na mesma
-  // página. A decisão de sessão e trava mora na própria página, no
-  // servidor; nenhuma outra tela do clone ou da Administração abre
-  // sem sessão por esta exceção.
+  // Antigo clone do Site com login em pop-up: a rota só leva ao Site
+  // (28/12/2026) e por isso continua abrindo sem sessão. Nenhuma outra
+  // tela da Administração abre sem sessão por esta exceção.
   if (pathname === '/admin/novo/teste-irmao/site-logado') {
     return <>{children}</>;
   }
@@ -72,10 +70,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   // Gestão VL6: casca única para a página inicial, as áreas e todas as
   // telas de /admin (19/12/2026). A antiga Central de Administração, com
-  // menu lateral e abas, saiu; os gates acima continuam valendo.
-  return (
-    <CascaGestao session={session} pathname={pathname}>
-      {children}
-    </CascaGestao>
-  );
+  // menu lateral e abas, saiu; os gates acima continuam valendo. O topo é
+  // o menu único do Site (28/12/2026).
+  return <CascaGestao pathname={pathname}>{children}</CascaGestao>;
 }
