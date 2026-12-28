@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { UpcomingAnniversaryEntry } from '@vl6/domain';
-import { montarFatos, montarRoteiro } from './fatos';
+import { montarFatos } from './fatos';
+import { eventoEntraNoRoteiro, montarRoteiro, nomeFormatado } from './roteiro';
 import {
   MENSAGENS_FAMILIARES,
   MENSAGENS_IRMAOS,
@@ -93,8 +94,83 @@ describe('crítica das comemorações', () => {
       hoje: '2026-12-19',
     });
     const texto = montarRoteiro(fatos, '14 a 20 de dezembro');
-    expect(texto).toContain('Aniversários de Iniciação: Ir. João Pereira, 3 anos, no sábado.');
-    expect(texto).toContain('Venerável Mestre');
+    expect(texto).toContain('*Aniversários de Iniciação*');
+    expect(texto).toContain(
+      '• 19/12, sábado: Ir. João Pereira, que completa 3 anos de Iniciação na Maçonaria.',
+    );
+    expect(texto.startsWith('Venerável Mestre, meus Irmãos,')).toBe(true);
+    expect(texto.endsWith('É o que tenho a informar, Venerável Mestre.')).toBe(true);
+    expect(texto).not.toMatch(/[\u2013\u2014]/);
+  });
+
+  it('agrupa familiares do mesmo dia e do mesmo Irmão', () => {
+    const base = { kind: 'filho' as const, dia: 1, mes: 1, nomeCompleto: 'BENEDITO CÉSAR RODERO' };
+    const fatos = montarFatos(
+      [
+        entrada({ ...base, filhoNome: 'BRUNO RODERO', filhoId: 'f1', filhoSexo: 'M' }),
+        entrada({ ...base, filhoNome: 'michelli rodero', filhoId: 'f2', filhoSexo: 'F' }),
+      ],
+      { meuMemberId: null, hoje: '2026-12-28' },
+    );
+    const texto = montarRoteiro(fatos, '28 de dezembro a 3 de janeiro', [], '2026-12-28');
+    expect(texto).toMatch(
+      /Bruno Rodero e Michelli Rodero, filhos do (nosso )?Ir\. Benedito César Rodero\./,
+    );
+    expect(texto.match(/• /g)).toHaveLength(1);
+  });
+
+  it('varia as frases de uma semana para outra, mas repete na mesma semana', () => {
+    const fatos = montarFatos(
+      [entrada({ kind: 'conjuge', conjugeNome: 'Sandra Padilha', dia: 3, mes: 1 })],
+      { meuMemberId: null, hoje: '2026-12-28' },
+    );
+    const semanas = ['2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25'];
+    const textos = semanas.map((s) => montarRoteiro(fatos, 'x', [], s));
+    expect(new Set(textos).size).toBeGreaterThan(1);
+    expect(montarRoteiro(fatos, 'x', [], semanas[0])).toBe(textos[0]);
+  });
+
+  it('põe eventos da Loja e deixa Sessão Magna por último', () => {
+    const texto = montarRoteiro([], 'x', [
+      {
+        titulo: 'Sessão Magna de Iniciação',
+        dataInicio: new Date('2027-01-02T22:00:00Z'),
+        local: 'Templo',
+        sessaoEspecial: true,
+      },
+      {
+        titulo: 'Confraternização',
+        dataInicio: new Date('2026-12-31T23:30:00Z'),
+        local: null,
+        sessaoEspecial: false,
+      },
+    ]);
+    expect(texto).toContain('• 31/12, quinta-feira, às 20h30: Confraternização.');
+    expect(texto.indexOf('Confraternização')).toBeLessThan(texto.indexOf('Sessão Magna'));
+    expect(texto).toContain('Local: Templo.');
+    expect(texto.indexOf('Não há aniversários')).toBeLessThan(texto.indexOf('Confraternização'));
+  });
+
+  it('filtra eventos: só da Loja, sem sessão comum', () => {
+    expect(eventoEntraNoRoteiro({ tipo: 'sessao', sessionType: 'ordinaria' }).entra).toBe(false);
+    expect(eventoEntraNoRoteiro({ tipo: 'sessao', sessionType: 'magna' })).toEqual({
+      entra: true,
+      sessaoEspecial: true,
+    });
+    expect(eventoEntraNoRoteiro({ tipo: 'sessao', sessionType: 'extraordinaria' }).entra).toBe(
+      true,
+    );
+    expect(eventoEntraNoRoteiro({ tipo: 'curso', agendaContext: 'paramaconica' }).entra).toBe(
+      false,
+    );
+    expect(eventoEntraNoRoteiro({ tipo: 'confraternizacao', agendaContext: 'loja' }).entra).toBe(
+      true,
+    );
+  });
+
+  it('formata nomes com maiúsculas e minúsculas', () => {
+    expect(nomeFormatado('ALDO LUIS DA SILVA PEREIRA')).toBe('Aldo Luis da Silva Pereira');
+    expect(nomeFormatado('maria dos santos e souza')).toBe('Maria dos Santos e Souza');
   });
 });
 

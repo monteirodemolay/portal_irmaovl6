@@ -1,7 +1,9 @@
 import Link from '@/components/link';
 import { requireSession } from '@/lib/auth/require-session';
 import { carregarComemoracoes, type FatoComMensagem } from '@/modules/celebracoes/carregar';
-import { montarRoteiro, type GrupoFato } from '@/modules/celebracoes/fatos';
+import { type GrupoFato } from '@/modules/celebracoes/fatos';
+import { montarRoteiro } from '@/modules/celebracoes/roteiro';
+import { carregarEventosDoRoteiro } from '@/modules/celebracoes/eventos-do-roteiro';
 import {
   BotaoWhatsapp,
   EnvioFamiliar,
@@ -208,6 +210,9 @@ export default async function FatosDaSemanaPage({
   const proprios = fatosSemana.filter((f) => f.grupo === 'proprio');
   const rotulo = rotuloSemana(segunda);
   const ehAtual = segunda === semanaAtual;
+  const eventosRoteiro = dados.podeGerir
+    ? await carregarEventosDoRoteiro(session.authContext, segunda)
+    : [];
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
@@ -253,7 +258,10 @@ export default async function FatosDaSemanaPage({
         ) : null}
         {dados.podeGerir ? (
           <div className="mt-3">
-            <RoteiroChanceler texto={montarRoteiro(fatosSemana, rotulo)} rotuloSemana={rotulo} />
+            <RoteiroChanceler
+              texto={montarRoteiro(fatosSemana, rotulo, eventosRoteiro, segunda)}
+              rotuloSemana={rotulo}
+            />
             <p className="m-0 mt-1.5 text-[11px] text-[#b9b19a]">
               Visível para o Chanceler, o Venerável, o Secretário e o Administrador
             </p>
