@@ -156,15 +156,14 @@ const CSS_TOPO = `
    sozinho no meio do topo. Agora fica à direita, ao lado do Portal do
    Irmão (ou da foto, com login); o brasão segue à esquerda. */
 .site-topo .vl6-marca{margin-right:auto}.site-topo .vl6-portal-btn,.site-topo .vl6-burger.site-lupa,.site-topo .site-sino-topo,.site-topo .site-foto-topo{order:1}.site-topo .vl6-burger:not(.site-lupa){order:2}
-/* Nome completo da Loja em todos os topos (Luís, 21/12/2026): numa linha
-   no computador, com Loja Maçônica em cima no celular. */
-.site-marca-prefixo{display:inline}
-@container site (max-width:760px){.site-marca-prefixo{display:block}}
+/* Nome completo da Loja em todos os topos (Luís, 28/12/2026): Loja
+   Maçônica menor em cima e Verdadeira Luz grande embaixo. */
+.site-marca-prefixo{display:block;margin-bottom:1px;font-size:11px;font-weight:700;line-height:1.2;letter-spacing:.14em;text-transform:uppercase;color:#6b6656;white-space:nowrap}
+.site-topo .vl6-marca-nome{font-size:25px;line-height:1.05}
 /* Celular com login (Luís, 21/12/2026): brasão, sino, foto e Menu numa
-   linha só. O nome fica completo em duas linhas, Loja Maçônica em cima (Luís,
-   21/12/2026), e a linha Rio Verde sai. */
-@container site (max-width:560px){.site-topo .vl6-header-in{flex-wrap:nowrap;gap:8px}.site-topo .vl6-marca{flex:1 1 auto}.site-topo .vl6-marca>span{min-width:0}.site-topo.logado .vl6-header-in{gap:6px;padding-inline:12px}.site-topo.logado .vl6-marca{gap:7px}.site-topo.logado .vl6-marca img{width:36px;height:36px}.site-topo.logado .vl6-marca-nome{font-size:14px;line-height:1.15;white-space:normal}.site-topo.logado .site-marca-prefixo{display:block}.site-topo.logado .vl6-marca-sub{display:none}.site-topo.logado .vl6-burger,.site-topo.logado .site-lupa{width:40px;height:42px;min-width:40px}}
-@container site (max-width:380px){.site-topo:not(.logado) .vl6-marca{gap:8px}.site-topo:not(.logado) .vl6-marca-nome{font-size:16px;white-space:normal}.site-topo:not(.logado) .vl6-marca-sub{display:none}.site-topo.logado .vl6-header-in{padding-inline:10px;gap:5px}.site-topo.logado .vl6-marca{gap:5px}.site-topo.logado .vl6-marca img{width:30px;height:30px}.site-topo.logado .vl6-marca-nome{font-size:12.5px}}
+   linha só. O nome fica completo, sem cortar. */
+@container site (max-width:560px){.site-topo .vl6-header-in{flex-wrap:nowrap;gap:8px}.site-topo .vl6-marca{flex:1 1 auto}.site-topo .vl6-marca>span{min-width:0}.site-topo .site-marca-prefixo{font-size:10px}.site-topo .vl6-marca-nome{font-size:20px}.site-topo.logado .vl6-header-in{gap:6px;padding-inline:12px}.site-topo.logado .vl6-marca{gap:7px}.site-topo.logado .vl6-marca img{width:36px;height:36px}.site-topo.logado .vl6-marca-nome{font-size:16px;white-space:normal}.site-topo.logado .site-marca-prefixo{font-size:9px;letter-spacing:.1em}.site-topo.logado .vl6-burger,.site-topo.logado .site-lupa{width:40px;height:42px;min-width:40px}}
+@container site (max-width:389px){.site-topo:not(.logado) .vl6-marca{gap:8px}.site-topo:not(.logado) .vl6-marca-nome{font-size:18px;white-space:normal}.site-topo.logado .vl6-header-in{padding-inline:10px;gap:5px}.site-topo.logado .vl6-marca{gap:5px}.site-topo.logado .vl6-marca img{width:30px;height:30px}.site-topo.logado .vl6-marca-nome{font-size:14.5px}.site-topo.logado .site-marca-prefixo{font-size:8.5px;letter-spacing:.06em}}
 /* Lupa ao lado do Menu e painel da busca (Luís, 28/12/2026). */
 .site-topo .site-lupa.aberta{background:#13234f;border-color:#13234f;color:#fff}
 .site-topo .site-lupa:focus-visible,.site-topo .vl6-burger:focus-visible{outline:2px solid #b58a2a;outline-offset:2px}
@@ -294,11 +293,8 @@ export function SiteTopo({ sessao }: { sessao: SiteSessao | null }) {
           <Link href="/inicio" aria-label="Verdadeira Luz nº 06, início" className="vl6-marca">
             <img src={BRASAO_URL} alt="" width={46} height={46} />
             <span>
-              <span className="vl6-marca-nome">
-                <span className="site-marca-prefixo">Loja Maçônica </span>
-                Verdadeira Luz nº{'\u00a0'}06
-              </span>
-              <span className="vl6-marca-sub">Loja Maçônica · Rio Verde</span>
+              <span className="site-marca-prefixo">Loja Maçônica</span>{' '}
+              <span className="vl6-marca-nome">Verdadeira Luz nº{'\u00a0'}06</span>
             </span>
           </Link>
           {sessao ? (

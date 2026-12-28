@@ -25,3 +25,7 @@ Não se cria outro menu. Tela nova entra numa das cascas acima; atalho novo entr
 ## Termos de Uso e Política de Privacidade
 
 Sem mudança de texto: a busca só reúne o que cada um já via, não guarda o termo digitado e não cria dado, terceiro nem prazo novo. Registro em `docs/legal/04-sistema-de-versionamento.md`. Não exige novo aceite.
+
+## Nome da Loja no topo (28/12/2026)
+
+Ao lado do brasão, em todas as telas, o nome aparece em duas linhas: "Loja Maçônica" menor em cima e "Verdadeira Luz nº 06" grande embaixo. O nome nunca é cortado; nas telas de 320 px com login, a segunda linha quebra.
