@@ -224,6 +224,64 @@ function Dialogo({
 
 /* ---------- Roteiro do Chanceler ---------- */
 
+/**
+ * Mostra o roteiro como um cartão: títulos com asteriscos (negrito no
+ * WhatsApp) viram títulos dourados, linhas com marcador viram lista. O texto
+ * copiado e enviado continua o mesmo, sem alteração.
+ */
+function TextoRoteiro({ texto }: { texto: string }) {
+  const blocos = texto.split(/\n{2,}/);
+  return (
+    <div className="mt-1 max-h-[62vh] overflow-y-auto rounded-2xl border border-[#e7dfca] bg-white px-4 py-3 text-[15px] leading-relaxed text-[#1d2a3f] shadow-[inset_0_3px_0_#c9a227]">
+      {blocos.map((bloco, i) => {
+        const linhas = bloco.split('\n');
+        const titulo = /^\*(.+)\*$/.exec(linhas[0] ?? '');
+        const corpo = titulo ? linhas.slice(1) : linhas;
+        const itens = corpo.filter((l) => l.startsWith('• '));
+        const frases = corpo.filter((l) => !l.startsWith('• '));
+        const ehSaudacao = i === 0 || i === blocos.length - 1;
+        return (
+          <div key={i} className={i ? 'mt-3' : ''}>
+            {titulo ? (
+              <p className="m-0 mb-1 border-b border-[#efe6cc] pb-1 text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-[#8a6d12]">
+                {titulo[1]}
+              </p>
+            ) : null}
+            {frases.map((f, j) => (
+              <p
+                key={j}
+                className={`m-0 ${ehSaudacao ? 'font-display text-[17px] text-[#0b1f3a]' : ''}`}
+              >
+                {f}
+              </p>
+            ))}
+            {itens.length ? (
+              <ul className="m-0 mt-1 list-none space-y-1.5 p-0">
+                {itens.map((l, j) => {
+                  const texto = l.slice(2);
+                  const data = /^\d{2}\/\d{2}, [^,:]+/.exec(texto)?.[0] ?? '';
+                  return (
+                    <li key={j} className="flex gap-2">
+                      <span
+                        aria-hidden="true"
+                        className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#c9a227]"
+                      />
+                      <span>
+                        {data ? <strong className="text-[#0b1f3a]">{data}</strong> : null}
+                        {texto.slice(data.length)}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function RoteiroChanceler({ texto, rotuloSemana }: { texto: string; rotuloSemana: string }) {
   const dialogo = useDialogo();
   const [copiado, setCopiado] = useState(false);
@@ -251,9 +309,7 @@ export function RoteiroChanceler({ texto, rotuloSemana }: { texto: string; rotul
         Roteiro do Chanceler
       </button>
       <Dialogo dialogo={dialogo} titulo={`Roteiro do Chanceler · ${rotuloSemana}`}>
-        <div className="font-display mt-1 whitespace-pre-line rounded-2xl border border-[#e7dfca] bg-white p-4 text-[18px] leading-relaxed text-[#1d2a3f]">
-          {texto}
-        </div>
+        <TextoRoteiro texto={texto} />
         <div className="mt-3 flex gap-2">
           <button
             type="button"

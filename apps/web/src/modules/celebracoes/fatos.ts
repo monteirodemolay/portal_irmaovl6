@@ -42,10 +42,6 @@ export function palavraFilho(sexo: 'M' | 'F' | null | undefined): string {
   return sexo === 'F' ? 'filha' : sexo === 'M' ? 'filho' : 'filho(a)';
 }
 
-function primeiroNome(nome: string): string {
-  return nome.trim().split(/\s+/)[0] ?? nome;
-}
-
 export function chaveDoFato(
   entry: Pick<UpcomingAnniversaryEntry, 'memberId' | 'kind' | 'filhoId' | 'filhoNome'>,
 ): string {
@@ -123,65 +119,4 @@ export function montarFatos(
 
 export function fatosDoGrupo(fatos: Fato[], grupo: GrupoFato): Fato[] {
   return fatos.filter((f) => f.grupo === grupo);
-}
-
-/** Texto do Roteiro do Chanceler para ler em Loja ou copiar. */
-export function montarRoteiro(fatos: Fato[], rotuloSemana: string): string {
-  const nasc = fatos.filter((f) => f.kind === 'nascimento');
-  const inic = fatos.filter((f) => f.kind === 'iniciacao');
-  const fam = fatos.filter((f) => f.kind === 'conjuge' || f.kind === 'filho');
-  const dia = (f: Fato) => {
-    const nomes = [
-      'domingo',
-      'segunda-feira',
-      'terça-feira',
-      'quarta-feira',
-      'quinta-feira',
-      'sexta-feira',
-      'sábado',
-    ];
-    return nomes[new Date(`${f.civil}T12:00:00Z`).getUTCDay()]!;
-  };
-  const partes: string[] = [
-    'Venerável Mestre, meus Irmãos,',
-    '',
-    `Nesta semana, de ${rotuloSemana}, comemoramos:`,
-  ];
-  if (nasc.length) {
-    partes.push(
-      '',
-      `Aniversários dos Irmãos: ${nasc
-        .map((f) => `Ir. ${f.nome}${f.anos ? `, ${f.anos} anos` : ''}, na ${dia(f)}`)
-        .join('; ')}.`,
-    );
-  }
-  if (inic.length) {
-    partes.push(
-      '',
-      `Aniversários de Iniciação: ${inic
-        .map(
-          (f) =>
-            `Ir. ${f.nome}${f.anos ? `, ${f.anos} ${f.anos === 1 ? 'ano' : 'anos'}` : ''}, na ${dia(f)}`,
-        )
-        .join('; ')}.`,
-    );
-  }
-  if (fam.length) {
-    partes.push(
-      '',
-      `Famílias: ${fam
-        .map(
-          (f) =>
-            `${f.nome}, ${f.kind === 'conjuge' ? 'esposa' : palavraFilho(f.filhoSexo)} do Ir. ${primeiroNome(f.irmaoNome)}, na ${dia(f)}`,
-        )
-        .join('; ')}.`,
-    );
-  }
-  if (!nasc.length && !inic.length && !fam.length) {
-    partes.push('', 'Não há aniversários registrados nesta semana.');
-  } else {
-    partes.push('', 'A todos, as nossas congratulações.');
-  }
-  partes.push('', 'É o que tenho a informar, Venerável Mestre.');
-  return partes.join('\n').replace(/na (sábado|domingo)/g, 'no $1');
 }
