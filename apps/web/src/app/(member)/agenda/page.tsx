@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = { title: 'Minha Agenda · Portal do Irmão VL6' };
+export const metadata: Metadata = { title: 'Meus compromissos · Portal do Irmão VL6' };
 
 import * as Sentry from '@sentry/nextjs';
 import { hasPermission, resolveHeroPhoto } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { errorToLogContext, logger } from '@vl6/shared';
-import { EmptyState, Lock, PageHero } from '@vl6/ui';
+import { PageHero } from '@vl6/ui';
+import Link from '@/components/link';
 import { PageHeroPhotoUpload } from '@/components/member/page-hero-photo-upload';
 import { requireSession } from '@/lib/auth/require-session';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
@@ -17,7 +18,11 @@ import type { GoogleCalendarEventSummary } from '@/modules/agenda/lib/calendar-i
 const ROUTE = '/agenda';
 
 /**
- * A Agenda trabalha com o ano civil fechado. De janeiro a novembro, carrega
+ * Meus compromissos: só o que é do próprio Irmão (pessoais, Google, tarefas e
+ * anotações). Sessões, reuniões e eventos ficam na Agenda da Loja
+ * (`/portal/agenda`), a única Agenda do Portal.
+ *
+ * A página trabalha com o ano civil fechado. De janeiro a novembro, carrega
  * somente o ano vigente; em dezembro acrescenta janeiro do ano seguinte para
  * que a virada do calendário já apareça sem abrir todo o próximo exercício.
  */
@@ -43,7 +48,7 @@ async function safeFetch<T>(resource: string, fallback: T, fn: () => Promise<T>)
   try {
     return await fn();
   } catch (error) {
-    logger.error(`Falha ao carregar "${resource}" na Minha Agenda`, {
+    logger.error(`Falha ao carregar "${resource}" em Meus compromissos`, {
       route: ROUTE,
       ...errorToLogContext(error),
     });
@@ -62,47 +67,29 @@ export default async function AgendaPage() {
   const canManageHeroPhoto = hasPermission(session.authContext, 'tenant:manage');
   const heroPhoto = resolveHeroPhoto(current.tenant, 'agenda');
 
-  const [
-    vl6Events,
-    personalEvents,
-    googleConnection,
-    personalTasks,
-    personalNotes,
-    paramasonicEntities,
-  ] = await Promise.all([
-    canReadVl6
-      ? safeFetch('eventos VL6', [], () =>
-          container.useCases.listEventsInRange.execute(session.authContext, { from, to }),
-        )
-      : Promise.resolve([]),
-    safeFetch('compromissos pessoais', [], () =>
-      container.useCases.listMyPersonalEvents.execute(session.authContext, { from, to }),
-    ),
-    safeFetch('conexão com o Google Agenda', null, () =>
-      container.repositories.googleCalendarConnection.findByUserId(
-        session.authContext.tenantId,
-        session.authContext.uid,
+  const [vl6Events, personalEvents, googleConnection, personalTasks, personalNotes] =
+    await Promise.all([
+      canReadVl6
+        ? safeFetch('eventos VL6', [], () =>
+            container.useCases.listEventsInRange.execute(session.authContext, { from, to }),
+          )
+        : Promise.resolve([]),
+      safeFetch('compromissos pessoais', [], () =>
+        container.useCases.listMyPersonalEvents.execute(session.authContext, { from, to }),
       ),
-    ),
-    safeFetch('minhas tarefas', [], () =>
-      container.useCases.listMyPersonalTasks.execute(session.authContext),
-    ),
-    safeFetch('minhas anotações', [], () =>
-      container.useCases.listMyPersonalNotes.execute(session.authContext),
-    ),
-    canReadVl6
-      ? safeFetch('entidades paramaçônicas', [], () =>
-          container.repositories.paramasonicEntity.listByTenant(session.authContext.tenantId),
-        )
-      : Promise.resolve([]),
-  ]);
-
-  const paramasonicEntityNames = Object.fromEntries(
-    paramasonicEntities.map((entity) => [
-      entity.id,
-      entity.unitNumber ? `${entity.shortName} nº ${entity.unitNumber}` : entity.shortName,
-    ]),
-  );
+      safeFetch('conexão com o Google Agenda', null, () =>
+        container.repositories.googleCalendarConnection.findByUserId(
+          session.authContext.tenantId,
+          session.authContext.uid,
+        ),
+      ),
+      safeFetch('minhas tarefas', [], () =>
+        container.useCases.listMyPersonalTasks.execute(session.authContext),
+      ),
+      safeFetch('minhas anotações', [], () =>
+        container.useCases.listMyPersonalNotes.execute(session.authContext),
+      ),
+    ]);
 
   // Cache local (nunca chama a Calendar API a cada render) — só populado
   // quando conectado e com a preferência "exibir eventos Google" ligada.
@@ -127,9 +114,9 @@ export default async function AgendaPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHero
-        kicker="Agenda Central VL6"
-        title="Tudo que acontece na Loja, em um só lugar"
-        description="Sessões, eventos, Paramaçônicas, compromissos pessoais e calendários conectados em uma visão única."
+        kicker="Só o Irmão vê"
+        title="Meus compromissos"
+        description="Compromissos particulares, Google Agenda, tarefas e anotações do próprio Irmão."
         photoUrl={heroPhoto?.url}
         photoPosicao={heroPhoto?.posicao}
         actions={
@@ -144,21 +131,19 @@ export default async function AgendaPage() {
         }
       />
 
-      {!canReadVl6 && (
-        <EmptyState
-          icon={<Lock size={18} strokeWidth={1.75} />}
-          title="Eventos da Loja indisponíveis"
-          description="Sua função não tem acesso à Agenda institucional. Seus compromissos pessoais continuam abaixo."
-          className="border-border rounded-xl border bg-white py-6"
-        />
-      )}
+      <p className="m-0 text-sm">
+        Sessões, reuniões e eventos ficam na{' '}
+        <Link href="/portal/agenda" className="text-primary font-semibold underline">
+          Agenda da Loja
+        </Link>
+        .
+      </p>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <MyAgendaView
           vl6Events={vl6Events}
           personalEvents={personalEvents}
           googleEvents={googleEvents}
-          paramasonicEntityNames={paramasonicEntityNames}
           personalNotes={personalNotes}
         />
         <AgendaSidebar

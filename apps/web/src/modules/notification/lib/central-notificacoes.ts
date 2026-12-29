@@ -68,7 +68,7 @@ export function quandoChegou(data: Date, agora: Date): string {
 
 /** Rótulo do botão pelo destino, quando o aviso não trouxe um próprio. */
 function rotuloPeloDestino(href: string): string {
-  if (href.startsWith('/agenda') || href.startsWith('/portal/agenda')) return 'Ver na Agenda';
+  if (href.startsWith('/portal/agenda')) return 'Ver na Agenda';
   if (href.startsWith('/acervo/biblioteca')) return 'Ver empréstimo';
   if (href.startsWith('/business')) return 'Abrir no VL6 Business';
   if (href.startsWith('/irmaos/configuracoes/termos')) return 'Ler o documento';
@@ -82,9 +82,15 @@ function rotuloPeloDestino(href: string): string {
 export function acaoDoAviso(
   notificacao: Pick<Notification, 'link' | 'actionLabel'>,
 ): ItemCentral['acao'] {
-  const href = notificacao.link;
+  // Avisos antigos apontavam para `/agenda`, que hoje só guarda os
+  // compromissos particulares; a Agenda da Loja é `/portal/agenda`.
+  const href = notificacao.link === '/agenda' ? '/portal/agenda' : notificacao.link;
   if (!href) return null;
-  if (href === '/avisos' || href.startsWith('/portal/avisos') || href.includes('/teste-irmao/avisos'))
+  if (
+    href === '/avisos' ||
+    href.startsWith('/portal/avisos') ||
+    href.includes('/teste-irmao/avisos')
+  )
     return null;
   const rotulo =
     notificacao.actionLabel && notificacao.actionLabel !== 'Estou ciente'

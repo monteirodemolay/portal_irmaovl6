@@ -11,7 +11,7 @@ const FIXOS: Record<string, string> = {
   '/dashboard': 'Início do Portal do Irmão',
   '/noticias': 'Notícias',
   '/acervo': 'Acervo',
-  '/agenda': 'Agenda',
+  '/agenda': 'Meus compromissos',
   '/eventos': 'Eventos',
   '/biblioteca': 'Biblioteca',
   '/galeria': 'Galeria',

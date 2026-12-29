@@ -105,7 +105,7 @@ async function notifyEventRescheduled(
     tipo: 'event',
     titulo: `${EVENT_KIND_LABELS[after.tipo]} alterada(o): ${after.titulo}`,
     mensagem: `Nova data/local: ${formatEventDateTime(after.dataInicio)} · ${after.local}`,
-    link: '/agenda',
+    link: '/portal/agenda',
     priority: 'attention',
   });
 }
@@ -120,7 +120,7 @@ async function notifyEventCancelled(
     tipo: 'event',
     titulo: `${event.tipo === 'sessao' ? 'Sessão' : EVENT_KIND_LABELS[event.tipo]} cancelada(o): ${event.titulo}`,
     mensagem: `Estava marcada para ${formatEventDateTime(event.dataInicio)} · ${event.local}.`,
-    link: '/agenda',
+    link: '/portal/agenda',
     priority: 'urgent',
   });
 }
@@ -462,7 +462,7 @@ export async function importEventContentFromVl6Action(
   return { ok: true, titulo: scraped.title, descricao: scraped.description, capaUrl };
 }
 
-/** Status de presença do usuário atual num evento VL6 — usado pelo resumo leve do painel de detalhes da Minha Agenda. */
+/** Status de presença do usuário atual num evento VL6 — usado pelo resumo leve do painel de detalhes de Meus compromissos. */
 export async function getMyAttendanceStatusAction(
   eventId: string,
 ): Promise<'confirmado' | 'recusado' | 'pendente' | null> {

@@ -207,7 +207,7 @@ function PreferencesDialog({
   function handleDisconnect() {
     if (
       !window.confirm(
-        'Desconectar sua conta Google? Os eventos importados deixarão de aparecer na Minha Agenda.',
+        'Desconectar sua conta Google? Os eventos importados deixarão de aparecer em Meus compromissos.',
       )
     ) {
       return;
@@ -231,7 +231,7 @@ function PreferencesDialog({
         <form action={formAction} className="flex flex-col gap-4">
           <PreferenceRow
             name="exibirEventosGoogle"
-            label="Exibir meus eventos Google na Minha Agenda"
+            label="Exibir meus eventos Google em Meus compromissos"
             description="Seus compromissos Google aparecerão apenas para você."
             defaultChecked={connection.preferences.exibirEventosGoogle}
           />
@@ -250,7 +250,7 @@ function PreferencesDialog({
           <PreferenceRow
             name="detectarConflitos"
             label="Identificar conflitos de horário"
-            description="A Minha Agenda avisa quando dois compromissos se sobrepõem."
+            description="Meus compromissos avisa quando dois compromissos se sobrepõem."
             defaultChecked={connection.preferences.detectarConflitos}
           />
 

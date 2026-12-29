@@ -1,5 +1,6 @@
 export const EVENT_KINDS = [
   'sessao',
+  'reuniao',
   'evento',
   'curso',
   'palestra',
@@ -11,6 +12,7 @@ export type EventKind = (typeof EVENT_KINDS)[number];
 
 export const EVENT_KIND_LABELS: Record<EventKind, string> = {
   sessao: 'Sessão',
+  reuniao: 'Reunião',
   evento: 'Evento',
   curso: 'Curso',
   palestra: 'Palestra',

@@ -81,7 +81,7 @@ describe('quandoChegou', () => {
 describe('acaoDoAviso', () => {
   it('dá rótulo pelo destino e não aponta para a própria Central', () => {
     expect(acaoDoAviso({ link: '/agenda', actionLabel: null })).toEqual({
-      href: '/agenda',
+      href: '/portal/agenda',
       rotulo: 'Ver na Agenda',
     });
     expect(acaoDoAviso({ link: '/avisos', actionLabel: 'Estou ciente' })).toBeNull();

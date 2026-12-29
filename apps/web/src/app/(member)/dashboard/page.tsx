@@ -195,7 +195,7 @@ export default async function DashboardPage() {
             <EmptyState
               icon={<CalendarDays size={22} />}
               title="Nenhuma sessão agendada"
-              description="Pode ser recesso ou agenda ainda não publicada. Assim que uma nova sessão for cadastrada, ela aparece aqui em destaque — confira também a Minha Agenda."
+              description="Pode ser recesso ou agenda ainda não publicada. Assim que uma nova sessão for cadastrada, ela aparece aqui em destaque — confira também a Agenda da Loja."
             />
           </Card>
         )}

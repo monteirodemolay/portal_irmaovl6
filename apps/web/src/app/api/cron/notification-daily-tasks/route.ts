@@ -79,7 +79,7 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
         tipo: 'event',
         titulo: `Lembrete: ${event.titulo} é hoje`,
         mensagem: `${event.local} — não perca.`,
-        link: '/agenda',
+        link: '/portal/agenda',
         requiresAcknowledgement: event.exigeConfirmacaoPresenca,
         actionLabel: event.exigeConfirmacaoPresenca ? 'Confirmar presença' : undefined,
         dedupeKey: (userId) => `event:${event.id}:day-of:${today}:user:${userId}`,

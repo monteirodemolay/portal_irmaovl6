@@ -298,7 +298,7 @@ export default async function PortalIrmaoInicioPage() {
           </p>
         )}
         <Link href="/admin/novo/teste-irmao/agenda" className={`${linkTexto} mt-3 inline-block`}>
-          Agenda completa ›
+          Ver a Agenda ›
         </Link>
       </section>
 

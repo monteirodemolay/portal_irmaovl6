@@ -2,7 +2,6 @@ import type { GoogleCalendarConnection, PersonalNote, PersonalTask } from '@vl6/
 import { PersonalNotesWidget } from './personal-notes-widget';
 import { PersonalTasksWidget } from './personal-tasks-widget';
 import { QuickAccessQrCode } from './quick-access-qr-card';
-import { StoreAgendaQuickCard } from './store-agenda-quick-card';
 import { GoogleConnectionCard } from '@/modules/integrations/components/google-connection-card';
 import { CalendarSubscriptionCard } from './calendar-subscription-card';
 
@@ -21,7 +20,7 @@ export interface AgendaSidebarProps {
   googleConnection: GoogleCalendarConnection | null;
 }
 
-/** Coluna lateral de "Minha Agenda" — mesmos dados de sempre, só organizados em seções rotuladas. */
+/** Coluna lateral de "Meus compromissos" — mesmos dados de sempre, só organizados em seções rotuladas. */
 export function AgendaSidebar({
   personalTasks,
   personalNotes,
@@ -29,8 +28,6 @@ export function AgendaSidebar({
 }: AgendaSidebarProps) {
   return (
     <div className="flex flex-col gap-6">
-      <StoreAgendaQuickCard />
-
       <SidebarSection label="Tarefas">
         <PersonalTasksWidget tasks={personalTasks} />
       </SidebarSection>

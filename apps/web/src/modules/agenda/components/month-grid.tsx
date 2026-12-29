@@ -31,7 +31,7 @@ export interface MonthGridProps {
 }
 
 /**
- * Grade mensal genérica da Minha Agenda — deliberadamente separada de
+ * Grade mensal genérica de Meus compromissos — deliberadamente separada de
  * `AgendaCalendar` (drawer institucional, intocado): aqui um dia pode ter
  * vários itens de origens diferentes (`Map<dateKey, CalendarItem[]>`).
  */

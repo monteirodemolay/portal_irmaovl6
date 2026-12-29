@@ -33,10 +33,14 @@ describe('busca do topo: comparação', () => {
       { t: 'Contato', x: 'sobre o templo' },
       { t: 'Templo novo', x: '' },
     ];
-    expect(filtrar(itens, 'templo', (i) => i.t, (i) => i.x).map((i) => i.t)).toEqual([
-      'Templo novo',
-      'Contato',
-    ]);
+    expect(
+      filtrar(
+        itens,
+        'templo',
+        (i) => i.t,
+        (i) => i.x,
+      ).map((i) => i.t),
+    ).toEqual(['Templo novo', 'Contato']);
   });
 });
 
@@ -50,7 +54,7 @@ describe('busca do topo: páginas por acesso', () => {
   it('com login acha as áreas e os atalhos das telas antigas', () => {
     expect(titulos(irmao, 'biblioteca')).toContain('Biblioteca');
     expect(titulos(irmao, 'links uteis')).toEqual(['Links Úteis']);
-    expect(titulos(irmao, 'agenda completa')).toEqual(['Agenda completa']);
+    expect(titulos(irmao, 'meus compromissos')).toEqual(['Meus compromissos']);
   });
 
   it('Irmão barrado pela trava não vê páginas do Portal', () => {

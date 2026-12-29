@@ -233,7 +233,7 @@ export interface LibraryItem extends BaseEntity {
 
 ```ts
 export type EventKind =
-  'sessao' | 'evento' | 'curso' | 'palestra' | 'confraternizacao' | 'aniversario';
+  'sessao' | 'reuniao' | 'evento' | 'curso' | 'palestra' | 'confraternizacao' | 'aniversario';
 
 export interface Event extends BaseEntity {
   tipo: EventKind;

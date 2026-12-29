@@ -453,3 +453,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido de Luís em 29/12/2026: eventos, reuniões e sessões vão para a Agenda; datas pessoais, não.
 - **Itens alterados:** inventário de dados (Agenda). Política de Privacidade e Termos de Uso: sem alteração.
 - **Novo aceite:** não.
+
+### Agenda da Loja em uma página só
+
+- **Classificação:** `ajuste_informativo` (nenhum dado novo, finalidade, terceiro ou prazo; as permissões são as mesmas; muda a organização das telas: a Agenda da Loja mostra sessões, reuniões e eventos, e os compromissos particulares ficam em página própria, vista só pelo próprio Irmão).
+- **Motivo:** pedido de Luís em 29/12/2026 e desenho aprovado no mesmo dia.
+- **Itens alterados:** nenhum texto jurídico.
+- **Novo aceite:** não.

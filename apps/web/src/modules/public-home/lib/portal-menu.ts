@@ -32,7 +32,7 @@ export const PORTAL_GRUPOS: GrupoPortal[] = [
   {
     titulo: 'A Loja',
     itens: [
-      { href: '/portal/agenda', titulo: 'Agenda e presença', sub: 'Sessões e eventos' },
+      { href: '/portal/agenda', titulo: 'Agenda e presença', sub: 'Sessões, reuniões e eventos' },
       { href: '/portal/avisos', titulo: 'Notificações', sub: 'O que pede atenção' },
       {
         href: '/portal/palavra-e-noticias',
@@ -105,7 +105,7 @@ export function itensMaisDoPortal(pode: Pode): ItemPortal[] {
  */
 export function itensDeArquivoDoPortal(pode: Pode): ItemPortal[] {
   return [
-    { href: '/agenda', titulo: 'Agenda completa', sub: 'Todas as sessões e eventos' },
+    { href: '/agenda', titulo: 'Meus compromissos', sub: 'Particulares, só o Irmão vê' },
     ...(pode('memberDirectory:read')
       ? [{ href: '/irmaos', titulo: 'Diretório de Irmãos', sub: 'Lista completa, com filtros' }]
       : []),

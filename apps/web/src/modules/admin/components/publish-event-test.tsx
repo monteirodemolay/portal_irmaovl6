@@ -210,6 +210,7 @@ export function PublishEventTest({ canCreate }: { canCreate: boolean }) {
                 className={input}
               >
                 <option value="sessao">Sessão da Loja</option>
+                <option value="reuniao">Reunião</option>
                 <option value="evento">Evento</option>
                 <option value="confraternizacao">Confraternização</option>
                 <option value="curso">Curso</option>

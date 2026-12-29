@@ -44,7 +44,7 @@ const PORTAL_ITEMS: Array<{
   permission?: PermissionKey;
 }> = [
   { href: '/dashboard', label: 'Início', icon: LayoutDashboard },
-  { href: '/agenda', label: 'Minha Agenda', icon: CalendarDays },
+  { href: '/agenda', label: 'Meus compromissos', icon: CalendarDays },
   { href: '/avisos', label: 'Notificações', icon: Megaphone },
   // Módulo "Irmãos" (docs/architecture) — Diretório institucional privado e
   // voluntário + "Meu Espaço" (autoatendimento), unificados em duas abas

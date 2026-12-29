@@ -163,7 +163,7 @@ id, tenantId, userId, libraryItemId, ...BaseEntity
 ### events ("Agenda/Eventos")
 
 ```
-id, tenantId, tipo: 'sessao' | 'evento' | 'curso' | 'palestra' |
+id, tenantId, tipo: 'sessao' | 'reuniao' | 'evento' | 'curso' | 'palestra' |
 'confraternizacao' | 'aniversario', titulo, descricao, local, dataInicio,
 dataFim, exigeConfirmacaoPresenca, capacidadeMaxima | null, ...BaseEntity
 ```

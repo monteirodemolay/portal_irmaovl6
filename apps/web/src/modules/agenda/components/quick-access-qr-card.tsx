@@ -37,8 +37,8 @@ export async function QuickAccessQrCode() {
           dangerouslySetInnerHTML={{ __html: svg }}
         />
         <p className="text-muted text-xs">
-          Aponte a câmera para abrir a Minha Agenda no celular. O Portal pode ser instalado como
-          aplicativo e funciona offline.
+          Aponte a câmera para abrir os seus compromissos no celular. O Portal pode ser instalado
+          como aplicativo e funciona offline.
         </p>
       </CardContent>
     </Card>

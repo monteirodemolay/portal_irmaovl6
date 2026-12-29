@@ -11,7 +11,7 @@ const ROUTE = 'GET /api/integrations/google-calendar/callback';
 /**
  * Segundo hop do OAuth2 — recebido do Google com `code`/`state`. Junto com
  * a rota `start`, implementa `connectGoogleCalendar()`. Sempre redireciona
- * de volta para "Minha Agenda" com `?google=connected|error` — nunca deixa
+ * de volta para "Meus compromissos" com `?google=connected|error` — nunca deixa
  * o usuário preso numa página de erro solta.
  */
 export async function GET(request: NextRequest): Promise<Response> {
