@@ -22,7 +22,7 @@ export interface PublishScheduledArchiveItemsOutput {
  * avançada". Disparado por tenant a partir da rota de Cron
  * `/api/cron/publish-scheduled-archive-items` (Vercel Cron varre todos os
  * tenants e chama `execute` uma vez por tenant, mesmo padrão de
- * `/api/cron/birthday-reminder`).
+ * `/api/cron/communication-daily-tasks`).
  *
  * Reaproveita `PublishArchiveItemUseCase.execute` item a item — nunca
  * duplica a regra de bloqueio/transição de publicação, e cada falha

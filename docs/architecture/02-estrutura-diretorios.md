@@ -84,7 +84,7 @@ portal_irmaovl6/
 │       │   │   │   │   ├── openapi.json/route.ts
 │       │   │   │   │   └── web-vitals/route.ts
 │       │   │   │   ├── agenda/[eventId]/ics/route.ts             # Exportação de evento (.ics)
-│       │   │   │   ├── cron/{birthday-reminder,daily-backup}/route.ts   # Vercel Cron, protegidas por CRON_SECRET
+│       │   │   │   ├── cron/{daily-backup}/route.ts   # Vercel Cron, protegidas por CRON_SECRET
 │       │   │   │   ├── files/[fileId]/route.ts                   # Proxy autenticado de binário (Vercel Blob)
 │       │   │   │   └── library-items/[libraryItemId]/route.ts
 │       │   │   ├── layout.tsx                   # Layout raiz: TenantBranding, ThemeProvider, providers.tsx

@@ -131,7 +131,7 @@ function EventDetailPanelBody({
           )}
         </div>
 
-        {hasConflict && !item.isBirthday && (
+        {hasConflict && (
           <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-700">
             <p className="flex items-center gap-1.5 font-semibold">
               <AlertTriangle size={12} strokeWidth={2} />
@@ -176,9 +176,7 @@ function EventDetailPanelBody({
           </p>
         )}
 
-        {!item.isBirthday && (
-          <PrivateNoteField item={item} initialText={existingNote?.texto ?? ''} />
-        )}
+        <PrivateNoteField item={item} initialText={existingNote?.texto ?? ''} />
       </DrawerBody>
     </>
   );

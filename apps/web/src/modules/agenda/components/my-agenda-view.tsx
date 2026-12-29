@@ -39,7 +39,6 @@ import {
   CATEGORY_LABELS,
   detectOverlaps,
   toCalendarItems,
-  type AgendaAnniversarySummary,
   type AgendaCategory,
   type CalendarItem,
   type GoogleCalendarEventSummary,
@@ -49,7 +48,6 @@ const CATEGORY_FILTERS: Array<{ value: AgendaCategory | 'all'; label: string }> 
   { value: 'all', label: 'Tudo' },
   { value: 'sessao', label: 'Sessões' },
   { value: 'evento', label: 'Eventos' },
-  { value: 'aniversario', label: 'Aniversários' },
   { value: 'recesso', label: 'Recessos' },
   { value: 'paramaconica', label: 'Paramaçônicas' },
   { value: 'outra', label: 'Outras datas' },
@@ -99,7 +97,6 @@ function formatItemDate(date: Date): string {
 
 function formatItemTime(item: CalendarItem): string {
   if (item.category === 'recesso') return 'Período de recesso';
-  if (item.isInformational) return 'Data comemorativa';
   const start = new Intl.DateTimeFormat('pt-BR', { timeStyle: 'short' }).format(item.inicio);
   if (!item.fim) return start;
   const end = new Intl.DateTimeFormat('pt-BR', { timeStyle: 'short' }).format(item.fim);
@@ -110,7 +107,6 @@ export interface MyAgendaViewProps {
   vl6Events: Event[];
   personalEvents: PersonalEvent[];
   googleEvents: GoogleCalendarEventSummary[];
-  anniversaries: AgendaAnniversarySummary[];
   paramasonicEntityNames: Record<string, string>;
   personalNotes: PersonalNote[];
 }
@@ -119,7 +115,6 @@ export function MyAgendaView({
   vl6Events,
   personalEvents,
   googleEvents,
-  anniversaries,
   paramasonicEntityNames,
   personalNotes,
 }: MyAgendaViewProps) {
@@ -138,15 +133,8 @@ export function MyAgendaView({
   }>({ open: false, event: null, defaultStart: null });
 
   const allItems = useMemo(
-    () =>
-      toCalendarItems(
-        vl6Events,
-        personalEvents,
-        googleEvents,
-        anniversaries,
-        paramasonicEntityNames,
-      ),
-    [vl6Events, personalEvents, googleEvents, anniversaries, paramasonicEntityNames],
+    () => toCalendarItems(vl6Events, personalEvents, googleEvents, paramasonicEntityNames),
+    [vl6Events, personalEvents, googleEvents, paramasonicEntityNames],
   );
   const overlapping = useMemo(() => detectOverlaps(allItems), [allItems]);
 
@@ -170,7 +158,6 @@ export function MyAgendaView({
     return {
       sessoes: upcoming.filter((item) => item.category === 'sessao').length,
       eventos: upcoming.filter((item) => item.category === 'evento').length,
-      aniversarios: upcoming.filter((item) => item.category === 'aniversario').length,
       paramaconicas: upcoming.filter((item) => item.category === 'paramaconica').length,
       periodLabel: getOverviewPeriodLabel(current),
     };
@@ -217,12 +204,6 @@ export function MyAgendaView({
     { label: 'Sessões', value: overview.sessoes, category: 'sessao', helper: overview.periodLabel },
     { label: 'Eventos', value: overview.eventos, category: 'evento', helper: overview.periodLabel },
     {
-      label: 'Aniversariantes',
-      value: overview.aniversarios,
-      category: 'aniversario',
-      helper: overview.periodLabel,
-    },
-    {
       label: 'Paramaçônicas',
       value: overview.paramaconicas,
       category: 'paramaconica',
@@ -239,7 +220,7 @@ export function MyAgendaView({
         </div>
         <span className="text-muted text-xs font-semibold">{overview.periodLabel}</span>
       </div>
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {overviewCards.map((card) => (
           <button
             key={card.category}

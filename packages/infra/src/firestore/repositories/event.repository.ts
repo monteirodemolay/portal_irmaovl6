@@ -48,6 +48,16 @@ function presencaIndispensavel(event: Event): boolean {
   return salvoEm !== null && salvoEm.getTime() >= PRESENCA_EM_SESSAO_DESDE.getTime();
 }
 
+/**
+ * Aniversário é data pessoal, não evento da Loja (decisão de Luís,
+ * 29/12/2026). Até essa data o cron `birthday-reminder` gravava um Evento
+ * do tipo `aniversario` por Irmão. Os registros antigos continuam no banco,
+ * mas ficam fora de todas as listas. Só `findById` ainda os encontra.
+ */
+function semAniversarios(events: Event[]): Event[] {
+  return events.filter((event) => event.tipo !== 'aniversario');
+}
+
 export class FirestoreEventRepository implements IEventRepository {
   private readonly collection;
 
@@ -87,7 +97,7 @@ export class FirestoreEventRepository implements IEventRepository {
       .where('dataInicio', '<=', Timestamp.fromDate(to))
       .orderBy('dataInicio', 'asc')
       .get();
-    return snap.docs.map((doc) => withDefaults(doc.data()));
+    return semAniversarios(snap.docs.map((doc) => withDefaults(doc.data())));
   }
 
   async countUpcomingByTenant(tenantId: string, from: Date): Promise<number> {
@@ -125,7 +135,9 @@ export class FirestoreEventRepository implements IEventRepository {
     for (const doc of [...semFim.docs, ...comFim.docs, ...excluidos.docs]) {
       byId.set(doc.id, withDefaults(doc.data()));
     }
-    const items = [...byId.values()].sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+    const items = semAniversarios([...byId.values()]).sort(
+      (a, b) => b.updatedAt.getTime() - a.updatedAt.getTime(),
+    );
     return paginateInMemory(items, page);
   }
 
@@ -139,7 +151,7 @@ export class FirestoreEventRepository implements IEventRepository {
     const docs = snap.docs.slice(0, page.limit);
     const hasMore = snap.docs.length > page.limit;
     return {
-      items: docs.map((doc) => withDefaults(doc.data())),
+      items: semAniversarios(docs.map((doc) => withDefaults(doc.data()))),
       nextCursor: hasMore ? (docs.at(-1)?.id ?? null) : null,
       hasMore,
     };

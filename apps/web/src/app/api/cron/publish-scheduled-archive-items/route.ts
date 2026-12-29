@@ -12,7 +12,7 @@ const ROUTE = 'GET /api/cron/publish-scheduled-archive-items';
  * (`ScheduleArchiveItemPublicationUseCase`, passo "Organizar/Publicar" da
  * Central de Publicação) já venceu — Fase B "Publicação avançada",
  * docs/architecture/11-acervo-vl6.md. Disparado por Vercel Cron, mesmo
- * padrão de `/api/cron/birthday-reminder`: varre todos os tenants direto no
+ * padrão de `/api/cron/communication-daily-tasks`: varre todos os tenants direto no
  * Firestore (sem `listAll` em `ITenantRepository`, deliberado) e chama
  * `PublishScheduledArchiveItemsUseCase.execute` uma vez por tenant, com um
  * `AuthContext` de sistema (`archiveItem:publish`).

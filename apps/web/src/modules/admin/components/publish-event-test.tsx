@@ -214,7 +214,6 @@ export function PublishEventTest({ canCreate }: { canCreate: boolean }) {
                 <option value="confraternizacao">Confraternização</option>
                 <option value="curso">Curso</option>
                 <option value="palestra">Palestra</option>
-                <option value="aniversario">Aniversário</option>
               </select>
             </label>
             <label className="block min-w-0 text-sm font-semibold">

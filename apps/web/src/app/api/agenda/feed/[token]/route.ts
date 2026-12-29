@@ -123,19 +123,17 @@ export async function GET(
   const now = new Date();
   const from = new Date(now.getFullYear(), now.getMonth() - 1, 1);
   const to = new Date(now.getFullYear() + 1, now.getMonth() + 2, 0);
-  const withinDays = Math.ceil((to.getTime() - now.getTime()) / (24 * 60 * 60 * 1000)) + 2;
 
   const ctx = {
     uid: owner.userId,
     tenantId: owner.tenantId,
     roleId: 'calendar-feed',
-    permissions: ['event:read', 'member:read'] as const,
+    permissions: ['event:read'] as const,
   };
 
-  const [events, personalEvents, anniversaryEntries] = await Promise.all([
+  const [events, personalEvents] = await Promise.all([
     container.useCases.listEventsInRange.execute(ctx, { from, to }),
     container.repositories.personalEvent.listByUserInRange(owner.tenantId, owner.userId, from, to),
-    container.useCases.listUpcomingAnniversaries.execute(ctx, { withinDays }),
   ]);
 
   const feedItems: FeedItem[] = [
@@ -146,7 +144,7 @@ export async function GET(
       local: event.local,
       inicio: event.dataInicio,
       fim: event.dataFim,
-      allDay: event.tipo === 'aniversario',
+      allDay: false,
     })),
     ...personalEvents.map((event) => ({
       uid: `personal-${event.id}-${owner.userId}@portal.vl6.com.br`,
@@ -158,41 +156,6 @@ export async function GET(
       allDay: false,
     })),
   ];
-
-  const existingBirthdayKeys = new Set(
-    feedItems
-      .filter((item) => item.allDay)
-      .map((item) => `${formatDateOnly(item.inicio)}|${item.titulo.toLocaleLowerCase('pt-BR')}`),
-  );
-
-  anniversaryEntries.forEach((entry, index) => {
-    const occurrence = addDays(now, entry.diasAte);
-    const titulo =
-      entry.kind === 'nascimento'
-        ? `Aniversário de ${entry.nomeCompleto}`
-        : entry.kind === 'conjuge'
-          ? `Aniversário de ${entry.conjugeNome ?? 'cônjuge'} · família de ${entry.nomeCompleto}`
-          : entry.kind === 'filho'
-            ? `Aniversário de ${entry.filhoNome ?? 'filho(a)'} · família de ${entry.nomeCompleto}`
-            : entry.kind === 'iniciacao'
-              ? `Aniversário de Iniciação · ${entry.nomeCompleto}`
-              : entry.kind === 'elevacao'
-                ? `Aniversário de Elevação · ${entry.nomeCompleto}`
-                : `Aniversário de Exaltação · ${entry.nomeCompleto}`;
-
-    const key = `${formatDateOnly(occurrence)}|${titulo.toLocaleLowerCase('pt-BR')}`;
-    if (existingBirthdayKeys.has(key)) return;
-
-    feedItems.push({
-      uid: `anniversary-${entry.kind}-${entry.memberId}-${occurrence.getFullYear()}-${index}@portal.vl6.com.br`,
-      titulo,
-      descricao: null,
-      local: null,
-      inicio: occurrence,
-      fim: null,
-      allDay: true,
-    });
-  });
 
   feedItems.sort((a, b) => a.inicio.getTime() - b.inicio.getTime());
 

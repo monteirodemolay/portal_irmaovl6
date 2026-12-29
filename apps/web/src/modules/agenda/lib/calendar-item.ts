@@ -5,7 +5,6 @@ export type CalendarSource = 'vl6' | 'google' | 'personal';
 export type AgendaCategory =
   | 'sessao'
   | 'evento'
-  | 'aniversario'
   | 'recesso'
   | 'paramaconica'
   | 'outra'
@@ -27,7 +26,6 @@ export const SOURCE_BADGE_CLASS: Record<CalendarSource, string> = {
 export const CATEGORY_LABELS: Record<AgendaCategory, string> = {
   sessao: 'Sessão',
   evento: 'Evento',
-  aniversario: 'Aniversário',
   recesso: 'Recesso Maçônico',
   paramaconica: 'Paramaçônica',
   outra: 'Outra data',
@@ -38,7 +36,6 @@ export const CATEGORY_LABELS: Record<AgendaCategory, string> = {
 export const CATEGORY_BADGE_CLASS: Record<AgendaCategory, string> = {
   sessao: 'bg-primary/10 text-primary',
   evento: 'bg-sky-100 text-sky-700',
-  aniversario: 'bg-amber-100 text-amber-800',
   recesso: 'bg-teal-100 text-teal-800',
   paramaconica: 'bg-violet-100 text-violet-700',
   outra: 'bg-slate-100 text-slate-700',
@@ -55,22 +52,6 @@ export interface GoogleCalendarEventSummary {
   local: string | null;
 }
 
-export type AgendaAnniversaryKind =
-  'iniciacao' | 'elevacao' | 'exaltacao' | 'nascimento' | 'conjuge' | 'filho';
-
-/**
- * Ocorrência calculada em tempo de request a partir do cadastro do Irmão.
- * Nunca é persistida como Event: evita depender do cron diário para exibir
- * aniversários futuros no calendário mensal.
- */
-export interface AgendaAnniversarySummary {
-  id: string;
-  memberId: string;
-  titulo: string;
-  inicio: Date;
-  kind: AgendaAnniversaryKind;
-}
-
 /** Modelo único de exibição para todas as origens da Agenda Central. */
 export interface CalendarItem {
   id: string;
@@ -78,14 +59,13 @@ export interface CalendarItem {
   category: AgendaCategory;
   titulo: string;
   inicio: Date;
-  /** `null` = sem horário de término definido ou ocorrência informativa. */
+  /** `null` = sem horário de término definido. */
   fim: Date | null;
   local: string | null;
   /** Nome da entidade/contexto de origem, quando aplicável. */
   contextLabel: string | null;
-  /** Aniversários e marcos calculados são informativos e não geram conflito de horário. */
+  /** O recesso é informativo e não gera conflito de horário. */
   isInformational: boolean;
-  isBirthday: boolean;
   /** Classificação estruturada da Sessão. */
   session: {
     sessionType: SessionType;
@@ -97,40 +77,23 @@ export interface CalendarItem {
 
 function eventCategory(event: Event): AgendaCategory {
   if (event.tipo === 'sessao') return 'sessao';
-  if (event.tipo === 'aniversario') return 'aniversario';
   if (event.tipo === 'recesso') return 'recesso';
   if (event.agendaContext === 'paramaconica') return 'paramaconica';
   if (event.agendaContext === 'outro') return 'outra';
   return 'evento';
 }
 
-function normalizeTitle(titulo: string): string {
-  return titulo.trim().toLocaleLowerCase('pt-BR');
-}
-
-const BIRTHDAY_DEDUP_TOLERANCE_MS = 36 * 60 * 60 * 1000;
-
 export function toCalendarItems(
   vl6: Event[],
   personal: PersonalEvent[],
   google: GoogleCalendarEventSummary[],
-  anniversaries: AgendaAnniversarySummary[] = [],
   paramasonicEntityNames: Record<string, string> = {},
 ): CalendarItem[] {
-  const virtualBirthdays = anniversaries.filter((item) => item.kind === 'nascimento');
-
-  const persistedVl6 = vl6.filter((event) => {
-    if (event.tipo !== 'aniversario') return true;
-    return !virtualBirthdays.some(
-      (virtual) =>
-        normalizeTitle(virtual.titulo) === normalizeTitle(event.titulo) &&
-        Math.abs(virtual.inicio.getTime() - event.dataInicio.getTime()) <=
-          BIRTHDAY_DEDUP_TOLERANCE_MS,
-    );
-  });
+  // Aniversário é data pessoal e nunca entra na Agenda (Luís, 29/12/2026).
+  const eventosDaLoja = vl6.filter((event) => event.tipo !== 'aniversario');
 
   const items: CalendarItem[] = [
-    ...persistedVl6.map((event): CalendarItem => ({
+    ...eventosDaLoja.map((event): CalendarItem => ({
       id: event.id,
       source: 'vl6',
       category: eventCategory(event),
@@ -144,8 +107,7 @@ export function toCalendarItems(
           : event.agendaContext === 'outro'
             ? 'Outra atividade'
             : 'Verdadeira Luz nº 06',
-      isInformational: event.tipo === 'aniversario' || event.tipo === 'recesso',
-      isBirthday: event.tipo === 'aniversario',
+      isInformational: event.tipo === 'recesso',
       session:
         event.tipo === 'sessao' && event.sessionType && event.sessionNature
           ? {
@@ -155,22 +117,6 @@ export function toCalendarItems(
               access: event.access ?? null,
             }
           : null,
-    })),
-    ...anniversaries.map((item): CalendarItem => ({
-      id: item.id,
-      source: 'vl6',
-      category:
-        item.kind === 'nascimento' || item.kind === 'conjuge' || item.kind === 'filho'
-          ? 'aniversario'
-          : 'outra',
-      titulo: item.titulo,
-      inicio: item.inicio,
-      fim: null,
-      local: null,
-      contextLabel: item.kind === 'nascimento' ? 'Irmãos' : 'Datas e vínculos',
-      isInformational: true,
-      isBirthday: item.kind === 'nascimento' || item.kind === 'conjuge' || item.kind === 'filho',
-      session: null,
     })),
     ...personal.map((event): CalendarItem => ({
       id: event.id,
@@ -182,7 +128,6 @@ export function toCalendarItems(
       local: event.local,
       contextLabel: 'Pessoal',
       isInformational: false,
-      isBirthday: false,
       session: null,
     })),
     ...google.map((event): CalendarItem => ({
@@ -195,7 +140,6 @@ export function toCalendarItems(
       local: event.local,
       contextLabel: 'Google Agenda',
       isInformational: false,
-      isBirthday: false,
       session: null,
     })),
   ];
@@ -204,8 +148,7 @@ export function toCalendarItems(
 }
 
 /**
- * IDs dos itens cujo horário se sobrepõe a outro. Ocorrências informativas
- * (aniversários e marcos) e itens sem término não participam da checagem.
+ * IDs dos itens cujo horário se sobrepõe a outro. Ocorrências informativas (recesso) e itens sem término não participam da checagem.
  */
 export function detectOverlaps(items: CalendarItem[]): Set<string> {
   const overlapping = new Set<string>();

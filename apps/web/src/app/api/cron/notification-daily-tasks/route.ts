@@ -27,7 +27,7 @@ function isoDate(date: Date): string {
 /**
  * Job diário único da Central de Avisos (Vercel Cron, plano Hobby — só
  * roda 1x/dia, ver docs/architecture) — varre todos os tenants (mesmo
- * padrão de `/api/cron/birthday-reminder`) e faz:
+ * padrão de `/api/cron/communication-daily-tasks`) e faz:
  *
  * 1. Lembrete de sessão no dia — só Sessões e eventos de presença
  *    indispensável (`eventoMereceLembreteDoDia`, nunca aniversário nem
@@ -43,9 +43,7 @@ function isoDate(date: Date): string {
  *    coleção não cresce pra sempre.
  *
  * Resumo semanal (explicitamente opcional no escopo) e notificação
- * separada de aniversário (o evento de aniversário já aparece na Linha do
- * Tempo via `/api/cron/birthday-reminder`) ficam fora deste job por
- * decisão de escopo.
+ * separada de aniversário ficam fora deste job por decisão de escopo.
  */
 export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
   const denied = requireCronSecret(request);

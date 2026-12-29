@@ -446,3 +446,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido de Luís em 28/12/2026: lupa de busca no menu e um só menu em todas as páginas.
 - **Itens alterados:** nenhum texto jurídico.
 - **Novo aceite:** não.
+
+### Aniversários fora da Agenda
+
+- **Classificação:** `ajuste_informativo` (nenhum dado novo, finalidade ou terceiro; a divulgação diminui, porque nomes e datas de Irmãos e familiares deixam de aparecer na Agenda e no calendário assinado).
+- **Motivo:** pedido de Luís em 29/12/2026: eventos, reuniões e sessões vão para a Agenda; datas pessoais, não.
+- **Itens alterados:** inventário de dados (Agenda). Política de Privacidade e Termos de Uso: sem alteração.
+- **Novo aceite:** não.

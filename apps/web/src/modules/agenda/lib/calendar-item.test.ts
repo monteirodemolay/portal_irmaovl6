@@ -3,7 +3,6 @@ import type { Event, PersonalEvent } from '@vl6/domain';
 import {
   detectOverlaps,
   toCalendarItems,
-  type AgendaAnniversarySummary,
   type GoogleCalendarEventSummary,
 } from './calendar-item';
 
@@ -86,10 +85,14 @@ describe('toCalendarItems', () => {
     expect(items.map((i) => i.source)).toEqual(['personal', 'google', 'vl6']);
   });
 
-  it('marca isBirthday para eventos VL6 do tipo aniversario', () => {
-    const items = toCalendarItems([buildEvent({ tipo: 'aniversario' })], [], []);
+  it('deixa aniversário fora da Agenda, mesmo se houver registro antigo', () => {
+    const items = toCalendarItems(
+      [buildEvent({ id: 'antigo', tipo: 'aniversario' }), buildEvent({ id: 'sessao' })],
+      [],
+      [],
+    );
 
-    expect(items[0]?.isBirthday).toBe(true);
+    expect(items.map((item) => item.id)).toEqual(['sessao']);
   });
 
   it('classifica evento vinculado a Paramaçônica e resolve o nome da entidade', () => {
@@ -101,7 +104,6 @@ describe('toCalendarItems', () => {
           paramasonicEntityId: 'demolay-350',
         }),
       ],
-      [],
       [],
       [],
       { 'demolay-350': 'Capítulo Rio Verde nº 350' },
@@ -128,36 +130,6 @@ describe('toCalendarItems', () => {
     expect(items[0]?.category).toBe('recesso');
     expect(items[0]?.isInformational).toBe(true);
     expect(detectOverlaps(items).size).toBe(0);
-  });
-
-  it('projeta aniversário futuro sem duplicar o evento legado do cron', () => {
-    const inicio = new Date(2026, 8, 24, 12, 0, 0);
-    const anniversary: AgendaAnniversarySummary = {
-      id: 'virtual-birthday',
-      memberId: 'm1',
-      titulo: 'Aniversário de Irmão Teste',
-      inicio,
-      kind: 'nascimento',
-    };
-
-    const items = toCalendarItems(
-      [
-        buildEvent({
-          id: 'cron-birthday',
-          tipo: 'aniversario',
-          titulo: 'Aniversário de Irmão Teste',
-          dataInicio: new Date(2026, 8, 24, 0, 0, 0),
-          dataFim: new Date(2026, 8, 24, 23, 59, 59),
-        }),
-      ],
-      [],
-      [],
-      [anniversary],
-    );
-
-    expect(items.filter((item) => item.category === 'aniversario')).toHaveLength(1);
-    expect(items[0]?.id).toBe('virtual-birthday');
-    expect(items[0]?.isInformational).toBe(true);
   });
 });
 
@@ -201,29 +173,6 @@ describe('detectOverlaps', () => {
           id: 'pe1',
           dataInicio: new Date('2026-08-18T21:00:00Z'),
           dataFim: new Date('2026-08-18T22:00:00Z'),
-        }),
-      ],
-      [],
-    );
-
-    expect(detectOverlaps(items).size).toBe(0);
-  });
-
-  it('ignora aniversários na detecção de conflito', () => {
-    const items = toCalendarItems(
-      [
-        buildEvent({
-          id: 'e1',
-          tipo: 'aniversario',
-          dataInicio: new Date('2026-08-18T00:00:00Z'),
-          dataFim: new Date('2026-08-18T23:59:00Z'),
-        }),
-      ],
-      [
-        buildPersonalEvent({
-          id: 'pe1',
-          dataInicio: new Date('2026-08-18T10:00:00Z'),
-          dataFim: new Date('2026-08-18T11:00:00Z'),
         }),
       ],
       [],

@@ -76,9 +76,12 @@
   dashboard do Irmão com ação de confirmar/recusar até a data do evento.
 - Se `capacidadeMaxima` for atingida, novas confirmações entram como
   `pendente` com opção de lista de espera (regra evolutiva — v1.1).
-- Eventos do tipo `aniversario` são gerados automaticamente por uma função
-  agendada (`birthday-reminder`) a partir de `Member.dataNascimento`, não
-  cadastrados manualmente.
+- Aniversário é data pessoal e não é Evento (decisão de Luís, 29/12/2026).
+  Não entra na Agenda, no calendário assinado nem em lista de eventos. As
+  comemorações vêm do cadastro do Irmão e aparecem no Início e nos Fatos da
+  semana. A função agendada `birthday-reminder` foi removida; os registros
+  antigos do tipo `aniversario` ficam no banco, fora de todas as listas
+  (`semAniversarios`, em `event.repository.ts`).
 
 ## 6.5 Content (Notícias / Avisos)
 

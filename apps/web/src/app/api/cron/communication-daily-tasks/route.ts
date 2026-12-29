@@ -8,7 +8,7 @@ const ROUTE = 'GET /api/cron/communication-daily-tasks';
 
 /**
  * Job diário único da Central de Comunicação (Vercel Cron, plano Hobby —
- * só roda 1x/dia, mesmo padrão de `/api/cron/birthday-reminder` e
+ * só roda 1x/dia, mesmo padrão de `/api/cron/daily-backup` e
  * `/api/cron/notification-daily-tasks`) — gera o rascunho de aniversário do
  * dia pra cada Irmão que autorizou divulgação externa
  * (`Member.autorizaDivulgacaoExterna`), usando o primeiro modelo ativo do
