@@ -19,9 +19,10 @@ import { FamiliaLegadoPainel } from './familia-legado-painel';
 import { FotoIrmao } from './foto-irmao';
 import { formatarDataCivil, vazio } from './etapa2-ui';
 import { PerfilAbas } from './perfil-abas';
+import { Canetinha, Parte, rotuloParte, type EdicaoDoPerfil } from './perfil-edicao';
+import { ABA_DA_PARTE } from '@/lib/membership/partes-do-perfil';
 
 export const PERFIL_COMUNIDADE = '/admin/novo/teste-irmao/comunidade';
-const EDITAR = '/admin/novo/teste-irmao/editar-perfil';
 
 const CERIMONIA_TITULO: Record<'iniciacao' | 'elevacao' | 'exaltacao', string> = {
   iniciacao: 'Iniciados juntos',
@@ -73,14 +74,8 @@ type Acao = {
 export interface PerfilProprio {
   /** Linha do aniversário, com ano e idade, já montada pela página. */
   aniversario: ReactNode;
-  /** Honrarias e títulos, mostrados ao fim do Caminho. */
-  honrarias: ReactNode;
   /** Contato e privacidade, mostrados ao fim do Sobre. */
   privacidade: ReactNode;
-  /** Memória fotográfica, mostrada ao fim do Sobre. */
-  memoria: ReactNode;
-  /** Cunhada vinda de Família e Legado, com foto, mesmo se ainda privada. */
-  cunhada: { id: string | null; nome: string; fotoUrl: string | null } | null;
 }
 
 /** Vínculos lidos pela página (perfil-vinculos.tsx), iguais nas duas telas. */
@@ -108,7 +103,9 @@ export function PerfilIrmaoView({
   snap,
   visitante,
   proprio,
+  cunhada: cunhadaRecebida,
   vinculos,
+  edicao,
 }: {
   perfil: PublicMemberProfileDTO;
   memberId: string;
@@ -116,6 +113,10 @@ export function PerfilIrmaoView({
   snap: BusinessSnapshot | null;
   visitante: { id: string; dataIniciacao?: Date | null; profissao?: string | null } | null;
   proprio?: PerfilProprio;
+  /** Cunhada com foto e link: para o próprio Irmão e a Gestão, mesmo se ainda privada. */
+  cunhada?: { id: string | null; nome: string; fotoUrl: string | null } | null;
+  /** Canetinhas e dados do cadastro, para o próprio Irmão e a Gestão. */
+  edicao?: EdicaoDoPerfil;
   /** Fotos, Constelação, Palavras, publicações, honrarias (21/12/2026). */
   vinculos?: PerfilVinculos;
 }) {
@@ -175,17 +176,16 @@ export function PerfilIrmaoView({
   let acoes: Acao[];
   if (proprio) {
     acoes = [
-      { rotulo: 'Editar perfil', href: EDITAR, principal: true, externo: false, interno: true },
       {
         rotulo: 'Ver como os Irmãos veem',
-        href: `${PERFIL_COMUNIDADE}/${memberId}`,
-        principal: false,
+        href: `${PERFIL_COMUNIDADE}/${memberId}?ver=irmaos`,
+        principal: true,
         externo: false,
         interno: true,
       },
       {
-        rotulo: 'Privacidade',
-        href: `${EDITAR}#privacidade`,
+        rotulo: 'Quem vê meus dados',
+        href: '?editar=privacidade',
         principal: false,
         externo: false,
         interno: true,
@@ -241,7 +241,7 @@ export function PerfilIrmaoView({
 
   // Família: no "Meu perfil" a cunhada vem primeiro, com foto, mesmo que
   // ainda não esteja liberada aos demais.
-  const cunhada = proprio?.cunhada ?? null;
+  const cunhada = cunhadaRecebida ?? null;
   const familia = Object.values(perfil.familia ?? {})
     .flat()
     .filter((p, i, todos) => todos.findIndex((q) => q.key === p.key) === i)
@@ -280,103 +280,124 @@ export function PerfilIrmaoView({
 
   const comissoes = perfil.trajetoria?.comissoes ?? [];
 
+  const linhasDasRedes = redes.map((r) => (
+    <Linha key={r.rotulo} rotulo={r.rotulo}>
+      {r.href ? (
+        <a href={r.href} target="_blank" rel="noopener noreferrer" className={linkOuro}>
+          {r.valor}
+        </a>
+      ) : (
+        r.valor
+      )}
+    </Linha>
+  ));
+  const quadro = 'rounded-2xl border border-[#e4dcc6] bg-white px-4';
+  const cidade = perfil.informacoesPessoais?.cidadeExibicao ?? null;
+  const buscaNaComunidade = (termo: string) =>
+    `${PERFIL_COMUNIDADE}?q=${encodeURIComponent(termo)}`;
+
   const sobre = (
-    <div className="grid gap-4">
+    <div className="grid min-w-0 gap-5">
       {memoriam && perfil.mensagemHomenagem ? (
         <p className="m-0 text-[15px] italic leading-relaxed text-[#2a3a52]">
           {perfil.mensagemHomenagem}
         </p>
       ) : null}
-      {perfil.apresentacao?.texto ? (
-        <p className="m-0 whitespace-pre-line text-[15px] leading-relaxed text-[#2a3a52]">
-          {perfil.apresentacao.texto}
-        </p>
-      ) : proprio ? (
-        <p className={vazio}>
-          Apresentação ainda não escrita.{' '}
-          <Link href={`${EDITAR}#dados-pessoais`} className={linkOuro}>
-            Escrever agora
-          </Link>
-        </p>
+      <Parte edicao={edicao} parte="apresentacao">
+        {perfil.apresentacao?.texto ? (
+          <p className="m-0 whitespace-pre-line text-[15px] leading-relaxed text-[#2a3a52]">
+            {perfil.apresentacao.texto}
+          </p>
+        ) : edicao ? (
+          <p className="m-0 text-[15px] text-[#5b6472]">
+            {proprio
+              ? 'Conte quem você é aos Irmãos. Toque na canetinha para escrever.'
+              : 'Sem apresentação visível aos Irmãos.'}
+          </p>
+        ) : null}
+      </Parte>
+      <Parte edicao={edicao} parte="contatos">
+        {!proprio && linhasDasRedes.length > 0 ? (
+          <div className={quadro}>{linhasDasRedes}</div>
+        ) : null}
+        {proprio?.privacidade}
+      </Parte>
+      {perfil.loja || cidade || perfil.informacoesPessoais?.interesses ? (
+        <div className="grid min-w-0 gap-3">
+          <p className={rotuloParte}>Loja e cidade</p>
+          <div className={quadro}>
+            {perfil.loja ? (
+              <Linha rotulo="Loja">
+                <Link href="/inicio" className={linkOuro}>
+                  {perfil.loja}
+                </Link>
+              </Linha>
+            ) : null}
+            {perfil.oriente ? <Linha rotulo="Oriente">{perfil.oriente}</Linha> : null}
+            {perfil.potencia ? <Linha rotulo="Potência">{perfil.potencia}</Linha> : null}
+            {cidade ? <Linha rotulo="Cidade">{cidade}</Linha> : null}
+            {perfil.informacoesPessoais?.interesses ? (
+              <Linha rotulo="Interesses">{perfil.informacoesPessoais.interesses}</Linha>
+            ) : null}
+          </div>
+        </div>
       ) : null}
-      <div className="rounded-2xl border border-[#e4dcc6] bg-white px-4 md:border-0 md:px-0">
-        {perfil.loja ? (
-          <Linha rotulo="Loja">
-            <Link href="/inicio" className={linkOuro}>
-              {perfil.loja}
-            </Link>
-          </Linha>
-        ) : null}
-        {perfil.oriente ? <Linha rotulo="Oriente">{perfil.oriente}</Linha> : null}
-        {perfil.potencia ? <Linha rotulo="Potência">{perfil.potencia}</Linha> : null}
-        {perfil.informacoesPessoais?.cidadeExibicao ? (
-          <Linha rotulo="Cidade">{perfil.informacoesPessoais.cidadeExibicao}</Linha>
-        ) : null}
-        {perfil.informacoesPessoais?.interesses ? (
-          <Linha rotulo="Interesses">{perfil.informacoesPessoais.interesses}</Linha>
-        ) : null}
-        {redes.map((r) => (
-          <Linha key={r.rotulo} rotulo={r.rotulo}>
-            {r.href ? (
-              <a href={r.href} target="_blank" rel="noopener noreferrer" className={linkOuro}>
-                {r.valor}
-              </a>
-            ) : (
-              r.valor
-            )}
-          </Linha>
-        ))}
-      </div>
-      {proprio?.memoria}
-      {proprio?.privacidade}
     </div>
   );
 
+  const temParamaconicas = Boolean(vinculos?.paramaconicas);
   const caminhoPainel = (
-    <div className="grid gap-5">
-      {caminho.length === 0 ? (
-        <p className={vazio}>A trajetória aparece assim que as datas forem registradas.</p>
-      ) : (
-        <ol className="relative m-0 list-none p-0 pl-7">
-          <span
-            aria-hidden="true"
-            className="absolute bottom-2 left-[9px] top-2 w-0.5 bg-[#e4dcc6]"
-          />
-          {caminho.map((m) => {
-            const href = linkDoMarco(m, eventos);
-            const cor = m.atual
-              ? 'bg-[#c9a54a]'
-              : m.tipo === 'cerimonia'
-                ? 'bg-[#8a6a1f]'
-                : m.tipo === 'memoria'
-                  ? 'bg-[#5b6472]'
-                  : 'bg-[#0b1f3a]';
-            return (
-              <li key={m.chave} className="relative pb-4 last:pb-0">
-                <span
-                  aria-hidden="true"
-                  className={`absolute -left-[25px] top-0.5 h-4 w-4 rounded-full border-[3px] border-[#f8f4ea] md:border-white ${cor}`}
-                />
-                <span className="block text-xs font-extrabold text-[#8a6a1f]">
-                  {m.quando}
-                  {m.atual ? ' · atual' : ''}
-                </span>
-                {href ? (
-                  <Link
-                    href={href}
-                    className="block text-[15px] font-extrabold text-[#0b1f3a] hover:underline"
-                  >
-                    {m.titulo}
-                  </Link>
-                ) : (
-                  <strong className="block text-[15px] text-[#0b1f3a]">{m.titulo}</strong>
-                )}
-                <span className="block text-[13px] text-[#5b6472]">{m.detalhe}</span>
-              </li>
-            );
-          })}
-        </ol>
-      )}
+    <div className="grid min-w-0 gap-5">
+      <Parte
+        edicao={edicao}
+        parte="maconaria"
+        titulo="Linha do tempo na Ordem"
+        jaMostrados={caminho.map((c) => c.titulo)}
+      >
+        {caminho.length === 0 ? (
+          <p className={vazio}>A trajetória aparece assim que as datas forem registradas.</p>
+        ) : (
+          <ol className="relative m-0 list-none p-0 pl-7">
+            <span
+              aria-hidden="true"
+              className="absolute bottom-2 left-[9px] top-2 w-0.5 bg-[#e4dcc6]"
+            />
+            {caminho.map((m) => {
+              const href = linkDoMarco(m, eventos);
+              const cor = m.atual
+                ? 'bg-[#c9a54a]'
+                : m.tipo === 'cerimonia'
+                  ? 'bg-[#8a6a1f]'
+                  : m.tipo === 'memoria'
+                    ? 'bg-[#5b6472]'
+                    : 'bg-[#0b1f3a]';
+              return (
+                <li key={m.chave} className="relative pb-4 last:pb-0">
+                  <span
+                    aria-hidden="true"
+                    className={`absolute -left-[25px] top-0.5 h-4 w-4 rounded-full border-[3px] border-[#f8f4ea] md:border-white ${cor}`}
+                  />
+                  <span className="block text-xs font-extrabold text-[#8a6a1f]">
+                    {m.quando}
+                    {m.atual ? ' · atual' : ''}
+                  </span>
+                  {href ? (
+                    <Link
+                      href={href}
+                      className="block text-[15px] font-extrabold text-[#0b1f3a] hover:underline"
+                    >
+                      {m.titulo}
+                    </Link>
+                  ) : (
+                    <strong className="block text-[15px] text-[#0b1f3a]">{m.titulo}</strong>
+                  )}
+                  <span className="block text-[13px] text-[#5b6472]">{m.detalhe}</span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </Parte>
       {perfil.irmaosGemeos.length > 0 ? (
         <div className="grid gap-3">
           {perfil.irmaosGemeos.map((g) => (
@@ -419,87 +440,117 @@ export function PerfilIrmaoView({
           </ul>
         </div>
       ) : null}
-      {vinculos?.paramaconicas}
-      {proprio ? proprio.honrarias : vinculos?.honrarias}
+      {temParamaconicas || edicao ? (
+        <Parte edicao={edicao} parte="paramaconicas" titulo="Paramaçônicas e outras Lojas">
+          {vinculos?.paramaconicas ?? (
+            <p className="m-0 text-[15px] text-[#5b6472]">
+              Nenhum vínculo registrado. Acrescente o Capítulo, o Bethel ou a Loja e os cargos.
+            </p>
+          )}
+        </Parte>
+      ) : null}
+      {vinculos?.honrarias}
     </div>
   );
 
   const familiaPainel = (
-    <FamiliaLegadoPainel
-      memberId={memberId}
-      titularNome={perfil.nomeCompleto}
-      familia={perfil.familia}
-      filiacao={perfil.filiacaoMaconica ?? null}
-      cunhada={cunhada}
-      simples={familiaSimples}
-      proprio={!!proprio}
-    />
+    <Parte
+      edicao={edicao}
+      parte="familia"
+      jaMostrados={cunhada || snap ? ['Cunhada'] : []}
+      titulo={edicao ? 'Família' : 'Laços da família'}
+    >
+      <FamiliaLegadoPainel
+        memberId={memberId}
+        titularNome={perfil.nomeCompleto}
+        familia={perfil.familia}
+        filiacao={perfil.filiacaoMaconica ?? null}
+        cunhada={cunhada}
+        simples={familiaSimples}
+        proprio={!!proprio}
+        editavel={!!edicao?.partes.includes('familia')}
+      />
+    </Parte>
   );
 
   const trabalho = (
-    <div className="grid gap-4">
-      {profissao || perfil.profissional?.formacao || perfil.profissional?.resumoProfissional ? (
-        <div className="rounded-2xl border border-[#e4dcc6] bg-white px-4 md:border-0 md:px-0">
-          {profissao ? <Linha rotulo="Profissão">{profissao}</Linha> : null}
-          {empresa ? <Linha rotulo="Empresa">{empresa}</Linha> : null}
-          {perfil.profissional?.areaAtuacao ? (
-            <Linha rotulo="Área">{perfil.profissional.areaAtuacao}</Linha>
-          ) : null}
-          {perfil.profissional?.formacao ? (
-            <Linha rotulo="Formação">{perfil.profissional.formacao}</Linha>
-          ) : null}
-        </div>
-      ) : null}
-      {perfil.profissional?.resumoProfissional ? (
-        <p className="m-0 text-[15px] leading-relaxed text-[#2a3a52]">
-          {perfil.profissional.resumoProfissional}
-        </p>
-      ) : null}
-      {(perfil.formacaoAcademica ?? []).length > 0 ? (
-        <div>
-          <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]">FORMAÇÃO</p>
-          <ul className="m-0 mt-2 grid gap-1.5 pl-5 text-[15px] leading-relaxed text-[#43536b]">
-            {(perfil.formacaoAcademica ?? []).map((f) => (
-              <li key={f.id}>
-                {[f.curso, f.instituicao].filter(Boolean).join(', ')}
-                {f.atual ? ' · em curso' : ''}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-      {[...(perfil.competencias ?? []), ...(perfil.servicos ?? [])].length > 0 ? (
-        <div>
-          <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]">
-            COMPETÊNCIAS E SERVIÇOS
+    <div className="grid min-w-0 gap-5">
+      <Parte edicao={edicao} parte="trabalho" titulo="Profissão e formação" semDados={!!profissao}>
+        {profissao || perfil.profissional?.formacao || perfil.profissional?.resumoProfissional ? (
+          <div className={quadro}>
+            {profissao ? (
+              <Linha rotulo="Profissão">
+                <Link
+                  href={buscaNaComunidade(profissao)}
+                  className={linkOuro}
+                  title="Ver os Irmãos com esta profissão"
+                >
+                  {profissao}
+                </Link>
+              </Linha>
+            ) : null}
+            {empresa ? <Linha rotulo="Empresa">{empresa}</Linha> : null}
+            {perfil.profissional?.areaAtuacao ? (
+              <Linha rotulo="Área">{perfil.profissional.areaAtuacao}</Linha>
+            ) : null}
+            {perfil.profissional?.formacao ? (
+              <Linha rotulo="Formação">{perfil.profissional.formacao}</Linha>
+            ) : null}
+          </div>
+        ) : null}
+        {perfil.profissional?.resumoProfissional ? (
+          <p className="m-0 text-[15px] leading-relaxed text-[#2a3a52]">
+            {perfil.profissional.resumoProfissional}
           </p>
-          <ul className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0">
-            {[...new Set([...(perfil.competencias ?? []), ...(perfil.servicos ?? [])])].map((c) => (
-              <li
-                key={c}
-                className="rounded-full border border-[#e4dcc6] bg-white px-3 py-1 text-[13px] font-bold text-[#0b1f3a]"
-              >
-                {c}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-      {(perfil.afiliacoes ?? []).length > 0 ? (
-        <div>
-          <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]">
-            INSTITUIÇÕES E ASSOCIAÇÕES
-          </p>
-          <ul className="m-0 mt-2 grid gap-1.5 pl-5 text-[15px] leading-relaxed text-[#43536b]">
-            {(perfil.afiliacoes ?? []).map((a) => (
-              <li key={a.id}>
-                {a.nomeInstituicao}
-                {a.papel ? ` · ${a.papel}` : ''}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+        ) : null}
+        {(perfil.formacaoAcademica ?? []).length > 0 ? (
+          <div>
+            <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]">CURSOS</p>
+            <ul className="m-0 mt-2 grid gap-1.5 pl-5 text-[15px] leading-relaxed text-[#43536b]">
+              {(perfil.formacaoAcademica ?? []).map((f) => (
+                <li key={f.id}>
+                  {[f.curso, f.instituicao].filter(Boolean).join(', ')}
+                  {f.atual ? ' · em curso' : ''}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {[...(perfil.competencias ?? []), ...(perfil.servicos ?? [])].length > 0 ? (
+          <div>
+            <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]">
+              COMPETÊNCIAS E SERVIÇOS
+            </p>
+            <ul className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0">
+              {[...new Set([...(perfil.competencias ?? []), ...(perfil.servicos ?? [])])].map(
+                (c) => (
+                  <li
+                    key={c}
+                    className="rounded-full border border-[#e4dcc6] bg-white px-3 py-1 text-[13px] font-bold text-[#0b1f3a]"
+                  >
+                    {c}
+                  </li>
+                ),
+              )}
+            </ul>
+          </div>
+        ) : null}
+        {(perfil.afiliacoes ?? []).length > 0 ? (
+          <div>
+            <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]">
+              INSTITUIÇÕES E ASSOCIAÇÕES
+            </p>
+            <ul className="m-0 mt-2 grid gap-1.5 pl-5 text-[15px] leading-relaxed text-[#43536b]">
+              {(perfil.afiliacoes ?? []).map((a) => (
+                <li key={a.id}>
+                  {a.nomeInstituicao}
+                  {a.papel ? ` · ${a.papel}` : ''}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </Parte>
       {proprio ? (
         <BusinessNoPerfil
           tenantId={tenantId}
@@ -513,9 +564,24 @@ export function PerfilIrmaoView({
     </div>
   );
 
+  // Aba do cadastro: só para o próprio Irmão e a Gestão. Traz o que não
+  // aparece em nenhuma outra aba, para não repetir informação.
+  const cadastro = edicao ? (
+    <div className="grid min-w-0 items-start gap-5 md:[grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))]">
+      {(['pessoais', 'endereco', 'privacidade', 'administracao', 'biografia'] as const).map((p) =>
+        edicao.dados[p] || edicao.extras?.[p] || edicao.partes.includes(p) ? (
+          <Parte key={p} edicao={edicao} parte={p}>
+            {edicao.extras?.[p]}
+          </Parte>
+        ) : null,
+      )}
+    </div>
+  ) : null;
+  const identificando = edicao?.aberta === 'identificacao';
+
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
-      <section className="min-w-0 overflow-hidden rounded-3xl border border-[#e4dcc6] bg-[#f8f4ea] shadow-[0_18px_45px_rgba(11,31,58,0.10)]">
+      <section className="min-w-0 overflow-hidden rounded-3xl border border-[#e4dcc6] bg-[#f8f4ea] !p-0 shadow-[0_18px_45px_rgba(11,31,58,0.10)]">
         <div className="relative h-36 overflow-hidden bg-[#0b1f3a] md:h-52">
           <svg
             aria-hidden="true"
@@ -564,9 +630,12 @@ export function PerfilIrmaoView({
               </span>
             </div>
             <div className="min-w-0 flex-1 md:pt-5">
-              <h1 className="font-display m-0 text-[30px] font-bold leading-tight text-[#0b1f3a] [overflow-wrap:anywhere] md:text-4xl">
-                Ir. {perfil.nomeCompleto}
-              </h1>
+              <div className="flex min-w-0 items-start justify-between gap-3">
+                <h1 className="font-display m-0 min-w-0 text-[30px] font-bold leading-tight text-[#0b1f3a] [overflow-wrap:anywhere] md:text-4xl">
+                  Ir∴ {perfil.nomeCompleto}
+                </h1>
+                <Canetinha edicao={edicao} parte="identificacao" />
+              </div>
               <p className="m-0 mt-1 text-sm font-extrabold text-[#8a6a1f] md:text-[15px]">
                 {[
                   perfil.grauFilosofico ? grauSelo.nome : MEMBER_DEGREE_LABELS[perfil.grau],
@@ -667,12 +736,23 @@ export function PerfilIrmaoView({
         </div>
       </section>
 
+      {identificando ? (
+        <Parte edicao={edicao} parte="identificacao" titulo="Foto, nome e situação" />
+      ) : null}
+
       <PerfilAbas
+        inicial={edicao?.aberta && !identificando ? ABA_DA_PARTE[edicao.aberta] : undefined}
         paineis={[
           { id: 'sobre', rotulo: 'Sobre', conteudo: sobre },
           { id: 'caminho', rotulo: 'Caminho', conteudo: caminhoPainel },
-          { id: 'familia', rotulo: 'Família e Legado', conteudo: familiaPainel, largo: true },
-          { id: 'trabalho', rotulo: 'Trabalho', conteudo: trabalho },
+          {
+            id: 'familia',
+            rotulo: 'Família',
+            titulo: 'Família e Legado',
+            conteudo: familiaPainel,
+            largo: true,
+          },
+          { id: 'trabalho', rotulo: 'Trabalho', conteudo: trabalho, largo: true },
           ...(vinculos
             ? [
                 { id: 'memoria', rotulo: 'Memória', conteudo: vinculos.memoria, largo: true },
@@ -680,6 +760,17 @@ export function PerfilIrmaoView({
                   id: 'publicacoes',
                   rotulo: 'Publicações',
                   conteudo: vinculos.publicacoes,
+                  largo: true,
+                },
+              ]
+            : []),
+          ...(cadastro
+            ? [
+                {
+                  id: 'cadastro',
+                  rotulo: 'Cadastro',
+                  titulo: proprio ? 'Meus dados' : 'Cadastro, só para a Gestão',
+                  conteudo: cadastro,
                   largo: true,
                 },
               ]

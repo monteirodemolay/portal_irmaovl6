@@ -1,16 +1,19 @@
 import 'server-only';
 import Link from '@/components/link';
 import type { ReactNode } from 'react';
-import { unstable_cache } from 'next/cache';
 import {
   canViewPublicationInPortal,
   hasPermission,
   type AuthContext,
   type PublicationViewer,
 } from '@vl6/domain';
-import { createServerContainer, type ServerContainer } from '@vl6/infra';
+import type { ServerContainer } from '@vl6/infra';
 import { MEMBER_TITLE_LABELS, type MemberTitleKey } from '@vl6/shared';
 import { listarNoticiasPublicadas } from '@/lib/content/noticias-publicadas';
+import {
+  CartoesParamaconicas,
+  vinculosParamaconicos,
+} from '@/modules/family-legacy/lib/vinculos-paramaconicos';
 import { editorialHref } from '@/modules/content/lib/palavra-do-veneravel';
 import { PersonPhotoGrid, type PersonPhoto } from '@/modules/archive/components/person-photo-grid';
 import { RelationsSection } from '@/modules/archive/components/relations-section';
@@ -53,31 +56,6 @@ function dataBr(data: Date | null | undefined): string | null {
   }).format(d);
 }
 
-/** Integrantes das paramaçônicas por Irmão, guardado por uma hora (cota do Firestore). */
-const paramaconicasDaLoja = unstable_cache(
-  async (
-    tenantId: string,
-  ): Promise<Record<string, { entidade: string; cargo: string | null }[]>> => {
-    const c = createServerContainer();
-    const entidades = await c.repositories.paramasonicEntity.listByTenant(tenantId);
-    const mapa: Record<string, { entidade: string; cargo: string | null }[]> = {};
-    await Promise.all(
-      entidades
-        .filter((e) => !e.deletedAt)
-        .map(async (e) => {
-          const membros = await c.repositories.paramasonicEntityMember.listByEntity(tenantId, e.id);
-          for (const m of membros) {
-            if (!m.memberId || m.deletedAt || m.situacao !== 'ativo') continue;
-            (mapa[m.memberId] ??= []).push({ entidade: e.name, cargo: m.cargo });
-          }
-        }),
-    );
-    return mapa;
-  },
-  ['paramaconicas-por-irmao-v1'],
-  { revalidate: 3600 },
-);
-
 export interface VinculosDoPerfil {
   honrarias: ReactNode;
   paramaconicas: ReactNode;
@@ -96,6 +74,7 @@ export async function carregarVinculosDoPerfil({
   proprio,
   fotosAutorizadas,
   viewer,
+  verReservados = false,
 }: {
   container: ServerContainer;
   ctx: AuthContext;
@@ -105,6 +84,8 @@ export async function carregarVinculosDoPerfil({
   /** Memória fotográfica: o próprio Irmão sempre; os outros conforme a autorização dele. */
   fotosAutorizadas: boolean;
   viewer: PublicationViewer;
+  /** O próprio Irmão e a Gestão veem também o vínculo marcado como privado. */
+  verReservados?: boolean;
 }): Promise<VinculosDoPerfil> {
   const tenantId = ctx.tenantId;
   const [midias, noticias, contribuicoes, publicacoes, honors, titles, biografia, paramaconicas] =
@@ -124,7 +105,9 @@ export async function carregarVinculosDoPerfil({
         ? safe(() => container.useCases.listMemberTitles.execute(ctx, memberId))
         : null,
       safe(() => container.repositories.publicBiography.findByMemberId(tenantId, memberId)),
-      safe(() => paramaconicasDaLoja(tenantId)),
+      safe(() =>
+        vinculosParamaconicos(container, ctx, { kind: 'member', id: memberId }, verReservados),
+      ),
     ]);
 
   // Fotos: só publicadas e nunca as de nível Administração (mesmo filtro da
@@ -189,20 +172,9 @@ export async function carregarVinculosDoPerfil({
     </div>
   );
 
-  const dele = paramaconicas?.[memberId] ?? [];
   const blocoParamaconicas =
-    dele.length > 0 ? (
-      <div>
-        <p className={rotuloBloco}>PARAMAÇÔNICAS</p>
-        <ul className="m-0 mt-2 grid gap-1.5 pl-5 text-[15px] leading-relaxed text-[#43536b]">
-          {dele.map((p) => (
-            <li key={`${p.entidade}-${p.cargo ?? ''}`}>
-              {p.entidade}
-              {p.cargo ? ` · ${p.cargo}` : ''}
-            </li>
-          ))}
-        </ul>
-      </div>
+    (paramaconicas ?? []).length > 0 ? (
+      <CartoesParamaconicas vinculos={paramaconicas ?? []} />
     ) : null;
 
   const temRelacoes = hasPermission(ctx, 'archiveRelation:read');

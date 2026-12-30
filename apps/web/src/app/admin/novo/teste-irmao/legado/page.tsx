@@ -1,5 +1,6 @@
 import Link from '@/components/link';
 import { createServerContainer } from '@vl6/infra';
+import { hrefDaPessoa } from '@/lib/membership/portal-paths';
 import { requireSession } from '@/lib/auth/require-session';
 import { loadLegadoDaLojaDTO } from '@/modules/family-legacy/lib/load-legado-da-loja';
 import { card, safe, vazio } from '../etapa2-ui';
@@ -85,7 +86,12 @@ export default async function LegadoDaLojaPage({
                       Ir∴ {e.nome}
                     </Link>
                   ) : (
-                    <strong className="text-[#0b1f3a]">{e.nome}</strong>
+                    <Link
+                      href={hrefDaPessoa(e.kind, e.id)}
+                      className="font-extrabold text-[#0b1f3a] underline-offset-2 hover:underline"
+                    >
+                      {e.nome}
+                    </Link>
                   )}
                   {e.parenteDe.length > 0 ? (
                     <span className="text-[#687386]"> · família de {e.parenteDe.join(', ')}</span>
@@ -101,7 +107,7 @@ export default async function LegadoDaLojaPage({
       {dados.familias.length === 0 ? (
         <p className={vazio}>
           Ainda não há famílias com mais de um Irmão no Legado. Cada Irmão acrescenta os parentes no
-          Editar perfil.
+          Meu perfil, parte Família.
         </p>
       ) : (
         <div className="grid min-w-0 gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))]">
@@ -140,7 +146,12 @@ export default async function LegadoDaLojaPage({
                             Ir∴ {p.nome}
                           </Link>
                         ) : (
-                          <strong className="text-[#0b1f3a]">{p.nome}</strong>
+                          <Link
+                            href={hrefDaPessoa(p.kind, p.id)}
+                            className="font-extrabold text-[#0b1f3a] underline-offset-2 hover:underline"
+                          >
+                            {p.nome}
+                          </Link>
                         )}
                         {p.falecido ? <span className="text-[#5b6472]"> · In Memoriam</span> : null}
                       </li>
@@ -199,7 +210,7 @@ export default async function LegadoDaLojaPage({
           quem chega ao Legado acha o próximo passo sem voltar ao menu. */}
       <p className="m-0 flex flex-wrap gap-2">
         <Link
-          href="/admin/novo/teste-irmao/editar-perfil#legado-da-familia"
+          href="/admin/novo/teste-irmao/meu-perfil?editar=familia"
           className="inline-flex min-h-11 items-center rounded-full border border-[#d8c98f] bg-white px-4 text-sm font-extrabold text-[#0b1f3a] hover:border-[#c9a54a]"
         >
           Cadastrar a minha família

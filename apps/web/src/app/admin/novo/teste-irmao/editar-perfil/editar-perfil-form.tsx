@@ -16,6 +16,7 @@ import { GRAUS_FILOSOFICOS, iconeGrau } from '@/lib/membership/graus-filosoficos
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import { UFS } from '@/lib/business/ufs';
 import type { MemberDegree } from '@vl6/shared';
+import type { ParteDoPerfil } from '@/lib/membership/partes-do-perfil';
 
 export interface EditarPerfilDados {
   nomeCompleto: string;
@@ -174,14 +175,20 @@ function Secao({
   titulo,
   children,
   action,
+  parte,
+  somente,
 }: {
   titulo: string;
+  parte: ParteDoPerfil;
+  /** Parte aberta pela canetinha no Meu perfil; as outras não são montadas. */
+  somente?: ParteDoPerfil;
   children: ReactNode;
   action: (formData: FormData) => Promise<{ error: string | null; success?: string | null }>;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
+  if (somente && somente !== parte) return null;
   return (
     <form
       ref={formRef}
@@ -195,7 +202,9 @@ function Secao({
         setMsg(result.error ?? result.success ?? 'Alterações salvas com sucesso.');
       }}
     >
-      <h2 className="font-display m-0 text-2xl font-bold text-[#0b1f3a]">{titulo}</h2>
+      <h2 className="font-display m-0 text-2xl font-bold text-[#0b1f3a]">
+        {somente ? titulo.replace(/^\d+\.\s*/, '') : titulo}
+      </h2>
       <div className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:[grid-template-columns:repeat(2,minmax(0,1fr))]">
         {children}
       </div>
@@ -222,8 +231,10 @@ function Secao({
 export function EditarPerfilForm({
   dados,
   depoisDaFamilia,
+  somente,
 }: {
   dados: EditarPerfilDados;
+  somente?: ParteDoPerfil;
   /** Legado da família (21/12/2026), com formulários próprios, logo depois da seção 5. */
   depoisDaFamilia?: ReactNode;
 }) {
@@ -272,6 +283,7 @@ export function EditarPerfilForm({
       {/* Foto com ícone discreto e pop-up de ajuste */}
       <section
         id="foto"
+        hidden={!!somente && somente !== 'identificacao'}
         className="relative scroll-mt-20 overflow-hidden rounded-[2rem] bg-[#0b1f3a]"
       >
         {previa ? (
@@ -396,6 +408,8 @@ export function EditarPerfilForm({
 
       <Secao
         titulo="1. Foto e identificação"
+        parte="identificacao"
+        somente={somente}
         action={(fd) => updateMyIdentityAction({ error: null }, fd)}
       >
         <Campo nome="Nome completo">
@@ -407,12 +421,14 @@ export function EditarPerfilForm({
         <CampoTravado nome="CIM" valor={dados.cim} />
         <CampoTravado nome="Situação na Loja" valor={dados.situacaoRotulo} />
         <p className="m-0 text-[13px] text-[#687386] sm:col-span-2">
-          A foto você troca pelo ícone da câmera, no alto da página.
+          A foto você troca pelo ícone da câmera, logo acima.
         </p>
       </Secao>
 
       <Secao
         titulo="2. Dados pessoais"
+        parte="pessoais"
+        somente={somente}
         action={(fd) => updateMyIdentityAction({ error: null }, fd)}
       >
         <Campo nome="Data de nascimento">
@@ -427,6 +443,8 @@ export function EditarPerfilForm({
 
       <Secao
         titulo="3. Contatos e redes"
+        parte="contatos"
+        somente={somente}
         action={async (fd) => {
           const cadastro = await updateMyProfileAction({ error: null }, fd);
           if (cadastro.error) return cadastro;
@@ -466,6 +484,8 @@ export function EditarPerfilForm({
 
       <Secao
         titulo="4. Endereço"
+        parte="endereco"
+        somente={somente}
         action={async (fd) => {
           const cadastro = await updateMyProfileAction({ error: null }, fd);
           if (cadastro.error) return cadastro;
@@ -518,6 +538,8 @@ export function EditarPerfilForm({
 
       <Secao
         titulo="5. Família"
+        parte="familia"
+        somente={somente}
         action={async (fd) => {
           const cadastro = await updateMyProfileAction({ error: null }, fd);
           if (cadastro.error) return cadastro;
@@ -638,9 +660,14 @@ export function EditarPerfilForm({
         <input type="hidden" name="filhos" value={JSON.stringify(dados.filhos)} />
       </Secao>
 
-      {depoisDaFamilia}
+      {!somente || somente === 'familia' ? depoisDaFamilia : null}
 
-      <Secao titulo="6. Maçonaria" action={(fd) => updateMyIdentityAction({ error: null }, fd)}>
+      <Secao
+        titulo="6. Maçonaria"
+        parte="maconaria"
+        somente={somente}
+        action={(fd) => updateMyIdentityAction({ error: null }, fd)}
+      >
         <CampoTravado nome="Grau na Loja Simbólica" valor={MEMBER_DEGREE_LABELS[dados.grau]} />
         <CampoTravado nome="CIM" valor={dados.cim} />
         <CampoTravado nome="Data de Iniciação" valor={dataBr(dados.dataIniciacao)} />
@@ -697,6 +724,8 @@ export function EditarPerfilForm({
 
       <Secao
         titulo="7. Trabalho e formação"
+        parte="trabalho"
+        somente={somente}
         action={async (fd) => {
           // Competências e serviços: o Irmão digita separado por vírgula.
           for (const campo of ['competencias', 'servicos'] as const) {
@@ -761,6 +790,8 @@ export function EditarPerfilForm({
 
       <Secao
         titulo="8. Apresentação"
+        parte="apresentacao"
+        somente={somente}
         action={(fd) => updateCentralProfileAction({ error: null }, fd)}
       >
         <Campo nome="Apresentação">
@@ -788,6 +819,8 @@ export function EditarPerfilForm({
 
       <Secao
         titulo="9. Privacidade"
+        parte="privacidade"
+        somente={somente}
         action={async (fd) => {
           const visibilidade = await updatePublicationSettingsAction({ error: null }, fd);
           if (visibilidade.error) return visibilidade;

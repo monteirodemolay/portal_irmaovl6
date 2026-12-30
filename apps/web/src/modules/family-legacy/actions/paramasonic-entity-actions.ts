@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import {
   PARAMASONIC_ENTITY_KINDS,
   PARAMASONIC_ENTITY_MEMBER_CATEGORIES,
@@ -58,6 +58,7 @@ export async function createParamasonicEntityAction(
   if (!result.ok) return { error: result.error.message };
 
   revalidatePath('/admin/pessoas/paramaconicas');
+  revalidateTag('paramaconicas-da-loja');
   return { error: null };
 }
 
@@ -94,6 +95,7 @@ export async function addParamasonicEntityMemberAction(
   if (!result.ok) return { error: result.error.message };
 
   revalidatePath(`/admin/pessoas/paramaconicas/${entityId}`);
+  revalidateTag('paramaconicas-da-loja');
   return { error: null };
 }
 
@@ -143,6 +145,7 @@ export async function updateParamasonicEntityMemberAction(
   if (!result.ok) return { error: result.error.message };
 
   revalidatePath(`/admin/pessoas/paramaconicas/${entityId}`);
+  revalidateTag('paramaconicas-da-loja');
   return { error: null };
 }
 
@@ -159,6 +162,7 @@ export async function removeParamasonicEntityMemberAction(
   );
 
   revalidatePath(`/admin/pessoas/paramaconicas/${entityId}`);
+  revalidateTag('paramaconicas-da-loja');
 }
 
 export async function createParamasonicEntityPositionAction(
@@ -179,6 +183,7 @@ export async function createParamasonicEntityPositionAction(
   if (!result.ok) return { error: result.error.message };
 
   revalidatePath(`/admin/pessoas/paramaconicas/${entityId}`);
+  revalidateTag('paramaconicas-da-loja');
   return { error: null };
 }
 
@@ -192,6 +197,7 @@ export async function removeParamasonicEntityPositionAction(
   await container.useCases.removeParamasonicEntityPosition.execute(session.authContext, positionId);
 
   revalidatePath(`/admin/pessoas/paramaconicas/${entityId}`);
+  revalidateTag('paramaconicas-da-loja');
 }
 
 export interface SyncSpousesToParamasonicEntityState {
@@ -218,5 +224,6 @@ export async function syncSpousesToParamasonicEntityAction(
   if (!result.ok) return { error: result.error.message, result: null };
 
   revalidatePath(`/admin/pessoas/paramaconicas/${entityId}`);
+  revalidateTag('paramaconicas-da-loja');
   return { error: null, result: result.value };
 }

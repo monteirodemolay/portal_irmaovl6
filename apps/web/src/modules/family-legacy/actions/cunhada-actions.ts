@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { familyPersonSchema, familyRelationshipSchema } from '@vl6/shared';
+import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import {
@@ -41,9 +42,17 @@ export async function salvarCunhadaAction(
   const container = createServerContainer();
   const tenantId = session.authContext.tenantId;
 
-  const member =
-    (await container.repositories.member.findByUserId(tenantId, session.user.id)) ??
-    (await container.repositories.member.findByUserId(tenantId, session.authContext.uid));
+  // Com `alvoMemberId`, a Gestão põe a foto da cunhada no perfil do Irmão
+  // (30/12/2026); a permissão é conferida aqui.
+  const alvo = String(formData.get('alvoMemberId') ?? '').trim();
+  if (alvo && !hasPermission(session.authContext, 'member:update')) {
+    return { error: 'Só a Secretaria pode fazer isso.' };
+  }
+  const encontrado = alvo
+    ? await container.repositories.member.findById(alvo)
+    : ((await container.repositories.member.findByUserId(tenantId, session.user.id)) ??
+      (await container.repositories.member.findByUserId(tenantId, session.authContext.uid)));
+  const member = encontrado?.tenantId === tenantId ? encontrado : null;
   if (!member) return { error: 'Cadastro de Irmão não encontrado.' };
 
   const nome = String(formData.get('conjugeNome') ?? '').trim();

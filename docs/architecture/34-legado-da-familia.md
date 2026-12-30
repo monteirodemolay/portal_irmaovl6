@@ -32,3 +32,10 @@ Laço e pessoa precisam estar em `members` ou `archive`; o Irmão com `familiaVi
 ## Próximos passos (fases aprovadas)
 
 Fase 2, Memória em portas no Portal novo; fase 3, Constelação refeita e com laços de família; fase 4, Coleções, Exposições e Contribuir.
+
+## Atualização de 30/12/2026: página da pessoa e elos de ligação
+
+- Todo familiar tem página própria: `/comunidade/pessoa/[personId]` (`carregar-pessoa.ts` aplica a visibilidade no servidor). Use sempre `hrefDaPessoa(kind, id)` para criar o link de um Irmão ou familiar.
+- Homônimos: `nomesParecidos` e `nascimentosIncompativeis` só geram sugestão. `DecideFamilyPersonLinkUseCase` grava a decisão (mesma pessoa, outra pessoa, desfazer), por quem cadastrou, pelo Irmão apontado ou pela Secretaria. Cadastros nunca são juntados.
+- Paramaçônicas: `vinculos-paramaconicos.tsx` reúne os integrantes de cada entidade e os vínculos da pessoa, com os cargos e o link da entidade.
+- A Secretaria registra parente, foto e vínculo em nome da Loja (`sourceKind: lodge_record`).

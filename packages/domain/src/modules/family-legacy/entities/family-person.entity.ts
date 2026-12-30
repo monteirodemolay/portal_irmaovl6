@@ -39,4 +39,15 @@ export interface FamilyPerson extends BaseEntity {
   sourceDescription: string | null;
   /** `Member` responsável pelo cadastro — não é necessariamente parte de toda relação da pessoa, mas criou o registro. */
   managedByMemberId: string;
+  /**
+   * Homônimos já conferidos (30/12/2026): referências `member:<id>` ou
+   * `familyPerson:<id>` de quem tem nome parecido e NÃO é a mesma pessoa.
+   * O nome igual nunca liga ninguém sozinho. Registros antigos não têm o campo.
+   */
+  homonimosDescartados?: string[];
+  /**
+   * Cadastros de outras famílias confirmados como a mesma pessoa. É só um
+   * elo (os dois lados se apontam): nenhum registro é juntado nem apagado.
+   */
+  mesmaPessoaIds?: string[];
 }

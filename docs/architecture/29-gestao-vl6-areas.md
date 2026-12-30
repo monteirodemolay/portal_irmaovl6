@@ -118,3 +118,11 @@ Secretário e Tesoureiro (`auditLog:read`).
 - A ficha única ganhou a seção 11, "Biografia pública" (`modules/public-biography/components/member-public-biography-section.tsx`), com o mesmo formulário do Irmão, a memória da família e o link da família (gerar, aprovar, recusar, cancelar). O Editar perfil do Mestre Instalado leva a `/admin/novo/teste-irmao/biografia-publica`.
 - Salvar segue a norma 6: "Salvar e publicar" e "Salvar como rascunho", com as situações Rascunho e Publicado.
 - Site: `/ex-veneraveis` e `/ex-veneraveis/<nome>` abrem o mesmo pop-up que Gestões; a família escreve em `/ex-veneraveis/memoria/<código>` (fora do Google). Cache próprio com a etiqueta `public-home:biografias`.
+
+## Atualização de 30/12/2026: a ficha mora no perfil
+
+- Pedido de Luís: "Edição deve ter tela única de edição". O cadastro do Irmão se edita no próprio perfil (`/comunidade/[memberId]` para a Gestão, `/meu-perfil` para o Irmão), com uma canetinha em cada parte (`?editar=<parte>`). O painel lateral e o bloco "Dados do cadastro" saíram.
+- As partes ficam em `lib/membership/partes-do-perfil.ts`. Campo novo do cadastro entra numa parte, nas duas telas: `secoes-da-ficha.tsx` (Gestão) e `editar-perfil-form.tsx` (Irmão). O formulário só é carregado quando a parte está aberta, para poupar leituras do Firestore.
+- `/admin/pessoas/irmaos/[id]` leva ao perfil. A página de reserva (`member-edit-panel.tsx`) abre só para cadastro sem perfil.
+- O Tesoureiro vê os dados no perfil, sem canetinha. `?ver=irmaos` mostra o perfil como os outros Irmãos veem.
+- Todo conteúdo do perfil mora dentro de uma aba. Nada fica solto depois delas, porque no celular apareceria embaixo de todas.

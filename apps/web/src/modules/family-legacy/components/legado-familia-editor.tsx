@@ -1,5 +1,6 @@
 'use client';
 
+import Link from '@/components/link';
 import { useActionState, useEffect, useRef, useState } from 'react';
 import {
   buscarPessoasLegadoAction,
@@ -60,6 +61,18 @@ function Selo({ situacao }: { situacao: 'confirmado' | 'informado' | null }) {
   return null;
 }
 
+/** Foto pequena na sugestão: ajuda a reconhecer a pessoa quando o nome é igual. */
+function Miniatura({ pessoa }: { pessoa: PessoaEncontradaLegado }) {
+  return pessoa.fotoUrl ? (
+    <img
+      src={pessoa.fotoUrl}
+      alt=""
+      referrerPolicy="no-referrer"
+      className="h-11 w-11 shrink-0 rounded-full border-2 border-[#c9a227] object-cover"
+    />
+  ) : null;
+}
+
 function BotaoLaco({
   lacoId,
   acao,
@@ -98,7 +111,17 @@ function BotaoLaco({
  * 21/12/2026): lista da rede com a situação de cada laço, laços que outros
  * Irmãos informaram, e "Acrescentar parente" com segunda confirmação.
  */
-export function LegadoFamiliaEditor({ legado }: { legado: LegadoEditorDTO }) {
+export function LegadoFamiliaEditor({
+  legado,
+  secretaria,
+}: {
+  legado: LegadoEditorDTO;
+  /**
+   * Gestão acrescentando parente no perfil de outro Irmão (30/12/2026). A
+   * lista e a exclusão ficam no LegadoSecretariaCard, logo acima.
+   */
+  secretaria?: { memberId: string; nome: string };
+}) {
   const [aberto, setAberto] = useState(false);
   const [quem, setQuem] = useState<DirectLinkKind>('pai');
   const [deQuem, setDeQuem] = useState(legado.ancoras[0]?.value ?? '');
@@ -149,6 +172,9 @@ export function LegadoFamiliaEditor({ legado }: { legado: LegadoEditorDTO }) {
   const fraseRevisao = (() => {
     const quemE = (opcao?.label ?? 'parente').toLowerCase();
     const nome = nomeDaPessoa || 'essa pessoa';
+    if (ancoraRotulo === 'Meu' && secretaria) {
+      return `Você está registrando que ${nome} é ${quemE} do Ir∴ ${secretaria.nome}.`;
+    }
     if (ancoraRotulo === 'Meu') {
       const pronome = opcao?.sexo === 'feminino' ? 'sua' : 'seu';
       return `Você está dizendo que ${nome} é ${pronome} ${quemE}.`;
@@ -166,7 +192,7 @@ export function LegadoFamiliaEditor({ legado }: { legado: LegadoEditorDTO }) {
         primo, sogro, genro e cunhado.
       </p>
 
-      {legado.recebidos.length > 0 ? (
+      {!secretaria && legado.recebidos.length > 0 ? (
         <div className="mt-4 grid gap-2 rounded-2xl border border-[#c9a227] bg-[#fbf8f1] p-4">
           <p className="m-0 text-sm font-extrabold text-[#0b1f3a]">
             Laços que outros Irmãos informaram
@@ -196,37 +222,42 @@ export function LegadoFamiliaEditor({ legado }: { legado: LegadoEditorDTO }) {
         </div>
       ) : null}
 
-      <ul className="m-0 mt-4 grid list-none gap-0 p-0">
-        {legado.linhas.length === 0 ? (
-          <li className={ajuda}>Nenhum parente no Legado ainda.</li>
-        ) : null}
-        {legado.linhas.map((l) => (
-          <li
-            key={l.key}
-            className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-[#eee6d3] py-2"
-          >
-            <span className="min-w-0 text-[15px] text-[#24344d] [overflow-wrap:anywhere]">
-              <strong>
-                {l.ehIrmao ? 'Ir∴ ' : ''}
-                {l.nome}
-              </strong>{' '}
-              <span className="text-[#687386]">· {l.rotulo.toLowerCase()}</span>
-            </span>
-            <span className="flex flex-wrap items-center gap-2">
-              <Selo situacao={l.situacao} />
-              {l.lacoId ? (
-                <BotaoLaco
-                  lacoId={l.lacoId}
-                  acao={excluirLacoAction}
-                  rotulo="Excluir"
-                  pergunta={`Excluir o laço com ${l.nome}?`}
-                />
-              ) : null}
-            </span>
-          </li>
-        ))}
-      </ul>
-      {legado.excluidosPeloOutro.length > 0 ? (
+      {secretaria ? null : (
+        <ul className="m-0 mt-4 grid list-none gap-0 p-0">
+          {legado.linhas.length === 0 ? (
+            <li className={ajuda}>Nenhum parente no Legado ainda.</li>
+          ) : null}
+          {legado.linhas.map((l) => (
+            <li
+              key={l.key}
+              className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-[#eee6d3] py-2"
+            >
+              <span className="min-w-0 text-[15px] text-[#24344d] [overflow-wrap:anywhere]">
+                <Link
+                  href={l.href}
+                  className="font-extrabold text-[#0b1f3a] underline-offset-2 hover:underline"
+                >
+                  {l.ehIrmao ? 'Ir∴ ' : ''}
+                  {l.nome}
+                </Link>{' '}
+                <span className="text-[#687386]">· {l.rotulo.toLowerCase()}</span>
+              </span>
+              <span className="flex flex-wrap items-center gap-2">
+                <Selo situacao={l.situacao} />
+                {l.lacoId ? (
+                  <BotaoLaco
+                    lacoId={l.lacoId}
+                    acao={excluirLacoAction}
+                    rotulo="Excluir"
+                    pergunta={`Excluir o laço com ${l.nome}?`}
+                  />
+                ) : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {!secretaria && legado.excluidosPeloOutro.length > 0 ? (
         <p className={`${ajuda} mt-2`}>
           {legado.excluidosPeloOutro.map((e) => `${e.nome} (${e.rotulo})`).join(', ')}{' '}
           {legado.excluidosPeloOutro.length > 1 ? 'excluíram os laços' : 'excluiu o laço'} que você
@@ -244,6 +275,9 @@ export function LegadoFamiliaEditor({ legado }: { legado: LegadoEditorDTO }) {
           action={salvar}
           className="mt-4 grid min-w-0 gap-4 rounded-2xl border border-[#e7dfca] bg-[#fbf8f1] p-4"
         >
+          {secretaria ? (
+            <input type="hidden" name="alvoMemberId" value={secretaria.memberId} />
+          ) : null}
           <h3 className="m-0 text-base font-extrabold text-[#0b1f3a]">Acrescentar parente</h3>
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:[grid-template-columns:repeat(2,minmax(0,1fr))]">
             <label className={label}>
@@ -277,7 +311,9 @@ export function LegadoFamiliaEditor({ legado }: { legado: LegadoEditorDTO }) {
                 >
                   {legado.ancoras.map((a) => (
                     <option key={a.value} value={a.value}>
-                      {a.label}
+                      {a.label === 'Meu' && secretaria
+                        ? `Do Ir∴ ${secretaria.nome.split(' ')[0]}`
+                        : a.label}
                     </option>
                   ))}
                 </select>
@@ -384,14 +420,43 @@ export function LegadoFamiliaEditor({ legado }: { legado: LegadoEditorDTO }) {
                   autoComplete="off"
                 />
               </label>
+              {irmaosEncontrados.length > 0 && !descartouSugestao && !escolhido ? (
+                <div className="grid gap-2 rounded-2xl border border-[#c9a227] bg-white p-3">
+                  {irmaosEncontrados.slice(0, 3).map((p) => (
+                    <div key={p.id} className="flex flex-wrap items-center gap-2">
+                      <Miniatura pessoa={p} />
+                      <p className="m-0 min-w-0 flex-1 text-sm text-[#24344d]">
+                        <strong>Há um Irmão da Loja com esse nome: {p.nomeCompleto}</strong>
+                        {p.detalhe ? `, ${p.detalhe}` : ''}.
+                      </p>
+                      <button
+                        type="button"
+                        className={btn}
+                        onClick={() => {
+                          setEhIrmao(true);
+                          setEscolhido(p);
+                        }}
+                      >
+                        É este Irmão
+                      </button>
+                    </div>
+                  ))}
+                  <p className={ajuda}>
+                    Nome igual não quer dizer a mesma pessoa. Se for homônimo, siga o cadastro.
+                  </p>
+                </div>
+              ) : null}
               {parecidos.length > 0 && !descartouSugestao && !escolhido ? (
                 <div className="grid gap-2 rounded-2xl border border-[#c9a227] bg-white p-3">
                   {parecidos.slice(0, 3).map((p) => (
                     <div key={p.id} className="grid gap-2">
-                      <p className="m-0 text-sm text-[#24344d]">
-                        <strong>Já existe {p.nomeCompleto}</strong>
-                        {p.detalhe ? `, ${p.detalhe}` : ''}.
-                      </p>
+                      <div className="flex items-center gap-2">
+                        <Miniatura pessoa={p} />
+                        <p className="m-0 min-w-0 text-sm text-[#24344d]">
+                          <strong>Já existe {p.nomeCompleto}</strong>
+                          {p.detalhe ? `, ${p.detalhe}` : ''}.
+                        </p>
+                      </div>
                       <div className="flex flex-wrap gap-2">
                         <button type="button" className={btn} onClick={() => setEscolhido(p)}>
                           É a mesma pessoa
@@ -547,7 +612,7 @@ export function LegadoFamiliaEditor({ legado }: { legado: LegadoEditorDTO }) {
                     ? 'O outro Irmão recebe um aviso no sino e pode confirmar ou excluir o laço quando quiser.'
                     : 'Se essa pessoa estiver viva e pedir, a Secretaria pode excluir o laço.'}
                 </li>
-                <li>Você pode excluir esse laço quando quiser, aqui no Editar perfil.</li>
+                <li>Você pode excluir esse laço quando quiser, na parte Família do perfil.</li>
               </ul>
               <div className="flex flex-wrap gap-2">
                 <button type="submit" disabled={salvando} className={btn}>

@@ -54,7 +54,9 @@ export async function BusinessNoPerfil({
 
   return (
     <div className="grid min-w-0 gap-3">
-      {linha && <p className="text-[15px] font-bold text-[#0b1f3a]">{linha}</p>}
+      {linha && linha !== irmao?.profissao && (
+        <p className="text-[15px] font-bold text-[#0b1f3a]">{linha}</p>
+      )}
       {curriculo && canSeeAvailability(curriculo, publicaVagas || proprio) && (
         <span className={etiqueta}>{AVAILABILITY_LABELS[curriculo.disponibilidade]}</span>
       )}

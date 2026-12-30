@@ -1,17 +1,15 @@
-'use client';
-
 import Link from '@/components/link';
-import { useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type {
   FiliacaoMaconicaDTO,
   PublicFamiliaLegadoDTO,
   PublicFamiliaLegadoItemDTO,
 } from '@vl6/domain';
+import { hrefDaPessoa } from '@/lib/membership/portal-paths';
 import { FotoIrmao } from './foto-irmao';
 
 const PERFIL = '/admin/novo/teste-irmao/comunidade';
 const ARVORE = '/admin/novo/teste-irmao/arvore';
-const EDITAR = '/admin/novo/teste-irmao/editar-perfil';
 
 const rotuloGrupo = 'm-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]';
 const linkOuro = 'font-extrabold text-[#8a6a1f] underline-offset-2 hover:underline';
@@ -65,15 +63,7 @@ function Selos({ item, titularPrimeiroNome }: { item: Item; titularPrimeiroNome:
   );
 }
 
-function Pessoa({
-  item,
-  titularPrimeiroNome,
-  abrir,
-}: {
-  item: Item;
-  titularPrimeiroNome: string;
-  abrir: (item: Item) => void;
-}) {
+function Pessoa({ item, titularPrimeiroNome }: { item: Item; titularPrimeiroNome: string }) {
   const falecido = item.lifeStatus === 'deceased';
   const periodo = anos(item);
   const conteudo = (
@@ -101,18 +91,23 @@ function Pessoa({
   const classe = `flex min-h-11 w-full min-w-0 items-center gap-3 rounded-2xl border border-[#e4dcc6] p-3 no-underline hover:border-[#c9a54a] ${
     falecido ? 'bg-[#f8f6f1]' : 'bg-white'
   }`;
-  return item.kind === 'member' ? (
+  return (
     <Link
-      href={`${PERFIL}/${item.id}`}
+      href={hrefDaPessoa(item.kind, item.id)}
       className={classe}
-      title={`Ver o perfil de ${item.nomeCompleto}`}
+      title={item.kind === 'member' ? 'Ver o perfil' : 'Ver a foto, a família e os vínculos'}
     >
       {conteudo}
+      <Seta />
     </Link>
-  ) : (
-    <button type="button" onClick={() => abrir(item)} className={classe}>
-      {conteudo}
-    </button>
+  );
+}
+
+function Seta() {
+  return (
+    <span aria-hidden="true" className="ml-auto shrink-0 text-2xl leading-none text-[#c9a54a]">
+      ›
+    </span>
   );
 }
 
@@ -130,6 +125,7 @@ export function FamiliaLegadoPainel({
   cunhada,
   simples,
   proprio,
+  editavel = false,
 }: {
   memberId: string;
   titularNome: string;
@@ -139,9 +135,9 @@ export function FamiliaLegadoPainel({
   /** Cônjuge e filhos do cadastro, quando ainda não há Legado. */
   simples: Array<{ nome: string; parentesco: string }>;
   proprio: boolean;
+  /** Quem vê também edita: os cartões sem foto levam à edição. */
+  editavel?: boolean;
 }) {
-  const [aberta, setAberta] = useState<Item | null>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const titularPrimeiroNome = titularNome.split(' ')[0] ?? titularNome;
 
   const todos = Object.values(familia ?? {})
@@ -163,11 +159,6 @@ export function FamiliaLegadoPainel({
   const geracoesMaconicas = new Set([0, ...todos.filter((p) => p.isMacom).map((p) => p.geracao)])
     .size;
 
-  const abrir = (item: Item) => {
-    setAberta(item);
-    requestAnimationFrame(() => dialogRef.current?.showModal());
-  };
-
   const temAlgo =
     todos.length > 0 ||
     simples.length > 0 ||
@@ -177,10 +168,10 @@ export function FamiliaLegadoPainel({
   if (!temAlgo) {
     return (
       <p className="m-0 text-[15px] text-[#5b6472]">
-        {proprio ? (
+        {editavel ? (
           <>
             Nenhum familiar informado.{' '}
-            <Link href={`${EDITAR}#legado-da-familia`} className={linkOuro}>
+            <Link href="?editar=familia" scroll={false} className={linkOuro}>
               Acrescentar parente
             </Link>
           </>
@@ -197,27 +188,52 @@ export function FamiliaLegadoPainel({
         <p className={rotuloGrupo}>{titulo}</p>
         {extra}
         {itens.map((p) => (
-          <Pessoa key={p.key} item={p} titularPrimeiroNome={titularPrimeiroNome} abrir={abrir} />
+          <Pessoa key={p.key} item={p} titularPrimeiroNome={titularPrimeiroNome} />
         ))}
       </div>
     ) : null;
 
-  const cartaoCunhada = cunhada ? (
-    <div className="flex min-h-11 items-center gap-3 rounded-2xl border border-[#e4dcc6] bg-white p-3">
+  // A cunhada com registro em Família e Legado abre a página dela, com a foto
+  // grande; só com o nome no cadastro, o cartão leva a incluir a foto.
+  const conteudoCunhada = cunhada ? (
+    <>
       <span className="shrink-0 rounded-full border-[3px] border-[#e4dcc6]">
         <FotoIrmao fotoUrl={cunhada.fotoUrl} nome={cunhada.nome} tamanho="grande" />
       </span>
-      <span className="min-w-0">
-        <strong className="block text-[15px] text-[#0b1f3a]">{cunhada.nome}</strong>
+      <span className="min-w-0 text-left">
+        <strong className="block text-[15px] leading-tight text-[#0b1f3a] [overflow-wrap:anywhere]">
+          {cunhada.nome}
+        </strong>
         <span className="text-[13px] text-[#5b6472]">Cunhada</span>
-        {proprio && !cunhada.fotoUrl ? (
-          <Link href={`${EDITAR}#familia`} className={`block text-xs ${linkOuro}`}>
-            incluir foto
-          </Link>
+        {editavel && !cunhada.fotoUrl ? (
+          <span className={`block text-xs ${linkOuro}`}>incluir foto</span>
         ) : null}
       </span>
-    </div>
+    </>
   ) : null;
+  const classeCunhada =
+    'flex min-h-11 items-center gap-3 rounded-2xl border border-[#e4dcc6] bg-white p-3 no-underline';
+  const cartaoCunhada = !cunhada ? null : cunhada.id ? (
+    <Link
+      href={hrefDaPessoa('familyPerson', cunhada.id)}
+      className={`${classeCunhada} hover:border-[#c9a54a]`}
+      title="Ver a foto e a família"
+    >
+      {conteudoCunhada}
+      <Seta />
+    </Link>
+  ) : editavel ? (
+    <Link
+      href="?editar=familia"
+      scroll={false}
+      className={`${classeCunhada} hover:border-[#c9a54a]`}
+    >
+      {conteudoCunhada}
+      <Seta />
+    </Link>
+  ) : (
+    <div className={classeCunhada}>{conteudoCunhada}</div>
+  );
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
@@ -291,6 +307,15 @@ export function FamiliaLegadoPainel({
                 </span>
               </div>
             ))}
+            {editavel ? (
+              <p className="m-0 text-[13px] text-[#5b6472]">
+                Estes nomes vêm do cadastro.{' '}
+                <Link href="?editar=familia" scroll={false} className={linkOuro}>
+                  Acrescente ao Legado
+                </Link>{' '}
+                para cada um ter foto, página e ligações.
+              </p>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -343,74 +368,6 @@ export function FamiliaLegadoPainel({
           ? 'Os outros Irmãos veem só o que você autorizou em "Mostrar família aos Irmãos". Um laço com outro Irmão aparece com a marca "Informado por" até ele confirmar ou excluir.'
           : 'Pessoas marcadas como privadas e menores de idade não aparecem aqui. Um laço com outro Irmão aparece com a marca "Informado por" até ele confirmar ou excluir.'}
       </p>
-
-      <dialog
-        ref={dialogRef}
-        aria-label={aberta?.nomeCompleto ?? 'Familiar'}
-        onClose={() => setAberta(null)}
-        className="w-[min(30rem,calc(100vw-24px))] overflow-hidden rounded-3xl border-0 p-0 shadow-[0_24px_60px_rgba(11,31,58,0.3)] backdrop:bg-[#0b1f3a]/55"
-      >
-        {aberta ? (
-          <div>
-            <div className="relative flex items-center gap-4 bg-[#0b1f3a] p-5 text-white">
-              <span
-                className={`shrink-0 rounded-full border-[3px] ${aberta.lifeStatus === 'deceased' ? 'border-[#9aa1ab]' : 'border-[#c9a54a]'}`}
-              >
-                <FotoIrmao fotoUrl={aberta.fotoUrl} nome={aberta.nomeCompleto} tamanho="grande" />
-              </span>
-              <div className="min-w-0 pr-10">
-                <h3 className="font-display m-0 text-2xl font-bold leading-tight [overflow-wrap:anywhere]">
-                  {aberta.nomeCompleto}
-                </h3>
-                <p className="m-0 mt-1 text-sm text-[#e9dcb8]">
-                  {[anos(aberta), aberta.cidade].filter(Boolean).join(' · ') || aberta.parentesco}
-                </p>
-                {aberta.lifeStatus === 'deceased' ? (
-                  <span className="mt-2 inline-block rounded-full bg-[#e6e3dc] px-2 py-0.5 text-[11px] font-extrabold text-[#43536b]">
-                    In Memoriam
-                  </span>
-                ) : null}
-              </div>
-              <button
-                type="button"
-                aria-label="Fechar"
-                onClick={() => dialogRef.current?.close()}
-                className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center text-white"
-              >
-                <svg
-                  aria-hidden="true"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                >
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-              </button>
-            </div>
-            <div className="grid gap-4 p-5">
-              <div>
-                <p className={rotuloGrupo}>PARENTESCO</p>
-                <p className="m-0 mt-1 text-[15px] text-[#0b1f3a]">
-                  {aberta.parentesco} de {titularNome}
-                </p>
-              </div>
-              {aberta.vinculoFraterno ? (
-                <div>
-                  <p className={rotuloGrupo}>VÍNCULO MAÇÔNICO</p>
-                  <p className="m-0 mt-1 text-[15px] text-[#0b1f3a]">{aberta.vinculoFraterno}</p>
-                </div>
-              ) : null}
-              <p className="m-0 text-xs text-[#5b6472]">
-                Só Irmãos logados veem. Não aparece no site público.
-              </p>
-            </div>
-          </div>
-        ) : null}
-      </dialog>
     </div>
   );
 }

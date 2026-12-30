@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from '@/components/link';
+import { hrefDaPessoa } from '@/lib/membership/portal-paths';
 import {
   PARAMASONIC_ENTITY_MEMBER_CATEGORY_GROUP_BY_CATEGORY,
   PARAMASONIC_ENTITY_MEMBER_CATEGORY_GROUP_LABELS,
@@ -166,7 +167,10 @@ export function ParamasonicEntityMembersBrowser({
                 >
                   <p className="min-w-0 break-words font-medium">
                     {member.memberId ? (
-                      <Link href={`/irmaos/${member.memberId}`} className="text-accent hover:underline">
+                      <Link
+                        href={hrefDaPessoa('member', member.memberId)}
+                        className="text-accent hover:underline"
+                      >
                         {member.nomeCompleto}
                       </Link>
                     ) : (
@@ -176,7 +180,9 @@ export function ParamasonicEntityMembersBrowser({
                   <dl className="mt-2 flex min-w-0 flex-col gap-1.5 text-sm">
                     {showEntidadeColumn && (
                       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                        <dt className="text-muted text-xs font-medium uppercase tracking-wide">Entidade</dt>
+                        <dt className="text-muted text-xs font-medium uppercase tracking-wide">
+                          Entidade
+                        </dt>
                         <dd className="text-muted min-w-0 break-words">
                           {member.entidadeHref ? (
                             <Link href={member.entidadeHref} className="hover:underline">
@@ -189,11 +195,15 @@ export function ParamasonicEntityMembersBrowser({
                       </div>
                     )}
                     <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                      <dt className="text-muted text-xs font-medium uppercase tracking-wide">Cargo</dt>
+                      <dt className="text-muted text-xs font-medium uppercase tracking-wide">
+                        Cargo
+                      </dt>
                       <dd className="text-muted min-w-0 break-words">{member.cargo ?? '—'}</dd>
                     </div>
                     <div className="flex min-w-0 flex-wrap items-center gap-x-2">
-                      <dt className="text-muted text-xs font-medium uppercase tracking-wide">Situação</dt>
+                      <dt className="text-muted text-xs font-medium uppercase tracking-wide">
+                        Situação
+                      </dt>
                       <dd>
                         <Badge variant={member.situacao === 'ativo' ? 'success' : 'outline'}>
                           {PARAMASONIC_ENTITY_MEMBER_SITUATION_LABELS[member.situacao]}
@@ -222,7 +232,7 @@ export function ParamasonicEntityMembersBrowser({
                       <td className="px-4 py-2">
                         {member.memberId ? (
                           <Link
-                            href={`/irmaos/${member.memberId}`}
+                            href={hrefDaPessoa('member', member.memberId)}
                             className="text-accent hover:underline"
                           >
                             {member.nomeCompleto}

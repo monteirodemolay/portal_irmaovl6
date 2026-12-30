@@ -1,6 +1,7 @@
 import Link from '@/components/link';
 import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
+import { hrefDaPessoa } from '@/lib/membership/portal-paths';
 import { requireSession } from '@/lib/auth/require-session';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import { loadLegadoDaLojaDTO } from '@/modules/family-legacy/lib/load-legado-da-loja';
@@ -127,7 +128,12 @@ export default async function ComunidadeIrmaoPage({
                 key={f.id}
                 className="rounded-2xl border border-[#e7ddc4] bg-white p-3 text-[15px] text-[#24344d]"
               >
-                <strong className="text-[#0b1f3a]">{f.nome}</strong>
+                <Link
+                  href={hrefDaPessoa(f.kind, f.id)}
+                  className="font-extrabold text-[#0b1f3a] underline-offset-2 hover:underline"
+                >
+                  {f.nome}
+                </Link>
                 {f.parenteDe.length > 0 ? (
                   <span className="text-[#43536b]"> · família de {f.parenteDe.join(', ')}</span>
                 ) : null}

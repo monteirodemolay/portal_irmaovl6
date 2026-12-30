@@ -383,3 +383,12 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **Dado de terceiro:** nome, sexo, nascimento, falecimento, cidade, foto e vínculo maçônico de familiar sem conta, informados pelo Irmão, que declara ter autorização ao salvar.
 - **Auditoria:** gravações passam por `withAudit`.
 - **Retenção:** enquanto o laço existir. Excluir faz exclusão lógica; o laço recusado fica guardado até a Secretaria remover.
+
+### Perfil único e página de cada familiar, adicionado em 30/12/2026
+
+- **O que é:** o cadastro do Irmão passa a ser editado no próprio perfil, parte por parte, pelo próprio Irmão e pela Gestão. Cada familiar registrado ganha uma página no Portal, com foto, família, vínculos maçônicos ou paramaçônicos e cargos, e link entre todos.
+- **Campos novos em `familyPersons`:** `homonimosDescartados` (cadastros de nome parecido já conferidos como outra pessoa) e `mesmaPessoaIds` (cadastros de outras famílias confirmados como a mesma pessoa). `linkedMemberId`, já existente, passa a ser preenchido quando se confirma que o familiar é um Irmão da Loja. Nenhum cadastro é juntado nem apagado.
+- **Homônimos:** nome igual gera só uma sugestão, vista por quem cadastrou e pela Secretaria. Datas de nascimento diferentes descartam a sugestão. A ligação só existe depois da confirmação de uma pessoa e pode ser desfeita.
+- **Quem grava:** o Irmão que cadastrou o familiar e, desde esta data, a Secretaria (`member:update`), que pode registrar parente, foto e vínculo paramaçônico em nome da Loja (`sourceKind: lodge_record`).
+- **Quem vê:** a mesma regra do Legado da família. A página só abre para os Irmãos se a pessoa e o laço estiverem visíveis, se a família do Irmão estiver mostrada e se a pessoa não for menor de idade. Nos demais casos, só quem cadastrou e a Gestão. A data completa de nascimento aparece só a quem pode editar. Nada vai ao site público.
+- **Auditoria e retenção:** iguais às do Legado da família.

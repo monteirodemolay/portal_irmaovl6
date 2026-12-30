@@ -10,6 +10,18 @@ import { PerfilIrmaoView, linkOuro } from '../perfil-irmao-view';
 import { getBusinessSnapshot } from '@/lib/business/snapshot';
 import { findOwnMember } from '@/lib/membership/find-own-member';
 import { resolvePublicationViewer } from '@vl6/domain';
+import { PORTAL_IRMAO_BASE } from '@/lib/membership/portal-paths';
+import {
+  PARTES_DO_PERFIL,
+  dadosDoCadastro,
+  lerParte,
+  type ParteDoPerfil,
+} from '@/lib/membership/partes-do-perfil';
+import { ElosCard } from '@/modules/family-legacy/components/elos-card';
+import { carregarElos } from '@/modules/family-legacy/lib/carregar-elos';
+import { carregarParamaconicasEditor } from '@/modules/family-legacy/lib/carregar-paramaconicas-editor';
+import { carregarEditorProprio } from '../editar-perfil/carregar-editor-proprio';
+import type { EdicaoDoPerfil } from '../perfil-edicao';
 import { carregarVinculosDoPerfil } from '../perfil-vinculos';
 
 export const dynamic = 'force-dynamic';
@@ -22,9 +34,6 @@ export const metadata = { title: 'Meu perfil · Portal do Irmão · Verdadeira L
 // do que está liberado aos demais.
 
 const texto = 'm-0 mt-2 text-[15px] leading-relaxed text-[#43536b]';
-const rotuloBloco = 'm-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]';
-const EDITAR = '/admin/novo/teste-irmao/editar-perfil';
-const lista = 'm-0 mt-2 grid gap-1.5 pl-5 text-[15px] leading-relaxed text-[#43536b]';
 
 function dataBr(data: Date | null | undefined): string | null {
   if (!data) return null;
@@ -48,7 +57,11 @@ async function safe<T>(load: () => Promise<T>): Promise<T | null> {
   }
 }
 
-export default async function MeuPerfilPage() {
+export default async function MeuPerfilPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ editar?: string }>;
+}) {
   const session = await requireSession();
   const ctx = session.authContext;
   const tenantId = ctx.tenantId;
@@ -67,12 +80,11 @@ export default async function MeuPerfilPage() {
     );
   }
 
-  const [profileResult, snap, honors, titles, cunhada] = await Promise.all([
+  const [profileResult, snap, titles, cunhada] = await Promise.all([
     hasPermission(ctx, 'memberDirectory:read')
       ? safe(() => container.useCases.getPublicMemberProfile.execute(ctx, member.id))
       : Promise.resolve(null),
     safe(() => getBusinessSnapshot(tenantId)),
-    safe(() => container.useCases.listHonors.execute(ctx, member.id)),
     safe(() => container.useCases.listMemberTitles.execute(ctx, member.id)),
     safe(() => findSpouseFamilyPerson(container, tenantId, member.id)),
   ]);
@@ -92,12 +104,12 @@ export default async function MeuPerfilPage() {
   const cunhadaNome = cunhada?.nomeCompleto ?? profile?.conjuge?.nome ?? member.conjugeNome ?? null;
   const cunhadaFoto = cunhada?.fotoUrl ?? null;
   const contatos = [
-    profile?.contatos?.whatsapp ? `WhatsApp: ${profile.contatos.whatsapp}` : null,
-    profile?.contatos?.telefone ? `Telefone: ${profile.contatos.telefone}` : null,
-    profile?.contatos?.email ? `E-mail: ${profile.contatos.email}` : null,
-    profile?.redes?.instagram ? `Instagram: ${profile.redes.instagram}` : null,
-    profile?.redes?.facebook ? `Facebook: ${profile.redes.facebook}` : null,
-    profile?.redes?.linkedin ? `LinkedIn: ${profile.redes.linkedin}` : null,
+    profile?.contatos?.whatsapp ? 'WhatsApp' : null,
+    profile?.contatos?.telefone ? 'Telefone' : null,
+    profile?.contatos?.email ? 'E-mail' : null,
+    profile?.redes?.instagram ? 'Instagram' : null,
+    profile?.redes?.facebook ? 'Facebook' : null,
+    profile?.redes?.linkedin ? 'LinkedIn' : null,
   ].filter((linha): linha is string => Boolean(linha));
   // Aniversário do próprio Irmão, com o ano (pedido de Luís, 18/12/2026).
   // Na tela dos outros Irmãos a regra de autorização continua valendo.
@@ -142,7 +154,7 @@ export default async function MeuPerfilPage() {
       {soDiaMes ? (
         <>
           {' · '}
-          <Link href={`${EDITAR}#dados-pessoais`} className={linkOuro}>
+          <Link href="?editar=pessoais" scroll={false} className={linkOuro}>
             informar o ano
           </Link>
         </>
@@ -151,55 +163,25 @@ export default async function MeuPerfilPage() {
   ) : (
     <p className="m-0 mt-1 text-sm text-[#687386]">
       Aniversário não informado.{' '}
-      <Link href={`${EDITAR}#dados-pessoais`} className={linkOuro}>
+      <Link href="?editar=pessoais" scroll={false} className={linkOuro}>
         Informar
       </Link>
     </p>
   );
 
-  const honrarias = (
-    <div>
-      <p className={rotuloBloco}>HONRARIAS E TÍTULOS</p>
-      {(honors ?? []).length === 0 && (titles ?? []).length === 0 ? (
-        <p className={texto}>Nenhuma honraria registrada.</p>
-      ) : (
-        <ul className={lista}>
-          {(honors ?? []).map((honor) => (
-            <li key={honor.id}>
-              {honor.nomeOficial}
-              {honor.data ? ` · ${dataBr(honor.data)}` : ''}
-            </li>
-          ))}
-          {(titles ?? []).map((title) => (
-            <li key={title.id}>{title.tituloOutro ?? title.titulo}</li>
-          ))}
-        </ul>
-      )}
-      <Link
-        href="/admin/novo/teste-irmao/galeria-de-honra"
-        className={`mt-2 inline-block text-sm ${linkOuro}`}
-      >
-        Abrir a Galeria de Honra ›
-      </Link>
-    </div>
-  );
-
   const privacidade = (
-    <div>
-      <p className={rotuloBloco}>O QUE OS IRMÃOS VEEM DO SEU CONTATO</p>
+    <p className="m-0 text-[15px] leading-relaxed text-[#2a3a52]">
       {contatos.length > 0 ? (
-        <ul className={lista}>
-          {contatos.map((linha) => (
-            <li key={linha}>{linha}</li>
-          ))}
-        </ul>
+        <>
+          Os outros Irmãos veem: <strong>{contatos.join(', ')}</strong>.
+        </>
       ) : (
-        <p className={texto}>Contato e redes não exibidos aos demais Irmãos.</p>
-      )}
-      <Link href={`${EDITAR}#privacidade`} className={`mt-2 inline-block text-sm ${linkOuro}`}>
-        Ajustar a privacidade ›
+        'Os outros Irmãos não veem nenhum contato seu.'
+      )}{' '}
+      <Link href="?editar=privacidade" scroll={false} className={linkOuro}>
+        Ajustar ›
       </Link>
-    </div>
+    </p>
   );
 
   const vinculos = profile
@@ -210,6 +192,7 @@ export default async function MeuPerfilPage() {
         nome,
         proprio: true,
         fotosAutorizadas: true,
+        verReservados: true,
         viewer: await resolvePublicationViewer(
           { memberRepository: container.repositories.member },
           ctx,
@@ -218,25 +201,74 @@ export default async function MeuPerfilPage() {
     : undefined;
 
   if (!profile) {
+    // Sem acesso à Comunidade não há perfil para mostrar: abre o cabeçalho e
+    // o formulário inteiro, na mesma tela.
     return (
-      <section className="flex min-w-0 flex-col items-center gap-2 rounded-3xl border border-[#e7dfca] bg-white/90 px-4 py-6 text-center">
-        <FotoIrmao fotoUrl={member.fotoUrl} nome={nome} tamanho="redonda" />
-        <h1 className="font-display m-0 text-[26px] font-bold leading-tight text-[#0b1f3a]">
-          Ir. {nome}
-        </h1>
-        <p className="m-0 text-sm font-bold text-[#43536b]">
-          {grauFilosofico ? `Mestre Maçom · ${grauFilosofico}º grau` : grau}
-        </p>
-        {aniversario}
-        <Link
-          href={EDITAR}
-          className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-[#0b1f3a] px-5 font-extrabold text-white"
-        >
-          Editar perfil
-        </Link>
-      </section>
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
+        <section className="flex min-w-0 flex-col items-center gap-2 rounded-3xl border border-[#e7dfca] bg-white/90 px-4 py-6 text-center">
+          <FotoIrmao fotoUrl={member.fotoUrl} nome={nome} tamanho="redonda" />
+          <h1 className="font-display m-0 text-[26px] font-bold leading-tight text-[#0b1f3a]">
+            Ir∴ {nome}
+          </h1>
+          <p className="m-0 text-sm font-bold text-[#43536b]">
+            {grauFilosofico ? `Mestre Maçom · ${grauFilosofico}º grau` : grau}
+          </p>
+          {aniversario}
+        </section>
+        {await carregarEditorProprio({ session, container, member })}
+      </div>
     );
   }
+
+  const mestreInstalado = (titles ?? []).some((t) => t.titulo === 'mestre_instalado');
+  const partes: ParteDoPerfil[] = PARTES_DO_PERFIL.filter(
+    (p) => p !== 'administracao' && p !== 'biografia',
+  );
+  const pedida = lerParte((await searchParams).editar);
+  const aberta = pedida && partes.includes(pedida) ? pedida : null;
+  const [formulario, elos] = await Promise.all([
+    !aberta
+      ? null
+      : aberta === 'paramaconicas'
+        ? carregarParamaconicasEditor(container, ctx, 'member', member.id)
+        : carregarEditorProprio({ session, container, member, parte: aberta }),
+    aberta === 'familia'
+      ? safe(() =>
+          carregarElos(container, ctx, {
+            kind: 'member',
+            id: member.id,
+            nome: member.nomeCompleto,
+            nascimento: member.dataNascimento,
+          }),
+        )
+      : null,
+  ]);
+  const { administracao: _soGestao, ...dados } = dadosDoCadastro(member);
+  const edicao: EdicaoDoPerfil = {
+    quem: 'proprio',
+    partes,
+    aberta,
+    editor: (
+      <>
+        {formulario}
+        {elos ? <ElosCard elos={elos} /> : null}
+      </>
+    ),
+    dados,
+    extras: mestreInstalado
+      ? {
+          biografia: (
+            <Link
+              href={`${PORTAL_IRMAO_BASE}/biografia-publica`}
+              className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-[#d8c98f] bg-[#fbf7ec] px-4 py-3 text-[15px] font-extrabold text-[#0b1f3a] no-underline hover:border-[#c9a24a]"
+            >
+              Escrever a biografia de Mestre Instalado
+              <span aria-hidden="true">›</span>
+            </Link>
+          ),
+        }
+      : undefined,
+  };
 
   return (
     <PerfilIrmaoView
@@ -246,15 +278,11 @@ export default async function MeuPerfilPage() {
       snap={snap}
       visitante={null}
       vinculos={vinculos}
-      proprio={{
-        aniversario,
-        honrarias,
-        memoria: null,
-        privacidade,
-        cunhada: cunhadaNome
-          ? { id: cunhada?.id ?? null, nome: cunhadaNome, fotoUrl: cunhadaFoto }
-          : null,
-      }}
+      edicao={edicao}
+      cunhada={
+        cunhadaNome ? { id: cunhada?.id ?? null, nome: cunhadaNome, fotoUrl: cunhadaFoto } : null
+      }
+      proprio={{ aniversario, privacidade }}
     />
   );
 }

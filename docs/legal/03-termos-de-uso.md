@@ -224,4 +224,4 @@ O Irmão que publica declara que o texto e os arquivos são seus ou que tem auto
 
 ## Legado da família
 
-Ao registrar um parente, o Irmão declara que tem autorização para informar os dados dessa pessoa e que o laço é verdadeiro. O laço com outro Irmão aparece com a marca "Informado por" até o outro Irmão confirmar ou excluir. Quem cadastrou e o Irmão citado podem excluir o laço a qualquer momento; um laço excluído pelo Irmão citado só volta pela Secretaria. Laço com pessoa falecida só é corrigido por quem cadastrou ou pela Secretaria.
+Ao registrar um parente, o Irmão declara que tem autorização para informar os dados dessa pessoa e que o laço é verdadeiro. O laço com outro Irmão aparece com a marca "Informado por" até o outro Irmão confirmar ou excluir. Quem cadastrou e o Irmão citado podem excluir o laço a qualquer momento; um laço excluído pelo Irmão citado só volta pela Secretaria. Laço com pessoa falecida só é corrigido por quem cadastrou ou pela Secretaria. Ao enviar a foto de um familiar ou confirmar que dois cadastros são da mesma pessoa, quem o faz declara ter autorização e ter conferido a informação.

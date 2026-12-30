@@ -3,11 +3,14 @@ import type { AuthContext, FamilyRelationship } from '@vl6/domain';
 import type { ServerContainer } from '@vl6/infra';
 import { FAMILY_DISPLAY_GROUPS } from '@vl6/shared';
 import { loadOwnerFamilyNetworkDTO } from './load-owner-family-network-dto';
+import { hrefDaPessoa } from '@/lib/membership/portal-paths';
 import { rotuloDoOutroNoLaco } from './rotulo-do-laco';
 
 export interface LegadoLinhaDTO {
   key: string;
   nome: string;
+  /** Perfil do Irmão ou página do familiar. */
+  href: string;
   rotulo: string;
   ehIrmao: boolean;
   /** `confirmado` | `informado` (aguarda o outro Irmão) | `null` (não precisa). */
@@ -75,13 +78,21 @@ export async function loadLegadoEditorDTO(
   const [membros, criadoresResolvidos] = await Promise.all([
     Promise.all([...outrosMembroIds].map((id) => container.repositories.member.findById(id))),
     Promise.all(
-      [...criadores].map(async (uid) => [uid, await container.repositories.member.findByUserId(ctx.tenantId, uid)] as const),
+      [...criadores].map(
+        async (uid) =>
+          [uid, await container.repositories.member.findByUserId(ctx.tenantId, uid)] as const,
+      ),
     ),
   ]);
   const membroPorId = new Map(membros.filter((m) => m !== null).map((m) => [m!.id, m!]));
-  const membroPorUid = new Map(criadoresResolvidos.filter(([, m]) => m !== null).map(([uid, m]) => [uid, m!]));
+  const membroPorUid = new Map(
+    criadoresResolvidos.filter(([, m]) => m !== null).map(([uid, m]) => [uid, m!]),
+  );
 
-  const lacoDaPessoa = (kind: 'member' | 'familyPerson', id: string): FamilyRelationship | undefined =>
+  const lacoDaPessoa = (
+    kind: 'member' | 'familyPerson',
+    id: string,
+  ): FamilyRelationship | undefined =>
     lacosCriadosPorMim.find(
       (r) => (r.fromKind === kind && r.fromId === id) || (r.toKind === kind && r.toId === id),
     );
@@ -89,7 +100,9 @@ export async function loadLegadoEditorDTO(
   const linhas: LegadoLinhaDTO[] = [];
   for (const grupo of FAMILY_DISPLAY_GROUPS) {
     for (const pessoa of rede.groups[grupo]) {
-      const direto = pessoa.relationshipId ? ativos.find((r) => r.id === pessoa.relationshipId) : undefined;
+      const direto = pessoa.relationshipId
+        ? ativos.find((r) => r.id === pessoa.relationshipId)
+        : undefined;
       const lacoId = pessoa.relationshipId ?? lacoDaPessoa(pessoa.kind, pessoa.id)?.id ?? null;
       const situacao =
         direto?.confirmationStatus === 'confirmed'
@@ -100,6 +113,7 @@ export async function loadLegadoEditorDTO(
       linhas.push({
         key: pessoa.key,
         nome: pessoa.nomeCompleto,
+        href: hrefDaPessoa(pessoa.kind, pessoa.id),
         rotulo: pessoa.parentesco,
         ehIrmao: pessoa.kind === 'member',
         situacao,
@@ -117,6 +131,7 @@ export async function loadLegadoEditorDTO(
     linhas.push({
       key: `sponsor:${r.id}`,
       nome: outro.nomeCompleto,
+      href: hrefDaPessoa('member', outro.id),
       rotulo: rotuloDoOutroNoLaco(r, memberId),
       ehIrmao: true,
       situacao: r.confirmationStatus === 'confirmed' ? 'confirmado' : 'informado',
@@ -130,18 +145,26 @@ export async function loadLegadoEditorDTO(
     if (r.fromKind !== 'member' || r.toKind !== 'member') continue;
     const criador = membroPorUid.get(r.createdBy);
     const fuiEuQueCadastrei = r.createdBy === ctx.uid;
-    if (r.confirmationStatus === 'pending' && !fuiEuQueCadastrei && criador) {
+    const outraPonta =
+      criador && (criador.id === r.fromId || criador.id === r.toId)
+        ? criador
+        : membroPorId.get(r.fromId === memberId ? r.toId : r.fromId);
+    if (r.confirmationStatus === 'pending' && !fuiEuQueCadastrei && outraPonta) {
       recebidos.push({
         lacoId: r.id,
-        quemCadastrou: criador.nomeCompleto,
-        comoVoceAparece: rotuloDoOutroNoLaco(r, criador.id),
+        // Laço lançado pela Secretaria: quem conta é a outra ponta, não quem digitou.
+        quemCadastrou: outraPonta.nomeCompleto,
+        comoVoceAparece: rotuloDoOutroNoLaco(r, outraPonta.id),
       });
     }
     if (r.confirmationStatus === 'declined' && fuiEuQueCadastrei) {
       const outroId = r.fromId === memberId ? r.toId : r.fromId;
       const outro = membroPorId.get(outroId);
       if (outro) {
-        excluidosPeloOutro.push({ nome: outro.nomeCompleto, rotulo: rotuloDoOutroNoLaco(r, memberId) });
+        excluidosPeloOutro.push({
+          nome: outro.nomeCompleto,
+          rotulo: rotuloDoOutroNoLaco(r, memberId),
+        });
       }
     }
   }
@@ -149,7 +172,7 @@ export async function loadLegadoEditorDTO(
   const ancoras = [
     { value: `member|${memberId}`, label: 'Meu' },
     ...FAMILY_DISPLAY_GROUPS.flatMap((g) => rede.groups[g])
-      .filter((p) => p.kind === 'member' ? p.direct : gerenciadaIds.has(p.id))
+      .filter((p) => (p.kind === 'member' ? p.direct : gerenciadaIds.has(p.id)))
       .map((p) => ({
         value: `${p.kind}|${p.id}`,
         label: `De ${p.kind === 'member' ? 'Ir∴ ' : ''}${primeiroNome(p.nomeCompleto)} (${p.parentesco.toLowerCase()})`,

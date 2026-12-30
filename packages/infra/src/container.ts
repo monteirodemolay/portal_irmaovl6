@@ -114,6 +114,7 @@ import {
   SearchFamilyPersonCandidatesUseCase,
   CreateFamilyPersonUseCase,
   UpdateFamilyPersonUseCase,
+  DecideFamilyPersonLinkUseCase,
   CreateFamilyRelationshipUseCase,
   ConfirmFamilyRelationshipUseCase,
   DeclineFamilyRelationshipUseCase,
@@ -2153,6 +2154,11 @@ export function createServerContainer() {
     }),
     updateFamilyPerson: new UpdateFamilyPersonUseCase({
       familyPersonRepository: repositories.familyPerson,
+      clock,
+    }),
+    decideFamilyPersonLink: new DecideFamilyPersonLinkUseCase({
+      familyPersonRepository: repositories.familyPerson,
+      memberRepository: repositories.member,
       clock,
     }),
     createFamilyRelationship: new CreateFamilyRelationshipUseCase({

@@ -460,3 +460,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido de Luís em 29/12/2026 e desenho aprovado no mesmo dia.
 - **Itens alterados:** nenhum texto jurídico.
 - **Novo aceite:** não.
+
+### Perfil único do Irmão e página de cada familiar
+
+- **Classificação:** `alteracao_relevante` (novos campos de ligação entre cadastros e de homônimos já conferidos; a Secretaria passa a poder registrar parente, foto e vínculo paramaçônico; os dados de familiares já visíveis aos Irmãos passam a ter página própria).
+- **Motivo:** pedido de Luís em 30/12/2026: edição numa tela só, com canetinha, ligação entre tudo, cuidado com homônimos e foto nas pessoas.
+- **Itens alterados:** inventário de dados ("Perfil único e página de cada familiar"); Política de Privacidade e Termos de Uso (seção "Legado da família").
+- **Novo aceite:** não obrigatório, porque quem vê e para que se usa continuam iguais, e a escolha do Irmão de mostrar ou esconder a família vale também para a página nova. Recomenda-se aviso aos Irmãos quando o recurso for apresentado.

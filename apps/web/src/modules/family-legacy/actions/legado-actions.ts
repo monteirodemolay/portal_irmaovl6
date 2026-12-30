@@ -45,6 +45,7 @@ export interface PessoaEncontradaLegado {
   nomeCompleto: string;
   /** "Aprendiz · Verdadeira Luz nº 06" ou "nascido em 1931, cadastrado por Paulo". */
   detalhe: string | null;
+  fotoUrl: string | null;
 }
 
 const EDITAR_PERFIL_PATHS = [
@@ -57,6 +58,7 @@ function revalidarLegado() {
   for (const path of EDITAR_PERFIL_PATHS) revalidatePath(path);
   revalidatePath('/admin/novo/teste-irmao/comunidade/[memberId]', 'page');
   revalidatePath('/admin/novo/teste-irmao/arvore/[memberId]', 'page');
+  revalidatePath('/admin/novo/teste-irmao/comunidade/pessoa/[personId]', 'page');
 }
 
 function texto(formData: FormData, nome: string): string | null {
@@ -81,6 +83,23 @@ async function irmaoDaSessao() {
   return { session, container, member };
 }
 
+/**
+ * De quem é o perfil que está sendo editado: o próprio Irmão ou, com
+ * `alvoMemberId` no formulário, o Irmão escolhido pela Gestão. O servidor
+ * confere `member:update` aqui, nunca pela tela.
+ */
+async function titularDoFormulario(formData: FormData) {
+  const base = await irmaoDaSessao();
+  const alvo = texto(formData, 'alvoMemberId');
+  if (!alvo || alvo === base.member?.id) return { ...base, pelaSecretaria: false };
+  if (!hasPermission(base.session.authContext, 'member:update')) {
+    return { ...base, member: null, pelaSecretaria: false };
+  }
+  const titular = await base.container.repositories.member.findById(alvo);
+  const valido = titular && titular.tenantId === base.session.authContext.tenantId;
+  return { ...base, member: valido ? titular : null, pelaSecretaria: true };
+}
+
 const GRAU_LABEL: Record<string, string> = {
   aprendiz: 'Aprendiz',
   companheiro: 'Companheiro',
@@ -90,7 +109,7 @@ const GRAU_LABEL: Record<string, string> = {
 /** Busca por nome entre Irmãos e familiares já cadastrados (evita duplicar a mesma pessoa). */
 export async function buscarPessoasLegadoAction(nome: string): Promise<PessoaEncontradaLegado[]> {
   if (nome.trim().length < 3) return [];
-  const { session, container } = await irmaoDaSessao();
+  const { session, container, member } = await irmaoDaSessao();
   const candidatos = await container.useCases.searchFamilyPersonCandidates.execute(
     session.authContext,
     nome,
@@ -104,6 +123,7 @@ export async function buscarPessoasLegadoAction(nome: string): Promise<PessoaEnc
         kind: 'member',
         id: membro.id,
         nomeCompleto: membro.nomeCompleto,
+        fotoUrl: membro.fotoUrl ?? null,
         detalhe: [GRAU_LABEL[membro.grau as string] ?? null, 'Irmão da Loja']
           .filter(Boolean)
           .join(' · '),
@@ -113,13 +133,20 @@ export async function buscarPessoasLegadoAction(nome: string): Promise<PessoaEnc
       if (!pessoa || pessoa.tenantId !== session.authContext.tenantId || pessoa.deletedAt) continue;
       const gestor = await container.repositories.member.findById(pessoa.managedByMemberId);
       const ano = pessoa.dataNascimento ? new Date(pessoa.dataNascimento).getUTCFullYear() : null;
+      const familia = { id: gestor?.id ?? '', nome: gestor?.nomeCompleto.split(/\s+/)[0] };
+      // Foto só do que já é visível aos Irmãos ou que a própria pessoa cadastrou.
+      const podeVerFoto =
+        familia.id === member?.id ||
+        hasPermission(session.authContext, 'member:update') ||
+        (!pessoa.menorDeIdade && ['members', 'archive'].includes(pessoa.visibility));
       resultado.push({
         kind: 'familyPerson',
         id: pessoa.id,
         nomeCompleto: pessoa.nomeCompleto,
+        fotoUrl: podeVerFoto ? pessoa.fotoUrl : null,
         detalhe: [
           ano ? `nascido(a) em ${ano}` : null,
-          gestor ? `cadastrado(a) por ${gestor.nomeCompleto.split(/\s+/)[0]}` : null,
+          gestor ? `cadastrado(a) por ${familia.nome}` : null,
         ]
           .filter(Boolean)
           .join(', '),
@@ -152,7 +179,7 @@ export async function salvarParenteAction(
   _prev: LegadoActionState,
   formData: FormData,
 ): Promise<LegadoActionState> {
-  const { session, container, member } = await irmaoDaSessao();
+  const { session, container, member, pelaSecretaria } = await titularDoFormulario(formData);
   if (!member) return { error: 'Cadastro de Irmão não encontrado.' };
 
   const linkKindRaw = texto(formData, 'linkKind');
@@ -174,7 +201,7 @@ export async function salvarParenteAction(
   if (existente) {
     personRef = existente;
     if (existente.kind === 'member' && existente.id === member.id) {
-      return { error: 'Você não pode criar um laço consigo mesmo.' };
+      return { error: 'O laço precisa ser com outra pessoa.' };
     }
   } else {
     if (vinculoSoEntreIrmaos(linkKind)) {
@@ -201,7 +228,7 @@ export async function salvarParenteAction(
       sexo,
       fraternalLinkStatus: vinculo.fraternalLinkStatus,
       visibility: visibilidade,
-      sourceKind: 'self_declaration',
+      sourceKind: pelaSecretaria ? 'lodge_record' : 'self_declaration',
       sourceDescription: null,
     });
     if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Confira os dados.' };
@@ -279,7 +306,7 @@ export async function salvarParenteAction(
     ...pontas,
     declaredLabel,
     visibility: visibilidade,
-    sourceKind: 'self_declaration',
+    sourceKind: pelaSecretaria ? 'lodge_record' : 'self_declaration',
     sourceDescription: null,
   });
   if (!laco.success) return { error: laco.error.issues[0]?.message ?? 'Laço inválido.' };
@@ -306,8 +333,8 @@ export async function salvarParenteAction(
           destinatarioId: citado.userId,
           tipo: 'system',
           titulo: 'Laço no Legado da família',
-          mensagem: `${member.nomeCompleto} registrou você como ${rotulo} dele no Legado da família. Confirme ou exclua no Editar perfil.`,
-          link: '/portal/editar-perfil#legado-da-familia',
+          mensagem: `${member.nomeCompleto}${pelaSecretaria ? ' (pela Secretaria)' : ''} registrou você como ${rotulo} dele no Legado da família. Confirme ou exclua no Meu perfil.`,
+          link: '/portal/meu-perfil?editar=familia',
           priority: 'normal',
         });
       }

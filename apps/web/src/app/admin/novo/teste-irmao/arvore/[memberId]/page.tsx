@@ -1,6 +1,7 @@
 import Link from '@/components/link';
 import type { PublicFamiliaLegadoItemDTO } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
+import { hrefDaPessoa } from '@/lib/membership/portal-paths';
 import { requireSession } from '@/lib/auth/require-session';
 import { card, linkAcaoClaro, safe, selo, vazio } from '../../etapa2-ui';
 import { FotoIrmao } from '../../foto-irmao';
@@ -45,12 +46,10 @@ function No({ item }: { item: Item }) {
   );
   const classe =
     'flex w-32 shrink-0 flex-col items-center gap-1.5 rounded-2xl px-1.5 py-2 text-center no-underline hover:bg-white';
-  return item.kind === 'member' ? (
-    <Link href={`${PERFIL_COMUNIDADE}/${item.id}`} className={classe}>
+  return (
+    <Link href={hrefDaPessoa(item.kind, item.id)} className={classe}>
       {conteudo}
     </Link>
-  ) : (
-    <div className={classe}>{conteudo}</div>
   );
 }
 
@@ -142,9 +141,10 @@ export default async function ArvorePage({ params }: { params: Promise<{ memberI
                       <span className="-mt-1 text-xs text-[#e9dcb8]">Este perfil</span>
                     </div>
                     {conjuges.map((p) => (
-                      <div
+                      <Link
                         key={p.key}
-                        className="flex w-32 shrink-0 flex-col items-center gap-1.5 px-1.5 py-2 text-center"
+                        href={hrefDaPessoa(p.kind, p.id)}
+                        className="flex w-32 shrink-0 flex-col items-center gap-1.5 rounded-2xl px-1.5 py-2 text-center no-underline hover:bg-white/10"
                       >
                         <span className="rounded-full border-[3px] border-[#e4dcc6]">
                           <FotoIrmao fotoUrl={p.fotoUrl} nome={p.nomeCompleto} tamanho="grande" />
@@ -153,7 +153,7 @@ export default async function ArvorePage({ params }: { params: Promise<{ memberI
                           {p.nomeCompleto.split(' ')[0]}
                         </strong>
                         <span className="-mt-1 text-xs text-[#e9dcb8]">{p.parentesco}</span>
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 ) : null}

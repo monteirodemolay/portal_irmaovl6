@@ -191,7 +191,7 @@ export default async function PortalIrmaoInicioPage() {
           />
           {member ? (
             <Link
-              href="/admin/novo/teste-irmao/editar-perfil#foto"
+              href="/admin/novo/teste-irmao/meu-perfil?editar=identificacao"
               aria-label="Trocar foto de perfil"
               className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-[#0b1f3a] text-xs text-[#c9a227]"
             >
@@ -231,7 +231,7 @@ export default async function PortalIrmaoInicioPage() {
 
       {member && !member.dataNascimento ? (
         <Link
-          href="/admin/novo/teste-irmao/editar-perfil#dados-pessoais"
+          href="/admin/novo/teste-irmao/meu-perfil?editar=pessoais"
           className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#e7dfca] bg-[#fbf6e6] px-4 py-3 text-sm text-[#0b1f3a]"
         >
           <span className="min-w-0 flex-1">
