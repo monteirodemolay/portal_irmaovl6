@@ -170,7 +170,7 @@ describe('normalizeConjugeFields', () => {
     conjugeAniversarioMes: 6,
   };
 
-  it.each(['casado', 'uniao_estavel', 'separado_judicialmente'] as const)(
+  it.each(['casado', 'uniao_estavel', 'separado_judicialmente', 'viuvo'] as const)(
     'preserva dados da cônjuge quando estado civil é %s',
     (estadoCivil) => {
       const result = normalizeConjugeFields({ estadoCivil, ...conjuge });
@@ -181,7 +181,7 @@ describe('normalizeConjugeFields', () => {
     },
   );
 
-  it.each(['solteiro', 'divorciado', 'viuvo'] as const)(
+  it.each(['solteiro', 'divorciado'] as const)(
     'zera dados da cônjuge quando estado civil é %s',
     (estadoCivil) => {
       const result = normalizeConjugeFields({ estadoCivil, ...conjuge });

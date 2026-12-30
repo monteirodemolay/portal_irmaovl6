@@ -133,7 +133,12 @@ export class ListUpcomingAnniversariesUseCase {
       // desligado e In Memoriam ficam fora, com os respectivos familiares.
       if (member.situacao !== 'ativo') continue;
 
+      // O viúvo conserva os dados da cunhada no cadastro, em respeito à
+      // memória dela, mas ela não entra nos parabéns (30/12/2026).
+      const viuvo = member.estadoCivil === 'viuvo';
+
       for (const [kind, field] of KIND_FIELDS) {
+        if (viuvo && kind === 'conjuge') continue;
         const data = member[field];
         if (!(data instanceof Date)) continue;
 
@@ -207,6 +212,7 @@ export class ListUpcomingAnniversariesUseCase {
       // Irmão) não existe; nunca sobrescreve a data completa quando ela já
       // foi informada.
       if (
+        !viuvo &&
         !member.conjugeDataNascimento &&
         member.conjugeAniversarioDia &&
         member.conjugeAniversarioMes

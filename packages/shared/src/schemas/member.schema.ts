@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   MARITAL_STATUSES,
-  MARITAL_STATUSES_WITH_SPOUSE,
+  MARITAL_STATUSES_KEEPING_SPOUSE,
   MEMBER_DEGREES,
   MEMBER_SITUATION_STATUSES,
   type MaritalStatus,
@@ -144,7 +144,9 @@ export type MemberFormValues = z.infer<typeof memberBaseSchema>;
  * importados têm a cunhada sem o estado civil, e salvar outra parte do perfil
  * não pode suprimir esse dado.
  *
- * Zera os dados da cônjuge quando o estado civil não implica cônjuge — evita
+ * O viúvo conserva os dados da cunhada, em respeito à memória dela.
+ *
+ * Zera os dados da cônjuge quando o Irmão passa a solteiro ou divorciado — evita
  * que um valor antigo (ex.: Irmão era casado e mudou pra divorciado) fique
  * órfão no cadastro. Chamada explicitamente pelas Server Actions depois do
  * parse, tanto no cadastro administrativo quanto no autoatendimento — os
@@ -162,7 +164,7 @@ export function normalizeConjugeFields<
     dataCasamento?: Date | null;
   },
 >(input: T): T {
-  if (!input.estadoCivil || MARITAL_STATUSES_WITH_SPOUSE.includes(input.estadoCivil)) {
+  if (!input.estadoCivil || MARITAL_STATUSES_KEEPING_SPOUSE.includes(input.estadoCivil)) {
     return input;
   }
   return {

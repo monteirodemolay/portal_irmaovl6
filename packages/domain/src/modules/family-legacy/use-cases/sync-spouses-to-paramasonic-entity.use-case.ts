@@ -94,6 +94,8 @@ export class SyncSpousesToParamasonicEntityUseCase {
     let jaExistentes = 0;
 
     for (const member of members) {
+      // A cunhada do Irmão viúvo fica no cadastro só como memória (30/12/2026).
+      if (member.estadoCivil === 'viuvo') continue;
       const conjugeNome = member.conjugeNome?.trim();
       if (!conjugeNome) {
         if (member.estadoCivil && MARITAL_STATUSES_WITH_SPOUSE.includes(member.estadoCivil)) {

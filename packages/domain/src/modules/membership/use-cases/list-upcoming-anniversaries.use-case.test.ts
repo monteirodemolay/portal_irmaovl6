@@ -257,6 +257,32 @@ describe('ListUpcomingAnniversariesUseCase', () => {
     expect(result).toHaveLength(0);
   });
 
+  it('nunca lembra o aniversário da cunhada quando o Irmão é viúvo, mas mantém os filhos', async () => {
+    const { useCase, memberRepository } = buildUseCase();
+    await memberRepository.create(
+      buildMember({
+        id: 'viuvo-data-completa',
+        estadoCivil: 'viuvo',
+        conjugeNome: 'Cunhada',
+        conjugeDataNascimento: new Date('1960-03-13'),
+      }),
+    );
+    await memberRepository.create(
+      buildMember({
+        id: 'viuvo-dia-mes',
+        estadoCivil: 'viuvo',
+        conjugeNome: 'Cunhada',
+        conjugeAniversarioDia: 13,
+        conjugeAniversarioMes: 3,
+        filhos: [{ id: 'f1', nome: 'Sobrinho', aniversarioDia: 14, aniversarioMes: 3 }],
+      }),
+    );
+
+    const result = await useCase.execute(ctx);
+
+    expect(result.map((r) => r.kind)).toEqual(['filho']);
+  });
+
   it('inclui aniversário de filho cadastrado', async () => {
     const { useCase, memberRepository } = buildUseCase();
     await memberRepository.create(

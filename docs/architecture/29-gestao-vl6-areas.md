@@ -135,3 +135,4 @@ Secretário e Tesoureiro (`auditLog:read`).
 - Quem veio de outra Loja conta os anos de Loja pelo ingresso; sem a data, o perfil mostra anos de Maçonaria.
 - `dadosDoCadastro` tem linha para todo campo guardado. Opcional em branco não é pendência. Texto ou rede antiga diferente do atual aparece como "antigo".
 - Salvar uma parte nunca apaga outra: estado civil não informado deixou de apagar a cunhada.
+- O viúvo conserva os dados da cunhada (`MARITAL_STATUSES_KEEPING_SPOUSE`), em respeito à memória dela. Ela sai dos aniversários e da sincronização da Fraternidade Feminina, e o perfil não cobra dela contato nem data. Solteiro e divorciado continuam limpando os dados.

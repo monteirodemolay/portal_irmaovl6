@@ -179,6 +179,25 @@ describe('SyncSpousesToParamasonicEntityUseCase', () => {
     expect(second.value.jaExistentes).toBe(1);
   });
 
+  it('não inclui a cunhada guardada em memória no cadastro do Irmão viúvo', async () => {
+    const { useCase, entityId } = await buildScenario([
+      buildMember({
+        id: 'member-1',
+        nomeCompleto: 'João Silva',
+        estadoCivil: 'viuvo',
+        conjugeNome: 'Maria Silva',
+      }),
+    ]);
+
+    const result = await useCase.execute(ctx, entityId);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.adicionados).toHaveLength(0);
+    expect(result.value.totalConjugesCadastrados).toBe(0);
+    expect(result.value.irmaosSemConjugeCadastrado).toHaveLength(0);
+  });
+
   it('reporta Irmãos com estado civil que implica cônjuge mas sem cônjuge cadastrado', async () => {
     const { useCase, entityId } = await buildScenario([
       buildMember({

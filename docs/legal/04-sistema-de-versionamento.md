@@ -470,7 +470,7 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 
 ### Loja de iniciação e cadastro completo no perfil
 
-- **Classificação:** `alteracao_relevante` (dado novo do Irmão que veio de outra Loja: Loja de iniciação, Oriente, Potência, data de ingresso e grau de chegada; os dados já guardados passam a aparecer todos no perfil para a Gestão e para o próprio Irmão; mais colunas no relatório de Irmãos).
-- **Motivo:** pedido de Luís em 30/12/2026: registrar em qual Loja o Irmão iniciou e unificar o cadastro "sem suprimir informações".
-- **Itens alterados:** inventário de dados ("Loja de iniciação e cadastro completo"); Política de Privacidade (dados maçônicos). Termos de Uso: sem alteração.
+- **Classificação:** `alteracao_relevante` (dado novo do Irmão que veio de outra Loja: Loja de iniciação, Oriente, Potência, data de ingresso e grau de chegada; os dados já guardados passam a aparecer todos no perfil para a Gestão e para o próprio Irmão; mais colunas no relatório de Irmãos; os dados da cunhada do Irmão viúvo passam a ser conservados, fora das comemorações).
+- **Motivo:** pedido de Luís em 30/12/2026: registrar em qual Loja o Irmão iniciou e unificar o cadastro "sem suprimir informações". A conservação dos dados no caso do viúvo foi recomendada e confirmada por Luís na mesma data.
+- **Itens alterados:** inventário de dados ("Loja de iniciação e cadastro completo"); Política de Privacidade (dados maçônicos e dados de familiares). Termos de Uso: sem alteração.
 - **Novo aceite:** não obrigatório, porque a finalidade é a mesma da trajetória maçônica já descrita e nada vai ao site público. Recomenda-se aviso aos Irmãos.

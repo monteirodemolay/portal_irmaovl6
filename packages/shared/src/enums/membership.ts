@@ -163,3 +163,14 @@ export const MARITAL_STATUSES_WITH_SPOUSE: MaritalStatus[] = [
   'uniao_estavel',
   'separado_judicialmente',
 ];
+
+/**
+ * Estados civis em que o cadastro guarda os dados da cônjuge. O viúvo entra
+ * aqui em respeito à memória da cunhada (decisão de Luís, 30/12/2026), mas não
+ * em `MARITAL_STATUSES_WITH_SPOUSE`: ela sai das comemorações e não é incluída
+ * na Fraternidade Feminina.
+ */
+export const MARITAL_STATUSES_KEEPING_SPOUSE: MaritalStatus[] = [
+  ...MARITAL_STATUSES_WITH_SPOUSE,
+  'viuvo',
+];

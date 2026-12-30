@@ -212,8 +212,16 @@ export function dadosDoCadastro(
                 data(member.conjugeDataNascimento) ??
                 diaMes(member.conjugeAniversarioDia, member.conjugeAniversarioMes),
             },
-            { rotulo: 'WhatsApp da cunhada', valor: limpo(member.conjugeWhatsapp) },
-            { rotulo: 'Casamento', valor: data(member.dataCasamento) },
+            // Do viúvo não se cobra contato nem data que ainda faltem.
+            ...(member.estadoCivil === 'viuvo'
+              ? [
+                  ...seHouver('WhatsApp da cunhada', member.conjugeWhatsapp),
+                  ...seHouver('Casamento', data(member.dataCasamento)),
+                ]
+              : [
+                  { rotulo: 'WhatsApp da cunhada', valor: limpo(member.conjugeWhatsapp) },
+                  { rotulo: 'Casamento', valor: data(member.dataCasamento) },
+                ]),
           ]
         : []),
       ...member.filhos.map((f) => ({
