@@ -18,6 +18,7 @@ import { UFS } from '@/lib/business/ufs';
 import type { MemberCentralProfile, OrigemMaconicaDTO } from '@vl6/domain';
 import type { MemberDegree } from '@vl6/shared';
 import { AreaAtuacaoCampos } from '@/modules/central/components/area-atuacao-campos';
+import { CertificatesEditor } from '@/modules/central/components/certificates-editor';
 import { EducationHistoryEditor } from '@/modules/central/components/education-history-editor';
 import { EmploymentHistoryEditor } from '@/modules/central/components/employment-history-editor';
 import { AfiliacoesTab } from '@/modules/central/components/meu-espaco/afiliacoes-tab';
@@ -802,7 +803,7 @@ export function EditarPerfilForm({
           </select>
         </Campo>
         <AreaAtuacaoCampos profile={dados.central} />
-        <Campo nome="Formação">
+        <Campo nome="Formação principal, em uma linha">
           <input name="formacao" defaultValue={dados.formacao} className={input} />
         </Campo>
         <Campo nome="Resumo profissional">
@@ -837,10 +838,17 @@ export function EditarPerfilForm({
           />
         </div>
         <div className="grid min-w-0 gap-2 sm:col-span-2">
-          <span className="text-sm font-bold text-[#0b1f3a]">Cursos e formação acadêmica</span>
+          <span className="text-sm font-bold text-[#0b1f3a]">Formações</span>
           <EducationHistoryEditor
             name="formacaoAcademica"
             defaultValue={dados.central?.formacaoAcademica ?? []}
+          />
+        </div>
+        <div className="grid min-w-0 gap-2 sm:col-span-2">
+          <span className="text-sm font-bold text-[#0b1f3a]">Licenças e certificados</span>
+          <CertificatesEditor
+            name="certificados"
+            defaultValue={dados.central?.certificados ?? []}
           />
         </div>
       </Secao>

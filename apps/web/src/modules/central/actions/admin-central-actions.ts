@@ -107,6 +107,7 @@ export async function updateMemberCentralProfileAssistedAction(
     'formacaoAcademica',
     current?.formacaoAcademica ?? [],
   );
+  const certificados = jsonArrayOrCurrent(formData, 'certificados', current?.certificados ?? []);
   const competencias = jsonArrayOrCurrent(formData, 'competencias', current?.competencias ?? []);
   const servicos = jsonArrayOrCurrent(formData, 'servicos', current?.servicos ?? []);
 
@@ -198,6 +199,7 @@ export async function updateMemberCentralProfileAssistedAction(
       negocios,
       historicoProfissional,
       formacaoAcademica,
+      certificados,
       competencias,
       servicos,
       afiliacoes: jsonArrayOrCurrent(formData, 'afiliacoes', current?.afiliacoes ?? []),

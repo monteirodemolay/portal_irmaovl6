@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   centralAffiliationEntrySchema,
+  centralCertificateEntrySchema,
   centralEducationEntrySchema,
   centralEmploymentEntrySchema,
   memberCentralProfileSchema,
@@ -145,7 +146,7 @@ describe('memberCentralProfileSchema', () => {
     expect(ok.success).toBe(true);
   });
 
-  it('limita formação acadêmica a 20 entradas', () => {
+  it('limita formação acadêmica a 50 entradas', () => {
     const entry = {
       id: 'f1',
       nivel: 'graduacao',
@@ -156,7 +157,7 @@ describe('memberCentralProfileSchema', () => {
       atual: false,
       descricao: null,
     };
-    const excesso = Array.from({ length: 21 }, (_, i) => ({ ...entry, id: `f${i}` }));
+    const excesso = Array.from({ length: 51 }, (_, i) => ({ ...entry, id: `f${i}` }));
     const result = memberCentralProfileSchema.safeParse({
       ...baseInput(),
       formacaoAcademica: excesso,
@@ -165,9 +166,44 @@ describe('memberCentralProfileSchema', () => {
 
     const ok = memberCentralProfileSchema.safeParse({
       ...baseInput(),
-      formacaoAcademica: excesso.slice(0, 20),
+      formacaoAcademica: excesso.slice(0, 50),
     });
     expect(ok.success).toBe(true);
+  });
+});
+
+describe('formações e certificados no modelo do LinkedIn', () => {
+  it('formação pede só a instituição', () => {
+    const entry = {
+      id: 'f1',
+      nivel: null,
+      instituicao: 'Universidade X',
+      curso: null,
+      dataInicio: null,
+      dataFim: null,
+      atual: false,
+      descricao: null,
+    };
+    expect(centralEducationEntrySchema.safeParse(entry).success).toBe(true);
+    expect(centralEducationEntrySchema.safeParse({ ...entry, instituicao: ' ' }).success).toBe(
+      false,
+    );
+  });
+
+  it('certificado só aceita link http ou https', () => {
+    const certificado = {
+      id: 'c1',
+      nome: 'Pregoeiro',
+      organizacao: 'Escola X',
+      dataEmissao: '2024-03',
+      dataValidade: null,
+      credencialId: null,
+      credencialUrl: 'https://exemplo.com/c1',
+    };
+    const valida = (credencialUrl: string) =>
+      centralCertificateEntrySchema.safeParse({ ...certificado, credencialUrl }).success;
+    expect(valida('https://exemplo.com/c1')).toBe(true);
+    expect(valida('javascript:alert(1)')).toBe(false);
   });
 });
 

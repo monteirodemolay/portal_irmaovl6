@@ -8,6 +8,7 @@ import {
   Briefcase,
   Building2,
   Button,
+  Award,
   GraduationCap,
   Input,
   Share2,
@@ -18,6 +19,7 @@ import {
 import { FormField } from '@/components/forms/form-field';
 import { CollapsibleSection } from '@/components/forms/collapsible-section';
 import { EmploymentHistoryEditor } from '../employment-history-editor';
+import { CertificatesEditor } from '../certificates-editor';
 import { EducationHistoryEditor } from '../education-history-editor';
 import { AreaAtuacaoCampos } from '../area-atuacao-campos';
 import { TagInput } from '../meu-espaco/tag-input';
@@ -151,7 +153,7 @@ export function AssistedContentSections({
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <AreaAtuacaoCampos profile={profile} />
-            <FormField label="Formação" htmlFor="formacao">
+            <FormField label="Formação principal, em uma linha" htmlFor="formacao">
               <Input id="formacao" name="formacao" defaultValue={profile?.formacao ?? ''} />
             </FormField>
           </div>
@@ -272,15 +274,26 @@ export function AssistedContentSections({
 
           <CollapsibleSection
             icon={GraduationCap}
-            title="Formação Acadêmica"
-            description="Do Ensino Infantil ao Pós-Doutorado — útil quando a Administração já sabe desse dado, mesmo que o Irmão ainda não tenha preenchido."
-            summary={`${profile?.formacaoAcademica.length ?? 0}/20`}
+            title="Formações"
+            defaultOpen
+            description="Quantas o Irmão tiver, do ensino básico ao pós-doutorado. Só a instituição é obrigatória."
+            summary={String(profile?.formacaoAcademica.length ?? 0)}
           >
             <EducationHistoryEditor
               name="formacaoAcademica"
               defaultValue={profile?.formacaoAcademica ?? []}
               knownInstitutions={knownInstitutions}
             />
+          </CollapsibleSection>
+
+          <CollapsibleSection
+            icon={Award}
+            title="Licenças e certificados"
+            defaultOpen
+            description="Cursos, certificações e registros, com validade e link da credencial."
+            summary={String(profile?.certificados?.length ?? 0)}
+          >
+            <CertificatesEditor name="certificados" defaultValue={profile?.certificados ?? []} />
           </CollapsibleSection>
         </>
       )}

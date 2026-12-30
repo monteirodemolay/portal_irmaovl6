@@ -119,10 +119,14 @@ export const centralEmploymentEntrySchema = z
   });
 export type CentralEmploymentEntryValues = z.infer<typeof centralEmploymentEntrySchema>;
 
+/** Teto técnico do currículo: na prática, o Irmão acrescenta quantas tiver. */
+export const MAX_FORMACOES = 50;
+export const MAX_CERTIFICADOS = 50;
+
 /**
  * Um período de formação acadêmica — "Formação Acadêmica" (currículo
- * educacional) no perfil do Irmão. Nenhum campo é obrigatório além do
- * nível e da instituição — cobre do início ao fim do sistema educacional
+ * educacional) no perfil do Irmão, no modelo do LinkedIn (30/12/2026).
+ * Só a instituição é obrigatória — cobre do início ao fim do sistema educacional
  * brasileiro, e o Irmão preenche só o que quiser. `atual: true` = ainda
  * cursando (`dataFim` sempre `null` nesse caso, mesma regra de
  * `centralEmploymentEntrySchema`).
@@ -130,19 +134,45 @@ export type CentralEmploymentEntryValues = z.infer<typeof centralEmploymentEntry
 export const centralEducationEntrySchema = z
   .object({
     id: z.string().min(1),
-    nivel: z.enum(EDUCATION_LEVEL_KEYS),
-    instituicao: z.string().min(1).max(150),
+    nivel: z.enum(EDUCATION_LEVEL_KEYS).nullable(),
+    instituicao: z.string().trim().min(1).max(150),
     curso: z.string().max(150).nullable(),
     dataInicio: z.coerce.date().nullable(),
     dataFim: z.coerce.date().nullable(),
+    /** `true` = só o ano é conhecido; o mês guardado (janeiro) não é exibido. */
+    inicioSemMes: z.boolean().optional(),
+    fimSemMes: z.boolean().optional(),
     atual: z.boolean(),
-    descricao: z.string().max(500).nullable(),
+    nota: z.string().max(80).nullable().optional(),
+    atividades: z.string().max(500).nullable().optional(),
+    descricao: z.string().max(1000).nullable(),
   })
   .refine((v) => !v.atual || v.dataFim === null, {
     message: 'Um período marcado como atual não deve ter data de término.',
     path: ['dataFim'],
   });
 export type CentralEducationEntryValues = z.infer<typeof centralEducationEntrySchema>;
+
+/** Licença ou certificado (curso livre, registro, certificação), no modelo do LinkedIn. */
+export const centralCertificateEntrySchema = z.object({
+  id: z.string().min(1),
+  nome: z.string().trim().min(1).max(150),
+  organizacao: z.string().max(150).nullable(),
+  dataEmissao: z.coerce.date().nullable(),
+  emissaoSemMes: z.boolean().optional(),
+  /** `null` = não vence ou não informado. */
+  dataValidade: z.coerce.date().nullable(),
+  validadeSemMes: z.boolean().optional(),
+  credencialId: z.string().max(100).nullable(),
+  /** Vira link no perfil: só endereço http(s). */
+  credencialUrl: z
+    .string()
+    .url()
+    .max(500)
+    .refine((v) => /^https?:\/\//i.test(v), { message: 'O link precisa começar com https://.' })
+    .nullable(),
+});
+export type CentralCertificateEntryValues = z.infer<typeof centralCertificateEntrySchema>;
 
 export const centralExternalLinksSchema = z.object({
   whatsapp: z.string().max(30).nullable(),
@@ -174,7 +204,9 @@ export const memberCentralProfileSchema = z
     /** "Histórico Profissional" — um currículo simplificado, não uma lista infinita. */
     historicoProfissional: z.array(centralEmploymentEntrySchema).max(15),
     /** "Formação Acadêmica" — do Ensino Infantil ao Pós-Doutorado, ainda um currículo, não uma lista infinita. */
-    formacaoAcademica: z.array(centralEducationEntrySchema).max(20),
+    formacaoAcademica: z.array(centralEducationEntrySchema).max(MAX_FORMACOES),
+    /** "Licenças e certificados" (30/12/2026) — ausente em cadastro anterior. */
+    certificados: z.array(centralCertificateEntrySchema).max(MAX_CERTIFICADOS).optional(),
     /** Tags curtas — evita virar um currículo em forma de lista infinita. */
     competencias: z.array(tagSchema).max(10),
     servicos: z.array(tagSchema).max(10),

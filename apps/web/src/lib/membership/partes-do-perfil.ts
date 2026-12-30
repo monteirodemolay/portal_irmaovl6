@@ -245,7 +245,7 @@ export function dadosDoCadastro(
       ...seHouver('Código da profissão (CBO)', member.profissaoCbo),
       opc('Área de atuação', resolveAreaAtuacao(central)?.label),
       opc('Especialização', resolveEspecializacao(central)?.label),
-      opc('Formação', central?.formacao),
+      opc('Formação principal', central?.formacao),
       opc('Resumo profissional', central?.resumoProfissional),
       opc('Competências', central?.competencias?.join(', ')),
       opc('Serviços', central?.servicos?.join(', ')),
@@ -256,9 +256,15 @@ export function dadosDoCadastro(
           .join(' · '),
       ),
       opc(
-        'Cursos',
+        'Formações',
         central?.formacaoAcademica
           ?.map((f) => [f.curso, f.instituicao].filter(Boolean).join(', '))
+          .join(' · '),
+      ),
+      opc(
+        'Licenças e certificados',
+        central?.certificados
+          ?.map((c) => [c.nome, c.organizacao].filter(Boolean).join(', '))
           .join(' · '),
       ),
       opc(

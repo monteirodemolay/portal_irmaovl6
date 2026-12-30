@@ -403,3 +403,11 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **Relatório de Irmãos (`member:export`):** novas colunas opcionais, desmarcadas de início: Loja de iniciação e ingresso, endereço, situação profissional, cunhada, casamento, filhos (nome e dia) e falecimento. WhatsApp da família e observações internas ficam fora.
 - **Irmão viúvo:** nome, datas, WhatsApp e foto da cunhada passam a ser conservados no cadastro, em respeito à memória dela (antes, mudar para viúvo apagava o nome, as datas e o WhatsApp). Ela sai dos lembretes de aniversário e não é incluída na Fraternidade Feminina pela sincronização. Passar a solteiro ou divorciado continua apagando esses dados.
 - **Auditoria e retenção:** iguais às do cadastro do Irmão.
+
+### Formações e certificados no modelo do LinkedIn, adicionado em 30/12/2026
+
+- **Campos novos em `memberCentralProfiles`:** em cada formação, nota e atividades e grupos; lista nova `certificados` (nome, quem emitiu, emissão, validade, código e link da credencial). Tudo opcional, declarado pelo próprio Irmão ou lançado pela Gestão a partir do que ele informar.
+- **Finalidade:** apresentar a vida profissional do Irmão no perfil, a mesma já descrita para formação e histórico profissional.
+- **Quem vê:** os Irmãos logados, somente quando o bloco "Mostrar trabalho e formação" está autorizado na Privacidade. Nada vai ao site público. O link da credencial leva ao site de quem emitiu, e só abre quando alguém toca nele.
+- **Arquivos:** o Portal não recebe imagem nem PDF de diploma.
+- **Auditoria e retenção:** iguais às do perfil voluntário. O Irmão corrige ou remove a qualquer momento.

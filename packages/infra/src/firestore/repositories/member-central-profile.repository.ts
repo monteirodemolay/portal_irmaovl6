@@ -1,6 +1,7 @@
 import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import type {
   CentralBusinessEntry,
+  CentralCertificateEntry,
   CentralEducationEntry,
   CentralEmploymentEntry,
   IMemberCentralProfileRepository,
@@ -83,6 +84,14 @@ function normalizeEducationEntry(raw: CentralEducationEntry): CentralEducationEn
   };
 }
 
+function normalizeCertificateEntry(raw: CentralCertificateEntry): CentralCertificateEntry {
+  return {
+    ...raw,
+    dataEmissao: toOptionalDate(raw.dataEmissao),
+    dataValidade: toOptionalDate(raw.dataValidade),
+  };
+}
+
 function normalizeProfile(profile: MemberCentralProfile): MemberCentralProfile {
   return {
     ...profile,
@@ -93,6 +102,7 @@ function normalizeProfile(profile: MemberCentralProfile): MemberCentralProfile {
     // quebrou `Tenant.heroPhotos` em produção.
     historicoProfissional: (profile.historicoProfissional ?? []).map(normalizeEmploymentEntry),
     formacaoAcademica: (profile.formacaoAcademica ?? []).map(normalizeEducationEntry),
+    certificados: (profile.certificados ?? []).map(normalizeCertificateEntry),
   };
 }
 

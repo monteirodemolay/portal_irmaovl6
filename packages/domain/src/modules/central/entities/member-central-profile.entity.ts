@@ -102,13 +102,32 @@ export interface CentralEmploymentEntry {
  */
 export interface CentralEducationEntry {
   id: string;
-  nivel: EducationLevelKey;
+  /** `null` = não informado; só a instituição é obrigatória. */
+  nivel: EducationLevelKey | null;
   instituicao: string;
   curso: string | null;
   dataInicio: Date | null;
   dataFim: Date | null;
+  /** `true` = só o ano é conhecido (não exibir o mês). */
+  inicioSemMes?: boolean;
+  fimSemMes?: boolean;
   atual: boolean;
+  nota?: string | null;
+  atividades?: string | null;
   descricao: string | null;
+}
+
+/** Licença ou certificado declarado pelo Irmão, no modelo do LinkedIn (30/12/2026). */
+export interface CentralCertificateEntry {
+  id: string;
+  nome: string;
+  organizacao: string | null;
+  dataEmissao: Date | null;
+  emissaoSemMes?: boolean;
+  dataValidade: Date | null;
+  validadeSemMes?: boolean;
+  credencialId: string | null;
+  credencialUrl: string | null;
 }
 
 export interface CentralExternalLinks {
@@ -156,8 +175,11 @@ export interface MemberCentralProfile extends BaseEntity {
   /** "Histórico Profissional" — máx. 15 (`memberCentralProfileSchema`). */
   historicoProfissional: CentralEmploymentEntry[];
 
-  /** "Formação Acadêmica" — máx. 20 (`memberCentralProfileSchema`). */
+  /** "Formação Acadêmica" — máx. 50 (`memberCentralProfileSchema`). */
   formacaoAcademica: CentralEducationEntry[];
+
+  /** "Licenças e certificados" — ausente em cadastro anterior a 30/12/2026. */
+  certificados?: CentralCertificateEntry[];
 
   /** Tags curtas — máx. 10 cada (`memberCentralProfileSchema`). */
   competencias: string[];

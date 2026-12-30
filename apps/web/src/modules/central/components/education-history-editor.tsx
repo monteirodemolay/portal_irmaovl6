@@ -1,38 +1,48 @@
 'use client';
 
 import { useState } from 'react';
-import { EDUCATION_LEVEL_KEYS, EDUCATION_LEVEL_LABELS, type EducationLevelKey } from '@vl6/shared';
+import {
+  EDUCATION_LEVEL_KEYS,
+  EDUCATION_LEVEL_LABELS,
+  MAX_FORMACOES,
+  type EducationLevelKey,
+} from '@vl6/shared';
 import type { CentralEducationEntry } from '@vl6/domain';
-import { Button, Input, Select, Textarea, X } from '@vl6/ui';
+import { Button, Input, Select, Textarea } from '@vl6/ui';
 import { FormField } from '@/components/forms/form-field';
-
-const MAX_ENTRIES = 20;
+import {
+  deMesAno,
+  ordenarFormacoes,
+  paraMesAno,
+  periodoPorExtenso,
+} from '@/lib/membership/periodo-do-curriculo';
+import { ItemDoCurriculo, MesAno } from './curriculo-item';
 
 interface EducationDraft {
   id: string;
   nivel: EducationLevelKey | '';
   instituicao: string;
   curso: string;
-  /** Sempre "AAAA-MM" (`<input type="month">`) ou string vazia — nunca `Date` no rascunho do client. */
-  dataInicio: string;
-  dataFim: string;
+  /** "AAAA-MM", "AAAA" ou vazio; nunca `Date` no rascunho do client. */
+  inicio: string;
+  fim: string;
   atual: boolean;
+  nota: string;
+  atividades: string;
   descricao: string;
-}
-
-function toMonthInput(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 }
 
 function toDraft(entry: CentralEducationEntry): EducationDraft {
   return {
     id: entry.id,
-    nivel: entry.nivel,
+    nivel: entry.nivel ?? '',
     instituicao: entry.instituicao,
     curso: entry.curso ?? '',
-    dataInicio: entry.dataInicio ? toMonthInput(entry.dataInicio) : '',
-    dataFim: entry.dataFim ? toMonthInput(entry.dataFim) : '',
+    inicio: paraMesAno(entry.dataInicio, entry.inicioSemMes),
+    fim: paraMesAno(entry.dataFim, entry.fimSemMes),
     atual: entry.atual,
+    nota: entry.nota ?? '',
+    atividades: entry.atividades ?? '',
     descricao: entry.descricao ?? '',
   };
 }
@@ -43,19 +53,24 @@ function emptyDraft(): EducationDraft {
     nivel: '',
     instituicao: '',
     curso: '',
-    dataInicio: '',
-    dataFim: '',
+    inicio: '',
+    fim: '',
     atual: false,
+    nota: '',
+    atividades: '',
     descricao: '',
   };
 }
 
+/** Formação aberta e deixada em branco: não vai para o servidor nem trava o salvar. */
+function emBranco({ id: _id, ...resto }: EducationDraft): boolean {
+  return Object.values(resto).every((v) => v === false || (typeof v === 'string' && !v.trim()));
+}
+
 /**
- * Editor da "Formação Acadêmica" — currículo educacional simplificado
- * (nível, instituição, curso/área, período), do Ensino Infantil ao
- * Pós-Doutorado, nenhum campo obrigatório além de nível e instituição.
- * Mesmo componente usado no Meu Espaço e no cadastro assistido — mesmo
- * padrão de `EmploymentHistoryEditor`, que serviu de modelo.
+ * Editor das formações no modelo do LinkedIn (pedido de Luís, 30/12/2026):
+ * o Irmão acrescenta quantas tiver e só a instituição é obrigatória. Mesmo
+ * componente no perfil do próprio Irmão e no cadastro feito pela Gestão.
  */
 export function EducationHistoryEditor({
   name,
@@ -67,51 +82,83 @@ export function EducationHistoryEditor({
   /** Instituições já cadastradas no tenant (por qualquer Irmão) — alimenta um `<datalist>`, reduz duplicação. */
   knownInstitutions?: string[];
 }) {
-  const [items, setItems] = useState<EducationDraft[]>(() => defaultValue.map(toDraft));
+  const [items, setItems] = useState<EducationDraft[]>(() =>
+    ordenarFormacoes(defaultValue).map(toDraft),
+  );
+  const [aberto, setAberto] = useState<string | null>(null);
 
-  function update(index: number, patch: Partial<EducationDraft>) {
-    setItems((current) => current.map((item, i) => (i === index ? { ...item, ...patch } : item)));
+  function update(id: string, patch: Partial<EducationDraft>) {
+    setItems((current) => current.map((item) => (item.id === id ? { ...item, ...patch } : item)));
+  }
+
+  function adicionar() {
+    const nova = emptyDraft();
+    setItems((current) => [nova, ...current.filter((item) => !emBranco(item))]);
+    setAberto(nova.id);
   }
 
   const payload = items
-    .filter((item) => item.nivel && item.instituicao.trim())
-    .map((item) => ({
-      id: item.id,
-      nivel: item.nivel,
-      instituicao: item.instituicao,
-      curso: item.curso.trim() || null,
-      dataInicio: item.dataInicio || null,
-      dataFim: item.atual ? null : item.dataFim || null,
-      atual: item.atual,
-      descricao: item.descricao.trim() || null,
-    }));
+    .filter((item) => !emBranco(item))
+    .map((item) => {
+      const inicio = deMesAno(item.inicio);
+      const fim = deMesAno(item.atual ? '' : item.fim);
+      return {
+        id: item.id,
+        nivel: item.nivel || null,
+        instituicao: item.instituicao.trim(),
+        curso: item.curso.trim() || null,
+        dataInicio: inicio.data,
+        inicioSemMes: inicio.semMes,
+        dataFim: fim.data,
+        fimSemMes: fim.semMes,
+        atual: item.atual,
+        nota: item.nota.trim() || null,
+        atividades: item.atividades.trim() || null,
+        descricao: item.descricao.trim() || null,
+      };
+    });
 
   return (
-    <div className="flex flex-col gap-3">
-      {items.map((item, index) => (
-        <div
+    <div className="flex min-w-0 flex-col gap-3">
+      {items.length < MAX_FORMACOES && (
+        <Button type="button" variant="outline" className="w-fit" onClick={adicionar}>
+          + Adicionar formação
+        </Button>
+      )}
+      {items.map((item) => (
+        <ItemDoCurriculo
           key={item.id}
-          className="border-border bg-surface flex flex-col gap-3 rounded-xl border p-4"
+          titulo={item.instituicao}
+          subtitulo={[item.nivel ? EDUCATION_LEVEL_LABELS[item.nivel] : null, item.curso]
+            .filter(Boolean)
+            .join(', ')}
+          detalhe={periodoPorExtenso(item.inicio, item.fim, item.atual)}
+          // Sem a instituição, o cartão não fecha: o campo obrigatório nunca some da tela.
+          aberto={aberto === item.id || (!emBranco(item) && !item.instituicao.trim())}
+          podeConcluir={Boolean(item.instituicao.trim())}
+          onAbrir={() => setAberto(item.id)}
+          onConcluir={() => setAberto(null)}
+          onRemover={() => setItems((current) => current.filter((i) => i.id !== item.id))}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-muted text-xs font-semibold uppercase tracking-wide">
-              Formação {index + 1}
-            </span>
-            <button
-              type="button"
-              aria-label={`Remover formação ${index + 1}`}
-              onClick={() => setItems((current) => current.filter((_, i) => i !== index))}
-              className="text-muted hover:text-foreground"
-            >
-              <X size={16} />
-            </button>
-          </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <FormField label="Nível" htmlFor={`formacao-nivel-${item.id}`}>
+            <FormField label="Instituição de ensino" htmlFor={`formacao-instituicao-${item.id}`}>
+              <Input
+                id={`formacao-instituicao-${item.id}`}
+                list="formacao-instituicoes-conhecidas"
+                placeholder="Ex.: Universidade de Rio Verde"
+                required={!emBranco(item)}
+                maxLength={150}
+                value={item.instituicao}
+                onChange={(e) => update(item.id, { instituicao: e.target.value })}
+              />
+            </FormField>
+            <FormField label="Nível (opcional)" htmlFor={`formacao-nivel-${item.id}`}>
               <Select
                 id={`formacao-nivel-${item.id}`}
                 value={item.nivel}
-                onChange={(e) => update(index, { nivel: e.target.value as EducationLevelKey })}
+                onChange={(e) =>
+                  update(item.id, { nivel: e.target.value as EducationLevelKey | '' })
+                }
               >
                 <option value="">Selecione</option>
                 {EDUCATION_LEVEL_KEYS.map((key) => (
@@ -121,38 +168,37 @@ export function EducationHistoryEditor({
                 ))}
               </Select>
             </FormField>
-            <FormField label="Instituição" htmlFor={`formacao-instituicao-${item.id}`}>
-              <Input
-                id={`formacao-instituicao-${item.id}`}
-                list="formacao-instituicoes-conhecidas"
-                value={item.instituicao}
-                onChange={(e) => update(index, { instituicao: e.target.value })}
-              />
-            </FormField>
-            <FormField label="Curso / área (opcional)" htmlFor={`formacao-curso-${item.id}`}>
+            <FormField label="Curso ou área de estudo" htmlFor={`formacao-curso-${item.id}`}>
               <Input
                 id={`formacao-curso-${item.id}`}
+                placeholder="Ex.: Direito"
+                maxLength={150}
                 value={item.curso}
-                onChange={(e) => update(index, { curso: e.target.value })}
+                onChange={(e) => update(item.id, { curso: e.target.value })}
               />
             </FormField>
-            <FormField label="Início" htmlFor={`formacao-inicio-${item.id}`}>
+            <FormField label="Nota (opcional)" htmlFor={`formacao-nota-${item.id}`}>
               <Input
-                id={`formacao-inicio-${item.id}`}
-                type="month"
-                value={item.dataInicio}
-                onChange={(e) => update(index, { dataInicio: e.target.value })}
+                id={`formacao-nota-${item.id}`}
+                maxLength={80}
+                value={item.nota}
+                onChange={(e) => update(item.id, { nota: e.target.value })}
               />
             </FormField>
+            <MesAno
+              id={`formacao-inicio-${item.id}`}
+              rotulo="Início"
+              valor={item.inicio}
+              onChange={(inicio) => update(item.id, { inicio })}
+            />
             {!item.atual && (
-              <FormField label="Término" htmlFor={`formacao-fim-${item.id}`}>
-                <Input
-                  id={`formacao-fim-${item.id}`}
-                  type="month"
-                  value={item.dataFim}
-                  onChange={(e) => update(index, { dataFim: e.target.value })}
-                />
-              </FormField>
+              <MesAno
+                id={`formacao-fim-${item.id}`}
+                rotulo="Término (ou previsão)"
+                anosAFrente={10}
+                valor={item.fim}
+                onChange={(fim) => update(item.id, { fim })}
+              />
             )}
           </div>
           <label className="flex items-center gap-2 text-sm">
@@ -160,35 +206,37 @@ export function EducationHistoryEditor({
               type="checkbox"
               checked={item.atual}
               onChange={(e) =>
-                update(index, {
+                update(item.id, {
                   atual: e.target.checked,
-                  dataFim: e.target.checked ? '' : item.dataFim,
+                  fim: e.target.checked ? '' : item.fim,
                 })
               }
             />
             Ainda estou cursando
           </label>
-          <FormField label="Observações (opcional)" htmlFor={`formacao-descricao-${item.id}`}>
-            <Textarea
-              id={`formacao-descricao-${item.id}`}
-              rows={2}
+          <FormField
+            label="Atividades e grupos (opcional)"
+            htmlFor={`formacao-atividades-${item.id}`}
+          >
+            <Input
+              id={`formacao-atividades-${item.id}`}
+              placeholder="Ex.: centro acadêmico, monitoria"
               maxLength={500}
-              value={item.descricao}
-              onChange={(e) => update(index, { descricao: e.target.value })}
+              value={item.atividades}
+              onChange={(e) => update(item.id, { atividades: e.target.value })}
             />
           </FormField>
-        </div>
+          <FormField label="Descrição (opcional)" htmlFor={`formacao-descricao-${item.id}`}>
+            <Textarea
+              id={`formacao-descricao-${item.id}`}
+              rows={3}
+              maxLength={1000}
+              value={item.descricao}
+              onChange={(e) => update(item.id, { descricao: e.target.value })}
+            />
+          </FormField>
+        </ItemDoCurriculo>
       ))}
-      {items.length < MAX_ENTRIES && (
-        <Button
-          type="button"
-          variant="outline"
-          className="w-fit"
-          onClick={() => setItems((current) => [...current, emptyDraft()])}
-        >
-          Adicionar formação
-        </Button>
-      )}
       <datalist id="formacao-instituicoes-conhecidas">
         {knownInstitutions.map((institution) => (
           <option key={institution} value={institution} />

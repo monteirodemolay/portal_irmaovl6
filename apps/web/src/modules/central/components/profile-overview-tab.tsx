@@ -282,8 +282,9 @@ export function ProfileOverviewTab({
               {formacaoAcademica.map((entry) => (
                 <div key={entry.id} className="flex flex-col gap-0.5">
                   <p className="text-sm font-medium">
-                    {EDUCATION_LEVEL_LABELS[entry.nivel]}
-                    {entry.curso ? ` — ${entry.curso}` : ''}
+                    {[entry.nivel ? EDUCATION_LEVEL_LABELS[entry.nivel] : null, entry.curso]
+                      .filter(Boolean)
+                      .join(', ') || entry.instituicao}
                   </p>
                   <p className="text-muted text-xs">{entry.instituicao}</p>
                   <p className="text-muted text-xs">

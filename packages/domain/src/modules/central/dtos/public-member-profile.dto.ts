@@ -148,6 +148,8 @@ export interface PublicMemberProfileDTO {
    * separada.
    */
   formacaoAcademica: MemberCentralProfile['formacaoAcademica'] | null;
+  /** Licenças e certificados: mesma autorização do bloco `profissional`. */
+  certificados: NonNullable<MemberCentralProfile['certificados']> | null;
   competencias: string[] | null;
   servicos: string[] | null;
   afiliacoes: MemberCentralProfile['afiliacoes'] | null;
@@ -351,6 +353,7 @@ export function buildPublicMemberProfileDTO(
     // atividades aparecem pelo VL6 Business.
     negocios: null,
     formacaoAcademica: blocks.profissional ? (profile?.formacaoAcademica ?? []) : null,
+    certificados: blocks.profissional ? (profile?.certificados ?? []) : null,
     competencias: blocks.competencias ? (profile?.competencias ?? []) : null,
     servicos: blocks.servicos ? (profile?.servicos ?? []) : null,
     afiliacoes: blocks.afiliacoes ? (profile?.afiliacoes ?? []) : null,

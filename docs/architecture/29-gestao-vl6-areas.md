@@ -127,6 +127,15 @@ Secretário e Tesoureiro (`auditLog:read`).
 - O Tesoureiro vê os dados no perfil, sem canetinha. `?ver=irmaos` mostra o perfil como os outros Irmãos veem.
 - Todo conteúdo do perfil mora dentro de uma aba. Nada fica solto depois delas, porque no celular apareceria embaixo de todas.
 
+## Atualização de 30/12/2026: formações no modelo do LinkedIn
+
+- Pedido de Luís: "copie o modelo do LinkedIn" nas formações, para o Irmão "acrescentar quantas ele tiver", dentro de Trabalho e formação.
+- Cada item fica fechado, com resumo e canetinha (`curriculo-item.tsx`). O botão de adicionar abre um item novo no topo. O teto de 50 é só técnico. O mesmo editor serve ao Irmão e à Gestão.
+- Formação pede só a instituição. Certificado pede só o nome. Quem não lembra o mês escolhe só o ano (`inicioSemMes`, `fimSemMes`).
+- Item incompleto não fecha nem some ao salvar: o campo obrigatório fica à vista.
+- Datas do currículo são lidas em UTC (`periodo-do-curriculo.ts`). No fuso do aparelho, abrir e salvar voltava a data um mês.
+- "Formação principal, em uma linha" continua no cadastro, porque alimenta a biografia pública dos Ex-Veneráveis.
+
 ## Atualização de 30/12/2026: Loja de iniciação e nada suprimido
 
 - Pedido de Luís: registrar em qual Loja o Irmão iniciou, "sem inventar demais", e "todos os dados que tivermos na tabela atual, deixe um campo".

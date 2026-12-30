@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { CentralEmploymentEntry } from '@vl6/domain';
 import { Button, Input, Textarea, X } from '@vl6/ui';
 import { FormField } from '@/components/forms/form-field';
+import { paraMesAno } from '@/lib/membership/periodo-do-curriculo';
 
 const MAX_ENTRIES = 15;
 
@@ -19,7 +20,8 @@ interface EmploymentDraft {
 }
 
 function toMonthInput(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+  // Em UTC, como foi gravado: no fuso do aparelho, cada salvar voltava um mês.
+  return paraMesAno(date);
 }
 
 function toDraft(entry: CentralEmploymentEntry): EmploymentDraft {

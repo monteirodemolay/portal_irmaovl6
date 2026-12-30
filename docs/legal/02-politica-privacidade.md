@@ -84,7 +84,7 @@ Confirmação de presença em sessões e eventos, empréstimos e devoluções na
 
 ### 8.6 Dados de publicação voluntária (perfil da Central VL6)
 
-Apresentação pessoal, interesses, área de atuação profissional, formação, afiliações a outras instituições, redes sociais e links externos. O preenchimento e a publicação desses dados são **sempre opcionais e controlados pelo próprio Irmão**, bloco por bloco (apresentação, dados pessoais, profissional, endereço, memória fotográfica etc.), com registro formal de consentimento (data, versão do termo aceito, blocos autorizados) mantido de forma permanente para fins de comprovação.
+Apresentação pessoal, interesses, área de atuação profissional, formações (com período, nota e atividades), licenças e certificados (com validade, código e link da credencial), afiliações a outras instituições, redes sociais e links externos. O preenchimento e a publicação desses dados são **sempre opcionais e controlados pelo próprio Irmão**, bloco por bloco (apresentação, dados pessoais, profissional, endereço, memória fotográfica etc.), com registro formal de consentimento (data, versão do termo aceito, blocos autorizados) mantido de forma permanente para fins de comprovação.
 
 ### 8.7 Dados técnicos e de segurança
 

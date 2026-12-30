@@ -1,3 +1,4 @@
+import { FormacoesDoPerfil } from './formacoes-do-perfil';
 import Link from '@/components/link';
 import type { ReactNode } from 'react';
 import { isActiveActivity, type PublicMemberProfileDTO } from '@vl6/domain';
@@ -532,10 +533,11 @@ export function PerfilIrmaoView({
           ['Empresa', empresa],
           ['Área de atuação', perfil.profissional?.areaAtuacao],
           ['Especialização', perfil.profissional?.especializacao],
-          ['Formação', perfil.profissional?.formacao],
+          ['Formação principal', perfil.profissional?.formacao],
           ['Resumo profissional', perfil.profissional?.resumoProfissional],
           ['Histórico profissional', historico],
-          ['Cursos', perfil.formacaoAcademica],
+          ['Formações', perfil.formacaoAcademica],
+          ['Licenças e certificados', perfil.certificados],
           ['Competências', perfil.competencias],
           ['Serviços', perfil.servicos],
           ['Instituições e associações', perfil.afiliacoes],
@@ -565,7 +567,7 @@ export function PerfilIrmaoView({
               <Linha rotulo="Especialização">{perfil.profissional.especializacao}</Linha>
             ) : null}
             {perfil.profissional?.formacao ? (
-              <Linha rotulo="Formação">{perfil.profissional.formacao}</Linha>
+              <Linha rotulo="Formação principal">{perfil.profissional.formacao}</Linha>
             ) : null}
           </div>
         ) : null}
@@ -589,19 +591,10 @@ export function PerfilIrmaoView({
             </ul>
           </div>
         ) : null}
-        {(perfil.formacaoAcademica ?? []).length > 0 ? (
-          <div>
-            <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]">CURSOS</p>
-            <ul className="m-0 mt-2 grid gap-1.5 pl-5 text-[15px] leading-relaxed text-[#43536b]">
-              {(perfil.formacaoAcademica ?? []).map((f) => (
-                <li key={f.id}>
-                  {[f.curso, f.instituicao].filter(Boolean).join(', ')}
-                  {f.atual ? ' · em curso' : ''}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+        <FormacoesDoPerfil
+          formacoes={perfil.formacaoAcademica ?? []}
+          certificados={perfil.certificados ?? []}
+        />
         {[...(perfil.competencias ?? []), ...(perfil.servicos ?? [])].length > 0 ? (
           <div>
             <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]">
