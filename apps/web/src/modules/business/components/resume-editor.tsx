@@ -5,6 +5,7 @@ import { removerCurriculoAction, salvarCurriculoAction } from '../actions/busine
 import { FormBusiness } from './form-status';
 import { ListEditor } from './list-editor';
 import { ajuda, campo, card, grade2, rotulo, subtitulo } from './ui';
+import type { ReactNode } from 'react';
 
 type Curriculo = Omit<
   BusinessResume,
@@ -23,6 +24,10 @@ const NIVEIS = [
 ];
 
 /**
+ * Currículo do Irmão: o que já está no perfil (formações, certificados,
+ * empregos, competências, resumo e Lattes) aparece só para leitura e se edita
+ * lá, num cadastro só (30/12/2026). O indicado não tem perfil e preenche tudo.
+ *
  * Currículo no modelo do Lattes, simplificado (seção 12 da especificação):
  * resumo, formação, formação complementar, atuação, idiomas, áreas,
  * produções e informações adicionais. Arquivo anexo opcional (Wix Media,
@@ -31,9 +36,14 @@ const NIVEIS = [
 export function ResumeEditor({
   resume,
   tipo,
+  doPerfil = null,
+  mostraPerfil = false,
 }: {
   resume: Curriculo | null;
   tipo: 'irmao' | 'indicado';
+  /** Resumo do que vem do perfil do Irmão, só para leitura. */
+  doPerfil?: ReactNode;
+  mostraPerfil?: boolean;
 }) {
   const indicado = tipo === 'indicado';
   return (
@@ -91,16 +101,38 @@ export function ResumeEditor({
                 placeholder="Administrador, analista de licitações"
               />
             </label>
-            <label className={rotulo}>
-              Resumo
-              <textarea
-                name="resumo"
-                defaultValue={resume?.resumo ?? ''}
-                className={`${campo} min-h-28`}
-              />
-            </label>
+            {indicado && (
+              <label className={rotulo}>
+                Resumo
+                <textarea
+                  name="resumo"
+                  defaultValue={resume?.resumo ?? ''}
+                  className={`${campo} min-h-28`}
+                />
+              </label>
+            )}
           </div>
         </section>
+
+        {!indicado && (
+          <section className={card}>
+            <h2 className={subtitulo}>Do seu perfil</h2>
+            <div className="mt-3 grid min-w-0 gap-3">{doPerfil}</div>
+            <label className="mt-3 flex min-h-11 items-start gap-2 text-sm font-bold">
+              <input
+                type="checkbox"
+                name="usaDadosDoPerfil"
+                defaultChecked={mostraPerfil}
+                className="mt-0.5 h-5 w-5 shrink-0"
+              />
+              Mostrar estes dados no currículo
+            </label>
+            <p className={ajuda}>
+              Marcado, todo Irmão logado que abrir o currículo vê estes dados, mesmo com a parte
+              profissional fechada na Privacidade do perfil.
+            </p>
+          </section>
+        )}
 
         <section className={card}>
           <h2 className={subtitulo}>Disponibilidade para trabalho</h2>
@@ -156,68 +188,66 @@ export function ResumeEditor({
           </div>
         </section>
 
-        <section className={card}>
-          <h2 className={subtitulo}>Formação acadêmica</h2>
-          <div className="mt-3">
-            <ListEditor
-              nome="formacao"
-              inicial={resume?.formacao ?? []}
-              rotuloAdicionar="Adicionar formação"
-              campos={[
-                {
-                  chave: 'nivel',
-                  rotulo: 'Nível',
-                  tipo: 'select',
-                  opcoes: NIVEIS.map((n) => ({ valor: n, rotulo: n })),
-                },
-                { chave: 'curso', rotulo: 'Curso' },
-                { chave: 'instituicao', rotulo: 'Instituição' },
-                { chave: 'ano', rotulo: 'Ano de conclusão' },
-              ]}
-            />
-          </div>
-        </section>
+        {indicado && (
+          <>
+            <section className={card}>
+              <h2 className={subtitulo}>Formação acadêmica</h2>
+              <div className="mt-3">
+                <ListEditor
+                  nome="formacao"
+                  inicial={resume?.formacao ?? []}
+                  rotuloAdicionar="Adicionar formação"
+                  campos={[
+                    {
+                      chave: 'nivel',
+                      rotulo: 'Nível',
+                      tipo: 'select',
+                      opcoes: NIVEIS.map((n) => ({ valor: n, rotulo: n })),
+                    },
+                    { chave: 'curso', rotulo: 'Curso' },
+                    { chave: 'instituicao', rotulo: 'Instituição' },
+                    { chave: 'ano', rotulo: 'Ano de conclusão' },
+                  ]}
+                />
+              </div>
+            </section>
 
-        <section className={card}>
-          <h2 className={subtitulo}>Formação complementar</h2>
-          <div className="mt-3">
-            <ListEditor
-              nome="complementar"
-              inicial={resume?.complementar ?? []}
-              rotuloAdicionar="Adicionar curso"
-              campos={[
-                { chave: 'curso', rotulo: 'Curso' },
-                { chave: 'instituicao', rotulo: 'Instituição' },
-                { chave: 'cargaHoraria', rotulo: 'Carga horária', placeholder: '40 h' },
-                { chave: 'ano', rotulo: 'Ano' },
-              ]}
-            />
-          </div>
-        </section>
+            <section className={card}>
+              <h2 className={subtitulo}>Formação complementar</h2>
+              <div className="mt-3">
+                <ListEditor
+                  nome="complementar"
+                  inicial={resume?.complementar ?? []}
+                  rotuloAdicionar="Adicionar curso"
+                  campos={[
+                    { chave: 'curso', rotulo: 'Curso' },
+                    { chave: 'instituicao', rotulo: 'Instituição' },
+                    { chave: 'cargaHoraria', rotulo: 'Carga horária', placeholder: '40 h' },
+                    { chave: 'ano', rotulo: 'Ano' },
+                  ]}
+                />
+              </div>
+            </section>
 
-        <section className={card}>
-          <h2 className={subtitulo}>Atuação profissional</h2>
-          {!indicado && (
-            <p className={ajuda}>
-              Suas atividades do VL6 Business já aparecem no perfil. Aqui vão as anteriores e as de
-              fora.
-            </p>
-          )}
-          <div className="mt-3">
-            <ListEditor
-              nome="atuacao"
-              inicial={resume?.atuacao ?? []}
-              rotuloAdicionar="Adicionar experiência"
-              campos={[
-                { chave: 'organizacao', rotulo: 'Organização' },
-                { chave: 'cargo', rotulo: 'Cargo' },
-                { chave: 'inicio', rotulo: 'Início (AAAA-MM)', placeholder: '2018-03' },
-                { chave: 'fim', rotulo: 'Fim (vazio = atual)', placeholder: '2021-12' },
-                { chave: 'descricao', rotulo: 'Descrição', tipo: 'area', largo: true },
-              ]}
-            />
-          </div>
-        </section>
+            <section className={card}>
+              <h2 className={subtitulo}>Atuação profissional</h2>
+              <div className="mt-3">
+                <ListEditor
+                  nome="atuacao"
+                  inicial={resume?.atuacao ?? []}
+                  rotuloAdicionar="Adicionar experiência"
+                  campos={[
+                    { chave: 'organizacao', rotulo: 'Organização' },
+                    { chave: 'cargo', rotulo: 'Cargo' },
+                    { chave: 'inicio', rotulo: 'Início (AAAA-MM)', placeholder: '2018-03' },
+                    { chave: 'fim', rotulo: 'Fim (vazio = atual)', placeholder: '2021-12' },
+                    { chave: 'descricao', rotulo: 'Descrição', tipo: 'area', largo: true },
+                  ]}
+                />
+              </div>
+            </section>
+          </>
+        )}
 
         <section className={card}>
           <h2 className={subtitulo}>Idiomas</h2>
@@ -239,7 +269,7 @@ export function ResumeEditor({
         </section>
 
         <section className={card}>
-          <h2 className={subtitulo}>Áreas e aptidões</h2>
+          <h2 className={subtitulo}>{indicado ? 'Áreas e aptidões' : 'Áreas de atuação'}</h2>
           <div className={`${grade2} mt-3`}>
             <label className={rotulo}>
               Áreas de atuação
@@ -250,15 +280,17 @@ export function ResumeEditor({
                 placeholder="Separe por vírgula"
               />
             </label>
-            <label className={rotulo}>
-              Aptidões
-              <input
-                name="aptidoes"
-                defaultValue={resume?.aptidoes.join(', ') ?? ''}
-                className={campo}
-                placeholder="Licitações, Excel, oratória"
-              />
-            </label>
+            {indicado && (
+              <label className={rotulo}>
+                Aptidões
+                <input
+                  name="aptidoes"
+                  defaultValue={resume?.aptidoes.join(', ') ?? ''}
+                  className={campo}
+                  placeholder="Licitações, Excel, oratória"
+                />
+              </label>
+            )}
           </div>
         </section>
 
@@ -289,17 +321,6 @@ export function ResumeEditor({
                 placeholder="Disponível para viagens, CNH categoria AB"
               />
             </label>
-            {!indicado && (
-              <label className={rotulo}>
-                Link do Lattes
-                <input
-                  name="lattesUrl"
-                  defaultValue={resume?.lattesUrl ?? ''}
-                  className={campo}
-                  placeholder="http://lattes.cnpq.br/..."
-                />
-              </label>
-            )}
             <label className={rotulo}>
               Currículo em arquivo (opcional)
               <input type="file" name="arquivo" accept=".pdf,.doc,.docx" className={campo} />

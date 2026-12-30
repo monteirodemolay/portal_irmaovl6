@@ -292,7 +292,12 @@ export interface ResumeProduction {
   ano: string | null;
 }
 
-/** Currículo estilo Lattes simplificado, do Irmão ou de um indicado dele. */
+/**
+ * Currículo do Irmão ou de um indicado dele. No currículo do Irmão, formações,
+ * certificados, empregos, aptidões, resumo e Lattes vêm do perfil (cadastro
+ * único, 30/12/2026); os campos daqui guardam só o que ainda não foi passado
+ * para lá. O indicado não tem perfil e continua com todos os campos.
+ */
 export interface BusinessResume extends BaseEntity {
   ownerMemberId: string;
   tipo: 'irmao' | 'indicado';
@@ -320,6 +325,11 @@ export interface BusinessResume extends BaseEntity {
   lattesUrl: string | null;
   arquivoUrl: string | null;
   arquivoNome: string | null;
+  /**
+   * Escolha do Irmão: o currículo mostra os dados profissionais do perfil a
+   * todo Irmão logado. Ausente = vale a Privacidade do perfil.
+   */
+  usaDadosDoPerfil?: boolean;
 }
 
 export interface BusinessReport extends BaseEntity {

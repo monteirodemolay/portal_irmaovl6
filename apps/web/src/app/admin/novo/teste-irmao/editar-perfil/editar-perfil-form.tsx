@@ -15,6 +15,7 @@ import { salvarCunhadaAction } from '@/modules/family-legacy/actions/cunhada-act
 import { GRAUS_FILOSOFICOS, iconeGrau } from '@/lib/membership/graus-filosoficos';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import { UFS } from '@/lib/business/ufs';
+import type { DadosDoCurriculo } from '@/lib/membership/curriculo-unico';
 import type { MemberCentralProfile, OrigemMaconicaDTO } from '@vl6/domain';
 import type { MemberDegree } from '@vl6/shared';
 import { AreaAtuacaoCampos } from '@/modules/central/components/area-atuacao-campos';
@@ -25,6 +26,11 @@ import { AfiliacoesTab } from '@/modules/central/components/meu-espaco/afiliacoe
 import type { ParteDoPerfil } from '@/lib/membership/partes-do-perfil';
 
 export interface EditarPerfilDados {
+  /** Perfil já somado ao que estava só no currículo do VL6 Business. */
+  curriculo: DadosDoCurriculo;
+  /** Páginas do Business em que o Irmão já aparece. */
+  paginasVinculadas: string[];
+  curriculoBusiness: { id: string; mostraPerfil: boolean } | null;
   nomeCompleto: string;
   fotoUrl: string | null;
   fotoAjuste: { zoom: number; x: number; y: number } | null;
@@ -811,6 +817,7 @@ export function EditarPerfilForm({
             name="resumoProfissional"
             defaultValue={dados.resumoProfissional}
             rows={3}
+            maxLength={3100}
             className={input}
           />
         </Campo>
@@ -834,23 +841,40 @@ export function EditarPerfilForm({
           <span className="text-sm font-bold text-[#0b1f3a]">Onde trabalhou</span>
           <EmploymentHistoryEditor
             name="historicoProfissional"
-            defaultValue={dados.central?.historicoProfissional ?? []}
+            defaultValue={dados.curriculo.historicoProfissional}
+            paginasVinculadas={dados.paginasVinculadas}
           />
         </div>
         <div className="grid min-w-0 gap-2 sm:col-span-2">
           <span className="text-sm font-bold text-[#0b1f3a]">Formações</span>
           <EducationHistoryEditor
             name="formacaoAcademica"
-            defaultValue={dados.central?.formacaoAcademica ?? []}
+            defaultValue={dados.curriculo.formacaoAcademica}
           />
         </div>
         <div className="grid min-w-0 gap-2 sm:col-span-2">
           <span className="text-sm font-bold text-[#0b1f3a]">Licenças e certificados</span>
-          <CertificatesEditor
-            name="certificados"
-            defaultValue={dados.central?.certificados ?? []}
-          />
+          <CertificatesEditor name="certificados" defaultValue={dados.curriculo.certificados} />
         </div>
+        {dados.curriculoBusiness ? (
+          <div className="grid min-w-0 gap-2 rounded-2xl bg-[#fbf7ec] p-4 sm:col-span-2">
+            <input type="hidden" name="curriculoUnificado" value={dados.curriculoBusiness.id} />
+            <label className="flex min-w-0 items-start gap-3 text-[15px] font-bold text-[#0b1f3a]">
+              <input
+                type="checkbox"
+                name="curriculoMostraPerfil"
+                defaultChecked={dados.curriculoBusiness.mostraPerfil}
+                className="mt-0.5 h-5 w-5 shrink-0"
+              />
+              Mostrar estes dados no meu currículo do VL6 Business
+            </label>
+            <p className="m-0 text-[13px] text-[#687386]">
+              Seu currículo usa este cadastro, sem digitar de novo. Marcado, todo Irmão logado que
+              abrir o currículo vê estes dados, mesmo com a parte profissional fechada na
+              Privacidade.
+            </p>
+          </div>
+        ) : null}
       </Secao>
 
       {!somente || somente === 'trabalho' ? <AfiliacoesTab profile={dados.central} /> : null}

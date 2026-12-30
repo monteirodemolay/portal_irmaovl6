@@ -1,9 +1,10 @@
-import { FormacoesDoPerfil } from './formacoes-do-perfil';
+import { EmpregosDoPerfil, FormacoesDoPerfil } from './formacoes-do-perfil';
 import Link from '@/components/link';
 import type { ReactNode } from 'react';
 import { isActiveActivity, type PublicMemberProfileDTO } from '@vl6/domain';
 import { getBoardPositionLabel } from '@vl6/shared';
 import type { BusinessSnapshot } from '@/lib/business/snapshot';
+import { paginaDaEmpresa } from '@/lib/membership/curriculo-unico';
 import { seloDoGrau } from '@/lib/membership/graus-filosoficos';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import {
@@ -283,6 +284,15 @@ export function PerfilIrmaoView({
   const comissoes = perfil.trajetoria?.comissoes ?? [];
   const origem = perfil.trajetoria?.origem ?? null;
   const historico = perfil.profissional?.historicoProfissional ?? [];
+  const atividadesAtivas = (snap?.activities ?? []).filter(
+    (a) => a.memberId === memberId && isActiveActivity(a),
+  );
+  const paginaEmpresa = paginaDaEmpresa(snap?.pages, empresa);
+  /** Páginas já mostradas em "Onde trabalhou": não se repetem no bloco do Business. */
+  const paginasMostradas = historico
+    .filter((h) => h.atual)
+    .map((h) => paginaDaEmpresa(snap?.pages, h.empresa, h.pageId)?.id)
+    .filter((id): id is string => Boolean(id));
   /** Rótulos do cadastro que esta tela já mostra: não se repetem no quadro. */
   const mostrados = (pares: Array<[string, unknown]>) =>
     pares
@@ -559,7 +569,17 @@ export function PerfilIrmaoView({
                 </Link>
               </Linha>
             ) : null}
-            {empresa ? <Linha rotulo="Empresa">{empresa}</Linha> : null}
+            {empresa ? (
+              <Linha rotulo="Empresa">
+                {paginaEmpresa ? (
+                  <Link href={`/business/${paginaEmpresa.id}`} className={linkOuro}>
+                    {empresa}
+                  </Link>
+                ) : (
+                  empresa
+                )}
+              </Linha>
+            ) : null}
             {perfil.profissional?.areaAtuacao ? (
               <Linha rotulo="Área">{perfil.profissional.areaAtuacao}</Linha>
             ) : null}
@@ -576,21 +596,11 @@ export function PerfilIrmaoView({
             {perfil.profissional.resumoProfissional}
           </p>
         ) : null}
-        {historico.length > 0 ? (
-          <div>
-            <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]">
-              ONDE TRABALHOU
-            </p>
-            <ul className="m-0 mt-2 grid gap-1.5 pl-5 text-[15px] leading-relaxed text-[#43536b]">
-              {historico.map((h) => (
-                <li key={h.id}>
-                  {[h.cargo, h.empresa].filter(Boolean).join(', ')}
-                  {h.atual ? ' · atual' : ''}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+        <EmpregosDoPerfil
+          empregos={historico}
+          paginas={snap?.pages ?? []}
+          atividades={atividadesAtivas}
+        />
         <FormacoesDoPerfil
           formacoes={perfil.formacaoAcademica ?? []}
           certificados={perfil.certificados ?? []}
@@ -636,9 +646,15 @@ export function PerfilIrmaoView({
           memberId={memberId}
           proprio
           viewerMemberId={memberId}
+          paginasMostradas={paginasMostradas}
         />
       ) : (
-        <BusinessNoPerfil tenantId={tenantId} memberId={memberId} proprio={false} />
+        <BusinessNoPerfil
+          tenantId={tenantId}
+          memberId={memberId}
+          proprio={false}
+          paginasMostradas={paginasMostradas}
+        />
       )}
     </div>
   );

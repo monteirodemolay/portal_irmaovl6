@@ -411,3 +411,12 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **Quem vê:** os Irmãos logados, somente quando o bloco "Mostrar trabalho e formação" está autorizado na Privacidade. Nada vai ao site público. O link da credencial leva ao site de quem emitiu, e só abre quando alguém toca nele.
 - **Arquivos:** o Portal não recebe imagem nem PDF de diploma.
 - **Auditoria e retenção:** iguais às do perfil voluntário. O Irmão corrige ou remove a qualquer momento.
+
+### Currículo do VL6 Business unido ao perfil, adicionado em 30/12/2026
+
+- **O que muda:** formações, certificados, empregos, competências, resumo profissional e Lattes ficam num cadastro só, em `memberCentralProfiles`. O currículo do Irmão em `businessResumes` passa a ler de lá e guarda só o que é próprio dele (título, disponibilidade, idiomas, áreas, produções, informações adicionais e arquivo). O currículo do indicado não muda.
+- **Dados já digitados no currículo:** aparecem somados ao perfil, sem repetir o que é igual. Passam de vez para o perfil quando o próprio Irmão salva a parte "Trabalho e formação"; a Gestão não faz essa passagem por ele.
+- **Campos novos:** em cada emprego, `pageId` (página da empresa no VL6 Business), `inicioSemMes` e `fimSemMes`; em cada certificado, `cargaHoraria`; no currículo, `usaDadosDoPerfil` (escolha do Irmão).
+- **Quem vê:** no perfil, vale a Privacidade, como antes. No currículo, todo Irmão logado vê os dados do perfil quando o Irmão marca "Mostrar estes dados no meu currículo do VL6 Business", mesmo com o bloco profissional fechado; a tela explica isso ao lado da caixa. Sem escolha registrada, vale a Privacidade do perfil. Nada vai ao site público.
+- **Empresa ligada ao VL6 Business:** o Irmão ou a Gestão pode ligar o emprego a uma página existente ou criar a página pelo botão "+". A inclusão do nome do Irmão na página da empresa (`businessActivities`) só acontece quando a caixa "Incluir" é marcada; pelo próprio Irmão, com aceite das regras de uso; pela Administração (`member:manage`), sem aceite em nome dele e com aviso interno, como já ocorria no VL6 Business.
+- **Terceiros e retenção:** sem mudança.

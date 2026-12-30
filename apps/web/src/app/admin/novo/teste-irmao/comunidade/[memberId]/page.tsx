@@ -18,6 +18,11 @@ import { card, linkAcaoClaro, safe, selo, vazio } from '../../etapa2-ui';
 import type { EdicaoDoPerfil } from '../../perfil-edicao';
 import { PERFIL_COMUNIDADE, PerfilIrmaoView, linkOuro } from '../../perfil-irmao-view';
 import { MEU_PERFIL_PATH } from '@/lib/membership/portal-paths';
+import {
+  curriculoDoIrmao,
+  perfilComCurriculo,
+  unirCurriculo,
+} from '@/lib/membership/curriculo-unico';
 import { findOwnMember } from '@/lib/membership/find-own-member';
 import { carregarVinculosDoPerfil } from '../../perfil-vinculos';
 
@@ -44,7 +49,8 @@ export default async function PerfilIrmaoPage({
     findOwnMember(session),
     safe(() => getBusinessSnapshot(ctx.tenantId)),
   ]);
-  const perfil = resultado?.ok ? resultado.value : null;
+  const curriculo = curriculoDoIrmao(snap?.resumes, memberId);
+  const perfil = resultado?.ok ? perfilComCurriculo(resultado.value, curriculo) : null;
   // Gestão no próprio perfil (30/12/2026, substitui o bloco "Dados do
   // cadastro" e a ficha separada): Secretário, Venerável e Administração
   // editam pela canetinha; o Tesoureiro consulta sem canetinha. Com
@@ -135,7 +141,11 @@ export default async function PerfilIrmaoPage({
           {elos ? <ElosCard elos={elos} /> : null}
         </>
       ),
-      dados: dadosDoCadastro(member, central, { verObservacoes: podeEditar }),
+      dados: dadosDoCadastro(
+        member,
+        central && { ...central, ...unirCurriculo(central, curriculo) },
+        { verObservacoes: podeEditar },
+      ),
       extras: podeEditar
         ? {
             biografia: (

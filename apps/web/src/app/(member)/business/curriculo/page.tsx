@@ -1,7 +1,11 @@
 import Link from '@/components/link';
+import { createServerContainer } from '@vl6/infra';
+import { mostraPerfilPorPadrao } from '@/lib/membership/curriculo-unico';
 import { requireSession } from '@/lib/auth/require-session';
 import { resolverActor } from '@/lib/business/actor';
 import { getBusinessSnapshot } from '@/lib/business/snapshot';
+import { ResumoDoPerfil } from '@/modules/business/components/resumo-do-perfil';
+import { carregarCurriculoCompleto } from '@/lib/business/curriculo-completo';
 import { ResumeEditor } from '@/modules/business/components/resume-editor';
 import { card, texto, titulo, vazio } from '@/modules/business/components/ui';
 
@@ -39,6 +43,26 @@ export default async function CurriculoEditorPage({
       }) => r)(alvo)
     : null;
 
+  const doPerfil =
+    tipo === 'irmao'
+      ? await carregarCurriculoCompleto({
+          authContext: session.authContext,
+          memberId: actor.memberId,
+          resume: alvo,
+          proprio: true,
+        })
+      : null;
+
+  const settings =
+    tipo === 'irmao'
+      ? await createServerContainer()
+          .repositories.publicationSettings.findByMemberId(
+            session.authContext.tenantId,
+            actor.memberId,
+          )
+          .catch(() => null)
+      : null;
+
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       <Link
@@ -54,10 +78,15 @@ export default async function CurriculoEditorPage({
         <p className={texto}>
           {tipo === 'indicado'
             ? 'A pessoa não tem login. Quem se interessar fala com você.'
-            : 'Modelo do Lattes, simplificado. Preencha o que tiver; seções vazias não aparecem.'}
+            : 'Formações, certificados e empregos vêm do seu perfil, sem digitar de novo. Aqui ficam só a disponibilidade, os idiomas e o que é próprio do currículo.'}
         </p>
       </section>
-      <ResumeEditor resume={editavel} tipo={tipo} />
+      <ResumeEditor
+        resume={editavel}
+        tipo={tipo}
+        doPerfil={doPerfil ? <ResumoDoPerfil dados={doPerfil} /> : null}
+        mostraPerfil={mostraPerfilPorPadrao(alvo, settings?.blocks.profissional ?? false)}
+      />
     </div>
   );
 }

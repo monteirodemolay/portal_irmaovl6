@@ -18,6 +18,12 @@ import {
 import { hasPermission, type CentralBlockKey, type ConsentConfirmationChannel } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
+import { resolverActor } from '@/lib/business/actor';
+import {
+  lerPedidos,
+  ligarEmpregosAoBusiness,
+  vincularIrmaoAsEmpresas,
+} from '@/lib/business/ligar-perfil';
 
 /**
  * Toda action deste arquivo é o caminho ADMINISTRATIVO do cadastro
@@ -222,6 +228,34 @@ export async function updateMemberCentralProfileAssistedAction(
     return { error: 'Dados inválidos. Verifique os campos preenchidos.' };
   }
 
+  const pedidos = lerPedidos(historicoProfissional);
+  const incluirNaEmpresa = [...pedidos.values()].some((p) => p.vinculo);
+  const actor = incluirNaEmpresa ? await resolverActor(session) : null;
+  if (incluirNaEmpresa && (!actor || !hasPermission(session.authContext, 'member:manage')))
+    return {
+      error:
+        'Só a Administração inclui outro Irmão na página da empresa. Desmarque essa opção para salvar o restante.',
+    };
+  const titular =
+    pedidos.size > 0 || input.historicoProfissional.some((e) => e.pageId)
+      ? await container.repositories.member.findById(memberId)
+      : null;
+  if (pedidos.size > 0 || input.historicoProfissional.some((e) => e.pageId)) {
+    if (!titular || titular.tenantId !== session.authContext.tenantId)
+      return { error: 'Cadastro de Irmão não encontrado.' };
+    try {
+      input.historicoProfissional = await ligarEmpregosAoBusiness({
+        container,
+        authContext: session.authContext,
+        dono: { memberId: titular.id, nome: titular.nomeCompleto },
+        empregos: input.historicoProfissional,
+        pedidos,
+      });
+    } catch {
+      return { error: 'Não foi possível criar a página no VL6 Business. Tente novamente.' };
+    }
+  }
+
   const result = await container.useCases.updateMemberCentralProfileAssisted.execute(
     session.authContext,
     memberId,
@@ -231,6 +265,40 @@ export async function updateMemberCentralProfileAssistedAction(
     return { error: result.error.message };
   }
 
+  if (actor && titular) {
+    try {
+      const criados = await vincularIrmaoAsEmpresas({
+        container,
+        authContext: session.authContext,
+        actor,
+        memberId,
+        profissao: titular.profissao,
+        empregos: input.historicoProfissional,
+        pedidos,
+      });
+      if (criados > 0 && titular.userId && actor.memberId !== memberId) {
+        await container.useCases.notifyRecipient
+          .execute({
+            tenantId: session.authContext.tenantId,
+            destinatarioId: titular.userId,
+            tipo: 'system',
+            titulo: 'A Administração ligou você a uma empresa',
+            mensagem:
+              'Seu nome foi incluído no VL6 Business. Confira, edite ou remova em Meu espaço.',
+            link: '/business/meu-espaco',
+            priority: 'normal',
+          })
+          .catch(() => null);
+      }
+    } catch {
+      return {
+        error:
+          'O cadastro foi salvo, mas não foi possível incluir o Irmão na página da empresa. Tente de novo.',
+      };
+    }
+  }
+
+  revalidatePath('/business', 'layout');
   revalidatePath(`/admin/pessoas/irmaos/${memberId}`);
   revalidatePath('/irmaos', 'layout');
   revalidatePath('/admin/novo/teste-irmao', 'layout');

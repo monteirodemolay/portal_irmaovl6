@@ -8,6 +8,11 @@ import { grauFilosoficoValido } from '@/lib/membership/graus-filosoficos';
 import { FotoIrmao } from '../foto-irmao';
 import { PerfilIrmaoView, linkOuro } from '../perfil-irmao-view';
 import { getBusinessSnapshot } from '@/lib/business/snapshot';
+import {
+  curriculoDoIrmao,
+  perfilComCurriculo,
+  unirCurriculo,
+} from '@/lib/membership/curriculo-unico';
 import { findOwnMember } from '@/lib/membership/find-own-member';
 import { resolvePublicationViewer } from '@vl6/domain';
 import { PORTAL_IRMAO_BASE } from '@/lib/membership/portal-paths';
@@ -89,7 +94,8 @@ export default async function MeuPerfilPage({
     safe(() => findSpouseFamilyPerson(container, tenantId, member.id)),
   ]);
 
-  const profile = profileResult?.ok ? profileResult.value : null;
+  const curriculo = curriculoDoIrmao(snap?.resumes, member.id);
+  const profile = profileResult?.ok ? perfilComCurriculo(profileResult.value, curriculo) : null;
   const nome = profile?.nomeCompleto ?? member.nomeCompleto;
   const grau = MEMBER_DEGREE_LABELS[member.grau];
   // Vale o grau lançado pela Secretaria nas Jornadas (já no perfil); sem
@@ -244,7 +250,10 @@ export default async function MeuPerfilPage({
       : null,
     safe(() => container.repositories.memberCentralProfile.findByMemberId(tenantId, member.id)),
   ]);
-  const { administracao: _soGestao, ...dados } = dadosDoCadastro(member, central);
+  const { administracao: _soGestao, ...dados } = dadosDoCadastro(
+    member,
+    central && { ...central, ...unirCurriculo(central, curriculo) },
+  );
   const edicao: EdicaoDoPerfil = {
     quem: 'proprio',
     partes,

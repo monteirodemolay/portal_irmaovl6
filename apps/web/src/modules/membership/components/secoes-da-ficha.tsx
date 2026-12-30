@@ -2,7 +2,9 @@ import 'server-only';
 import Link from '@/components/link';
 import type { ReactNode } from 'react';
 import * as Sentry from '@sentry/nextjs';
-import { hasPermission, type Member } from '@vl6/domain';
+import { hasPermission, type Member, isActiveActivity } from '@vl6/domain';
+import { getBusinessSnapshot } from '@/lib/business/snapshot';
+import { curriculoDoIrmao, temDadosSoNoCurriculo } from '@/lib/membership/curriculo-unico';
 import type { ServerContainer } from '@vl6/infra';
 import { errorToLogContext, logger } from '@vl6/shared';
 import { Card, CardContent, CardHeader, CardTitle } from '@vl6/ui';
@@ -94,6 +96,7 @@ export async function carregarSecoesDaFicha({
     consentHistory,
     cunhada,
     legado,
+    business,
   ] = await Promise.all([
     quer('administracao') ? container.useCases.listRoles.execute(session.authContext) : [],
     member.userId && quer('administracao')
@@ -139,7 +142,13 @@ export async function carregarSecoesDaFicha({
     quer('familia')
       ? loadLegadoEditorDTO(container, session.authContext, memberId).catch(() => null)
       : null,
+    quer('trabalho') ? getBusinessSnapshot(tenantId).catch(() => null) : null,
   ]);
+  // Só o próprio Irmão passa o currículo antigo para o perfil, ao salvar.
+  const curriculoAPassar = temDadosSoNoCurriculo(curriculoDoIrmao(business?.resumes, memberId));
+  const paginasVinculadas = (business?.activities ?? [])
+    .filter((a) => a.memberId === memberId && isActiveActivity(a))
+    .flatMap((a) => (a.pageId ? [a.pageId] : []));
   // Sem escolha registrada, a caixa da família parte do que o Irmão já
   // decidiu para a cunhada em Família e Legado (decisão de Luís, 20/12/2026).
   const familiaVisivelPadrao = cunhada
@@ -333,12 +342,19 @@ export async function carregarSecoesDaFicha({
             </Link>
             .
           </p>
+          {curriculoAPassar && (
+            <p className="m-0 rounded-2xl bg-[#fbf7ec] p-4 text-sm text-[#0b1f3a]">
+              Este Irmão ainda tem dados digitados só no currículo do VL6 Business. Eles já aparecem
+              no perfil e entram nesta lista quando o próprio Irmão salvar Trabalho e formação.
+            </p>
+          )}
           {podeCentral && (
             <AssistedContentSections
               memberId={memberId}
               profile={profileComReservas}
               knownCompanies={customCompanies}
               knownInstitutions={customInstitutions}
+              paginasVinculadas={paginasVinculadas}
               partes={['profissional']}
             />
           )}

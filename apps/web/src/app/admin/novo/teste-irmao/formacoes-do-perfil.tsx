@@ -1,7 +1,16 @@
 import type { ReactNode } from 'react';
-import type { CentralCertificateEntry, CentralEducationEntry } from '@vl6/domain';
+import {
+  ACTIVITY_ROLE_LABELS,
+  type BusinessActivity,
+  type BusinessPage,
+  type CentralCertificateEntry,
+  type CentralEducationEntry,
+  type CentralEmploymentEntry,
+} from '@vl6/domain';
 import { EDUCATION_LEVEL_LABELS } from '@vl6/shared';
-import { Award, GraduationCap } from '@vl6/ui';
+import { Award, Briefcase, GraduationCap } from '@vl6/ui';
+import Link from '@/components/link';
+import { paginaDaEmpresa } from '@/lib/membership/curriculo-unico';
 import {
   mesAnoPorExtenso,
   ordenarFormacoes,
@@ -28,8 +37,8 @@ function Item({
   children,
 }: {
   icone: ReactNode;
-  titulo: string;
-  subtitulo?: string | null;
+  titulo: ReactNode;
+  subtitulo?: ReactNode;
   quando?: string | null;
   children?: ReactNode;
 }) {
@@ -48,6 +57,63 @@ function Item({
         {children}
       </div>
     </li>
+  );
+}
+
+/**
+ * "Onde trabalhou", no mesmo modelo. A empresa com página no VL6 Business vira
+ * link; a atividade do Business da mesma empresa entra aqui, sem repetir.
+ */
+export function EmpregosDoPerfil({
+  empregos,
+  paginas,
+  atividades,
+}: {
+  empregos: CentralEmploymentEntry[];
+  paginas: BusinessPage[];
+  atividades: BusinessActivity[];
+}) {
+  if (empregos.length === 0) return null;
+  return (
+    <Bloco titulo="ONDE TRABALHOU">
+      {ordenarFormacoes(empregos).map((h) => {
+        const pagina = paginaDaEmpresa(paginas, h.empresa, h.pageId);
+        const atividade =
+          pagina && h.atual ? atividades.find((a) => a.pageId === pagina.id) : undefined;
+        const empresa = pagina ? (
+          <Link href={`/business/${pagina.id}`} className="font-bold text-[#8a6a1f] underline">
+            {h.empresa}
+          </Link>
+        ) : (
+          h.empresa
+        );
+        return (
+          <Item
+            key={h.id}
+            icone={<Briefcase size={20} />}
+            titulo={h.cargo || empresa}
+            subtitulo={h.cargo ? empresa : null}
+            quando={
+              [
+                periodoPorExtenso(
+                  paraMesAno(h.dataInicio, h.inicioSemMes),
+                  paraMesAno(h.dataFim, h.fimSemMes),
+                  h.atual,
+                  'atual',
+                ),
+                atividade ? ACTIVITY_ROLE_LABELS[atividade.como] : null,
+              ]
+                .filter(Boolean)
+                .join(' · ') || null
+            }
+          >
+            {h.descricao ? (
+              <p className="m-0 mt-1 whitespace-pre-line break-words text-sm">{h.descricao}</p>
+            ) : null}
+          </Item>
+        );
+      })}
+    </Bloco>
   );
 }
 
@@ -108,6 +174,9 @@ export function FormacoesDoPerfil({
                     .join(' · ') || null
                 }
               >
+                {c.cargaHoraria ? (
+                  <p className="m-0 mt-1 text-sm">Carga horária: {c.cargaHoraria}</p>
+                ) : null}
                 {c.credencialId ? (
                   <p className="m-0 mt-1 break-words text-sm">Código: {c.credencialId}</p>
                 ) : null}

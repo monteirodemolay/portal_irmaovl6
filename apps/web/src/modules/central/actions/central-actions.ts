@@ -25,6 +25,12 @@ import {
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import {
+  lerPedidos,
+  ligarEmpregosAoBusiness,
+  passarCurriculoAoPerfil,
+  vincularIrmaoAsEmpresas,
+} from '@/lib/business/ligar-perfil';
+import {
   uploadAffiliationLogo,
   uploadBusinessLogo,
   validateLogoFile,
@@ -299,6 +305,19 @@ export async function updateCentralProfileAction(
     validateLinkedInUrl,
     current?.externalLinks.linkedin ?? null,
   );
+  // Parte "Trabalho e formação" aberta já com o que estava só no currículo do
+  // VL6 Business: ao salvar, tudo passa a morar no perfil.
+  const curriculoId = String(formData.get('curriculoUnificado') || '');
+  const achado = curriculoId
+    ? await container.businessRepositories.resumes.findById(curriculoId)
+    : null;
+  const curriculo =
+    achado &&
+    achado.ownerMemberId === member.id &&
+    achado.tipo === 'irmao' &&
+    achado.tenantId === session.authContext.tenantId
+      ? achado
+      : null;
   const lattes = parseExternalLink(
     formData,
     'linkLattes',
@@ -311,6 +330,11 @@ export async function updateCentralProfileAction(
     validateWebsiteUrl,
     current?.externalLinks.site ?? null,
   );
+
+  if (!lattes.value && !lattes.invalid && !formData.has('linkLattes') && curriculo?.lattesUrl) {
+    const doCurriculo = validateLattesUrl(curriculo.lattesUrl);
+    if (doCurriculo) lattes.value = doCurriculo;
+  }
 
   if (whatsapp.invalid) return { error: 'WhatsApp inválido — informe um número válido.' };
   if (instagram.invalid)
@@ -370,14 +394,82 @@ export async function updateCentralProfileAction(
     return { error: 'Dados inválidos. Verifique os campos preenchidos.' };
   }
 
+  const pedidos = lerPedidos(historicoProfissional);
+  const dono = { memberId: member.id, nome: member.nomeCompleto };
+  try {
+    input.historicoProfissional = await ligarEmpregosAoBusiness({
+      container,
+      authContext: session.authContext,
+      dono,
+      empregos: input.historicoProfissional,
+      pedidos,
+    });
+  } catch (error) {
+    logger.error('Falha ao ligar emprego do perfil ao VL6 Business', {
+      route: 'updateCentralProfileAction',
+      memberId: member.id,
+      ...errorToLogContext(error),
+    });
+    Sentry.captureException(error, { tags: { route: 'updateCentralProfileAction:business' } });
+    return { error: 'Não foi possível criar a página no VL6 Business. Tente novamente.' };
+  }
+
   const result = await container.useCases.updateCentralProfile.execute(session.authContext, input);
   if (!result.ok) {
     return { error: result.error.message };
   }
 
+  let avisoDoVinculo: string | null = null;
+  try {
+    const criados = await vincularIrmaoAsEmpresas({
+      container,
+      authContext: session.authContext,
+      actor: dono,
+      memberId: member.id,
+      profissao: member.profissao,
+      empregos: input.historicoProfissional,
+      pedidos,
+    });
+    if (criados > 0) avisoDoVinculo = 'Você já aparece na página da empresa no VL6 Business.';
+  } catch (error) {
+    logger.error('Falha ao incluir o Irmão na página da empresa', {
+      route: 'updateCentralProfileAction',
+      memberId: member.id,
+      ...errorToLogContext(error),
+    });
+    Sentry.captureException(error, { tags: { route: 'updateCentralProfileAction:vinculo' } });
+    avisoDoVinculo =
+      'Não foi possível incluir seu nome na página da empresa. Tente de novo pela canetinha.';
+  }
+
+  if (curriculo) {
+    try {
+      await passarCurriculoAoPerfil({
+        container,
+        authContext: session.authContext,
+        dono,
+        curriculo,
+        mostrarPerfil: formData.get('curriculoMostraPerfil') === 'on',
+        lattesNoPerfil: Boolean(input.externalLinks.lattes),
+      });
+    } catch (error) {
+      // O perfil já está salvo; o que sobrou no currículo é igual e não se repete na tela.
+      logger.error('Falha ao passar o currículo do VL6 Business para o perfil', {
+        route: 'updateCentralProfileAction',
+        memberId: member.id,
+        ...errorToLogContext(error),
+      });
+      Sentry.captureException(error, { tags: { route: 'updateCentralProfileAction:curriculo' } });
+    }
+  }
+  revalidatePath('/business', 'layout');
+
   revalidatePath('/irmaos', 'layout');
   revalidatePath('/admin/novo/teste-irmao', 'layout');
-  return { error: null, success: 'Alterações salvas com sucesso.' };
+  return {
+    error: null,
+    success: ['Alterações salvas com sucesso.', avisoDoVinculo].filter(Boolean).join(' '),
+  };
 }
 
 export async function updatePublicationSettingsAction(

@@ -67,8 +67,8 @@ describe('memberCentralProfileSchema', () => {
     expect(comTexto.success).toBe(true);
   });
 
-  it('limita competências e serviços a 10 itens cada', () => {
-    const excesso = Array.from({ length: 11 }, (_, i) => `tag-${i}`);
+  it('limita competências a 30 itens e serviços a 10', () => {
+    const excesso = Array.from({ length: 31 }, (_, i) => `tag-${i}`);
     const result = memberCentralProfileSchema.safeParse({
       ...baseInput(),
       competencias: excesso,
@@ -77,7 +77,7 @@ describe('memberCentralProfileSchema', () => {
 
     const ok = memberCentralProfileSchema.safeParse({
       ...baseInput(),
-      competencias: excesso.slice(0, 10),
+      competencias: excesso.slice(0, 30),
       servicos: excesso.slice(0, 10),
     });
     expect(ok.success).toBe(true);
@@ -122,7 +122,7 @@ describe('memberCentralProfileSchema', () => {
     expect(ok.success).toBe(true);
   });
 
-  it('limita histórico profissional a 15 entradas', () => {
+  it('limita histórico profissional a 50 entradas', () => {
     const entry = {
       id: 'h1',
       empresa: 'Empresa X',
@@ -132,7 +132,7 @@ describe('memberCentralProfileSchema', () => {
       atual: false,
       descricao: null,
     };
-    const excesso = Array.from({ length: 16 }, (_, i) => ({ ...entry, id: `h${i}` }));
+    const excesso = Array.from({ length: 51 }, (_, i) => ({ ...entry, id: `h${i}` }));
     const result = memberCentralProfileSchema.safeParse({
       ...baseInput(),
       historicoProfissional: excesso,
@@ -141,7 +141,7 @@ describe('memberCentralProfileSchema', () => {
 
     const ok = memberCentralProfileSchema.safeParse({
       ...baseInput(),
-      historicoProfissional: excesso.slice(0, 15),
+      historicoProfissional: excesso.slice(0, 50),
     });
     expect(ok.success).toBe(true);
   });

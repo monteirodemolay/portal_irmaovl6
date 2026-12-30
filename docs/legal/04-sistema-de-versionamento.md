@@ -475,6 +475,13 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Itens alterados:** inventário de dados ("Formações e certificados no modelo do LinkedIn"); Política de Privacidade (perfil voluntário). Termos de Uso: sem alteração.
 - **Novo aceite:** não obrigatório, porque a finalidade e a autorização são as mesmas do bloco de trabalho e formação, e o preenchimento é opcional.
 
+### Currículo do VL6 Business unido ao perfil
+
+- **Classificação:** `alteracao_relevante` (os dados profissionais do perfil passam a poder aparecer no currículo do VL6 Business, por escolha do Irmão; o emprego do perfil passa a poder incluir o Irmão na página da empresa).
+- **Motivo:** pedido de Luís em 30/12/2026: "Sempre unifique aquilo que for possível", com o botão "+" para criar a empresa no Business e a inclusão do Irmão na empresa que já existe.
+- **Itens alterados:** inventário de dados ("Currículo do VL6 Business unido ao perfil"); Política de Privacidade (seção "VL6 Business"). Termos de Uso: sem alteração, porque as regras aceitas na primeira atividade são as mesmas.
+- **Novo aceite:** não obrigatório, porque nada passa a aparecer sem que o Irmão marque a opção na tela, com o aviso de quem vê. Recomenda-se aviso aos Irmãos.
+
 ### Loja de iniciação e cadastro completo no perfil
 
 - **Classificação:** `alteracao_relevante` (dado novo do Irmão que veio de outra Loja: Loja de iniciação, Oriente, Potência, data de ingresso e grau de chegada; os dados já guardados passam a aparecer todos no perfil para a Gestão e para o próprio Irmão; mais colunas no relatório de Irmãos; os dados da cunhada do Irmão viúvo passam a ser conservados, fora das comemorações).

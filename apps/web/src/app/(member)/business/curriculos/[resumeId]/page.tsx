@@ -8,6 +8,15 @@ import {
   isActiveActivity,
   isResumeActive,
 } from '@vl6/domain';
+import { EDUCATION_LEVEL_LABELS } from '@vl6/shared';
+import { carregarCurriculoCompleto } from '@/lib/business/curriculo-completo';
+import { paginaDaEmpresa } from '@/lib/membership/curriculo-unico';
+import {
+  mesAnoPorExtenso,
+  ordenarFormacoes,
+  paraMesAno,
+  periodoPorExtenso,
+} from '@/lib/membership/periodo-do-curriculo';
 import { requireSession } from '@/lib/auth/require-session';
 import { resolverActor } from '@/lib/business/actor';
 import { getBusinessSnapshot, getIrmaosResumo } from '@/lib/business/snapshot';
@@ -43,9 +52,33 @@ export default async function CurriculoPage({ params }: { params: Promise<{ resu
   const nome = r.tipo === 'indicado' ? (r.indicadoNome ?? 'Indicado') : (dono?.nome ?? 'Irmão');
   const publicaVagas = snap.jobs.some((j) => j.publicadaPorMemberId === actor?.memberId);
   const paginas = new Map(snap.pages.map((p) => [p.id, p]));
+  // Currículo do Irmão usa o cadastro do perfil; o do indicado é só dele.
+  const p =
+    r.tipo === 'irmao'
+      ? await carregarCurriculoCompleto({
+          authContext: ctx,
+          memberId: r.ownerMemberId,
+          resume: r,
+          proprio: meu,
+        })
+      : null;
+  const empregos = p ? ordenarFormacoes(p.historicoProfissional) : [];
+  const jaMostradas = new Set(
+    empregos
+      .filter((e) => e.atual)
+      .map((e) => paginaDaEmpresa(snap.pages, e.empresa, e.pageId)?.id),
+  );
+  const resumo = p ? p.resumoProfissional : r.resumo;
+  const aptidoes = p ? p.competencias : r.aptidoes;
+  const lattes = p ? p.lattes : r.lattesUrl;
   const atividades =
     r.tipo === 'irmao'
-      ? snap.activities.filter((a) => a.memberId === r.ownerMemberId && a.deletedAt === null)
+      ? snap.activities.filter(
+          (a) =>
+            a.memberId === r.ownerMemberId &&
+            a.deletedAt === null &&
+            !(isActiveActivity(a) && a.pageId && jaMostradas.has(a.pageId)),
+        )
       : [];
 
   const Secao = ({ t, children }: { t: string; children: React.ReactNode }) => (
@@ -84,9 +117,9 @@ export default async function CurriculoPage({ params }: { params: Promise<{ resu
           {canSeeAvailability(r, publicaVagas || meu) && (
             <span className={`${etiqueta} mx-auto`}>{AVAILABILITY_LABELS[r.disponibilidade]}</span>
           )}
-          {r.aptidoes.length > 0 && (
+          {aptidoes.length > 0 && (
             <div className="flex flex-wrap justify-center gap-1.5">
-              {r.aptidoes.map((a) => (
+              {aptidoes.map((a) => (
                 <span key={a} className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-bold">
                   {a}
                 </span>
@@ -109,9 +142,9 @@ export default async function CurriculoPage({ params }: { params: Promise<{ resu
               Abrir currículo em arquivo
             </a>
           )}
-          {r.lattesUrl && (
+          {lattes && (
             <a
-              href={r.lattesUrl}
+              href={lattes}
               target="_blank"
               rel="noopener noreferrer"
               className="text-sm font-bold text-[#f3d98b] underline"
@@ -130,12 +163,12 @@ export default async function CurriculoPage({ params }: { params: Promise<{ resu
         </aside>
 
         <div className="grid min-w-0 gap-4">
-          {r.resumo && (
+          {resumo && (
             <Secao t="Resumo">
-              <p className="whitespace-pre-line leading-relaxed">{r.resumo}</p>
+              <p className="whitespace-pre-line leading-relaxed">{resumo}</p>
             </Secao>
           )}
-          {(atividades.length > 0 || r.atuacao.length > 0) && (
+          {(atividades.length > 0 || empregos.length > 0 || (!p && r.atuacao.length > 0)) && (
             <Secao t="Atuação profissional">
               {atividades.map((a) => (
                 <p key={a.id} className="border-l-2 border-[#c9a44c] pl-3">
@@ -156,7 +189,37 @@ export default async function CurriculoPage({ params }: { params: Promise<{ resu
                   </span>
                 </p>
               ))}
-              {r.atuacao.map((x) => (
+              {empregos.map((x) => {
+                const pagina = paginaDaEmpresa(snap.pages, x.empresa, x.pageId);
+                return (
+                  <p key={x.id} className="border-l-2 border-[#e7dfca] pl-3">
+                    <b>
+                      {pagina ? (
+                        <Link className="underline" href={`/business/${pagina.id}`}>
+                          {x.empresa}
+                        </Link>
+                      ) : (
+                        x.empresa
+                      )}
+                    </b>
+                    {x.cargo ? ` · ${x.cargo}` : ''}
+                    <span className="block text-xs text-[#5b6472]">
+                      {periodoPorExtenso(
+                        paraMesAno(x.dataInicio, x.inicioSemMes),
+                        paraMesAno(x.dataFim, x.fimSemMes),
+                        x.atual,
+                        'atual',
+                      )}
+                    </span>
+                    {x.descricao && (
+                      <span className="block whitespace-pre-line text-[#43536b]">
+                        {x.descricao}
+                      </span>
+                    )}
+                  </p>
+                );
+              })}
+              {(p ? [] : r.atuacao).map((x) => (
                 <p key={x.id} className="border-l-2 border-[#e7dfca] pl-3">
                   <b>{x.organizacao}</b> · {x.cargo}
                   <span className="block text-xs text-[#5b6472]">
@@ -167,7 +230,62 @@ export default async function CurriculoPage({ params }: { params: Promise<{ resu
               ))}
             </Secao>
           )}
-          {r.formacao.length > 0 && (
+          {p && p.formacaoAcademica.length > 0 && (
+            <Secao t="Formações">
+              {ordenarFormacoes(p.formacaoAcademica).map((f) => (
+                <p key={f.id}>
+                  <b>{f.curso || f.instituicao}</b>
+                  <span className="block text-[#43536b]">
+                    {[
+                      f.curso ? f.instituicao : null,
+                      f.nivel ? EDUCATION_LEVEL_LABELS[f.nivel] : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                  <span className="block text-xs text-[#5b6472]">
+                    {periodoPorExtenso(
+                      paraMesAno(f.dataInicio, f.inicioSemMes),
+                      paraMesAno(f.dataFim, f.fimSemMes),
+                      f.atual,
+                    )}
+                  </span>
+                  {f.descricao && (
+                    <span className="block whitespace-pre-line text-[#43536b]">{f.descricao}</span>
+                  )}
+                </p>
+              ))}
+            </Secao>
+          )}
+          {p && p.certificados.length > 0 && (
+            <Secao t="Licenças e certificados">
+              {p.certificados.map((c) => (
+                <p key={c.id}>
+                  <b>{c.nome}</b>
+                  <span className="block text-xs text-[#5b6472]">
+                    {[
+                      c.organizacao,
+                      c.cargaHoraria,
+                      mesAnoPorExtenso(paraMesAno(c.dataEmissao, c.emissaoSemMes)),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                  {c.credencialUrl && (
+                    <a
+                      href={c.credencialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-bold underline"
+                    >
+                      Ver credencial
+                    </a>
+                  )}
+                </p>
+              ))}
+            </Secao>
+          )}
+          {!p && r.formacao.length > 0 && (
             <Secao t="Formação acadêmica">
               {r.formacao.map((f) => (
                 <p key={f.id}>
@@ -182,7 +300,7 @@ export default async function CurriculoPage({ params }: { params: Promise<{ resu
               ))}
             </Secao>
           )}
-          {r.complementar.length > 0 && (
+          {!p && r.complementar.length > 0 && (
             <Secao t="Formação complementar">
               {r.complementar.map((f) => (
                 <p key={f.id}>

@@ -24,6 +24,7 @@ import {
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import { resolverActor } from '@/lib/business/actor';
+import { curriculoDoIrmao } from '@/lib/membership/curriculo-unico';
 import { invalidarBusiness } from '@/lib/business/snapshot';
 import {
   arquivoEnviado,
@@ -751,7 +752,27 @@ export async function salvarCurriculoAction(
     const tipo = texto(form, 'tipo') === 'indicado' ? 'indicado' : 'irmao';
     const atual: BusinessResume | null = resumeId
       ? await container.businessRepositories.resumes.findById(resumeId)
-      : null;
+      : tipo === 'irmao'
+        ? curriculoDoIrmao(
+            await container.businessRepositories.resumes.listByTenant(ctx.tenantId),
+            actor.memberId,
+          )
+        : null;
+    const doIrmao = tipo === 'irmao' && atual?.tipo !== 'indicado';
+    // Currículo do Irmão: formações, certificados, empregos, aptidões, resumo e
+    // Lattes vêm do perfil e não estão neste formulário. O que ainda não foi
+    // passado para lá fica como estava.
+    const doPerfil = doIrmao
+      ? {
+          resumo: atual?.resumo ?? null,
+          formacao: atual?.formacao ?? [],
+          complementar: atual?.complementar ?? [],
+          atuacao: atual?.atuacao ?? [],
+          aptidoes: atual?.aptidoes ?? [],
+          lattesUrl: atual?.lattesUrl ?? null,
+          usaDadosDoPerfil: marcado(form, 'usaDadosDoPerfil'),
+        }
+      : {};
     const arquivo = arquivoEnviado(form.get('arquivo'));
     if (arquivo) {
       const erro = validarCurriculo(arquivo);
@@ -762,6 +783,7 @@ export async function salvarCurriculoAction(
       actor,
       {
         ...lerCurriculo(form),
+        ...doPerfil,
         tipo,
         indicadoNome: tipo === 'indicado' ? texto(form, 'indicadoNome', 120) : null,
         indicadoParentesco: tipo === 'indicado' ? texto(form, 'indicadoParentesco', 60) : null,

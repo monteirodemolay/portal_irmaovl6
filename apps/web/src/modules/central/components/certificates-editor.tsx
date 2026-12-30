@@ -12,6 +12,7 @@ interface CertificadoDraft {
   id: string;
   nome: string;
   organizacao: string;
+  cargaHoraria: string;
   emissao: string;
   validade: string;
   credencialId: string;
@@ -23,6 +24,7 @@ function toDraft(c: CentralCertificateEntry): CertificadoDraft {
     id: c.id,
     nome: c.nome,
     organizacao: c.organizacao ?? '',
+    cargaHoraria: c.cargaHoraria ?? '',
     emissao: paraMesAno(c.dataEmissao, c.emissaoSemMes),
     validade: paraMesAno(c.dataValidade, c.validadeSemMes),
     credencialId: c.credencialId ?? '',
@@ -54,6 +56,7 @@ export function CertificatesEditor({
       id: crypto.randomUUID(),
       nome: '',
       organizacao: '',
+      cargaHoraria: '',
       emissao: '',
       validade: '',
       credencialId: '',
@@ -73,6 +76,7 @@ export function CertificatesEditor({
         id: item.id,
         nome: item.nome.trim(),
         organizacao: item.organizacao.trim() || null,
+        cargaHoraria: item.cargaHoraria.trim() || null,
         dataEmissao: emissao.data,
         emissaoSemMes: emissao.semMes,
         dataValidade: validade.data,
@@ -115,7 +119,7 @@ export function CertificatesEditor({
                 id={`cert-nome-${item.id}`}
                 placeholder="Ex.: Formação de pregoeiros"
                 required={!emBranco(item)}
-                maxLength={150}
+                maxLength={160}
                 value={item.nome}
                 onChange={(e) => update(item.id, { nome: e.target.value })}
               />
@@ -124,7 +128,7 @@ export function CertificatesEditor({
               <Input
                 id={`cert-org-${item.id}`}
                 list="formacao-instituicoes-conhecidas"
-                maxLength={150}
+                maxLength={160}
                 value={item.organizacao}
                 onChange={(e) => update(item.id, { organizacao: e.target.value })}
               />
@@ -142,6 +146,15 @@ export function CertificatesEditor({
               valor={item.validade}
               onChange={(validade) => update(item.id, { validade })}
             />
+            <FormField label="Carga horária (opcional)" htmlFor={`cert-carga-${item.id}`}>
+              <Input
+                id={`cert-carga-${item.id}`}
+                placeholder="Ex.: 40 h"
+                maxLength={20}
+                value={item.cargaHoraria}
+                onChange={(e) => update(item.id, { cargaHoraria: e.target.value })}
+              />
+            </FormField>
             <FormField label="Código da credencial (opcional)" htmlFor={`cert-id-${item.id}`}>
               <Input
                 id={`cert-id-${item.id}`}

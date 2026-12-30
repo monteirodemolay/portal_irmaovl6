@@ -316,6 +316,8 @@ O Irmão pode publicar no Portal artigos, peças de arquitetura, estudos, poemas
 
 O VL6 Business é uma área fechada aos Irmãos logados, sem publicação no site público. Nela o Irmão informa, por vontade própria, a profissão, onde trabalha e como (inclusive locais de atendimento, público ou particular), a vitrine da empresa, vagas, o próprio currículo e, se quiser, currículos de familiares e pessoas de confiança.
 
+- **Currículo do Irmão** usa o mesmo cadastro do perfil (formações, certificados, empregos, competências, resumo e Lattes), sem digitar de novo. O Irmão escolhe se esses dados aparecem no currículo; marcando, todo Irmão logado que abrir o currículo os vê, mesmo com a parte profissional fechada na Privacidade do perfil.
+- **Empresa onde trabalha:** o emprego do perfil pode ser ligado à página da empresa no VL6 Business. O nome do Irmão só entra na página quando ele marca essa opção ou quando a Administração o inclui, caso em que ele recebe aviso e pode editar ou remover.
 - **Telefone pessoal** só aparece quando o Irmão autoriza em cada atividade.
 - **Disponibilidade para trabalho** aparece a todos os Irmãos ou só a quem publica vagas, à escolha do titular.
 - **Indicados** (familiares e pessoas de confiança) não têm login. O Irmão declara ter a autorização da pessoa, o contato passa por ele e o cadastro vence em 90 dias, salvo renovação.

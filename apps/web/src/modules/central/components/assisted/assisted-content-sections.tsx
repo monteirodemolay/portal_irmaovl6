@@ -72,12 +72,14 @@ export function AssistedContentSections({
   profile,
   knownCompanies = [],
   knownInstitutions = [],
+  paginasVinculadas = [],
   partes = ['apresentacao', 'profissional', 'negocios', 'redes'],
 }: {
   memberId: string;
   profile: MemberCentralProfile | null;
   knownCompanies?: string[];
   knownInstitutions?: string[];
+  paginasVinculadas?: string[];
   /**
    * Quais partes deste formulário aparecem (20/12/2026, ficha única): a
    * ficha mostra cada parte dentro da sua seção, cada uma com o próprio
@@ -169,6 +171,7 @@ export function AssistedContentSections({
             <TagInput
               name="competencias"
               defaultValue={profile?.competencias ?? []}
+              max={30}
               placeholder="Ex.: Negociação, Excel avançado…"
             />
           </FormField>
@@ -261,14 +264,17 @@ export function AssistedContentSections({
         <>
           <CollapsibleSection
             icon={Briefcase}
-            title="Histórico Profissional"
-            description="Empresas e períodos em que o Irmão trabalha ou trabalhou — útil quando a Administração já sabe desse dado, mesmo que o Irmão ainda não tenha preenchido."
-            summary={`${profile?.historicoProfissional.length ?? 0}/15`}
+            title="Onde trabalhou"
+            defaultOpen
+            description="Empresas e períodos. A empresa pode ser ligada à página dela no VL6 Business ou criada lá pelo botão +."
+            summary={String(profile?.historicoProfissional.length ?? 0)}
           >
             <EmploymentHistoryEditor
               name="historicoProfissional"
               defaultValue={profile?.historicoProfissional ?? []}
               knownCompanies={knownCompanies}
+              paginasVinculadas={paginasVinculadas}
+              pelaGestao
             />
           </CollapsibleSection>
 

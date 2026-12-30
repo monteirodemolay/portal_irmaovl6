@@ -8,6 +8,8 @@ import {
 import { ESPECIALIZACAO_BY_AREA } from '../enums/especializacao';
 
 const tagSchema = z.string().min(1).max(60);
+/** Competências recebem também as aptidões do antigo currículo do Business. */
+const competenciaSchema = z.string().min(1).max(600);
 
 /**
  * Versão vigente do termo de consentimento da Central — só existe uma
@@ -106,12 +108,17 @@ export type CentralAffiliationEntryValues = z.infer<typeof centralAffiliationEnt
 export const centralEmploymentEntrySchema = z
   .object({
     id: z.string().min(1),
-    empresa: z.string().min(1).max(150),
+    empresa: z.string().trim().min(1).max(160),
     cargo: z.string().max(150).nullable(),
     dataInicio: z.coerce.date().nullable(),
     dataFim: z.coerce.date().nullable(),
+    /** `true` = só o ano é conhecido; o mês guardado (janeiro) não é exibido. */
+    inicioSemMes: z.boolean().optional(),
+    fimSemMes: z.boolean().optional(),
     atual: z.boolean(),
-    descricao: z.string().max(500).nullable(),
+    descricao: z.string().max(1500).nullable(),
+    /** Página da empresa no VL6 Business, quando ligada (30/12/2026). */
+    pageId: z.string().max(60).nullable().optional(),
   })
   .refine((v) => !v.atual || v.dataFim === null, {
     message: 'Um período marcado como atual não deve ter data de término.',
@@ -122,6 +129,8 @@ export type CentralEmploymentEntryValues = z.infer<typeof centralEmploymentEntry
 /** Teto técnico do currículo: na prática, o Irmão acrescenta quantas tiver. */
 export const MAX_FORMACOES = 50;
 export const MAX_CERTIFICADOS = 50;
+export const MAX_EMPREGOS = 50;
+export const MAX_COMPETENCIAS = 30;
 
 /**
  * Um período de formação acadêmica — "Formação Acadêmica" (currículo
@@ -135,8 +144,8 @@ export const centralEducationEntrySchema = z
   .object({
     id: z.string().min(1),
     nivel: z.enum(EDUCATION_LEVEL_KEYS).nullable(),
-    instituicao: z.string().trim().min(1).max(150),
-    curso: z.string().max(150).nullable(),
+    instituicao: z.string().trim().min(1).max(160),
+    curso: z.string().max(160).nullable(),
     dataInicio: z.coerce.date().nullable(),
     dataFim: z.coerce.date().nullable(),
     /** `true` = só o ano é conhecido; o mês guardado (janeiro) não é exibido. */
@@ -156,8 +165,9 @@ export type CentralEducationEntryValues = z.infer<typeof centralEducationEntrySc
 /** Licença ou certificado (curso livre, registro, certificação), no modelo do LinkedIn. */
 export const centralCertificateEntrySchema = z.object({
   id: z.string().min(1),
-  nome: z.string().trim().min(1).max(150),
-  organizacao: z.string().max(150).nullable(),
+  nome: z.string().trim().min(1).max(160),
+  organizacao: z.string().max(160).nullable(),
+  cargaHoraria: z.string().max(20).nullable().optional(),
   dataEmissao: z.coerce.date().nullable(),
   emissaoSemMes: z.boolean().optional(),
   /** `null` = não vence ou não informado. */
@@ -198,17 +208,18 @@ export const memberCentralProfileSchema = z
     /** Texto livre, só usado quando `especializacao === 'outra'`. Mesmo padrão de `areaAtuacaoOutra`. */
     especializacaoOutra: z.string().max(150).nullable(),
     formacao: z.string().max(200).nullable(),
-    resumoProfissional: z.string().max(1000).nullable(),
+    // 3100: cabe o resumo do perfil somado ao do antigo currículo do Business.
+    resumoProfissional: z.string().max(3100).nullable(),
     /** Limite de propósito — evita a Central virar um catálogo empresarial sem fim. */
     negocios: z.array(centralBusinessEntrySchema).max(5),
-    /** "Histórico Profissional" — um currículo simplificado, não uma lista infinita. */
-    historicoProfissional: z.array(centralEmploymentEntrySchema).max(15),
+    /** "Onde trabalhou": mesma lista usada pelo currículo do VL6 Business. */
+    historicoProfissional: z.array(centralEmploymentEntrySchema).max(MAX_EMPREGOS),
     /** "Formação Acadêmica" — do Ensino Infantil ao Pós-Doutorado, ainda um currículo, não uma lista infinita. */
     formacaoAcademica: z.array(centralEducationEntrySchema).max(MAX_FORMACOES),
     /** "Licenças e certificados" (30/12/2026) — ausente em cadastro anterior. */
     certificados: z.array(centralCertificateEntrySchema).max(MAX_CERTIFICADOS).optional(),
     /** Tags curtas — evita virar um currículo em forma de lista infinita. */
-    competencias: z.array(tagSchema).max(10),
+    competencias: z.array(competenciaSchema).max(MAX_COMPETENCIAS),
     servicos: z.array(tagSchema).max(10),
     /** Vínculos institucionais externos — sem moderação, teto técnico só pra proteger o tamanho do documento. */
     afiliacoes: z.array(centralAffiliationEntrySchema).max(20),

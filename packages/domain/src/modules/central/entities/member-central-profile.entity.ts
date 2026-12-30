@@ -89,8 +89,13 @@ export interface CentralEmploymentEntry {
   cargo: string | null;
   dataInicio: Date | null;
   dataFim: Date | null;
+  /** `true` = só o ano é conhecido (não exibir o mês). */
+  inicioSemMes?: boolean;
+  fimSemMes?: boolean;
   atual: boolean;
   descricao: string | null;
+  /** Página da empresa no VL6 Business, quando ligada (30/12/2026). */
+  pageId?: string | null;
 }
 
 /**
@@ -122,6 +127,7 @@ export interface CentralCertificateEntry {
   id: string;
   nome: string;
   organizacao: string | null;
+  cargaHoraria?: string | null;
   dataEmissao: Date | null;
   emissaoSemMes?: boolean;
   dataValidade: Date | null;
@@ -172,7 +178,7 @@ export interface MemberCentralProfile extends BaseEntity {
 
   negocios: CentralBusinessEntry[];
 
-  /** "Histórico Profissional" — máx. 15 (`memberCentralProfileSchema`). */
+  /** "Histórico Profissional" — máx. 50 (`memberCentralProfileSchema`). */
   historicoProfissional: CentralEmploymentEntry[];
 
   /** "Formação Acadêmica" — máx. 50 (`memberCentralProfileSchema`). */
@@ -181,7 +187,7 @@ export interface MemberCentralProfile extends BaseEntity {
   /** "Licenças e certificados" — ausente em cadastro anterior a 30/12/2026. */
   certificados?: CentralCertificateEntry[];
 
-  /** Tags curtas — máx. 10 cada (`memberCentralProfileSchema`). */
+  /** Competências: máx. 30; serviços: máx. 10 (`memberCentralProfileSchema`). */
   competencias: string[];
   servicos: string[];
 

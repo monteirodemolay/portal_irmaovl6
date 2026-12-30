@@ -1,10 +1,21 @@
 import 'server-only';
 import type { ReactNode } from 'react';
-import { grauFilosoficoDasJornadas, origemMaconica, type Member } from '@vl6/domain';
+import {
+  grauFilosoficoDasJornadas,
+  isActiveActivity,
+  origemMaconica,
+  type Member,
+} from '@vl6/domain';
 import type { ServerContainer } from '@vl6/infra';
 import { MEMBER_SITUATION_STATUS_LABELS } from '@vl6/shared';
 import type { requireSession } from '@/lib/auth/require-session';
 import { findSpouseLink } from '@/lib/family-legacy/find-spouse-family-person';
+import { getBusinessSnapshot } from '@/lib/business/snapshot';
+import {
+  curriculoDoIrmao,
+  mostraPerfilPorPadrao,
+  unirCurriculo,
+} from '@/lib/membership/curriculo-unico';
 import type { ParteDoPerfil } from '@/lib/membership/partes-do-perfil';
 import { LegadoFamiliaEditor } from '@/modules/family-legacy/components/legado-familia-editor';
 import { loadLegadoEditorDTO } from '@/modules/family-legacy/lib/load-legado-editor';
@@ -33,7 +44,7 @@ export async function carregarEditorProprio({
   parte?: ParteDoPerfil;
 }): Promise<ReactNode> {
   const tenantId = session.authContext.tenantId;
-  const [central, settings, cunhada, jornadas, honrarias, legado] = await Promise.all([
+  const [central, settings, cunhada, jornadas, honrarias, legado, business] = await Promise.all([
     container.repositories.memberCentralProfile
       .findByMemberId(tenantId, member.id)
       .catch(() => null),
@@ -46,7 +57,12 @@ export async function carregarEditorProprio({
     !parte || parte === 'familia'
       ? loadLegadoEditorDTO(container, session.authContext, member.id).catch(() => null)
       : null,
+    !parte || parte === 'trabalho' ? getBusinessSnapshot(tenantId).catch(() => null) : null,
   ]);
+  // Cadastro único: o que ainda está só no currículo do VL6 Business já abre
+  // aqui, e passa para o perfil quando o Irmão salvar.
+  const resume = curriculoDoIrmao(business?.resumes, member.id);
+  const curriculo = unirCurriculo(central, resume);
 
   const dados: EditarPerfilDados = {
     nomeCompleto: member.nomeCompleto,
@@ -89,8 +105,8 @@ export async function carregarEditorProprio({
     apresentacao: central?.apresentacao || member.biografia || '',
     interesses: central?.interesses ?? '',
     formacao: central?.formacao ?? '',
-    resumoProfissional: central?.resumoProfissional ?? '',
-    competencias: (central?.competencias ?? []).join(', '),
+    resumoProfissional: curriculo.resumoProfissional ?? '',
+    competencias: curriculo.competencias.join(', '),
     servicos: (central?.servicos ?? []).join(', '),
     links: {
       whatsapp: central?.externalLinks.whatsapp ?? '',
@@ -101,6 +117,16 @@ export async function carregarEditorProprio({
       site: central?.externalLinks.site ?? '',
     },
     central,
+    curriculo,
+    paginasVinculadas: (business?.activities ?? [])
+      .filter((a) => a.memberId === member.id && isActiveActivity(a))
+      .flatMap((a) => (a.pageId ? [a.pageId] : [])),
+    curriculoBusiness: resume
+      ? {
+          id: resume.id,
+          mostraPerfil: mostraPerfilPorPadrao(resume, settings?.blocks.profissional ?? false),
+        }
+      : null,
     situacaoProfissional: member.situacaoProfissional ?? '',
     origem: origemMaconica(member),
     grauIngresso: member.grauIngresso ?? null,

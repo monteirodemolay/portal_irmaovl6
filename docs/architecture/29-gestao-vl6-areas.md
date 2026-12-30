@@ -134,6 +134,8 @@ Secretário e Tesoureiro (`auditLog:read`).
 - Formação pede só a instituição. Certificado pede só o nome. Quem não lembra o mês escolhe só o ano (`inicioSemMes`, `fimSemMes`).
 - Item incompleto não fecha nem some ao salvar: o campo obrigatório fica à vista.
 - Datas do currículo são lidas em UTC (`periodo-do-curriculo.ts`). No fuso do aparelho, abrir e salvar voltava a data um mês.
+- **Cadastro único do currículo:** formações, certificados, empregos, competências, resumo e Lattes moram no perfil (`memberCentralProfiles`). O currículo do VL6 Business lê de lá por `carregarCurriculoCompleto`. Não crie outra lista desses dados. O que já tinha sido digitado no currículo é somado por `unirCurriculo` (`lib/membership/curriculo-unico.ts`) e passa para o perfil quando o próprio Irmão salva Trabalho e formação.
+- **Empresa do perfil e VL6 Business:** cada emprego pode guardar `pageId`. O botão "+" cria a página ao salvar; empresa com página de mesmo nome é ligada, nunca duplicada. A caixa "Incluir" põe o Irmão na página da empresa com a mesma atividade do Business (`lib/business/ligar-perfil.ts`). Quem está ligado à página pode editá-la, regra que já valia no Business.
 - "Formação principal, em uma linha" continua no cadastro, porque alimenta a biografia pública dos Ex-Veneráveis.
 
 ## Atualização de 30/12/2026: Loja de iniciação e nada suprimido
