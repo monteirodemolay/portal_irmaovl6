@@ -192,12 +192,11 @@ describe('normalizeConjugeFields', () => {
     },
   );
 
-  it('zera dados da cônjuge quando estado civil é nulo', () => {
-    const result = normalizeConjugeFields({ estadoCivil: null, ...conjuge });
-    expect(result.conjugeNome).toBeNull();
-    expect(result.conjugeDataNascimento).toBeNull();
-    expect(result.conjugeAniversarioDia).toBeNull();
-    expect(result.conjugeAniversarioMes).toBeNull();
+  it('estado civil não informado nunca apaga a cônjuge já cadastrada', () => {
+    expect(normalizeConjugeFields({ estadoCivil: null, ...conjuge })).toEqual({
+      estadoCivil: null,
+      ...conjuge,
+    });
   });
 });
 

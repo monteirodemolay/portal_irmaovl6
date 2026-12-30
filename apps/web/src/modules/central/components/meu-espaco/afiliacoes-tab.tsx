@@ -38,11 +38,20 @@ function emptyAfiliacao(): AfiliacaoDraft {
  * publicado direto quando o bloco `afiliacoes` está ligado em Privacidade,
  * mesmo espírito de `competencias`/`servicos`/redes sociais pessoais.
  */
-export function AfiliacoesTab({ profile }: { profile: MemberCentralProfile | null }) {
-  const [contentState, contentAction] = useActionState<CentralActionState, FormData>(
-    updateCentralProfileAction,
-    { error: null },
-  );
+export function AfiliacoesTab({
+  profile,
+  action = updateCentralProfileAction,
+  comLogo = true,
+}: {
+  profile: MemberCentralProfile | null;
+  /** A Gestão passa a ação dela, já ligada ao Irmão (30/12/2026). */
+  action?: (state: CentralActionState, formData: FormData) => Promise<CentralActionState>;
+  /** O envio de logo é só do próprio Irmão; a logo já guardada é preservada. */
+  comLogo?: boolean;
+}) {
+  const [contentState, contentAction] = useActionState<CentralActionState, FormData>(action, {
+    error: null,
+  });
   const [afiliacoes, setAfiliacoes] = useState<AfiliacaoDraft[]>(profile?.afiliacoes ?? []);
 
   function updateAfiliacao(index: number, patch: Partial<AfiliacaoDraft>) {
@@ -53,7 +62,7 @@ export function AfiliacoesTab({ profile }: { profile: MemberCentralProfile | nul
     <FormSectionCard
       icon={Handshake}
       title="Outras afiliações"
-      description={`Até ${MAX_AFILIACOES} vínculos com Associações, Instituições ou organizações sem fins lucrativos das quais você faça parte — no Brasil ou no exterior. Não passa por revisão da Administração; você é responsável pelo conteúdo, como já acontece com suas redes sociais.`}
+      description={`Até ${MAX_AFILIACOES} vínculos com Associações, Instituições ou organizações sem fins lucrativos no Brasil ou no exterior. Quem vê segue a Privacidade.`}
     >
       <form action={contentAction} className="flex flex-col gap-4">
         {afiliacoes.map((afiliacao, index) => (
@@ -63,16 +72,18 @@ export function AfiliacoesTab({ profile }: { profile: MemberCentralProfile | nul
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <LogoUploader
-                  inputName={`logo-afiliacao-${afiliacao.id}`}
-                  imageUrl={afiliacao.logoUrl}
-                  entityLabel={afiliacao.nomeInstituicao}
-                />
+                {comLogo && (
+                  <LogoUploader
+                    inputName={`logo-afiliacao-${afiliacao.id}`}
+                    imageUrl={afiliacao.logoUrl}
+                    entityLabel={afiliacao.nomeInstituicao}
+                  />
+                )}
                 <div className="flex flex-col gap-2 pt-1">
                   <span className="text-muted text-xs font-semibold uppercase tracking-wide">
                     Afiliação {index + 1}
                   </span>
-                  <p className="text-muted text-xs">
+                  <p className="text-muted text-xs" hidden={!comLogo}>
                     Logo opcional — aceita JPG, PNG, WEBP, SVG ou GIF (até 5 MB).
                   </p>
                 </div>
@@ -173,8 +184,16 @@ export function AfiliacoesTab({ profile }: { profile: MemberCentralProfile | nul
           </Button>
         )}
         <input type="hidden" name="afiliacoes" value={JSON.stringify(afiliacoes)} />
-        {contentState.error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{contentState.error}</p>}
-        {contentState.success && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">✓ {contentState.success}</p>}
+        {contentState.error && (
+          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            {contentState.error}
+          </p>
+        )}
+        {contentState.success && (
+          <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">
+            ✓ {contentState.success}
+          </p>
+        )}
         <SubmitButton />
       </form>
     </FormSectionCard>

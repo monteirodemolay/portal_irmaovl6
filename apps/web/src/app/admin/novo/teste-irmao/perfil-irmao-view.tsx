@@ -6,7 +6,7 @@ import type { BusinessSnapshot } from '@/lib/business/snapshot';
 import { seloDoGrau } from '@/lib/membership/graus-filosoficos';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import {
-  anosDeLoja,
+  tempoDeCasa,
   emComum,
   montarCaminho,
   montarVcard,
@@ -129,8 +129,9 @@ export function PerfilIrmaoView({
   const grauSelo = seloDoGrau(perfil.grau, perfil.grauFilosofico);
 
   // Números em destaque: só os que existem.
-  const anos = anosDeLoja(
+  const anos = tempoDeCasa(
     perfil.trajetoria?.dataIniciacao ?? perfil.dataIniciacao,
+    perfil.trajetoria?.origem,
     memoriam && perfil.dataFalecimento ? new Date(perfil.dataFalecimento) : agora,
   );
   const nCargos = totalDeCargos(cargos);
@@ -140,7 +141,7 @@ export function PerfilIrmaoView({
       .map((a) => a.pageId ?? a.id),
   ).size;
   const numeros = [
-    anos !== null ? { valor: anos, rotulo: anos === 1 ? 'ano de Loja' : 'anos de Loja' } : null,
+    anos,
     nCargos > 0
       ? { valor: nCargos, rotulo: nCargos === 1 ? 'cargo exercido' : 'cargos exercidos' }
       : null,
@@ -279,6 +280,13 @@ export function PerfilIrmaoView({
       ].filter(Boolean) as Array<{ rotulo: string; valor: string; href: string | null }>);
 
   const comissoes = perfil.trajetoria?.comissoes ?? [];
+  const origem = perfil.trajetoria?.origem ?? null;
+  const historico = perfil.profissional?.historicoProfissional ?? [];
+  /** Rótulos do cadastro que esta tela já mostra: não se repetem no quadro. */
+  const mostrados = (pares: Array<[string, unknown]>) =>
+    pares
+      .filter(([, v]) => (Array.isArray(v) ? v.length > 0 : Boolean(v)))
+      .map(([rotulo]) => rotulo);
 
   const linhasDasRedes = redes.map((r) => (
     <Linha key={r.rotulo} rotulo={r.rotulo}>
@@ -303,7 +311,15 @@ export function PerfilIrmaoView({
           {perfil.mensagemHomenagem}
         </p>
       ) : null}
-      <Parte edicao={edicao} parte="apresentacao">
+      <Parte
+        edicao={edicao}
+        parte="apresentacao"
+        jaMostrados={mostrados([
+          ['Interesses', perfil.informacoesPessoais?.interesses],
+          ['Lojas visitadas', perfil.informacoesMaconicas?.lojasVisitadas],
+          ['Interesses maçônicos', perfil.informacoesMaconicas?.interessesMaconicos],
+        ])}
+      >
         {perfil.apresentacao?.texto ? (
           <p className="m-0 whitespace-pre-line text-[15px] leading-relaxed text-[#2a3a52]">
             {perfil.apresentacao.texto}
@@ -316,13 +332,21 @@ export function PerfilIrmaoView({
           </p>
         ) : null}
       </Parte>
-      <Parte edicao={edicao} parte="contatos">
+      <Parte
+        edicao={edicao}
+        parte="contatos"
+        jaMostrados={proprio ? [] : redes.map((r) => r.rotulo)}
+      >
         {!proprio && linhasDasRedes.length > 0 ? (
           <div className={quadro}>{linhasDasRedes}</div>
         ) : null}
         {proprio?.privacidade}
       </Parte>
-      {perfil.loja || cidade || perfil.informacoesPessoais?.interesses ? (
+      {perfil.loja ||
+      cidade ||
+      perfil.informacoesPessoais?.interesses ||
+      perfil.informacoesMaconicas?.lojasVisitadas ||
+      perfil.informacoesMaconicas?.interessesMaconicos ? (
         <div className="grid min-w-0 gap-3">
           <p className={rotuloParte}>Loja e cidade</p>
           <div className={quadro}>
@@ -335,9 +359,22 @@ export function PerfilIrmaoView({
             ) : null}
             {perfil.oriente ? <Linha rotulo="Oriente">{perfil.oriente}</Linha> : null}
             {perfil.potencia ? <Linha rotulo="Potência">{perfil.potencia}</Linha> : null}
+            {origem ? (
+              <Linha rotulo="Iniciou em">
+                {[origem.loja, origem.oriente].filter(Boolean).join(' · ')}
+              </Linha>
+            ) : null}
             {cidade ? <Linha rotulo="Cidade">{cidade}</Linha> : null}
             {perfil.informacoesPessoais?.interesses ? (
               <Linha rotulo="Interesses">{perfil.informacoesPessoais.interesses}</Linha>
+            ) : null}
+            {perfil.informacoesMaconicas?.lojasVisitadas ? (
+              <Linha rotulo="Lojas visitadas">{perfil.informacoesMaconicas.lojasVisitadas}</Linha>
+            ) : null}
+            {perfil.informacoesMaconicas?.interessesMaconicos ? (
+              <Linha rotulo="Interesses maçônicos">
+                {perfil.informacoesMaconicas.interessesMaconicos}
+              </Linha>
             ) : null}
           </div>
         </div>
@@ -352,7 +389,18 @@ export function PerfilIrmaoView({
         edicao={edicao}
         parte="maconaria"
         titulo="Linha do tempo na Ordem"
-        jaMostrados={caminho.map((c) => c.titulo)}
+        jaMostrados={[
+          ...caminho.map((c) => c.titulo),
+          'Potência atual',
+          // Já escrito no marco da Iniciação.
+          ...(origem && caminho.some((c) => c.chave === 'iniciacao')
+            ? [
+                'Loja em que iniciou',
+                'Oriente da Loja de iniciação',
+                'Potência da Loja de iniciação',
+              ]
+            : []),
+        ]}
       >
         {caminho.length === 0 ? (
           <p className={vazio}>A trajetória aparece assim que as datas forem registradas.</p>
@@ -366,7 +414,7 @@ export function PerfilIrmaoView({
               const href = linkDoMarco(m, eventos);
               const cor = m.atual
                 ? 'bg-[#c9a54a]'
-                : m.tipo === 'cerimonia'
+                : m.tipo === 'cerimonia' || m.tipo === 'ingresso'
                   ? 'bg-[#8a6a1f]'
                   : m.tipo === 'memoria'
                     ? 'bg-[#5b6472]'
@@ -475,8 +523,28 @@ export function PerfilIrmaoView({
 
   const trabalho = (
     <div className="grid min-w-0 gap-5">
-      <Parte edicao={edicao} parte="trabalho" titulo="Profissão e formação" semDados={!!profissao}>
-        {profissao || perfil.profissional?.formacao || perfil.profissional?.resumoProfissional ? (
+      <Parte
+        edicao={edicao}
+        parte="trabalho"
+        titulo="Profissão e formação"
+        jaMostrados={mostrados([
+          ['Profissão', profissao],
+          ['Empresa', empresa],
+          ['Área de atuação', perfil.profissional?.areaAtuacao],
+          ['Especialização', perfil.profissional?.especializacao],
+          ['Formação', perfil.profissional?.formacao],
+          ['Resumo profissional', perfil.profissional?.resumoProfissional],
+          ['Histórico profissional', historico],
+          ['Cursos', perfil.formacaoAcademica],
+          ['Competências', perfil.competencias],
+          ['Serviços', perfil.servicos],
+          ['Instituições e associações', perfil.afiliacoes],
+        ])}
+      >
+        {profissao ||
+        empresa ||
+        perfil.profissional?.areaAtuacao ||
+        perfil.profissional?.formacao ? (
           <div className={quadro}>
             {profissao ? (
               <Linha rotulo="Profissão">
@@ -493,6 +561,9 @@ export function PerfilIrmaoView({
             {perfil.profissional?.areaAtuacao ? (
               <Linha rotulo="Área">{perfil.profissional.areaAtuacao}</Linha>
             ) : null}
+            {perfil.profissional?.especializacao ? (
+              <Linha rotulo="Especialização">{perfil.profissional.especializacao}</Linha>
+            ) : null}
             {perfil.profissional?.formacao ? (
               <Linha rotulo="Formação">{perfil.profissional.formacao}</Linha>
             ) : null}
@@ -502,6 +573,21 @@ export function PerfilIrmaoView({
           <p className="m-0 text-[15px] leading-relaxed text-[#2a3a52]">
             {perfil.profissional.resumoProfissional}
           </p>
+        ) : null}
+        {historico.length > 0 ? (
+          <div>
+            <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#8a6a1f]">
+              ONDE TRABALHOU
+            </p>
+            <ul className="m-0 mt-2 grid gap-1.5 pl-5 text-[15px] leading-relaxed text-[#43536b]">
+              {historico.map((h) => (
+                <li key={h.id}>
+                  {[h.cargo, h.empresa].filter(Boolean).join(', ')}
+                  {h.atual ? ' · atual' : ''}
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : null}
         {(perfil.formacaoAcademica ?? []).length > 0 ? (
           <div>

@@ -1,3 +1,4 @@
+import { cerimoniasForaDaLoja } from '../lib/loja-de-origem';
 import type { AuthContext } from '../../../shared/auth-context';
 import { requirePermission } from '../../../shared/auth-context';
 import type { CreateElevationArchiveItemUseCase } from '../../archive/use-cases/create-elevation-archive-item.use-case';
@@ -46,7 +47,8 @@ export class SeedElevationArchiveItemsUseCase {
     };
 
     for (const member of members) {
-      if (!member.dataElevacao) {
+      // Cerimônia feita em outra Loja não vira sessão do nosso Acervo.
+      if (!member.dataElevacao || cerimoniasForaDaLoja(member).elevacao) {
         report.pulados++;
         continue;
       }

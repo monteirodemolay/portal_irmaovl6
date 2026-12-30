@@ -98,7 +98,7 @@ export default async function PerfilIrmaoPage({
   if (member) {
     const pedida = lerParte(editar);
     const aberta: ParteDoPerfil | null = podeEditar ? pedida : null;
-    const [secao, elos] = await Promise.all([
+    const [secao, elos, central] = await Promise.all([
       !aberta
         ? null
         : aberta === 'paramaconicas'
@@ -121,6 +121,9 @@ export default async function PerfilIrmaoPage({
             }),
           )
         : null,
+      safe(() =>
+        container.repositories.memberCentralProfile.findByMemberId(ctx.tenantId, memberId),
+      ),
     ]);
     edicao = {
       quem: 'gestao',
@@ -132,7 +135,7 @@ export default async function PerfilIrmaoPage({
           {elos ? <ElosCard elos={elos} /> : null}
         </>
       ),
-      dados: dadosDoCadastro(member),
+      dados: dadosDoCadastro(member, central, { verObservacoes: podeEditar }),
       extras: podeEditar
         ? {
             biografia: (

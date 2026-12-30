@@ -9,6 +9,7 @@ import { FormField } from '@/components/forms/form-field';
 import { FormSectionCard } from '@/components/forms/section-card';
 import { MonthSelect } from '@/components/forms/month-select';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
+import { LojaDeOrigemCampos } from '../loja-de-origem-campos';
 import type { ProfileFieldAction, ProfileFieldActionState } from '../profile-fields/action-state';
 
 function toDateInputValue(date: Date | null | undefined): string {
@@ -139,6 +140,7 @@ export function MemberMasonicDataCard({
             </>
           )}
         </div>
+        {mostraMaconico && <LojaDeOrigemCampos member={member} />}
         {state.error && <p className="text-sm text-red-600">{state.error}</p>}
         <SubmitButton />
       </form>

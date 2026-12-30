@@ -218,6 +218,14 @@ export function AddressMaritalCard({
                       onChange={(event) => setDataCasamento(event.target.value)}
                     />
                   </FormField>
+                  <FormField label="WhatsApp da cônjuge" htmlFor="conjugeWhatsapp">
+                    <Input
+                      id="conjugeWhatsapp"
+                      name="conjugeWhatsapp"
+                      type="tel"
+                      defaultValue={member.conjugeWhatsapp ?? ''}
+                    />
+                  </FormField>
                 </>
               )}
             </div>
@@ -290,6 +298,17 @@ export function AddressMaritalCard({
                       <option value="M">Masculino</option>
                       <option value="F">Feminino</option>
                     </select>
+                  </FormField>
+                  <FormField label="WhatsApp" htmlFor={`filho-whatsapp-${index}`}>
+                    <Input
+                      id={`filho-whatsapp-${index}`}
+                      type="tel"
+                      className="w-40"
+                      value={filho.whatsapp ?? ''}
+                      onChange={(event) =>
+                        updateFilho(index, { whatsapp: event.target.value || null })
+                      }
+                    />
                   </FormField>
                   <button
                     type="button"
@@ -404,6 +423,9 @@ export function AddressMaritalCard({
                   </option>
                 ))}
               </Select>
+            </FormField>
+            <FormField label="País" htmlFor="pais">
+              <Input id="pais" name="pais" defaultValue={member.endereco?.pais || 'Brasil'} />
             </FormField>
           </div>
         )}

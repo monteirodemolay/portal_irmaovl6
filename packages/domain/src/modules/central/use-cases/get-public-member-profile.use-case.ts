@@ -1,3 +1,4 @@
+import { origemMaconica } from '../../membership/lib/loja-de-origem';
 import { TERMINAL_MEMBER_SITUATION_STATUSES } from '@vl6/shared';
 import type { AuthContext } from '../../../shared/auth-context';
 import { requirePermission } from '../../../shared/auth-context';
@@ -231,6 +232,7 @@ export class GetPublicMemberProfileUseCase {
           dataIniciacao: member.dataIniciacao,
           dataElevacao: member.dataElevacao,
           dataExaltacao: member.dataExaltacao,
+          origem: origemMaconica(member),
           ceremonyEventIds,
           cargos,
           comissoes,
@@ -263,6 +265,7 @@ export class GetPublicMemberProfileUseCase {
         dataIniciacao: member.dataIniciacao,
         dataElevacao: member.dataElevacao,
         dataExaltacao: member.dataExaltacao,
+        origem: origemMaconica(member),
         ceremonyEventIds,
         cargos,
         comissoes,

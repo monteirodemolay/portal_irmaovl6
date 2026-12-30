@@ -58,7 +58,7 @@ Nome completo, nome maçônico, foto de perfil, e-mail, telefone/WhatsApp, ender
 
 ### 8.2 Dados de trajetória maçônica
 
-Carteira de Identidade Maçônica (CIM), grau, cargo atual e histórico de cargos, datas de iniciação, elevação e exaltação, situação cadastral (ativo, licenciado, desligado, falecido) e seu histórico completo (nunca sobrescrito), condecorações e títulos honoríficos, e — quando aplicável e mediante ativação voluntária do próprio Irmão — participação em graus filosóficos de corpos com regras de sigilo próprias.
+Carteira de Identidade Maçônica (CIM), grau, cargo atual e histórico de cargos, datas de iniciação, elevação e exaltação, Loja, Oriente e Potência em que foi iniciado e data de ingresso, quando veio de outra Loja, situação cadastral (ativo, licenciado, desligado, falecido) e seu histórico completo (nunca sobrescrito), condecorações e títulos honoríficos, e — quando aplicável e mediante ativação voluntária do próprio Irmão — participação em graus filosóficos de corpos com regras de sigilo próprias.
 
 A Loja trata a filiação e a trajetória maçônica como informação vinculada à própria natureza associativa do Portal. Alguns aspectos dessa trajetória (participação em corpos filosóficos) podem ser equiparados a dado sensível nos termos do art. 5º, II, da LGPD (convicção filosófica); nesses casos, o Portal exige ativação voluntária e explícita do próprio Irmão antes de tornar a informação visível a terceiros.
 

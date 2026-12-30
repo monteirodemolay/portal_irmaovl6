@@ -1,5 +1,6 @@
 import type { AreaAtuacaoKey, MemberSituationStatus } from '@vl6/shared';
 import type { Member } from '../../membership/entities/member.entity';
+import type { OrigemMaconicaDTO } from '../../membership/lib/loja-de-origem';
 import type { MemberCentralProfile } from '../entities/member-central-profile.entity';
 import type { PublicationSettings } from '../entities/publication-settings.entity';
 import { resolveAreaAtuacao } from '../lib/resolve-area-atuacao';
@@ -183,6 +184,8 @@ export interface PublicMemberProfileDTO {
     dataIniciacao: Date | null;
     dataElevacao: Date | null;
     dataExaltacao: Date | null;
+    /** Loja de iniciação e ingresso de quem veio de outra Loja (30/12/2026). */
+    origem?: OrigemMaconicaDTO | null;
     /**
      * `eventId` do Evento onde cada cerimônia aconteceu, quando encontrado
      * (`getMemberCeremonyEventIds`) — torna Iniciação/Elevação/Exaltação

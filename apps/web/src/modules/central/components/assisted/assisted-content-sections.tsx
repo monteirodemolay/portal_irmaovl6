@@ -2,7 +2,6 @@
 
 import { useActionState, useState } from 'react';
 import { useFormStatus } from 'react-dom';
-import { AREA_ATUACAO_KEYS, AREA_ATUACAO_LABELS, type AreaAtuacaoKey } from '@vl6/shared';
 import type { CentralBusinessEntryValues } from '@vl6/shared';
 import type { MemberCentralProfile } from '@vl6/domain';
 import {
@@ -11,7 +10,6 @@ import {
   Button,
   GraduationCap,
   Input,
-  Select,
   Share2,
   Sparkles,
   Textarea,
@@ -21,6 +19,7 @@ import { FormField } from '@/components/forms/form-field';
 import { CollapsibleSection } from '@/components/forms/collapsible-section';
 import { EmploymentHistoryEditor } from '../employment-history-editor';
 import { EducationHistoryEditor } from '../education-history-editor';
+import { AreaAtuacaoCampos } from '../area-atuacao-campos';
 import { TagInput } from '../meu-espaco/tag-input';
 import {
   updateMemberCentralProfileAssistedAction,
@@ -91,7 +90,6 @@ export function AssistedContentSections({
     error: null,
   });
 
-  const [areaAtuacao, setAreaAtuacao] = useState<AreaAtuacaoKey | ''>(profile?.areaAtuacao ?? '');
   const [negocios, setNegocios] = useState<CentralBusinessEntryValues[]>(profile?.negocios ?? []);
 
   function updateNegocio(index: number, patch: Partial<CentralBusinessEntryValues>) {
@@ -149,32 +147,10 @@ export function AssistedContentSections({
           icon={Sparkles}
           title="Atuação e competências"
           description="Área de atuação, formação, competências e serviços."
+          defaultOpen
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Área de atuação" htmlFor="areaAtuacao">
-              <Select
-                id="areaAtuacao"
-                name="areaAtuacao"
-                value={areaAtuacao}
-                onChange={(event) => setAreaAtuacao(event.target.value as AreaAtuacaoKey)}
-              >
-                <option value="">Selecione</option>
-                {AREA_ATUACAO_KEYS.map((key) => (
-                  <option key={key} value={key}>
-                    {AREA_ATUACAO_LABELS[key]}
-                  </option>
-                ))}
-              </Select>
-            </FormField>
-            {areaAtuacao === 'outra' && (
-              <FormField label="Qual área?" htmlFor="areaAtuacaoOutra">
-                <Input
-                  id="areaAtuacaoOutra"
-                  name="areaAtuacaoOutra"
-                  defaultValue={profile?.areaAtuacaoOutra ?? ''}
-                />
-              </FormField>
-            )}
+            <AreaAtuacaoCampos profile={profile} />
             <FormField label="Formação" htmlFor="formacao">
               <Input id="formacao" name="formacao" defaultValue={profile?.formacao ?? ''} />
             </FormField>

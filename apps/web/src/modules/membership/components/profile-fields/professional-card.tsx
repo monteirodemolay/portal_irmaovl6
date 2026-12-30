@@ -69,9 +69,27 @@ export function ProfessionalCard({
               />
             </FormField>
           )}
+          <FormField label="Situação profissional" htmlFor="situacaoProfissional">
+            <Select
+              id="situacaoProfissional"
+              name="situacaoProfissional"
+              defaultValue={member.situacaoProfissional ?? ''}
+            >
+              <option value="">Não informada</option>
+              <option value="ativo">Em atividade</option>
+              <option value="aposentado">Aposentado</option>
+              <option value="estudante">Estudante</option>
+            </Select>
+          </FormField>
         </div>
-        {state.error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
-        {state.success && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">✓ {state.success}</p>}
+        {state.error && (
+          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>
+        )}
+        {state.success && (
+          <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">
+            ✓ {state.success}
+          </p>
+        )}
         <SubmitButton />
       </form>
     </FormSectionCard>

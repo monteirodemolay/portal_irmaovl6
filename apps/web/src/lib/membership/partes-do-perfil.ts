@@ -1,4 +1,10 @@
-import type { Member } from '@vl6/domain';
+import {
+  resolveAreaAtuacao,
+  resolveEspecializacao,
+  veioDeOutraLoja,
+  type Member,
+  type MemberCentralProfile,
+} from '@vl6/domain';
 import { MEMBER_SITUATION_STATUS_LABELS } from '@vl6/shared';
 import { MARITAL_STATUS_LABELS } from './marital-status-label';
 import { MEMBER_DEGREE_LABELS } from './member-degree-label';
@@ -69,7 +75,15 @@ export function parteDaAncora(hash: string): ParteDoPerfil | null {
 export interface LinhaDoCadastro {
   rotulo: string;
   valor: string | null;
+  /** Em branco não é pendência: aparece só como "Opcional, em branco". */
+  opcional?: boolean;
 }
+
+const SITUACAO_PROFISSIONAL = {
+  ativo: 'Em atividade',
+  aposentado: 'Aposentado',
+  estudante: 'Estudante',
+} as const;
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -87,8 +101,17 @@ function diaMes(dia?: number | null, mes?: number | null): string | null {
  * Dados do cadastro que só a Gestão e o próprio Irmão veem, separados pela
  * parte do perfil a que pertencem. `null` significa "não informado": a tela
  * junta esses nomes numa linha só, em vez de uma lista de traços.
+ *
+ * Todo campo guardado no cadastro e na Central tem linha aqui (pedido de
+ * Luís, 30/12/2026: "sem suprimir informações"), inclusive os textos antigos
+ * que nenhuma tela editava. Campo novo entra aqui junto com o formulário.
  */
-export function dadosDoCadastro(member: Member): Partial<Record<ParteDoPerfil, LinhaDoCadastro[]>> {
+export function dadosDoCadastro(
+  member: Member,
+  central: MemberCentralProfile | null = null,
+  /** Só quem edita o cadastro lê as observações internas da Secretaria. */
+  { verObservacoes = false }: { verObservacoes?: boolean } = {},
+): Partial<Record<ParteDoPerfil, LinhaDoCadastro[]>> {
   const e = member.endereco;
   const limpo = (v: string | null | undefined) => v?.trim() || null;
   const endereco = e
@@ -97,16 +120,46 @@ export function dadosDoCadastro(member: Member): Partial<Record<ParteDoPerfil, L
         e.bairro,
         [e.cidade, e.estado].filter(Boolean).join(', '),
         e.cep ? `CEP ${e.cep}` : null,
+        e.pais && e.pais !== 'Brasil' ? e.pais : null,
       ]
         .filter((p) => p?.trim())
         .join(' · ')
     : null;
+  const opc = (rotulo: string, valor: string | null | undefined): LinhaDoCadastro => ({
+    rotulo,
+    valor: limpo(valor),
+    opcional: true,
+  });
+  /** Só quando existe: dado antigo ou que não se aplica a todos. */
+  const seHouver = (rotulo: string, valor: string | null | undefined): LinhaDoCadastro[] =>
+    limpo(valor) ? [{ rotulo, valor: limpo(valor) }] : [];
+  /** Valor antigo do cadastro que ficou diferente do que vale hoje. */
+  const antigo = (rotulo: string, velho?: string | null, atual?: string | null) =>
+    limpo(velho) && limpo(atual) && limpo(velho) !== limpo(atual) ? seHouver(rotulo, velho) : [];
+  const links = central?.externalLinks;
+  const redes = member.redesSociais;
+  const deOutraLoja = veioDeOutraLoja(member);
   const temConjuge = Boolean(limpo(member.conjugeNome));
   return {
+    apresentacao: [
+      opc('Interesses', central?.interesses),
+      opc('Lojas visitadas', central?.lojasVisitadas),
+      opc('Interesses maçônicos', central?.interessesMaconicos),
+      ...antigo('Texto antigo do cadastro', member.biografia, central?.apresentacao),
+    ],
     contatos: [
-      { rotulo: 'WhatsApp', valor: limpo(member.whatsapp) },
+      { rotulo: 'WhatsApp', valor: limpo(member.whatsapp) ?? limpo(links?.whatsapp) },
       { rotulo: 'Telefone', valor: limpo(member.telefone) },
       { rotulo: 'E-mail', valor: limpo(member.email) },
+      opc('Instagram', links?.instagram || redes?.instagram),
+      opc('Facebook', links?.facebook || redes?.facebook),
+      opc('LinkedIn', links?.linkedin || redes?.linkedin),
+      opc('Currículo Lattes', links?.lattes),
+      opc('Site', links?.site),
+      ...antigo('WhatsApp antigo', links?.whatsapp, member.whatsapp),
+      ...antigo('Instagram antigo', redes?.instagram, links?.instagram),
+      ...antigo('Facebook antigo', redes?.facebook, links?.facebook),
+      ...antigo('LinkedIn antigo', redes?.linkedin, links?.linkedin),
     ],
     maconaria: [
       { rotulo: 'CIM', valor: limpo(member.cim) },
@@ -119,6 +172,31 @@ export function dadosDoCadastro(member: Member): Partial<Record<ParteDoPerfil, L
       ...(member.grau === 'mestre'
         ? [{ rotulo: 'Exaltação', valor: data(member.dataExaltacao) }]
         : []),
+      // Data lançada acima do grau atual também aparece, para ser conferida.
+      ...(member.grau === 'aprendiz' ? seHouver('Elevação', data(member.dataElevacao)) : []),
+      ...(member.grau !== 'mestre' ? seHouver('Exaltação', data(member.dataExaltacao)) : []),
+      {
+        rotulo: 'Loja em que iniciou',
+        valor: deOutraLoja ? limpo(member.lojaIniciacao) : 'Nossa Loja',
+      },
+      ...(deOutraLoja
+        ? [
+            { rotulo: 'Oriente da Loja de iniciação', valor: limpo(member.lojaIniciacaoOriente) },
+            { rotulo: 'Potência da Loja de iniciação', valor: limpo(member.lojaIniciacaoPotencia) },
+            { rotulo: 'Ingresso na nossa Loja', valor: data(member.dataIngressoLoja) },
+            {
+              rotulo: 'Chegou como',
+              valor: member.grauIngresso ? MEMBER_DEGREE_LABELS[member.grauIngresso] : null,
+            },
+          ]
+        : []),
+      ...seHouver('Potência atual', member.potencia),
+      ...seHouver(
+        'Grau filosófico informado pelo Irmão',
+        member.grauFilosofico
+          ? `${member.grauFilosofico}º, ${member.mostrarGrauFilosofico ? 'mostrado' : 'não mostrado'} no perfil`
+          : null,
+      ),
     ],
     familia: [
       {
@@ -152,6 +230,39 @@ export function dadosDoCadastro(member: Member): Partial<Record<ParteDoPerfil, L
     trabalho: [
       { rotulo: 'Profissão', valor: limpo(member.profissao) },
       { rotulo: 'Empresa', valor: limpo(member.empresa) },
+      opc(
+        'Situação profissional',
+        member.situacaoProfissional ? SITUACAO_PROFISSIONAL[member.situacaoProfissional] : null,
+      ),
+      ...seHouver('Código da profissão (CBO)', member.profissaoCbo),
+      opc('Área de atuação', resolveAreaAtuacao(central)?.label),
+      opc('Especialização', resolveEspecializacao(central)?.label),
+      opc('Formação', central?.formacao),
+      opc('Resumo profissional', central?.resumoProfissional),
+      opc('Competências', central?.competencias?.join(', ')),
+      opc('Serviços', central?.servicos?.join(', ')),
+      opc(
+        'Histórico profissional',
+        central?.historicoProfissional
+          ?.map((h) => [h.empresa, h.cargo].filter(Boolean).join(', '))
+          .join(' · '),
+      ),
+      opc(
+        'Cursos',
+        central?.formacaoAcademica
+          ?.map((f) => [f.curso, f.instituicao].filter(Boolean).join(', '))
+          .join(' · '),
+      ),
+      opc(
+        'Instituições e associações',
+        central?.afiliacoes
+          ?.map((a) => [a.nomeInstituicao, a.papel].filter(Boolean).join(', '))
+          .join(' · '),
+      ),
+      ...seHouver(
+        'Empresas do cadastro antigo',
+        central?.negocios?.map((n) => n.nomeEmpresa).join(' · '),
+      ),
     ],
     pessoais: [
       {
@@ -159,7 +270,10 @@ export function dadosDoCadastro(member: Member): Partial<Record<ParteDoPerfil, L
         valor: data(member.dataNascimento) ?? diaMes(member.aniversarioDia, member.aniversarioMes),
       },
     ],
-    endereco: [{ rotulo: 'Endereço', valor: endereco || null }],
+    endereco: [
+      { rotulo: 'Endereço', valor: endereco || null },
+      opc('Cidade mostrada no perfil', central?.cidadeExibicao),
+    ],
     privacidade: [
       {
         rotulo: 'Instagram e WhatsApp da Loja',
@@ -168,6 +282,13 @@ export function dadosDoCadastro(member: Member): Partial<Record<ParteDoPerfil, L
     ],
     administracao: [
       { rotulo: 'Acesso ao Portal', valor: member.userId ? 'Já tem acesso' : 'Ainda sem acesso' },
+      ...(member.situacao === 'falecido'
+        ? [
+            { rotulo: 'Falecimento', valor: data(member.dataFalecimento) },
+            opc('Mensagem de homenagem', member.mensagemHomenagem),
+          ]
+        : []),
+      ...(verObservacoes ? [opc('Observações', member.observacoes)] : []),
     ],
   };
 }

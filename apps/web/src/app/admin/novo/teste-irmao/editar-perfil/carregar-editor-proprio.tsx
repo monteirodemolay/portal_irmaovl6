@@ -1,6 +1,6 @@
 import 'server-only';
 import type { ReactNode } from 'react';
-import { grauFilosoficoDasJornadas, type Member } from '@vl6/domain';
+import { grauFilosoficoDasJornadas, origemMaconica, type Member } from '@vl6/domain';
 import type { ServerContainer } from '@vl6/infra';
 import { MEMBER_SITUATION_STATUS_LABELS } from '@vl6/shared';
 import type { requireSession } from '@/lib/auth/require-session';
@@ -100,10 +100,10 @@ export async function carregarEditorProprio({
       lattes: central?.externalLinks.lattes ?? '',
       site: central?.externalLinks.site ?? '',
     },
-    negociosJson: JSON.stringify(central?.negocios ?? []),
-    historicoJson: JSON.stringify(central?.historicoProfissional ?? []),
-    formacaoAcademicaJson: JSON.stringify(central?.formacaoAcademica ?? []),
-    afiliacoesJson: JSON.stringify(central?.afiliacoes ?? []),
+    central,
+    situacaoProfissional: member.situacaoProfissional ?? '',
+    origem: origemMaconica(member),
+    grauIngresso: member.grauIngresso ?? null,
     blocks: settings ? { ...settings.blocks } : null,
     contacts: settings ? { ...settings.contacts } : null,
     linksVisibilidade: settings ? { ...settings.externalLinks } : null,

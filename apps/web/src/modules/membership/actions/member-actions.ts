@@ -24,7 +24,12 @@ import {
   syncUserClaims,
   type ServerContainer,
 } from '@vl6/infra';
-import { requirePermission, type Member, type MemberSituationAttachment } from '@vl6/domain';
+import {
+  cerimoniasForaDaLoja,
+  requirePermission,
+  type Member,
+  type MemberSituationAttachment,
+} from '@vl6/domain';
 import { generateTemporaryPassword } from '@/lib/auth/generate-temporary-password';
 import { requireSession } from '@/lib/auth/require-session';
 import { isTerminalMemberSituation } from '@/lib/auth/terminal-situation';
@@ -36,6 +41,7 @@ import {
   uploadMemberPhoto,
   validatePhotoFile,
 } from '@/lib/membership/member-photo-upload';
+import { origemDoFormulario } from '@/lib/membership/origem-do-formulario';
 import { resolveProfissaoFromFormData } from '@/lib/membership/professions';
 import type { ProfileFieldActionState } from '@/modules/membership/components/profile-fields/action-state';
 import {
@@ -90,6 +96,7 @@ async function parseMemberForm(
     dataIniciacao: formData.get('dataIniciacao') || null,
     dataElevacao: formData.get('dataElevacao') || null,
     dataExaltacao: formData.get('dataExaltacao') || null,
+    ...origemDoFormulario(formData, null).origem,
     cim: formData.get('cim') || null,
     grau: formData.get('grau'),
     situacao: formData.get('situacao'),
@@ -204,6 +211,9 @@ export async function createMemberAction(
     if (photoError) return { ...EMPTY_STATE, error: photoError };
   }
 
+  const erroDaOrigem = origemDoFormulario(formData, null).erro;
+  if (erroDaOrigem) return { ...EMPTY_STATE, error: erroDaOrigem };
+
   let input: MemberFormValues;
   try {
     input = await parseMemberForm(formData, null);
@@ -252,7 +262,9 @@ export async function createMemberAction(
   // já usado abaixo pro upload de foto e pra criação de acesso
   // (`partialFailures`).
   const gradeArchiveErrors: string[] = [];
-  if (member.dataIniciacao) {
+  // Cerimônia feita em outra Loja não vira sessão no nosso Acervo.
+  const fora = cerimoniasForaDaLoja(member);
+  if (member.dataIniciacao && !fora.iniciacao) {
     try {
       await container.useCases.createInitiationArchiveItem.execute(session.authContext, {
         memberId: member.id,
@@ -269,7 +281,7 @@ export async function createMemberAction(
       gradeArchiveErrors.push('o registro da iniciação no Acervo VL6 não pôde ser criado');
     }
   }
-  if (member.dataElevacao) {
+  if (member.dataElevacao && !fora.elevacao) {
     try {
       await container.useCases.createElevationArchiveItem.execute(session.authContext, {
         memberId: member.id,
@@ -286,7 +298,7 @@ export async function createMemberAction(
       gradeArchiveErrors.push('o registro da elevação no Acervo VL6 não pôde ser criado');
     }
   }
-  if (member.dataExaltacao) {
+  if (member.dataExaltacao && !fora.exaltacao) {
     try {
       await container.useCases.createExaltationArchiveItem.execute(session.authContext, {
         memberId: member.id,
@@ -486,6 +498,9 @@ export async function updateMemberProfileAction(
         potencia: current.potencia,
         profissao,
         empresa: textOrCurrentAdmin(formData, 'empresa', current.empresa),
+        situacaoProfissional: formData.has('situacaoProfissional')
+          ? formData.get('situacaoProfissional') || null
+          : (current.situacaoProfissional ?? null),
         estadoCivil: formData.has('estadoCivil')
           ? formData.get('estadoCivil') || null
           : current.estadoCivil,
@@ -504,6 +519,11 @@ export async function updateMemberProfileAction(
           formData,
           'conjugeAniversarioMes',
           current.conjugeAniversarioMes,
+        ),
+        conjugeWhatsapp: textOrCurrentAdmin(
+          formData,
+          'conjugeWhatsapp',
+          current.conjugeWhatsapp ?? null,
         ),
         dataCasamento: formData.has('dataCasamento')
           ? formData.get('dataCasamento') || null
@@ -565,6 +585,9 @@ export async function updateMemberIdentityAction(
     return { error: 'Nome completo é obrigatório.' };
   }
 
+  const { origem, erro: erroDaOrigem } = origemDoFormulario(formData, current);
+  if (erroDaOrigem) return { error: erroDaOrigem };
+
   let fotoUrl = current.fotoUrl;
   const fotoFile = formData.get('foto');
   if (fotoFile instanceof File && fotoFile.size > 0) {
@@ -620,6 +643,7 @@ export async function updateMemberIdentityAction(
         dataExaltacao: formData.has('dataExaltacao')
           ? formData.get('dataExaltacao') || null
           : current.dataExaltacao,
+        ...origem,
         cim: textOrCurrentAdmin(formData, 'cim', current.cim),
         grau: formData.has('grau') ? formData.get('grau') : current.grau,
         situacao: current.situacao,
@@ -646,7 +670,9 @@ export async function updateMemberIdentityAction(
       }),
     );
   } catch {
-    return { error: 'Dados inválidos. Verifique os campos obrigatórios.' };
+    return {
+      error: 'Dados inválidos. Confira os campos obrigatórios e a ordem das datas maçônicas.',
+    };
   }
 
   const result = await container.useCases.updateMember.execute(
@@ -672,7 +698,28 @@ export async function updateMemberIdentityAction(
   // dia ANTIGO (`RemoveMemberFromCeremonyArchiveItemUseCase`) — sem isso
   // ele ficava "esquecido" para sempre como colega de cerimônia de quem
   // realmente foi iniciado/elevado/exaltado naquele dia errado.
-  if (result.value.dataIniciacao) {
+  //
+  // Quem veio de outra Loja (30/12/2026): a cerimônia feita lá não vira
+  // sessão daqui, e o Irmão sai da sessão que tiver sido criada antes de a
+  // Loja de origem ser informada.
+  const fora = cerimoniasForaDaLoja(result.value);
+  const foraAntes = cerimoniasForaDaLoja(current);
+  for (const [tipo, dataAnterior] of [
+    ['iniciacao', current.dataIniciacao],
+    ['elevacao', current.dataElevacao],
+    ['exaltacao', current.dataExaltacao],
+  ] as const) {
+    if (fora[tipo] && !foraAntes[tipo] && dataAnterior) {
+      await removeFromOldCeremonySilently(
+        container,
+        session.authContext,
+        tipo,
+        dataAnterior,
+        memberId,
+      );
+    }
+  }
+  if (result.value.dataIniciacao && !fora.iniciacao) {
     if (masonicDateChanged(current.dataIniciacao, result.value.dataIniciacao)) {
       await removeFromOldCeremonySilently(
         container,
@@ -699,7 +746,7 @@ export async function updateMemberIdentityAction(
       });
     }
   }
-  if (result.value.dataElevacao) {
+  if (result.value.dataElevacao && !fora.elevacao) {
     if (masonicDateChanged(current.dataElevacao, result.value.dataElevacao)) {
       await removeFromOldCeremonySilently(
         container,
@@ -726,7 +773,7 @@ export async function updateMemberIdentityAction(
       });
     }
   }
-  if (result.value.dataExaltacao) {
+  if (result.value.dataExaltacao && !fora.exaltacao) {
     if (masonicDateChanged(current.dataExaltacao, result.value.dataExaltacao)) {
       await removeFromOldCeremonySilently(
         container,

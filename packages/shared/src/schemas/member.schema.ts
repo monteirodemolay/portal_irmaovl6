@@ -58,6 +58,12 @@ const memberBaseSchema = z.object({
   dataIniciacao: z.coerce.date().nullable(),
   dataElevacao: z.coerce.date().nullable(),
   dataExaltacao: z.coerce.date().nullable(),
+  /** Loja de origem de quem veio transferido (30/12/2026); vazio vale "iniciou na nossa Loja". */
+  lojaIniciacao: z.string().trim().max(150).nullable().optional(),
+  lojaIniciacaoOriente: z.string().trim().max(120).nullable().optional(),
+  lojaIniciacaoPotencia: z.string().trim().max(150).nullable().optional(),
+  dataIngressoLoja: z.coerce.date().nullable().optional(),
+  grauIngresso: z.enum(MEMBER_DEGREES).nullable().optional(),
   /** Identificador único do Irmão na Loja — mesmo valor antes espalhado entre "matrícula" e "CIM". */
   cim: z.string().nullable(),
   grau: z.enum(MEMBER_DEGREES),
@@ -67,6 +73,7 @@ const memberBaseSchema = z.object({
   potencia: z.string().min(1),
   profissao: z.string().nullable(),
   empresa: z.string().nullable(),
+  situacaoProfissional: z.enum(['ativo', 'aposentado', 'estudante']).nullable().optional(),
   estadoCivil: z.enum(MARITAL_STATUSES).nullable(),
   /** Só faz sentido quando `estadoCivil` implica cônjuge — normalizado por `normalizeConjugeFields`. */
   conjugeNome: z.string().nullable(),
@@ -115,6 +122,13 @@ export const memberSchema = memberBaseSchema.superRefine((data, ctx) => {
       message: 'Data de Elevação não pode ser anterior à Data de Iniciação.',
     });
   }
+  if (data.dataIniciacao && data.dataIngressoLoja && data.dataIngressoLoja < data.dataIniciacao) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['dataIngressoLoja'],
+      message: 'Data de ingresso não pode ser anterior à Data de Iniciação.',
+    });
+  }
   if (data.dataElevacao && data.dataExaltacao && data.dataExaltacao < data.dataElevacao) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
@@ -126,6 +140,10 @@ export const memberSchema = memberBaseSchema.superRefine((data, ctx) => {
 export type MemberFormValues = z.infer<typeof memberBaseSchema>;
 
 /**
+ * Estado civil não informado nunca apaga nada (30/12/2026): muitos cadastros
+ * importados têm a cunhada sem o estado civil, e salvar outra parte do perfil
+ * não pode suprimir esse dado.
+ *
  * Zera os dados da cônjuge quando o estado civil não implica cônjuge — evita
  * que um valor antigo (ex.: Irmão era casado e mudou pra divorciado) fique
  * órfão no cadastro. Chamada explicitamente pelas Server Actions depois do
@@ -144,7 +162,7 @@ export function normalizeConjugeFields<
     dataCasamento?: Date | null;
   },
 >(input: T): T {
-  if (input.estadoCivil && MARITAL_STATUSES_WITH_SPOUSE.includes(input.estadoCivil)) {
+  if (!input.estadoCivil || MARITAL_STATUSES_WITH_SPOUSE.includes(input.estadoCivil)) {
     return input;
   }
   return {
@@ -177,6 +195,7 @@ export const memberSelfEditSchema = memberBaseSchema.pick({
   endereco: true,
   profissao: true,
   empresa: true,
+  situacaoProfissional: true,
   estadoCivil: true,
   conjugeNome: true,
   conjugeDataNascimento: true,

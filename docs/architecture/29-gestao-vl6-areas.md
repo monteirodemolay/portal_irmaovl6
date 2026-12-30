@@ -126,3 +126,12 @@ Secretário e Tesoureiro (`auditLog:read`).
 - `/admin/pessoas/irmaos/[id]` leva ao perfil. A página de reserva (`member-edit-panel.tsx`) abre só para cadastro sem perfil.
 - O Tesoureiro vê os dados no perfil, sem canetinha. `?ver=irmaos` mostra o perfil como os outros Irmãos veem.
 - Todo conteúdo do perfil mora dentro de uma aba. Nada fica solto depois delas, porque no celular apareceria embaixo de todas.
+
+## Atualização de 30/12/2026: Loja de iniciação e nada suprimido
+
+- Pedido de Luís: registrar em qual Loja o Irmão iniciou, "sem inventar demais", e "todos os dados que tivermos na tabela atual, deixe um campo".
+- Uma pergunta só, na parte Maçonaria e no cadastro novo: "Iniciou na nossa Loja?". Se não, abrem Loja, Oriente, Potência, data de ingresso e grau em que chegou. Outras Lojas por onde passou ficam em "Paramaçônicas e outras Lojas".
+- Regra em `packages/domain/src/modules/membership/lib/loja-de-origem.ts`: o grau de chegada diz quais cerimônias foram fora; sem ele, vale a data de ingresso. Cerimônia de outra Loja não cria sessão no Acervo, não liga colegas de cerimônia e tira o Irmão da sessão criada antes. A sessão em si nunca é apagada sozinha.
+- Quem veio de outra Loja conta os anos de Loja pelo ingresso; sem a data, o perfil mostra anos de Maçonaria.
+- `dadosDoCadastro` tem linha para todo campo guardado. Opcional em branco não é pendência. Texto ou rede antiga diferente do atual aparece como "antigo".
+- Salvar uma parte nunca apaga outra: estado civil não informado deixou de apagar a cunhada.

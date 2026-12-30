@@ -93,6 +93,9 @@ export async function updateMyProfileAction(
         endereco,
         profissao,
         empresa: textOrCurrent(formData, 'empresa', member.empresa),
+        situacaoProfissional: formData.has('situacaoProfissional')
+          ? formData.get('situacaoProfissional') || null
+          : (member.situacaoProfissional ?? null),
         estadoCivil: formData.has('estadoCivil')
           ? formData.get('estadoCivil') || null
           : member.estadoCivil,

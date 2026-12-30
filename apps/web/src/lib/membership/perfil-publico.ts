@@ -5,6 +5,7 @@
  * já entrega, então nada aqui amplia o que um Irmão vê do outro.
  */
 
+import type { OrigemMaconicaDTO } from '@vl6/domain';
 import { getBoardPositionLabel } from '@vl6/shared';
 
 export interface MarcoCaminho {
@@ -13,7 +14,7 @@ export interface MarcoCaminho {
   ano: number;
   titulo: string;
   detalhe: string;
-  tipo: 'cerimonia' | 'cargo' | 'comissao' | 'memoria';
+  tipo: 'cerimonia' | 'ingresso' | 'cargo' | 'comissao' | 'memoria';
   atual: boolean;
   /** Linha de cima do marco: data completa da cerimônia ou Gestão do cargo. */
   quando: string;
@@ -32,6 +33,7 @@ export interface TrajetoriaPublica {
   dataIniciacao: Date | null;
   dataElevacao: Date | null;
   dataExaltacao: Date | null;
+  origem?: OrigemMaconicaDTO | null;
   cargos: CargoPublico[];
   comissoes: Array<{ nome: string; gestaoNome: string; dataInicio: Date; dataFim: Date | null }>;
 }
@@ -108,11 +110,41 @@ export function montarCaminho(
     ['elevacao', t?.dataElevacao, 'Elevação', 'Companheiro Maçom'],
     ['exaltacao', t?.dataExaltacao, 'Exaltação', 'Mestre Maçom'],
   ] as const;
-  for (const [chave, valor, titulo, detalhe] of cerimonias) {
+  const origem = t?.origem ?? null;
+  const ondeIniciou = origem
+    ? [origem.loja, origem.oriente ? `Oriente de ${origem.oriente}` : null, origem.potencia]
+        .filter(Boolean)
+        .join(' · ')
+    : '';
+  for (const [chave, valor, titulo, grau] of cerimonias) {
     const data = comoData(valor);
+    // A Loja de iniciação é conhecida; das outras cerimônias só se sabe que
+    // foram antes do ingresso, então não se afirma o nome da Loja.
+    const detalhe = !origem?.fora[chave]
+      ? grau
+      : `${grau} · ${chave === 'iniciacao' ? ondeIniciou : 'antes do ingresso na nossa Loja'}`;
     if (data)
-      add({ chave, data, titulo, detalhe, tipo: 'cerimonia', atual: false, quando: DATA_LONGA.format(data) });
+      add({
+        chave,
+        data,
+        titulo,
+        detalhe,
+        tipo: 'cerimonia',
+        atual: false,
+        quando: DATA_LONGA.format(data),
+      });
   }
+  const ingresso = comoData(origem?.dataIngresso);
+  if (ingresso)
+    add({
+      chave: 'ingresso',
+      data: ingresso,
+      titulo: 'Ingresso na nossa Loja',
+      detalhe: `Iniciou em ${origem!.loja}`,
+      tipo: 'ingresso',
+      atual: false,
+      quando: DATA_LONGA.format(ingresso),
+    });
   const cargos = unirRepetidos(t?.cargos ?? [], (c) => `${c.gestaoId}|${c.cargo}`);
   for (const c of cargos) {
     const atual = !c.dataFim && !dataFalecimento;
@@ -166,6 +198,22 @@ export function anosDeLoja(iniciacao: Date | null, ate: Date): number | null {
   return Math.max(anos, 0);
 }
 
+/**
+ * Número em destaque do perfil. Quem veio de outra Loja conta os anos de Loja
+ * pelo ingresso; sem essa data, conta os anos de Maçonaria pela iniciação.
+ */
+export function tempoDeCasa(
+  iniciacao: Date | null,
+  origem: OrigemMaconicaDTO | null | undefined,
+  ate: Date,
+): { valor: number; rotulo: string } | null {
+  const ingresso = comoData(origem?.dataIngresso);
+  const anos = anosDeLoja(ingresso ?? iniciacao, ate);
+  if (anos === null) return null;
+  const onde = origem && !ingresso ? 'Maçonaria' : 'Loja';
+  return { valor: anos, rotulo: `${anos === 1 ? 'ano' : 'anos'} de ${onde}` };
+}
+
 /** Cargos distintos (mesmo cargo na mesma Gestão conta uma vez). */
 export function totalDeCargos(cargos: CargoPublico[]): number {
   return new Set(cargos.map((c) => `${c.gestaoId}|${c.cargo}`)).size;
@@ -198,7 +246,10 @@ export function emComum(
     memberId: string;
     dataIniciacao: Date | null;
     profissao: string | null;
-    irmaosGemeos: Array<{ tipo: 'iniciacao' | 'elevacao' | 'exaltacao'; colegas: Array<{ memberId: string }> }>;
+    irmaosGemeos: Array<{
+      tipo: 'iniciacao' | 'elevacao' | 'exaltacao';
+      colegas: Array<{ memberId: string }>;
+    }>;
   },
 ): string[] {
   if (!visitante || visitante.memberId === perfil.memberId) return [];
@@ -209,15 +260,26 @@ export function emComum(
   for (const g of gemeos) itens.push(CERIMONIA[g.tipo]);
   const a = comoData(visitante.dataIniciacao);
   const b = comoData(perfil.dataIniciacao);
-  if (a && b && a.getUTCFullYear() === b.getUTCFullYear() && !gemeos.some((g) => g.tipo === 'iniciacao'))
+  if (
+    a &&
+    b &&
+    a.getUTCFullYear() === b.getUTCFullYear() &&
+    !gemeos.some((g) => g.tipo === 'iniciacao')
+  )
     itens.push(`Iniciados em ${b.getUTCFullYear()}`);
-  if (normalizar(visitante.profissao) && normalizar(visitante.profissao) === normalizar(perfil.profissao))
+  if (
+    normalizar(visitante.profissao) &&
+    normalizar(visitante.profissao) === normalizar(perfil.profissao)
+  )
     itens.push(`Também ${perfil.profissao}`);
   return itens.slice(0, 3);
 }
 
 function escaparVcard(v: string): string {
-  return v.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+  return v
+    .replace(/\\/g, '\\\\')
+    .replace(/\n/g, '\\n')
+    .replace(/([,;])/g, '\\$1');
 }
 
 /** vCard 3.0 só com os contatos que o Irmão autorizou. */

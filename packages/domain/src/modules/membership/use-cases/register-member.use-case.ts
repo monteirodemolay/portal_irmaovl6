@@ -4,6 +4,7 @@ import { requirePermission } from '../../../shared/auth-context';
 import type { IClock, IIdGenerator } from '../../../shared/ports';
 import { ConflictError, ok, err, type Result } from '../../../shared/result';
 import type { Member } from '../entities/member.entity';
+import { veioDeOutraLoja } from '../lib/loja-de-origem';
 import type { MemberSituationRecord } from '../entities/member-situation-record.entity';
 import type { IMemberRepository } from '../repositories/member.repository';
 import type { IMemberSituationRecordRepository } from '../repositories/member-situation-record.repository';
@@ -62,16 +63,19 @@ export class RegisterMemberUseCase {
     // — sem isso o cadastro ficaria com `Member.situacao` preenchido mas
     // nenhum histórico por trás, quebrando a invariante "todo Irmão ativo
     // tem exatamente um registro vigente".
+    // Quem veio de outra Loja entra por filiação, na data de ingresso.
+    const filiado = veioDeOutraLoja(member);
     const record: MemberSituationRecord = {
       id: this.deps.idGenerator.next(),
       tenantId: ctx.tenantId,
       memberId: member.id,
       situacao: member.situacao,
-      motivo: member.dataIniciacao ? 'iniciacao' : 'outro',
-      motivoOutroDescricao: member.dataIniciacao
-        ? null
-        : 'Situação inicial registrada no cadastro do Irmão.',
-      dataInicio: member.dataIniciacao ?? now,
+      motivo: filiado ? 'filiacao' : member.dataIniciacao ? 'iniciacao' : 'outro',
+      motivoOutroDescricao:
+        filiado || member.dataIniciacao
+          ? null
+          : 'Situação inicial registrada no cadastro do Irmão.',
+      dataInicio: (filiado ? member.dataIngressoLoja : member.dataIniciacao) ?? now,
       dataFim: null,
       lojaId: member.lojaId,
       potencia: member.potencia,

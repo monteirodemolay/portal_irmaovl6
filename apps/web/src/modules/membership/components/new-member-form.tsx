@@ -15,6 +15,7 @@ import {
 } from '@/lib/membership/marital-status-label';
 import { useCepLookup } from '@/lib/address/use-cep-lookup';
 import { COMMON_PROFESSIONS, OTHER_PROFESSION_VALUE } from '@/lib/membership/professions';
+import { LojaDeOrigemCampos } from './loja-de-origem-campos';
 import type { MemberActionState } from '../actions/member-actions';
 
 export interface NewMemberFormProps {
@@ -266,6 +267,7 @@ export function NewMemberForm({
             <Input id="dataExaltacao" name="dataExaltacao" type="date" />
           </FormField>
         </div>
+        <LojaDeOrigemCampos />
       </section>
 
       <details className="border-border rounded-xl border p-4">

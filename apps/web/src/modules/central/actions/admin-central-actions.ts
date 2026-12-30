@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import {
   memberCentralProfileSchema,
   AREA_ATUACAO_KEYS,
+  ESPECIALIZACAO_BY_AREA,
   normalizeWhatsapp,
   normalizeInstagram,
   validateFacebookUrl,
@@ -117,6 +118,14 @@ export async function updateMemberCentralProfileAssistedAction(
       : null;
   }
 
+  // Depende da área: trocar a área invalida a especialização anterior.
+  let especializacao: string | null = current?.especializacao ?? null;
+  if (formData.has('areaAtuacao')) {
+    const raw = String(formData.get('especializacao') || '');
+    const validas = areaAtuacao ? (ESPECIALIZACAO_BY_AREA[areaAtuacao] ?? []) : [];
+    especializacao = validas.includes(raw) ? raw : null;
+  }
+
   const whatsapp = parseExternalLink(
     formData,
     'linkWhatsapp',
@@ -174,6 +183,12 @@ export async function updateMemberCentralProfileAssistedAction(
         'areaAtuacaoOutra',
         current?.areaAtuacaoOutra ?? null,
       ),
+      especializacao,
+      especializacaoOutra: textOrCurrent(
+        formData,
+        'especializacaoOutra',
+        current?.especializacaoOutra ?? null,
+      ),
       formacao: textOrCurrent(formData, 'formacao', current?.formacao ?? null),
       resumoProfissional: textOrCurrent(
         formData,
@@ -185,7 +200,7 @@ export async function updateMemberCentralProfileAssistedAction(
       formacaoAcademica,
       competencias,
       servicos,
-      afiliacoes: current?.afiliacoes ?? [],
+      afiliacoes: jsonArrayOrCurrent(formData, 'afiliacoes', current?.afiliacoes ?? []),
       lojasVisitadas: textOrCurrent(formData, 'lojasVisitadas', current?.lojasVisitadas ?? null),
       interessesMaconicos: textOrCurrent(
         formData,

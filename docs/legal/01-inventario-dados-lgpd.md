@@ -70,7 +70,7 @@ Achados que mais importam para a Política de Privacidade e os Termos de Uso:
 Entidade central do sistema. Campos:
 
 - **Identificação:** nome completo, foto, e-mail (opcional), telefone/WhatsApp, endereço completo, data de nascimento.
-- **Trajetória maçônica:** datas de iniciação/elevação/exaltação, CIM, grau, cargo atual, situação (ativo/licenciado/desligado/falecido), data de falecimento, mensagem de homenagem (In Memoriam), Loja, potência.
+- **Trajetória maçônica:** datas de iniciação/elevação/exaltação, Loja de iniciação de quem veio de outra Loja (30/12/2026), CIM, grau, cargo atual, situação (ativo/licenciado/desligado/falecido), data de falecimento, mensagem de homenagem (In Memoriam), Loja, potência.
 - **Profissional:** profissão, empresa.
 - **Estado civil e cônjuge:** estado civil, nome do cônjuge, data de nascimento/casamento do cônjuge — **dado de terceiro sem conta no Portal**.
 - **Filhos:** nome + dia/mês de nascimento (sem ano), só para lembrete — **dado de menor de idade**.
@@ -392,3 +392,13 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **Quem grava:** o Irmão que cadastrou o familiar e, desde esta data, a Secretaria (`member:update`), que pode registrar parente, foto e vínculo paramaçônico em nome da Loja (`sourceKind: lodge_record`).
 - **Quem vê:** a mesma regra do Legado da família. A página só abre para os Irmãos se a pessoa e o laço estiverem visíveis, se a família do Irmão estiver mostrada e se a pessoa não for menor de idade. Nos demais casos, só quem cadastrou e a Gestão. A data completa de nascimento aparece só a quem pode editar. Nada vai ao site público.
 - **Auditoria e retenção:** iguais às do Legado da família.
+
+### Loja de iniciação e cadastro completo, adicionado em 30/12/2026
+
+- **Campos novos em `members`:** `lojaIniciacao`, `lojaIniciacaoOriente`, `lojaIniciacaoPotencia`, `dataIngressoLoja` e `grauIngresso`, todos opcionais, só para quem veio de outra Loja.
+- **Finalidade:** registrar a trajetória correta do Irmão transferido e não criar no Acervo sessão de cerimônia feita em outra Loja.
+- **Quem grava:** só a Secretaria e a Administração (`member:update`). O próprio Irmão vê os campos travados.
+- **Quem vê:** os Irmãos logados, na linha do tempo do perfil (Loja, Oriente, Potência e data de ingresso), com a mesma regra das datas maçônicas. O grau de chegada aparece por extenso só para a Gestão e o próprio Irmão. Nada vai ao site público.
+- **Cadastro completo:** o quadro de cada parte do perfil mostra ao próprio Irmão e à Gestão todos os dados já guardados, inclusive textos e redes antigos. Os outros Irmãos continuam vendo só o autorizado na Privacidade. As observações internas aparecem só para quem edita o cadastro, nunca ao próprio Irmão nem ao Tesoureiro.
+- **Relatório de Irmãos (`member:export`):** novas colunas opcionais, desmarcadas de início: Loja de iniciação e ingresso, endereço, situação profissional, cunhada, casamento, filhos (nome e dia) e falecimento. WhatsApp da família e observações internas ficam fora.
+- **Auditoria e retenção:** iguais às do cadastro do Irmão.

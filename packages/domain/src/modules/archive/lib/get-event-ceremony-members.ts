@@ -1,5 +1,6 @@
 import type { Event } from '../../agenda/entities/event.entity';
 import type { Member } from '../../membership/entities/member.entity';
+import { cerimoniasForaDaLoja } from '../../membership/lib/loja-de-origem';
 import type { ArchiveItem } from '../entities/archive-item.entity';
 import {
   CEREMONY_ORIGEM_FIELD,
@@ -85,6 +86,8 @@ export async function getEventCeremonyMembers(
           candidate.items.some((item) => item[field]?.length),
       );
       const membros = members.filter((member) => {
+        // Cerimônia feita em outra Loja nunca entra na lista da nossa sessão.
+        if (cerimoniasForaDaLoja(member)[tipo]) return false;
         const memberDate = member[dateField];
         // Uma correção de data no cadastro invalida o vínculo antigo imediatamente.
         if (memberDate && day(memberDate) !== date) return false;

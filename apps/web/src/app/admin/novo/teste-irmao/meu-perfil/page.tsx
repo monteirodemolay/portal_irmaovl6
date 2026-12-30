@@ -226,7 +226,7 @@ export default async function MeuPerfilPage({
   );
   const pedida = lerParte((await searchParams).editar);
   const aberta = pedida && partes.includes(pedida) ? pedida : null;
-  const [formulario, elos] = await Promise.all([
+  const [formulario, elos, central] = await Promise.all([
     !aberta
       ? null
       : aberta === 'paramaconicas'
@@ -242,8 +242,9 @@ export default async function MeuPerfilPage({
           }),
         )
       : null,
+    safe(() => container.repositories.memberCentralProfile.findByMemberId(tenantId, member.id)),
   ]);
-  const { administracao: _soGestao, ...dados } = dadosDoCadastro(member);
+  const { administracao: _soGestao, ...dados } = dadosDoCadastro(member, central);
   const edicao: EdicaoDoPerfil = {
     quem: 'proprio',
     partes,

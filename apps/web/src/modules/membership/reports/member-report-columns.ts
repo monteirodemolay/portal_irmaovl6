@@ -3,8 +3,8 @@ import { MEMBER_SITUATION_STATUS_LABELS } from '@vl6/shared';
 import { MARITAL_STATUS_LABELS } from '@/lib/membership/marital-status-label';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 
-function formatDate(date: Date | null): string {
-  return date ? new Intl.DateTimeFormat('pt-BR').format(new Date(date)) : '—';
+function formatDate(date: Date | null | undefined): string {
+  return date ? new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' }).format(new Date(date)) : '—';
 }
 
 export interface MemberReportColumnDef {
@@ -12,6 +12,19 @@ export interface MemberReportColumnDef {
   label: string;
   defaultSelected: boolean;
   getValue: (member: Member) => string;
+}
+
+function diaMes(dia?: number | null, mes?: number | null): string | null {
+  return dia && mes ? `${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}` : null;
+}
+
+/** Coluna que existe na lista, mas não vem marcada. */
+function opcional(
+  key: string,
+  label: string,
+  valor: (member: Member) => string | null | undefined,
+): MemberReportColumnDef {
+  return { key, label, defaultSelected: false, getValue: (m) => valor(m)?.trim() || '—' };
 }
 
 /**
@@ -92,6 +105,40 @@ export const MEMBER_REPORT_COLUMNS: MemberReportColumnDef[] = [
     defaultSelected: false,
     getValue: (m) => formatDate(m.dataExaltacao),
   },
+  opcional('lojaIniciacao', 'Loja em que iniciou', (m) => m.lojaIniciacao || 'Nossa Loja'),
+  opcional('lojaIniciacaoOriente', 'Oriente de origem', (m) => m.lojaIniciacaoOriente),
+  opcional('lojaIniciacaoPotencia', 'Potência de origem', (m) => m.lojaIniciacaoPotencia),
+  opcional('dataIngressoLoja', 'Ingresso na nossa Loja', (m) => formatDate(m.dataIngressoLoja)),
+  opcional('grauIngresso', 'Grau no ingresso', (m) =>
+    m.grauIngresso ? MEMBER_DEGREE_LABELS[m.grauIngresso] : null,
+  ),
+  opcional('potencia', 'Potência', (m) => m.potencia),
+  opcional('endereco', 'Endereço', (m) =>
+    [m.endereco?.logradouro, m.endereco?.numero, m.endereco?.bairro].filter(Boolean).join(', '),
+  ),
+  opcional('estado', 'Estado', (m) => m.endereco?.estado),
+  opcional('cep', 'CEP', (m) => m.endereco?.cep),
+  opcional('pais', 'País', (m) => m.endereco?.pais),
+  opcional('situacaoProfissional', 'Situação profissional', (m) =>
+    m.situacaoProfissional
+      ? { ativo: 'Em atividade', aposentado: 'Aposentado', estudante: 'Estudante' }[
+          m.situacaoProfissional
+        ]
+      : null,
+  ),
+  opcional('conjugeNome', 'Cunhada', (m) => m.conjugeNome),
+  opcional('conjugeNascimento', 'Aniversário da cunhada', (m) =>
+    m.conjugeDataNascimento
+      ? formatDate(m.conjugeDataNascimento)
+      : diaMes(m.conjugeAniversarioDia, m.conjugeAniversarioMes),
+  ),
+  opcional('dataCasamento', 'Data de casamento', (m) => formatDate(m.dataCasamento)),
+  opcional('filhos', 'Filhos', (m) =>
+    (m.filhos ?? [])
+      .map((f) => [f.nome, diaMes(f.aniversarioDia, f.aniversarioMes)].filter(Boolean).join(' '))
+      .join('; '),
+  ),
+  opcional('dataFalecimento', 'Data de falecimento', (m) => formatDate(m.dataFalecimento)),
 ];
 
 export const MEMBER_REPORT_DEFAULT_COLUMN_KEYS = MEMBER_REPORT_COLUMNS.filter(

@@ -23,6 +23,7 @@ const DATE_FIELDS = [
   'conjugeDataNascimento',
   'dataFalecimento',
   'dataCasamento',
+  'dataIngressoLoja',
 ] as const;
 
 /**

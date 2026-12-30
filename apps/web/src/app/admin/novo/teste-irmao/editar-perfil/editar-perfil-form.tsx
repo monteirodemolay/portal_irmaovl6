@@ -15,7 +15,12 @@ import { salvarCunhadaAction } from '@/modules/family-legacy/actions/cunhada-act
 import { GRAUS_FILOSOFICOS, iconeGrau } from '@/lib/membership/graus-filosoficos';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import { UFS } from '@/lib/business/ufs';
+import type { MemberCentralProfile, OrigemMaconicaDTO } from '@vl6/domain';
 import type { MemberDegree } from '@vl6/shared';
+import { AreaAtuacaoCampos } from '@/modules/central/components/area-atuacao-campos';
+import { EducationHistoryEditor } from '@/modules/central/components/education-history-editor';
+import { EmploymentHistoryEditor } from '@/modules/central/components/employment-history-editor';
+import { AfiliacoesTab } from '@/modules/central/components/meu-espaco/afiliacoes-tab';
 import type { ParteDoPerfil } from '@/lib/membership/partes-do-perfil';
 
 export interface EditarPerfilDados {
@@ -60,10 +65,12 @@ export interface EditarPerfilDados {
   competencias: string;
   servicos: string;
   links: Record<string, string>;
-  negociosJson: string;
-  historicoJson: string;
-  formacaoAcademicaJson: string;
-  afiliacoesJson: string;
+  /** Conteúdo da Central, para os campos com lista (histórico, cursos, instituições). */
+  central: MemberCentralProfile | null;
+  situacaoProfissional: string;
+  /** Loja de iniciação, para quem veio de outra Loja; `null` iniciou na nossa. */
+  origem: OrigemMaconicaDTO | null;
+  grauIngresso: MemberDegree | null;
   blocks: Record<string, boolean> | null;
   contacts: Record<string, boolean> | null;
   linksVisibilidade: Record<string, boolean> | null;
@@ -188,6 +195,8 @@ function Secao({
   const formRef = useRef<HTMLFormElement>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
+  /** Desfazer remonta os campos: listas (histórico, cursos) também voltam. */
+  const [versao, setVersao] = useState(0);
   if (somente && somente !== parte) return null;
   return (
     <form
@@ -205,7 +214,10 @@ function Secao({
       <h2 className="font-display m-0 text-2xl font-bold text-[#0b1f3a]">
         {somente ? titulo.replace(/^\d+\.\s*/, '') : titulo}
       </h2>
-      <div className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:[grid-template-columns:repeat(2,minmax(0,1fr))]">
+      <div
+        key={versao}
+        className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:[grid-template-columns:repeat(2,minmax(0,1fr))]"
+      >
         {children}
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -217,6 +229,7 @@ function Secao({
           className={btnGhost}
           onClick={() => {
             formRef.current?.reset();
+            setVersao((v) => v + 1);
             setMsg('Alterações desta seção desfeitas.');
           }}
         >
@@ -533,7 +546,9 @@ export function EditarPerfilForm({
             className={input}
           />
         </Campo>
-        <input type="hidden" name="pais" value={dados.endereco.pais || 'Brasil'} />
+        <Campo nome="País">
+          <input name="pais" defaultValue={dados.endereco.pais || 'Brasil'} className={input} />
+        </Campo>
       </Secao>
 
       <Secao
@@ -673,6 +688,29 @@ export function EditarPerfilForm({
         <CampoTravado nome="Data de Iniciação" valor={dataBr(dados.dataIniciacao)} />
         <CampoTravado nome="Data de Elevação" valor={dataBr(dados.dataElevacao)} />
         <CampoTravado nome="Data de Exaltação" valor={dataBr(dados.dataExaltacao)} />
+        <CampoTravado
+          nome="Loja em que iniciou"
+          valor={
+            dados.origem
+              ? [dados.origem.loja, dados.origem.oriente, dados.origem.potencia]
+                  .filter(Boolean)
+                  .join(' · ')
+              : 'Verdadeira Luz nº 6'
+          }
+        />
+        {dados.origem ? (
+          <CampoTravado
+            nome="Ingresso na nossa Loja"
+            valor={[
+              dados.origem.dataIngresso
+                ? dataBr(new Date(dados.origem.dataIngresso).toISOString().slice(0, 10))
+                : null,
+              dados.grauIngresso ? `como ${MEMBER_DEGREE_LABELS[dados.grauIngresso]}` : null,
+            ]
+              .filter(Boolean)
+              .join(', ')}
+          />
+        ) : null}
         {dados.grauDaSecretaria ? (
           <CampoTravado
             nome="Grau filosófico (lançado pela Secretaria)"
@@ -716,8 +754,8 @@ export function EditarPerfilForm({
           </p>
         )}
         <p className="m-0 text-[13px] text-[#687386] sm:col-span-2">
-          Grau, CIM, datas maçônicas, cargo e honrarias são lançados pelo Secretário. Se algo
-          estiver errado, fale com ele.
+          Grau, CIM, datas maçônicas, Loja em que iniciou, cargo e honrarias são lançados pelo
+          Secretário. Se algo estiver errado, fale com ele.
           {dados.temHonrarias ? ' Suas honrarias e títulos aparecem no Meu perfil.' : ''}
         </p>
       </Secao>
@@ -751,6 +789,19 @@ export function EditarPerfilForm({
         <Campo nome="Empresa ou órgão onde trabalha">
           <input name="empresa" defaultValue={dados.empresa} className={input} />
         </Campo>
+        <Campo nome="Situação profissional">
+          <select
+            name="situacaoProfissional"
+            defaultValue={dados.situacaoProfissional}
+            className={input}
+          >
+            <option value="">Não informada</option>
+            <option value="ativo">Em atividade</option>
+            <option value="aposentado">Aposentado</option>
+            <option value="estudante">Estudante</option>
+          </select>
+        </Campo>
+        <AreaAtuacaoCampos profile={dados.central} />
         <Campo nome="Formação">
           <input name="formacao" defaultValue={dados.formacao} className={input} />
         </Campo>
@@ -778,15 +829,23 @@ export function EditarPerfilForm({
             className={input}
           />
         </Campo>
-        <input type="hidden" name="negocios" value={dados.negociosJson} />
-        <input type="hidden" name="historicoProfissional" value={dados.historicoJson} />
-        <input type="hidden" name="formacaoAcademica" value={dados.formacaoAcademicaJson} />
-        <input type="hidden" name="afiliacoes" value={dados.afiliacoesJson} />
-        <p className="text-sm leading-relaxed text-[#43536b] sm:col-span-2">
-          Empresa, negócio, histórico, formação acadêmica e afiliações já cadastrados ficam
-          vinculados e preservados ao salvar esta seção.
-        </p>
+        <div className="grid min-w-0 gap-2 sm:col-span-2">
+          <span className="text-sm font-bold text-[#0b1f3a]">Onde trabalhou</span>
+          <EmploymentHistoryEditor
+            name="historicoProfissional"
+            defaultValue={dados.central?.historicoProfissional ?? []}
+          />
+        </div>
+        <div className="grid min-w-0 gap-2 sm:col-span-2">
+          <span className="text-sm font-bold text-[#0b1f3a]">Cursos e formação acadêmica</span>
+          <EducationHistoryEditor
+            name="formacaoAcademica"
+            defaultValue={dados.central?.formacaoAcademica ?? []}
+          />
+        </div>
       </Secao>
+
+      {!somente || somente === 'trabalho' ? <AfiliacoesTab profile={dados.central} /> : null}
 
       <Secao
         titulo="8. Apresentação"

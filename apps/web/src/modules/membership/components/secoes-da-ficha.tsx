@@ -32,6 +32,8 @@ import { listUsedCompanies } from '@/modules/membership/lib/list-used-companies'
 import { listUsedInstitutions } from '@/modules/membership/lib/list-used-institutions';
 import { faltasDaFicha } from '@/modules/admin/lib/acompanhamentos';
 import { AssistedContentSections } from '@/modules/central/components/assisted/assisted-content-sections';
+import { AfiliacoesTab } from '@/modules/central/components/meu-espaco/afiliacoes-tab';
+import { updateMemberCentralProfileAssistedAction } from '@/modules/central/actions/admin-central-actions';
 import { ConsentActionsPanel } from '@/modules/central/components/assisted/consent-actions-panel';
 import {
   ReactivateCentralProfileButton,
@@ -286,7 +288,7 @@ export async function carregarSecoesDaFicha({
     {
       parte: 'maconaria',
       titulo: 'Maçonaria',
-      resumo: 'CIM, grau, datas, honrarias, títulos e graus filosóficos.',
+      resumo: 'CIM, grau, datas, Loja em que iniciou, honrarias, títulos e graus filosóficos.',
       faltas: faltas.filter((f) => ['CIM', 'iniciação', 'elevação', 'exaltação'].includes(f)),
       ajuda:
         'Grau, CIM e datas maçônicas só a Secretaria altera. O grau filosófico que vale é o lançado aqui nas Jornadas; sem lançamento, aparece o que o Irmão informou.',
@@ -338,6 +340,13 @@ export async function carregarSecoesDaFicha({
               knownCompanies={customCompanies}
               knownInstitutions={customInstitutions}
               partes={['profissional']}
+            />
+          )}
+          {podeCentral && (
+            <AfiliacoesTab
+              profile={profile}
+              action={updateMemberCentralProfileAssistedAction.bind(null, memberId)}
+              comLogo={false}
             />
           )}
         </>

@@ -91,7 +91,9 @@ function hrefDoValor(rotulo: string, valor: string): string | null {
   if (/^WhatsApp/.test(rotulo)) return whatsappHref(valor);
   if (rotulo === 'Telefone') return `tel:${valor.replace(/[^\d+]/g, '')}`;
   if (rotulo === 'E-mail') return `mailto:${valor}`;
-  if (rotulo === 'Instagram') return instagramHref(valor);
+  if (/^Instagram( antigo)?$/.test(rotulo)) return instagramHref(valor);
+  if (/^(Facebook|LinkedIn|Currículo Lattes|Site)/.test(rotulo) && /^https?:\/\//.test(valor))
+    return valor;
   return null;
 }
 
@@ -104,7 +106,8 @@ export function LinhasDoCadastro({
   quem: EdicaoDoPerfil['quem'];
 }) {
   const cheias = linhas.filter((l) => l.valor);
-  const vazias = linhas.filter((l) => !l.valor);
+  const vazias = linhas.filter((l) => !l.valor && !l.opcional);
+  const opcionais = linhas.filter((l) => !l.valor && l.opcional);
   return (
     <div className="grid gap-2.5 rounded-2xl border border-dashed border-[#d8c98f] bg-[#fffdf7] p-4">
       {cheias.length > 0 ? (
@@ -138,6 +141,11 @@ export function LinhasDoCadastro({
           Falta informar: {vazias.map((l) => l.rotulo).join(', ')}
         </p>
       ) : null}
+      {opcionais.length > 0 ? (
+        <p className="m-0 text-[13px] text-[#5b6472]">
+          Opcional, em branco: {opcionais.map((l) => l.rotulo).join(', ')}
+        </p>
+      ) : null}
       <p className="m-0 text-xs text-[#687386]">
         {quem === 'gestao'
           ? 'Visível para a Gestão. Os Irmãos veem só o autorizado na Privacidade.'
@@ -157,21 +165,17 @@ export function Parte({
   parte,
   titulo,
   children,
-  semDados = false,
   jaMostrados = [],
 }: {
   edicao: EdicaoDoPerfil | undefined;
   parte: ParteDoPerfil;
   titulo?: string;
   children?: ReactNode;
-  semDados?: boolean;
   /** Rótulos que o conteúdo já mostra: preenchidos, não se repetem no quadro. */
   jaMostrados?: string[];
 }) {
   const aberta = edicao?.aberta === parte;
-  const linhas = semDados
-    ? undefined
-    : edicao?.dados[parte]?.filter((l) => !l.valor || !jaMostrados.includes(l.rotulo));
+  const linhas = edicao?.dados[parte]?.filter((l) => !l.valor || !jaMostrados.includes(l.rotulo));
   const nome = titulo ?? TITULO_DA_PARTE[parte];
   if (!edicao && !children) return null;
   return (

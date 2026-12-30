@@ -54,6 +54,18 @@ export interface Member extends BaseEntity {
   dataIniciacao: Date | null;
   dataElevacao: Date | null;
   dataExaltacao: Date | null;
+  /**
+   * Loja em que o Irmão foi iniciado, só para quem veio de outra Loja
+   * (30/12/2026). Vazio significa que iniciou na nossa. Campos aditivos
+   * opcionais, ver `cerimoniasForaDaLoja`.
+   */
+  lojaIniciacao?: string | null;
+  lojaIniciacaoOriente?: string | null;
+  lojaIniciacaoPotencia?: string | null;
+  /** Data de ingresso (filiação) na nossa Loja, para quem veio de outra. */
+  dataIngressoLoja?: Date | null;
+  /** Grau em que o Irmão chegou à nossa Loja. */
+  grauIngresso?: MemberDegree | null;
   /** Identificador único do Irmão na Loja. */
   cim: string | null;
   grau: MemberDegree;

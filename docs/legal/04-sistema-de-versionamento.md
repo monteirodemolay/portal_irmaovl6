@@ -467,3 +467,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido de Luís em 30/12/2026: edição numa tela só, com canetinha, ligação entre tudo, cuidado com homônimos e foto nas pessoas.
 - **Itens alterados:** inventário de dados ("Perfil único e página de cada familiar"); Política de Privacidade e Termos de Uso (seção "Legado da família").
 - **Novo aceite:** não obrigatório, porque quem vê e para que se usa continuam iguais, e a escolha do Irmão de mostrar ou esconder a família vale também para a página nova. Recomenda-se aviso aos Irmãos quando o recurso for apresentado.
+
+### Loja de iniciação e cadastro completo no perfil
+
+- **Classificação:** `alteracao_relevante` (dado novo do Irmão que veio de outra Loja: Loja de iniciação, Oriente, Potência, data de ingresso e grau de chegada; os dados já guardados passam a aparecer todos no perfil para a Gestão e para o próprio Irmão; mais colunas no relatório de Irmãos).
+- **Motivo:** pedido de Luís em 30/12/2026: registrar em qual Loja o Irmão iniciou e unificar o cadastro "sem suprimir informações".
+- **Itens alterados:** inventário de dados ("Loja de iniciação e cadastro completo"); Política de Privacidade (dados maçônicos). Termos de Uso: sem alteração.
+- **Novo aceite:** não obrigatório, porque a finalidade é a mesma da trajetória maçônica já descrita e nada vai ao site público. Recomenda-se aviso aos Irmãos.

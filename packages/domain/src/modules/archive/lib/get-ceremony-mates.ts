@@ -1,6 +1,7 @@
 import type { IEventRepository } from '../../agenda/repositories/event.repository';
 import type { Member } from '../../membership/entities/member.entity';
 import type { IMemberRepository } from '../../membership/repositories/member.repository';
+import { cerimoniasForaDaLoja } from '../../membership/lib/loja-de-origem';
 import type { ArchiveItem } from '../entities/archive-item.entity';
 import type { IArchiveItemRepository } from '../repositories/archive-item.repository';
 
@@ -100,10 +101,11 @@ export async function getCeremonyMates(
   member: Member,
 ): Promise<CeremonyMatesGroup[]> {
   const groups: CeremonyMatesGroup[] = [];
+  const fora = cerimoniasForaDaLoja(member);
 
   for (const { tipo, dateField, origemField } of CEREMONIES) {
     const data = member[dateField];
-    if (!data) continue;
+    if (!data || fora[tipo]) continue;
 
     const found = await findCeremonyArchiveItem(
       deps,
@@ -150,10 +152,11 @@ export async function getMemberCeremonyEventIds(
   member: Member,
 ): Promise<MemberCeremonyEventIds> {
   const result: MemberCeremonyEventIds = {};
+  const fora = cerimoniasForaDaLoja(member);
 
   for (const { tipo, dateField, origemField } of CEREMONIES) {
     const data = member[dateField];
-    if (!data) continue;
+    if (!data || fora[tipo]) continue;
 
     const found = await findCeremonyArchiveItem(deps, member.tenantId, member.id, data, origemField);
     if (found) result[tipo] = found.eventId;

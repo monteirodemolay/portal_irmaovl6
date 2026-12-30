@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Member } from '@vl6/domain';
+import type { Member, MemberCentralProfile } from '@vl6/domain';
 import {
   ABA_DA_PARTE,
   PARTES_DO_PERFIL,
@@ -34,7 +34,7 @@ describe('partes do perfil', () => {
   });
   it('separa o cadastro por parte e marca o que falta como não informado', () => {
     const d = dadosDoCadastro(irmao);
-    expect(d.contatos).toEqual([
+    expect(d.contatos?.filter((l) => !l.opcional)).toEqual([
       { rotulo: 'WhatsApp', valor: '64 90000-0000' },
       { rotulo: 'Telefone', valor: null },
       { rotulo: 'E-mail', valor: null },
@@ -43,5 +43,34 @@ describe('partes do perfil', () => {
     expect(d.maconaria?.some((l) => l.rotulo === 'Exaltação')).toBe(false);
     expect(d.familia?.find((l) => l.rotulo === 'Filha')?.valor).toBe('Bia Exemplo · 3 de fev');
     expect(d.familia?.some((l) => l.rotulo === 'Cunhada')).toBe(false);
+  });
+  it('mostra a Loja de iniciação de quem veio de outra Loja', () => {
+    expect(dadosDoCadastro(irmao).maconaria).toContainEqual({
+      rotulo: 'Loja em que iniciou',
+      valor: 'Nossa Loja',
+    });
+    const m = dadosDoCadastro({
+      ...irmao,
+      lojaIniciacao: 'Loja Exemplo',
+      grauIngresso: 'aprendiz',
+    });
+    expect(m.maconaria?.find((l) => l.rotulo === 'Loja em que iniciou')?.valor).toBe(
+      'Loja Exemplo',
+    );
+    expect(m.maconaria?.find((l) => l.rotulo === 'Ingresso na nossa Loja')?.valor).toBeNull();
+  });
+  it('observações internas só para quem edita o cadastro', () => {
+    const m = { ...irmao, observacoes: 'nota' };
+    expect(dadosDoCadastro(m).administracao?.some((l) => l.valor === 'nota')).toBe(false);
+    expect(
+      dadosDoCadastro(m, null, { verObservacoes: true }).administracao?.some(
+        (l) => l.valor === 'nota',
+      ),
+    ).toBe(true);
+  });
+  it('texto antigo diferente do atual não some', () => {
+    const central = { apresentacao: 'Nova', externalLinks: {} } as unknown as MemberCentralProfile;
+    const d = dadosDoCadastro({ ...irmao, biografia: 'Antiga' }, central);
+    expect(d.apresentacao?.find((l) => l.valor === 'Antiga')).toBeTruthy();
   });
 });

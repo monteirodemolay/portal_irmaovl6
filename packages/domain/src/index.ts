@@ -52,6 +52,7 @@ export * from './modules/identity-access/use-cases/authenticate-api-key.use-case
 
 // Membership
 export * from './modules/membership/entities/member.entity';
+export * from './modules/membership/lib/loja-de-origem';
 export * from './modules/membership/entities/member-position-history.entity';
 export * from './modules/membership/entities/member-situation-record.entity';
 export * from './modules/membership/repositories/member.repository';
