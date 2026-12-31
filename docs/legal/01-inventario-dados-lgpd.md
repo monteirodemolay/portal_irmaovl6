@@ -370,6 +370,7 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **Irmão sem foto:** aparecem as iniciais do nome, no mesmo quadro.
 - **Troca ou retirada:** a foto é lida do cadastro. Ao trocar a foto, o enquadramento ou o nome, o cache dessas páginas é vencido e a mudança chega ao site em minutos. Quem sai da comissão ou do cargo deixa de aparecer na Gestão.
 - **Autorização de divulgação externa:** `autorizaDivulgacaoExterna` continua valendo só para as artes de Instagram e WhatsApp, como diz o texto do campo.
+- **Foto colocada pela Gestão, em lote:** em `/admin/pessoas/irmaos/fotos`, quem pode alterar cadastros (`member:update`) escolhe várias fotos de uma vez, confere cada uma ao lado do nome e grava na foto do perfil. As primeiras são os retratos que a Loja já tinha das artes de aniversário. A leitura do arquivo e a comparação dos nomes acontecem no aparelho de quem confere, só a foto confirmada é enviada, para a mesma pasta de fotos de perfil no Wix Media. Não há reconhecimento de rosto. Quem já tem foto não é alterado, a menos que a pessoa marque a troca. Cada gravação fica na auditoria do cadastro.
 
 ### Publicações dos Irmãos, adicionado em 21/12/2026
 

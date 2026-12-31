@@ -521,5 +521,6 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 
 - **Classificação:** `alteracao_relevante` (a foto de perfil dos Irmãos das Comissões passa a aparecer no site público, junto do nome, que já aparecia; a biografia do Ex-Venerável deixa de ser pop-up e passa a ser página, com a Gestão dele).
 - **Motivo:** desenho aprovado por Luís em 31/12/2026, com o pedido de usar nas páginas abertas a foto do perfil de cada Irmão.
+- **Complemento no mesmo dia:** a Gestão pode colocar fotos em lote nos perfis de quem está sem foto, a partir de retratos que a Loja já tinha (artes de aniversário), sempre com conferência do nome antes de gravar.
 - **Itens alterados:** inventário de dados ("Foto do perfil nas Gestões e Comissões do site público" e "Biografia pública dos Ex-Veneráveis"); Política de Privacidade (seções "Gestões e Comissões no site público" e "Biografia pública dos Ex-Veneráveis"). Termos de Uso: sem alteração, porque já tratam da biografia sem dizer em que tela ela abre.
 - **Novo aceite:** recomendado, porque a foto passa a ser vista por quem não é da Loja. No mínimo, aviso aos Irmãos das Comissões, com o caminho para trocar ou retirar a foto.

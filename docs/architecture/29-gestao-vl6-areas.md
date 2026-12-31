@@ -186,3 +186,12 @@ Normas:
 4. Acontecimento em rascunho (`Event.rascunho`) não aparece em nenhuma tela dos Irmãos, no Site, no calendário assinado nem nas métricas. Leitura nova de eventos usa os repositórios, que já filtram.
 5. Aviso e notificação começam desligados. Quem publica decide.
 6. `modules/publicacao` pode usar Agenda, Conteúdo, Acervo e Gestão. O contrário não: só as páginas chamam a Publicação.
+
+## Atualização de 31/12/2026: fotos dos perfis em lote
+
+`/admin/pessoas/irmaos/fotos` (área Irmãos, também em Comunidade, "Só a Gestão vê") recebe várias fotos ou um `.zip`, casa cada arquivo com o Irmão pelo nome completo e só grava depois da conferência.
+
+1. A foto do perfil continua a fonte única. A tela grava `Member.fotoUrl` pelo mesmo envio da ficha e não toca no resto do cadastro.
+2. Só o nome igual e único casa sozinho (`modules/membership/lib/casar-fotos.ts`). Pai e filho, homônimo ou nome incompleto ficam para a pessoa escolher.
+3. Quem já tem foto que abre fica como está. Arquivo quebrado conta como sem foto.
+4. Fotos de Irmãos não entram no repositório, que é público.

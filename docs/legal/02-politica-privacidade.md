@@ -296,7 +296,7 @@ A Palavra do Venerável publicada no Portal é publicada também no site públic
 
 ## Gestões e Comissões no site público
 
-A Loja mostra no site público, a qualquer visitante, quem compõe cada Gestão: nome completo, cargo ou comissão e a foto de perfil do cadastro. Sem foto, aparecem as iniciais do nome. Contato, endereço, grau, datas e demais dados do cadastro não são mostrados. O Irmão pode trocar a foto em Editar perfil, e a mudança chega ao site em minutos. Quem não quiser a própria foto nessas páginas pode pedir a retirada à Secretaria ou ao Encarregado de Dados.
+A Loja mostra no site público, a qualquer visitante, quem compõe cada Gestão: nome completo, cargo ou comissão e a foto de perfil do cadastro. Sem foto, aparecem as iniciais do nome. Contato, endereço, grau, datas e demais dados do cadastro não são mostrados. A foto pode ter sido enviada pelo próprio Irmão ou colocada pela Gestão da Loja, com retrato que a Loja já tinha, como o das artes de aniversário. O Irmão pode trocar a foto em Editar perfil, e a mudança chega ao site em minutos. Quem não quiser a própria foto nessas páginas pode pedir a retirada à Secretaria ou ao Encarregado de Dados.
 
 ## Biografia pública dos Ex-Veneráveis
 

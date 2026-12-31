@@ -436,6 +436,15 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'rotina',
   },
   {
+    href: '/admin/pessoas/irmaos/fotos',
+    label: 'Fotos dos perfis',
+    description: 'Várias fotos de uma vez, conferidas pelo nome antes de gravar.',
+    group: 'Pessoas e Loja',
+    permissions: ['member:update'],
+    area: 'irmaos',
+    tier: 'rotina',
+  },
+  {
     href: '/admin/pessoas/irmaos/duplicados',
     label: 'Revisão de Irmãos duplicados',
     description: 'Unificar cadastros repetidos.',

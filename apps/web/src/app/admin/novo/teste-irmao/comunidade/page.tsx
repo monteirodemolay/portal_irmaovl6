@@ -199,6 +199,11 @@ export default async function ComunidadeIrmaoPage({
               <Link href="/admin/pessoas/irmaos/relatorio" className={linkAcao}>
                 Relatório
               </Link>
+              {podeEditar ? (
+                <Link href="/admin/pessoas/irmaos/fotos" className={linkAcao}>
+                  Fotos dos perfis
+                </Link>
+              ) : null}
               {hasPermission(ctx, 'member:manage') ? (
                 <Link href="/admin/pessoas/irmaos/duplicados" className={linkAcao}>
                   Duplicados
