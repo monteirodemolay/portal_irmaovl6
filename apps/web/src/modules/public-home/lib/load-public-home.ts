@@ -7,7 +7,7 @@ import {
   getBoardPositionLabel,
   getBoardPositionOrdinalLabel,
 } from '@vl6/shared';
-import { HISTORICAL_BOARD_TERMS_VL6 } from '@vl6/domain';
+import { dentroDoPeriodo, HISTORICAL_BOARD_TERMS_VL6 } from '@vl6/domain';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import { PUBLIC_HOME_CACHE_TAG, TAG_DA_PARTE } from '@/lib/public-site/invalidar-site-publico';
 import { comPalavrasEmDia } from '@/modules/content/lib/palavras-em-dia';
@@ -750,9 +750,7 @@ export async function assinaturaDaPalavra(
     publicadaEm === null
       ? null
       : (gestoes.find(
-          (gestao) =>
-            new Date(gestao.periodoInicio).getTime() <= publicadaEm &&
-            publicadaEm <= new Date(gestao.periodoFim).getTime(),
+          (gestao) => dentroDoPeriodo(gestao, new Date(publicadaEm)),
         ) ?? null);
   const gestao = daEpoca ?? vigente ?? gestoes.find((item) => item.vigente) ?? null;
   if (!gestao?.veneravelNome) return null;

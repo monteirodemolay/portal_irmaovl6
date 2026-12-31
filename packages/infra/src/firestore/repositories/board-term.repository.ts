@@ -1,5 +1,5 @@
 import { Timestamp, type Firestore } from 'firebase-admin/firestore';
-import type { BoardTerm, IBoardTermRepository } from '@vl6/domain';
+import { dentroDoPeriodo, type BoardTerm, type IBoardTermRepository } from '@vl6/domain';
 import { createEntityConverter } from '../converters/entity.converter';
 
 const COLLECTION = 'boardTerms';
@@ -29,7 +29,7 @@ export class FirestoreBoardTermRepository implements IBoardTermRepository {
 
     const candidate = snap.docs
       .map((doc) => doc.data())
-      .find((term) => term.periodoFim >= at && term.deletedAt === null);
+      .find((term) => dentroDoPeriodo(term, at) && term.deletedAt === null);
     return candidate ?? null;
   }
 

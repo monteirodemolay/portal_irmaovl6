@@ -11,7 +11,7 @@ import {
 } from '@/modules/admin/lib/event-distribution';
 import { EventDistributionControls } from '@/modules/admin/components/event-distribution-controls';
 import { notFound } from 'next/navigation';
-import { hasPermission, type News } from '@vl6/domain';
+import { dentroDoPeriodo, hasPermission, type News } from '@vl6/domain';
 import { buildAnnouncementDraft } from '@/modules/admin/lib/announcement-draft';
 import { createServerContainer } from '@vl6/infra';
 import { requirePagePermission } from '@/lib/auth/require-permission';
@@ -236,11 +236,7 @@ export default async function PublicationWorkspacePage({
   );
 
   const eventTime = event.dataInicio.getTime();
-  const management = boardTerms.find(
-    (term) =>
-      eventTime >= new Date(term.periodoInicio).getTime() &&
-      eventTime <= new Date(term.periodoFim).getTime(),
-  );
+  const management = boardTerms.find((term) => dentroDoPeriodo(term, new Date(eventTime)));
   const entity = event.paramasonicEntityId
     ? entities.find((item) => item.id === event.paramasonicEntityId)
     : null;

@@ -1,4 +1,5 @@
 import Link from '@/components/link';
+import { dentroDoPeriodo } from '@vl6/domain';
 import { GESTAO_LEMA } from '../lib/institutional-content';
 import {
   palavraPresentation,
@@ -82,11 +83,7 @@ function autorDaPalavra(
   const gestao =
     publicadaEm === null
       ? null
-      : (gestoes.find(
-          (candidata) =>
-            new Date(candidata.periodoInicio).getTime() <= publicadaEm &&
-            publicadaEm <= new Date(candidata.periodoFim).getTime(),
-        ) ?? null);
+      : (gestoes.find((candidata) => dentroDoPeriodo(candidata, new Date(publicadaEm))) ?? null);
   const resolvida = gestao;
   if (!resolvida?.veneravelNome) return null;
   return {

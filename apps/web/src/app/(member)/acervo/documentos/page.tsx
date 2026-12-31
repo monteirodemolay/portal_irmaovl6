@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from '@/components/layout/context-link';
 import { createServerContainer } from '@vl6/infra';
-import type { BoardTerm } from '@vl6/domain';
+import { dentroDoPeriodo, type BoardTerm } from '@vl6/domain';
 import { Card, CardContent, EmptyState, FileText, Image as ImageIcon, Video } from '@vl6/ui';
 import type { MediaViewerItemKind } from '@vl6/ui';
 import type { FileKind } from '@vl6/shared';
@@ -27,7 +27,7 @@ function buildHref(params: { categoria?: string; gestao?: string }): string {
  * documento.
  */
 function findGestaoForDate(gestoes: BoardTerm[], date: Date): BoardTerm | null {
-  return gestoes.find((g) => date >= g.periodoInicio && date <= g.periodoFim) ?? null;
+  return gestoes.find((g) => dentroDoPeriodo(g, date)) ?? null;
 }
 
 const VIEWER_KIND_BY_FILE_KIND: Record<FileKind, MediaViewerItemKind> = {

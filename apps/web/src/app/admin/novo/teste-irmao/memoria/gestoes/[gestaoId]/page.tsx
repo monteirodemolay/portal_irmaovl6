@@ -1,6 +1,6 @@
 import Link from '@/components/link';
 import { notFound } from 'next/navigation';
-import { hasPermission } from '@vl6/domain';
+import { fimDoPeriodo, hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import {
@@ -38,7 +38,7 @@ export default async function MemoriaGestaoPage({
     safe(() => loadMemoriaLinhaDoTempo(container, ctx)).then((v) => v ?? []),
   ]);
   const inicio = new Date(gestao.periodoInicio).getTime();
-  const fim = new Date(gestao.periodoFim).getTime();
+  const fim = fimDoPeriodo(gestao.periodoFim).getTime();
   const eventos = linha
     .filter((e) => e.tipo === 'evento')
     .filter((e) => e.data.getTime() >= inicio && e.data.getTime() <= fim)

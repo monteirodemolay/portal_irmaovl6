@@ -1,3 +1,4 @@
+import { dentroDoPeriodo } from '../modules/governance/lib/board-term-period';
 import type { IClock, IHasher, IIdGenerator } from '../shared/ports';
 import type {
   LegalDocumentVersion,
@@ -429,9 +430,7 @@ export class InMemoryBoardTermRepository implements IBoardTermRepository {
   }
   async findActive(tenantId: string, at: Date = new Date()) {
     return (
-      [...this.byId.values()].find(
-        (t) => t.tenantId === tenantId && t.periodoInicio <= at && at <= t.periodoFim,
-      ) ?? null
+      [...this.byId.values()].find((t) => t.tenantId === tenantId && dentroDoPeriodo(t, at)) ?? null
     );
   }
   async findByDate(tenantId: string, date: Date) {

@@ -1,3 +1,4 @@
+import { fimDoPeriodo } from '@vl6/domain';
 import { negritoPorAsteriscos } from '@/modules/content/lib/palavra-negrito';
 /**
  * Página pública servida pelo Portal do Irmão (docs/architecture/26).
@@ -536,7 +537,7 @@ export function editorialInGestaoPeriod(
   periodoFimIso: string,
 ): PublicEditorialItem[] {
   const inicio = new Date(periodoInicioIso).getTime();
-  const fim = new Date(periodoFimIso).getTime();
+  const fim = fimDoPeriodo(periodoFimIso).getTime();
   return items.filter((item) => {
     if (!item.dataPublicacao) return false;
     const publicada = new Date(item.dataPublicacao).getTime();

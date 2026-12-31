@@ -92,6 +92,7 @@ export * from './modules/governance/repositories/board-term.repository';
 export * from './modules/governance/repositories/board-position-assignment.repository';
 export * from './modules/governance/repositories/committee.repository';
 export * from './modules/governance/lib/get-member-journey';
+export * from './modules/governance/lib/board-term-period';
 export * from './modules/governance/use-cases/create-board-term.use-case';
 export * from './modules/governance/use-cases/update-board-term.use-case';
 export * from './modules/governance/use-cases/normalize-board-term-names.use-case';
