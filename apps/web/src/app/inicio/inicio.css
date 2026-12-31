@@ -1592,11 +1592,16 @@
 .vl6-ficha-gestao {
   padding-top: 24px;
 }
+/* Sempre uma linha só, no centro: a letra e a folga encolhem com a tela. */
 .vl6-ficha-nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: space-between;
+  gap: clamp(6px, 2cqw, 12px);
+  justify-content: center;
+}
+.vl6-ficha-nav .vl6-btn {
+  padding-inline: clamp(7px, 2.2cqw, 22px);
+  font-size: clamp(11.5px, 3.4cqw, 15px);
+  white-space: nowrap;
 }
 .vl6-mais > summary {
   min-height: 48px;

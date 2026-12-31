@@ -172,7 +172,10 @@ export function ExVeneravelHistoria({ bio }: { bio: PublicBiographyView }) {
           >
             Conhece a história deste Irmão? Contribua
           </a>
-          <p className="vl6-bio-note">A conversa abre no WhatsApp da Loja, {CONTATO.telefone}.</p>
+          <p className="vl6-bio-note mt-3">
+            A conversa abre no WhatsApp da Loja,{' '}
+            <span className="whitespace-nowrap">{CONTATO.telefone}</span>.
+          </p>
         </section>
       ) : null}
 
