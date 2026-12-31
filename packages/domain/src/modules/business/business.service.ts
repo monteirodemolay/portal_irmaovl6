@@ -287,7 +287,11 @@ export class BusinessService {
   }
 
   /** Tirar a atividade de vez (o Irmão pode remover o que a Administração cadastrou). */
-  async removeActivity(ctx: AuthContext, actor: BusinessActor, activityId: string): Promise<void> {
+  async removeActivity(
+    ctx: AuthContext,
+    actor: BusinessActor,
+    activityId: string,
+  ): Promise<BusinessActivity> {
     requirePermission(ctx, READ);
     const atual = await this.load(ctx, this.deps.activities, 'Atividade', activityId);
     if (atual.memberId !== actor.memberId && !this.isAdmin(ctx))
@@ -300,6 +304,7 @@ export class BusinessService {
         status: 'archived',
       }),
     );
+    return atual;
   }
 
   async saveJob(
@@ -336,12 +341,13 @@ export class BusinessService {
     return job;
   }
 
-  async closeJob(ctx: AuthContext, actor: BusinessActor, jobId: string): Promise<void> {
+  async closeJob(ctx: AuthContext, actor: BusinessActor, jobId: string): Promise<BusinessJob> {
     requirePermission(ctx, READ);
     const atual = await this.load(ctx, this.deps.jobs, 'Vaga', jobId);
     if (atual.publicadaPorMemberId !== actor.memberId && !this.isAdmin(ctx))
       throw new ForbiddenError('business:job');
     await this.deps.jobs.save(this.touch(ctx, { ...atual, encerradaEm: this.deps.clock.now() }));
+    return atual;
   }
 
   async apply(
@@ -385,10 +391,16 @@ export class BusinessService {
     requirePermission(ctx, READ);
     const now = this.deps.clock.now();
     const { autorizacaoConfirmada, ...dados } = input;
+    const atual = resumeId ? await this.load(ctx, this.deps.resumes, 'Currículo', resumeId) : null;
+    if (atual && atual.ownerMemberId !== actor.memberId && !this.isAdmin(ctx))
+      throw new ForbiddenError('business:resume');
+    // Correção pela Administração: quem confirma a autorização e renova o
+    // prazo do indicado continua sendo o Irmão que indicou.
+    const correcaoDaAdministracao = atual !== null && atual.ownerMemberId !== actor.memberId;
     if (dados.tipo === 'indicado') {
       if (!dados.indicadoNome || dados.indicadoNome.trim().length < 3)
         throw new ValidationError('Informe o nome do indicado.');
-      if (!autorizacaoConfirmada)
+      if (!autorizacaoConfirmada && !correcaoDaAdministracao)
         throw new ValidationError('Confirme que a pessoa autorizou o cadastro.');
     }
     const venceEm =
@@ -396,7 +408,7 @@ export class BusinessService {
         ? new Date(now.getTime() + INDICADO_VALIDADE_DIAS * 24 * 60 * 60 * 1000)
         : null;
 
-    if (!resumeId) {
+    if (!atual) {
       if (dados.tipo === 'irmao') {
         const todos = await this.deps.resumes.listByTenant(ctx.tenantId);
         const meu = todos.find(
@@ -414,22 +426,30 @@ export class BusinessService {
       await this.deps.resumes.save(resume);
       return resume;
     }
-    const atual = await this.load(ctx, this.deps.resumes, 'Currículo', resumeId);
-    if (atual.ownerMemberId !== actor.memberId && !this.isAdmin(ctx))
-      throw new ForbiddenError('business:resume');
     const resume = this.touch(ctx, {
       ...atual,
       ...dados,
       tipo: atual.tipo,
       ownerMemberId: atual.ownerMemberId,
-      autorizacaoConfirmadaEm: atual.tipo === 'indicado' ? now : null,
-      venceEm: atual.tipo === 'indicado' ? venceEm : null,
+      ...(correcaoDaAdministracao
+        ? {
+            autorizacaoConfirmadaEm: atual.autorizacaoConfirmadaEm,
+            venceEm: atual.venceEm,
+          }
+        : {
+            autorizacaoConfirmadaEm: atual.tipo === 'indicado' ? now : null,
+            venceEm: atual.tipo === 'indicado' ? venceEm : null,
+          }),
     });
     await this.deps.resumes.save(resume);
     return resume;
   }
 
-  async removeResume(ctx: AuthContext, actor: BusinessActor, resumeId: string): Promise<void> {
+  async removeResume(
+    ctx: AuthContext,
+    actor: BusinessActor,
+    resumeId: string,
+  ): Promise<BusinessResume> {
     requirePermission(ctx, READ);
     const atual = await this.load(ctx, this.deps.resumes, 'Currículo', resumeId);
     if (atual.ownerMemberId !== actor.memberId && !this.isAdmin(ctx))
@@ -442,6 +462,7 @@ export class BusinessService {
         status: 'archived',
       }),
     );
+    return atual;
   }
 
   async report(

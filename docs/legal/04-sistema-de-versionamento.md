@@ -488,3 +488,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido de Luís em 30/12/2026: registrar em qual Loja o Irmão iniciou e unificar o cadastro "sem suprimir informações". A conservação dos dados no caso do viúvo foi recomendada e confirmada por Luís na mesma data.
 - **Itens alterados:** inventário de dados ("Loja de iniciação e cadastro completo"); Política de Privacidade (dados maçônicos e dados de familiares). Termos de Uso: sem alteração.
 - **Novo aceite:** não obrigatório, porque a finalidade é a mesma da trajetória maçônica já descrita e nada vai ao site público. Recomenda-se aviso aos Irmãos.
+
+### Perfil sem aprovação prévia e correção pela Administração
+
+- **Classificação:** `ajuste_informativo` (a permissão da Administração sobre o VL6 Business já existia e já estava descrita; ganha tela própria e aviso ao Irmão).
+- **Motivo:** pedido de Luís em 30/12/2026: nada do perfil depende de aprovação, e a Administração pode modificar o que parecer suspeito.
+- **Itens alterados:** inventário de dados ("Correção do VL6 Business pela Administração"); Política de Privacidade e Termos de Uso (seção "VL6 Business").
+- **Novo aceite:** não obrigatório, porque não há dado novo, finalidade nova nem mais gente vendo os dados.

@@ -5,7 +5,7 @@ import { LegadoSecretariaBotao } from './legado-secretaria-botao';
 
 const SITUACAO: Record<string, string> = {
   confirmed: 'Confirmado pelos dois',
-  pending: 'Informado, aguardando o outro Irmão',
+  pending: 'Informado, já aparece no perfil',
   declined: 'Excluído pelo outro Irmão',
   not_required: '',
 };

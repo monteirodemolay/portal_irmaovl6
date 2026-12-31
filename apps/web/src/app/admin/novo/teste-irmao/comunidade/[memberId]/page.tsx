@@ -185,6 +185,7 @@ export default async function PerfilIrmaoPage({
         visitante={visitante}
         vinculos={vinculos}
         edicao={edicao}
+        administraBusiness={!comoIrmao && hasPermission(ctx, 'member:manage')}
         cunhada={
           cunhadaNome
             ? { id: cunhada?.id ?? null, nome: cunhadaNome, fotoUrl: cunhada?.fotoUrl ?? null }

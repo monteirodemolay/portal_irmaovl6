@@ -22,6 +22,7 @@ export async function BusinessNoPerfil({
   proprio,
   viewerMemberId,
   paginasMostradas = [],
+  administra = false,
 }: {
   tenantId: string;
   memberId: string;
@@ -29,6 +30,8 @@ export async function BusinessNoPerfil({
   viewerMemberId?: string | null;
   /** Páginas que o perfil já mostra em "Onde trabalhou". */
   paginasMostradas?: string[];
+  /** Administração vendo o perfil de outro Irmão: ganha o caminho para corrigir. */
+  administra?: boolean;
 }) {
   let snap;
   let irmaos;
@@ -57,7 +60,7 @@ export async function BusinessNoPerfil({
       pageNome: a.pageId ? (paginas.get(a.pageId)?.nome ?? null) : null,
     })),
   );
-  if (!linha && atividades.length === 0 && !curriculo && !proprio) return null;
+  if (!linha && atividades.length === 0 && !curriculo && !proprio && !administra) return null;
 
   return (
     <div className="grid min-w-0 gap-3">
@@ -116,6 +119,9 @@ export async function BusinessNoPerfil({
           <Link href="/business/meu-espaco">Gerenciar no VL6 Business ›</Link>
         ) : (
           <Link href="/business">Abrir o VL6 Business ›</Link>
+        )}
+        {administra && !proprio && (
+          <Link href={`/admin/pessoas/business/${memberId}`}>Corrigir no VL6 Business ›</Link>
         )}
       </div>
     </div>

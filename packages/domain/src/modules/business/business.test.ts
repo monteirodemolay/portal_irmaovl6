@@ -308,5 +308,22 @@ describe('VL6 Business: posse e permissões', () => {
     expect(canSeeAvailability({ ...r, visibilidadeDisponibilidade: 'recrutadores' }, false)).toBe(
       false,
     );
+
+    // Correção pela Administração: não renova o prazo nem troca de dono.
+    const corrigido = await service.saveResume(
+      admin,
+      { memberId: 'm9', nome: 'Administração' },
+      { ...input, titulo: 'Corrigido' },
+      r.id,
+    );
+    expect(corrigido).toMatchObject({
+      titulo: 'Corrigido',
+      ownerMemberId: 'm1',
+      venceEm: r.venceEm,
+      autorizacaoConfirmadaEm: r.autorizacaoConfirmadaEm,
+    });
+    await expect(
+      service.saveResume(membro, { memberId: 'm2', nome: 'Dois' }, input, r.id),
+    ).rejects.toThrow();
   });
 });

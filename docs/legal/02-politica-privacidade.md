@@ -325,6 +325,7 @@ O VL6 Business é uma área fechada aos Irmãos logados, sem publicação no sit
 - **Totais** de visitas, contatos e benefícios são apenas números agregados por mês. O Portal nunca registra nem mostra quem visitou uma página.
 - **Avisos** desta área são apenas internos ao Portal.
 - **Registros e certificações** são declarados pelo Irmão; o Portal não confere documentos.
+- **Sem aprovação prévia:** o que o Irmão cadastra aparece na hora aos demais Irmãos. A Administração pode corrigir ou remover depois, inclusive o currículo e os indicados, e o Irmão recebe aviso.
 - Toda alteração fica no histórico de auditoria. O titular pode editar ou remover seus dados a qualquer tempo em "Meu espaço no Business".
 
 ## Legado da família

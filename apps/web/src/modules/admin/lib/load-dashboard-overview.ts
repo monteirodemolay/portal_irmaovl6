@@ -82,7 +82,6 @@ export async function loadDashboardOverview(
     linkLists,
     collections,
     exhibitions,
-    businessPending,
     announcementDrafts,
     auditRaw,
   ] = await Promise.all([
@@ -217,13 +216,6 @@ export async function loadDashboardOverview(
             published: published.length,
             hidden: Math.max(0, all.length - published.length),
           };
-        })
-      : null,
-    can('memberCentral:manage')
-      ? safe('Negócios', async () => {
-          const result = await c.useCases.listBusinessSubmissions.execute(ctx);
-          if (!result.ok) throw new Error('Consulta indisponível');
-          return result.value.length;
         })
       : null,
     can('announcement:read')
@@ -594,16 +586,6 @@ export async function loadDashboardOverview(
           exhibitions?.hidden ?? null,
           'Não publicadas.',
           '/admin/acervo/exposicoes',
-        ),
-      );
-    if (can('memberCentral:manage') && allowed('/admin/pessoas/negocios'))
-      extras.push(
-        metric(
-          'businessPending',
-          'Negócios aguardando revisão',
-          businessPending,
-          'Enviados pelos Irmãos; só aparecem no Diretório depois de aprovados.',
-          '/admin/pessoas/negocios',
         ),
       );
     if (extras.length)

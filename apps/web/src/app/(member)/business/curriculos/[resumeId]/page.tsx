@@ -46,8 +46,9 @@ export default async function CurriculoPage({ params }: { params: Promise<{ resu
     resolverActor(session),
   ]);
   const r = snap.resumes.find((x) => x.id === resumeId);
+  const admin = hasPermission(ctx, 'member:manage');
   const meu = r?.ownerMemberId === actor?.memberId;
-  if (!r || (!isResumeActive(r, new Date()) && !meu)) notFound();
+  if (!r || (!isResumeActive(r, new Date()) && !meu && !admin)) notFound();
   const dono = irmaos.find((i) => i.id === r.ownerMemberId);
   const nome = r.tipo === 'indicado' ? (r.indicadoNome ?? 'Indicado') : (dono?.nome ?? 'Irmão');
   const publicaVagas = snap.jobs.some((j) => j.publicadaPorMemberId === actor?.memberId);
@@ -152,12 +153,12 @@ export default async function CurriculoPage({ params }: { params: Promise<{ resu
               Currículo Lattes
             </a>
           )}
-          {meu && (
+          {(meu || admin) && (
             <Link
-              href={`/business/curriculo${r.tipo === 'indicado' ? `?id=${r.id}` : ''}`}
+              href={`/business/curriculo${meu && r.tipo === 'irmao' ? '' : `?id=${r.id}`}`}
               className={linkAcao.replace('text-[#0b1f3a]', 'text-[#f3d98b]')}
             >
-              Editar
+              {meu ? 'Editar' : 'Corrigir (Administração)'}
             </Link>
           )}
         </aside>

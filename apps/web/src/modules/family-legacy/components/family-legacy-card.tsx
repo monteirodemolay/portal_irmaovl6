@@ -109,7 +109,9 @@ export function FamilyLegacyCard({
 
       {network.pendingConfirmations.length > 0 && (
         <div className="border-border-soft flex flex-col gap-2 rounded-md border p-3">
-          <p className="text-sm font-medium">Aguardando sua confirmação</p>
+          <p className="text-sm font-medium">
+            Laços em que citaram você. Já aparecem no perfil; confira ou exclua.
+          </p>
           {network.pendingConfirmations.map((pending) => (
             <PendingConfirmationRow key={pending.relationshipId} pending={pending} />
           ))}
@@ -246,9 +248,7 @@ function PersonRow({
       )}
       <div className="flex items-center gap-2">
         {person.lifeStatus === 'deceased' && <Badge variant="outline">In Memoriam</Badge>}
-        {person.confirmationStatus === 'pending' && (
-          <Badge variant="warning">Aguardando confirmação</Badge>
-        )}
+        {person.confirmationStatus === 'pending' && <Badge variant="outline">Informado</Badge>}
         {person.confirmationStatus === 'declined' && <Badge variant="destructive">Recusado</Badge>}
         {person.canEdit && <EditFamilyPersonDialog person={person} />}
         {person.labelEditable && person.relationshipId && (

@@ -147,3 +147,12 @@ Secretário e Tesoureiro (`auditLog:read`).
 - `dadosDoCadastro` tem linha para todo campo guardado. Opcional em branco não é pendência. Texto ou rede antiga diferente do atual aparece como "antigo".
 - Salvar uma parte nunca apaga outra: estado civil não informado deixou de apagar a cunhada.
 - O viúvo conserva os dados da cunhada (`MARITAL_STATUSES_KEEPING_SPOUSE`), em respeito à memória dela. Ela sai dos aniversários e da sincronização da Fraternidade Feminina, e o perfil não cobra dela contato nem data. Solteiro e divorciado continuam limpando os dados.
+
+## Atualização de 30/12/2026: nada do perfil espera aprovação
+
+- Pedido de Luís: "não quero que dependa da aprovação de ninguém pra aparecer no perfil do irmão. Temos que ter confiança, mas o Administrador ao ver alguma atividade suspeita em qualquer coisa, ter como modificar".
+- Norma: o que o Irmão salva aparece no perfil na hora. Não crie fila de aprovação para dado do perfil. O laço de família com outro Irmão aparece logo como "Informado"; o Irmão citado confere ou exclui depois.
+- Contrapartida: todo dado novo do perfil precisa de um caminho para a Administração corrigir ou remover, com Auditoria. No perfil, é a canetinha. No VL6 Business, é `/admin/pessoas/business/[memberId]` (`member:manage`), aberta por "Corrigir no VL6 Business" no perfil: atividades, páginas, currículo, indicados e vagas de um Irmão. O Irmão recebe aviso de cada mudança.
+- A correção de um indicado não renova o prazo de 90 dias, e a escolha de mostrar os dados do perfil no currículo continua só do dono.
+- O contador "Negócios aguardando revisão" saiu do painel, porque aqueles negócios antigos não aparecem em nenhuma tela.
+- Continuam com aprovação as publicações no site público, os textos enviados pela família de um Ex-Venerável, os comentários em notícias e as fotos enviadas ao Acervo. Não são dados do perfil.

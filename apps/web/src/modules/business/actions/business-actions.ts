@@ -104,6 +104,36 @@ async function avisar(
   }
 }
 
+/** Conta ao Irmão que a Administração mexeu em algo dele. */
+async function avisarCorrecao(
+  container: ReturnType<typeof createServerContainer>,
+  tenantId: string,
+  donoId: string,
+  autorId: string,
+  mensagem: string,
+): Promise<void> {
+  if (donoId === autorId) return;
+  await avisar(
+    container,
+    tenantId,
+    donoId,
+    'A Administração alterou um cadastro seu',
+    `${mensagem} Confira em Meu espaço, no VL6 Business.`,
+    '/business/meu-espaco',
+  );
+}
+
+/** Telas que mostram o Business de um Irmão. */
+function telasDoIrmao(memberId: string): string[] {
+  return [
+    '/business/meu-espaco',
+    `/irmaos/${memberId}`,
+    `/comunidade/${memberId}`,
+    '/meu-perfil',
+    `/admin/pessoas/business/${memberId}`,
+  ];
+}
+
 function concluir(tenantId: string, ...paths: string[]) {
   invalidarBusiness(tenantId);
   for (const p of ['/business', ...paths]) revalidatePath(p);
@@ -502,7 +532,7 @@ export async function salvarAtividadeAction(
         '/business/meu-espaco',
       );
     }
-    concluir(ctx.tenantId, '/business/meu-espaco', pageId ? `/business/${pageId}` : '/business');
+    concluir(ctx.tenantId, ...telasDoIrmao(memberId), pageId ? `/business/${pageId}` : '/business');
     return OK(activityId ? 'Atividade atualizada.' : 'Atividade publicada. Quer adicionar outra?');
   } catch (error) {
     return falha(error);
@@ -514,14 +544,21 @@ export async function encerrarAtividadeAction(
   form: FormData,
 ): Promise<BusinessActionState> {
   try {
-    const { ctx, actor, business } = await contexto();
-    await business.endActivity(
+    const { ctx, actor, business, container } = await contexto();
+    const atividade = await business.endActivity(
       ctx,
       actor,
       obrigatorio(form, 'activityId', 60),
       texto(form, 'fim', 7),
     );
-    concluir(ctx.tenantId, '/business/meu-espaco');
+    await avisarCorrecao(
+      container,
+      ctx.tenantId,
+      atividade.memberId,
+      actor.memberId,
+      `O vínculo "${atividade.ocupacao}" foi encerrado.`,
+    );
+    concluir(ctx.tenantId, ...telasDoIrmao(atividade.memberId));
     return OK('Vínculo encerrado. Ele continua no seu histórico profissional.');
   } catch (error) {
     return falha(error);
@@ -533,9 +570,20 @@ export async function removerAtividadeAction(
   form: FormData,
 ): Promise<BusinessActionState> {
   try {
-    const { ctx, actor, business } = await contexto();
-    await business.removeActivity(ctx, actor, obrigatorio(form, 'activityId', 60));
-    concluir(ctx.tenantId, '/business/meu-espaco');
+    const { ctx, actor, business, container } = await contexto();
+    const atividade = await business.removeActivity(
+      ctx,
+      actor,
+      obrigatorio(form, 'activityId', 60),
+    );
+    await avisarCorrecao(
+      container,
+      ctx.tenantId,
+      atividade.memberId,
+      actor.memberId,
+      `A atividade "${atividade.ocupacao}" foi removida.`,
+    );
+    concluir(ctx.tenantId, ...telasDoIrmao(atividade.memberId));
     return OK('Atividade removida.');
   } catch (error) {
     return falha(error);
@@ -620,9 +668,16 @@ export async function encerrarVagaAction(
   form: FormData,
 ): Promise<BusinessActionState> {
   try {
-    const { ctx, actor, business } = await contexto();
-    await business.closeJob(ctx, actor, obrigatorio(form, 'jobId', 60));
-    concluir(ctx.tenantId, '/business/meu-espaco');
+    const { ctx, actor, business, container } = await contexto();
+    const vaga = await business.closeJob(ctx, actor, obrigatorio(form, 'jobId', 60));
+    await avisarCorrecao(
+      container,
+      ctx.tenantId,
+      vaga.publicadaPorMemberId,
+      actor.memberId,
+      `A vaga "${vaga.titulo}" foi encerrada.`,
+    );
+    concluir(ctx.tenantId, ...telasDoIrmao(vaga.publicadaPorMemberId));
     return OK('Vaga encerrada.');
   } catch (error) {
     return falha(error);
@@ -770,7 +825,10 @@ export async function salvarCurriculoAction(
           atuacao: atual?.atuacao ?? [],
           aptidoes: atual?.aptidoes ?? [],
           lattesUrl: atual?.lattesUrl ?? null,
-          usaDadosDoPerfil: marcado(form, 'usaDadosDoPerfil'),
+          // Mostrar ou não os dados do perfil é escolha só do dono.
+          ...(atual && atual.ownerMemberId !== actor.memberId
+            ? {}
+            : { usaDadosDoPerfil: marcado(form, 'usaDadosDoPerfil') }),
         }
       : {};
     const arquivo = arquivoEnviado(form.get('arquivo'));
@@ -817,16 +875,28 @@ export async function salvarCurriculoAction(
         salvo.id,
       );
     }
+    await avisarCorrecao(
+      container,
+      ctx.tenantId,
+      salvo.ownerMemberId,
+      actor.memberId,
+      salvo.tipo === 'indicado'
+        ? `O cadastro de ${salvo.indicadoNome}, que você indicou, foi corrigido.`
+        : 'Seu currículo foi corrigido.',
+    );
     concluir(
       ctx.tenantId,
-      '/business/meu-espaco',
       `/business/curriculos/${salvo.id}`,
-      `/irmaos/${actor.memberId}`,
+      ...telasDoIrmao(salvo.ownerMemberId),
     );
     if (!resumeId) destino = `/business/curriculos/${salvo.id}`;
     else
       return OK(
-        tipo === 'indicado' ? 'Indicado salvo. Vale por mais 90 dias.' : 'Currículo salvo.',
+        salvo.ownerMemberId !== actor.memberId
+          ? 'Correção salva. O Irmão recebe um aviso.'
+          : tipo === 'indicado'
+            ? 'Indicado salvo. Vale por mais 90 dias.'
+            : 'Currículo salvo.',
       );
   } catch (error) {
     return falha(error);
@@ -839,9 +909,18 @@ export async function removerCurriculoAction(
   form: FormData,
 ): Promise<BusinessActionState> {
   try {
-    const { ctx, actor, business } = await contexto();
-    await business.removeResume(ctx, actor, obrigatorio(form, 'resumeId', 60));
-    concluir(ctx.tenantId, '/business/meu-espaco');
+    const { ctx, actor, business, container } = await contexto();
+    const curriculo = await business.removeResume(ctx, actor, obrigatorio(form, 'resumeId', 60));
+    await avisarCorrecao(
+      container,
+      ctx.tenantId,
+      curriculo.ownerMemberId,
+      actor.memberId,
+      curriculo.tipo === 'indicado'
+        ? `O cadastro de ${curriculo.indicadoNome}, que você indicou, foi removido.`
+        : 'Seu currículo do VL6 Business foi removido.',
+    );
+    concluir(ctx.tenantId, ...telasDoIrmao(curriculo.ownerMemberId));
     return OK('Currículo removido.');
   } catch (error) {
     return falha(error);

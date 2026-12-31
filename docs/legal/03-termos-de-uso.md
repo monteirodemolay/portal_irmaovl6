@@ -120,7 +120,7 @@ O Portal registra estatísticas agregadas de visualização e download de arquiv
 
 A divulgação de negócios e serviços profissionais no módulo Negócios é sempre **voluntária**, sujeita à moderação administrativa antes de sua publicação pública no Diretório de Negócios. A Loja não se responsabiliza pela qualidade, veracidade ou resultado de negócios realizados entre Irmãos por meio dessa funcionalidade, que serve apenas como ferramenta de aproximação profissional fraterna.
 
-**VL6 Business (18/12/2026).** A área VL6 Business substitui, para cadastros novos, o módulo Negócios. A publicação é voluntária e entra no ar sem fila de aprovação; a Administração supervisiona depois e pode retirar conteúdo do ar. Ao cadastrar a primeira atividade, o Irmão aceita as regras de uso da área, entre elas:
+**VL6 Business (18/12/2026).** A área VL6 Business substitui, para cadastros novos, o módulo Negócios. A publicação é voluntária e entra no ar sem fila de aprovação; a Administração supervisiona depois e pode corrigir ou retirar conteúdo, com aviso ao Irmão e registro na Auditoria. Ao cadastrar a primeira atividade, o Irmão aceita as regras de uso da área, entre elas:
 
 - não há avaliações, notas ou recomendações entre Irmãos;
 - em órgão público, o Irmão mostra apenas onde trabalha, sem oferecer facilidade, agenda pessoal ou atendimento fora do canal oficial;

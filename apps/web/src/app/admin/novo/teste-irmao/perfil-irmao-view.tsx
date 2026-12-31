@@ -108,6 +108,7 @@ export function PerfilIrmaoView({
   cunhada: cunhadaRecebida,
   vinculos,
   edicao,
+  administraBusiness = false,
 }: {
   perfil: PublicMemberProfileDTO;
   memberId: string;
@@ -117,6 +118,8 @@ export function PerfilIrmaoView({
   proprio?: PerfilProprio;
   /** Cunhada com foto e link: para o próprio Irmão e a Gestão, mesmo se ainda privada. */
   cunhada?: { id: string | null; nome: string; fotoUrl: string | null } | null;
+  /** Administração (`member:manage`): caminho para corrigir o VL6 Business dele. */
+  administraBusiness?: boolean;
   /** Canetinhas e dados do cadastro, para o próprio Irmão e a Gestão. */
   edicao?: EdicaoDoPerfil;
   /** Fotos, Constelação, Palavras, publicações, honrarias (21/12/2026). */
@@ -653,6 +656,7 @@ export function PerfilIrmaoView({
           tenantId={tenantId}
           memberId={memberId}
           proprio={false}
+          administra={administraBusiness}
           paginasMostradas={paginasMostradas}
         />
       )}

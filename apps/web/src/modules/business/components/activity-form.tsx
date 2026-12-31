@@ -32,7 +32,12 @@ export function ActivityForm({ irmaos }: { irmaos?: Array<{ id: string; nome: st
       {irmaos && (
         <label className={rotulo}>
           Irmão
-          <select name="memberId" required className={campo} defaultValue="">
+          <select
+            name="memberId"
+            required
+            className={campo}
+            defaultValue={irmaos.length === 1 ? irmaos[0]!.id : ''}
+          >
             <option value="" disabled>
               Escolha na lista
             </option>

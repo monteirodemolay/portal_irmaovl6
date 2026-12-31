@@ -38,12 +38,15 @@ export function ResumeEditor({
   tipo,
   doPerfil = null,
   mostraPerfil = false,
+  correcao = false,
 }: {
   resume: Curriculo | null;
   tipo: 'irmao' | 'indicado';
   /** Resumo do que vem do perfil do Irmão, só para leitura. */
   doPerfil?: ReactNode;
   mostraPerfil?: boolean;
+  /** Administração corrigindo o currículo de outro Irmão. */
+  correcao?: boolean;
 }) {
   const indicado = tipo === 'indicado';
   return (
@@ -79,13 +82,17 @@ export function ResumeEditor({
                 />
               </label>
             </div>
-            <label className="mt-3 flex min-h-11 items-start gap-2 text-sm">
-              <input type="checkbox" name="autorizacao" required className="mt-1 h-5 w-5" />
-              <span>
-                Confirmo que a pessoa autorizou este cadastro. Vale 90 dias; ao salvar de novo,
-                renova.
-              </span>
-            </label>
+            {correcao ? (
+              <p className={ajuda}>A correção não renova o prazo de 90 dias do cadastro.</p>
+            ) : (
+              <label className="mt-3 flex min-h-11 items-start gap-2 text-sm">
+                <input type="checkbox" name="autorizacao" required className="mt-1 h-5 w-5" />
+                <span>
+                  Confirmo que a pessoa autorizou este cadastro. Vale 90 dias; ao salvar de novo,
+                  renova.
+                </span>
+              </label>
+            )}
           </section>
         )}
 
@@ -116,21 +123,25 @@ export function ResumeEditor({
 
         {!indicado && (
           <section className={card}>
-            <h2 className={subtitulo}>Do seu perfil</h2>
+            <h2 className={subtitulo}>{correcao ? 'Do perfil do Irmão' : 'Do seu perfil'}</h2>
             <div className="mt-3 grid min-w-0 gap-3">{doPerfil}</div>
-            <label className="mt-3 flex min-h-11 items-start gap-2 text-sm font-bold">
-              <input
-                type="checkbox"
-                name="usaDadosDoPerfil"
-                defaultChecked={mostraPerfil}
-                className="mt-0.5 h-5 w-5 shrink-0"
-              />
-              Mostrar estes dados no currículo
-            </label>
-            <p className={ajuda}>
-              Marcado, todo Irmão logado que abrir o currículo vê estes dados, mesmo com a parte
-              profissional fechada na Privacidade do perfil.
-            </p>
+            {!correcao && (
+              <>
+                <label className="mt-3 flex min-h-11 items-start gap-2 text-sm font-bold">
+                  <input
+                    type="checkbox"
+                    name="usaDadosDoPerfil"
+                    defaultChecked={mostraPerfil}
+                    className="mt-0.5 h-5 w-5 shrink-0"
+                  />
+                  Mostrar estes dados no currículo
+                </label>
+                <p className={ajuda}>
+                  Marcado, todo Irmão logado que abrir o currículo vê estes dados, mesmo com a parte
+                  profissional fechada na Privacidade do perfil.
+                </p>
+              </>
+            )}
           </section>
         )}
 
@@ -343,7 +354,9 @@ export function ResumeEditor({
       {resume && (
         <FormBusiness
           action={removerCurriculoAction}
-          rotuloBotao={indicado ? 'Remover indicado' : 'Remover meu currículo'}
+          rotuloBotao={
+            indicado ? 'Remover indicado' : correcao ? 'Remover currículo' : 'Remover meu currículo'
+          }
           classeBotao="text-sm font-bold text-[#8a1c1c] underline"
         >
           <input type="hidden" name="resumeId" value={resume.id} />

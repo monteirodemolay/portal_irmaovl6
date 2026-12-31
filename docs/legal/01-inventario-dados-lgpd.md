@@ -420,3 +420,10 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **Quem vê:** no perfil, vale a Privacidade, como antes. No currículo, todo Irmão logado vê os dados do perfil quando o Irmão marca "Mostrar estes dados no meu currículo do VL6 Business", mesmo com o bloco profissional fechado; a tela explica isso ao lado da caixa. Sem escolha registrada, vale a Privacidade do perfil. Nada vai ao site público.
 - **Empresa ligada ao VL6 Business:** o Irmão ou a Gestão pode ligar o emprego a uma página existente ou criar a página pelo botão "+". A inclusão do nome do Irmão na página da empresa (`businessActivities`) só acontece quando a caixa "Incluir" é marcada; pelo próprio Irmão, com aceite das regras de uso; pela Administração (`member:manage`), sem aceite em nome dele e com aviso interno, como já ocorria no VL6 Business.
 - **Terceiros e retenção:** sem mudança.
+
+### Correção do VL6 Business pela Administração, adicionado em 30/12/2026
+
+- **O que muda:** a Administração (`member:manage`) ganha uma tela por Irmão, `/admin/pessoas/business/<id>`, para corrigir ou remover atividades, páginas, currículo, indicados e vagas. A permissão já existia no servidor; faltava a tela.
+- **Dados novos:** nenhum.
+- **Garantias:** o Irmão recebe aviso interno de cada correção ou remoção, e tudo fica na Auditoria. A Administração não altera a escolha do Irmão de mostrar os dados do perfil no currículo nem renova o prazo do indicado.
+- **Aprovação prévia:** nenhum dado do perfil espera aprovação para aparecer aos Irmãos. A supervisão acontece depois.

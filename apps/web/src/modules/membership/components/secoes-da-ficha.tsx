@@ -337,7 +337,10 @@ export async function carregarSecoesDaFicha({
           />
           <p className="m-0 text-sm text-[#5b687d]">
             Empresas e atividades para divulgar aos Irmãos se cadastram uma vez, no{' '}
-            <Link href="/admin/pessoas/business" className="font-semibold text-[#8a6a1f] underline">
+            <Link
+              href={`/admin/pessoas/business/${memberId}`}
+              className="font-semibold text-[#8a6a1f] underline"
+            >
               VL6 Business
             </Link>
             .

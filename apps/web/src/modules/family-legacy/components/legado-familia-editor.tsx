@@ -54,7 +54,7 @@ function Selo({ situacao }: { situacao: 'confirmado' | 'informado' | null }) {
   if (situacao === 'informado') {
     return (
       <span className="rounded-full bg-[#f1ede3] px-2 py-0.5 text-[11px] font-extrabold text-[#43536b]">
-        Informado, aguardando o outro Irmão
+        Informado, já aparece no perfil
       </span>
     );
   }
