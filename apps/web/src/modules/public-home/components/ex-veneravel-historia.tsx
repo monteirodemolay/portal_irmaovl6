@@ -6,9 +6,8 @@ const MESTRE_INSTALADO_EXPLICACAO =
   'Título vitalício do Irmão que foi eleito e empossado Venerável Mestre de uma Loja, numa cerimônia própria chamada Instalação.';
 
 /**
- * A história do Ex-Venerável, na ficha dele: os passos na Loja, montados
- * com as Luzes de cada Gestão, e só os blocos que o Irmão, a família ou a
- * Administração publicaram.
+ * A biografia do Ex-Venerável, que abre ao tocar na ficha dele: só os
+ * blocos que o Irmão, a família ou a Administração publicaram.
  */
 export function ExVeneravelHistoria({ bio }: { bio: PublicBiographyView }) {
   const loja = bio.loja;
@@ -16,7 +15,7 @@ export function ExVeneravelHistoria({ bio }: { bio: PublicBiographyView }) {
     <>
       {loja ? (
         <section className="vl6-bio-sec">
-          <h2>O que fez pela Loja</h2>
+          <h3>O que fez pela Loja</h3>
           {loja.lema ? (
             <p>
               <strong>Lema:</strong> {loja.lema}
@@ -37,54 +36,40 @@ export function ExVeneravelHistoria({ bio }: { bio: PublicBiographyView }) {
         </section>
       ) : null}
 
-      {bio.maconica || bio.caminho.length ? (
+      {bio.maconica ? (
         <section className="vl6-bio-sec">
-          <h2>Trajetória maçônica</h2>
-          {bio.caminho.length ? (
-            <ol className="vl6-passos">
-              {bio.caminho.map((passo) => (
-                <li
-                  key={`${passo.cargo}-${passo.gestao}`}
-                  className={passo.veneralato ? 'vl6-passo-malhete' : undefined}
-                >
-                  {passo.cargo} <span>{passo.gestao}</span>
-                </li>
-              ))}
-            </ol>
-          ) : null}
-          {bio.maconica ? (
-            <dl className="vl6-bio-kv">
-              {bio.maconica.iniciacaoAno ? (
-                <>
-                  <dt>Iniciação</dt>
-                  <dd>{bio.maconica.iniciacaoAno}</dd>
-                </>
-              ) : null}
-              <dt>Títulos</dt>
-              <dd>
-                {[
-                  'Mestre Instalado',
-                  ...bio.maconica.titulos.filter((t) => t !== 'Mestre Instalado'),
-                ].join(', ')}
-                <details className="vl6-bio-explica">
-                  <summary>O que é Mestre Instalado?</summary>
-                  <p>{MESTRE_INSTALADO_EXPLICACAO}</p>
-                </details>
-              </dd>
-              {bio.maconica.honrarias.length ? (
-                <>
-                  <dt>Honrarias</dt>
-                  <dd>{bio.maconica.honrarias.join('; ')}</dd>
-                </>
-              ) : null}
-            </dl>
-          ) : null}
+          <h3>Títulos e honrarias</h3>
+          <dl className="vl6-bio-kv">
+            {bio.maconica.iniciacaoAno ? (
+              <>
+                <dt>Iniciação</dt>
+                <dd>{bio.maconica.iniciacaoAno}</dd>
+              </>
+            ) : null}
+            <dt>Títulos</dt>
+            <dd>
+              {[
+                'Mestre Instalado',
+                ...bio.maconica.titulos.filter((t) => t !== 'Mestre Instalado'),
+              ].join(', ')}
+              <details className="vl6-bio-explica">
+                <summary>O que é Mestre Instalado?</summary>
+                <p>{MESTRE_INSTALADO_EXPLICACAO}</p>
+              </details>
+            </dd>
+            {bio.maconica.honrarias.length ? (
+              <>
+                <dt>Honrarias</dt>
+                <dd>{bio.maconica.honrarias.join('; ')}</dd>
+              </>
+            ) : null}
+          </dl>
         </section>
       ) : null}
 
       {bio.vida ? (
         <section className="vl6-bio-sec">
-          <h2>Vida profana</h2>
+          <h3>Vida profana</h3>
           <dl className="vl6-bio-kv">
             {bio.datas?.cidadeNatal ? (
               <>
@@ -128,7 +113,7 @@ export function ExVeneravelHistoria({ bio }: { bio: PublicBiographyView }) {
 
       {bio.palavras ? (
         <section className="vl6-bio-sec">
-          <h2>Em suas palavras</h2>
+          <h3>Em suas palavras</h3>
           {bio.palavras.map((item) => (
             <div key={item.pergunta} className="vl6-bio-q">
               <strong>{item.pergunta}</strong>
@@ -141,7 +126,7 @@ export function ExVeneravelHistoria({ bio }: { bio: PublicBiographyView }) {
 
       {bio.memoria ? (
         <section className="vl6-bio-sec">
-          <h2>Memória da família</h2>
+          <h3>Memória da família</h3>
           {bio.memoria.texto ? <p className="vl6-bio-pre">{bio.memoria.texto}</p> : null}
           {bio.memoria.frase ? (
             <div className="vl6-bio-q">
@@ -155,7 +140,7 @@ export function ExVeneravelHistoria({ bio }: { bio: PublicBiographyView }) {
 
       {bio.publicacoes?.length ? (
         <section className="vl6-bio-sec">
-          <h2>Publicações</h2>
+          <h3>Publicações</h3>
           <ul className="m-0 grid list-none gap-2 p-0">
             {bio.publicacoes.map((p) => (
               <li key={p.slug}>

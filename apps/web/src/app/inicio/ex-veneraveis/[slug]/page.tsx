@@ -12,7 +12,6 @@ import {
   ExVeneravelTopo,
 } from '@/modules/public-home/components/ex-veneravel-ficha';
 import {
-  PublicGestaoAdministracao,
   PublicGestaoEventos,
   PublicGestaoMaterias,
 } from '@/modules/public-home/components/public-gestao';
@@ -122,7 +121,6 @@ export default async function PublicExVeneravelPage({
       {detalhes.map((detail) =>
         detail ? (
           <div key={detail.gestao.slug}>
-            <PublicGestaoAdministracao gestao={detail.gestao} semLuzes />
             <PublicGestaoMaterias titulo="Palavra do Venerável" items={detail.palavras} />
             <PublicGestaoMaterias titulo="Notícias" items={detail.noticias} />
             <PublicGestaoEventos eventos={detail.eventos} />

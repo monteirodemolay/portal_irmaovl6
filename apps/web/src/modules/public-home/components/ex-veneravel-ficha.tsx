@@ -4,6 +4,7 @@ import type { PublicBiographyView } from '../lib/public-biography-view';
 import { ExVeneravelHistoria } from './ex-veneravel-historia';
 import { ExVeneravelLink } from './ex-veneravel-link';
 import { FotoPublica } from './foto-publica';
+import { PublicGestaoAdministracao } from './public-gestao';
 import { PublicShare } from './public-share';
 
 /** Nascimento e partida, só quando o bloco de datas foi publicado. */
@@ -57,11 +58,37 @@ export function ExVeneravelTopo({
   );
 }
 
+/** O convite fica dentro da Biografia fechada: só aparece a quem a abre. */
+function ConviteAContribuir({ nome }: { nome: string }) {
+  return (
+    <div className="vl6-bio-sec vl6-bio-constr">
+      <p>
+        Ainda estamos reunindo a história deste Irmão. Fotos, documentos e lembranças ajudam a
+        completar esta página.
+      </p>
+      <a
+        href={`${CONTATO.whatsappHref}?text=${encodeURIComponent(
+          `Olá! Tenho informações, fotos ou documentos sobre o Irmão ${nome}, Ex-Venerável da Verdadeira Luz nº 06, para a biografia no site.`,
+        )}`}
+        target="_blank"
+        rel="noreferrer"
+        className="vl6-btn vl6-btn-gold"
+      >
+        Contribuir
+      </a>
+      <p className="vl6-bio-note" style={{ marginTop: 12 }}>
+        A conversa abre no WhatsApp da Loja,{' '}
+        <span className="whitespace-nowrap">{CONTATO.telefone}</span>.
+      </p>
+    </div>
+  );
+}
+
 /**
  * O miolo da ficha do Ex-Venerável, igual no pop-up da Galeria de Honra e
- * na página própria (modelo escolhido por Luís em 31/12/2026). O Irmão
- * aparece uma vez só, no alto; daqui para baixo, só o que ainda não foi
- * dito. Cada Vigilante que também foi Venerável leva à ficha dele.
+ * na página própria (modelo escolhido por Luís em 31/12/2026). A biografia
+ * fica fechada e abre ao tocar; a Gestão aparece no mesmo quadro da Gestão
+ * atual, e cada Vigilante que também foi Venerável leva à ficha dele.
  */
 export function ExVeneravelFicha({
   bio,
@@ -78,86 +105,44 @@ export function ExVeneravelFicha({
   onAbrir?: (slug: string, href: string) => void;
 }) {
   const plural = bio.gestoes.length > 1;
+  const temBiografia = bio.publicada || Boolean(bio.publicacoes?.length) || irmaoLogado;
   return (
     <>
       <div className="vl6-ficha-miolo">
-        <ExVeneravelHistoria bio={bio} />
-        {bio.gestoes.map((gestao) => (
-          <section
-            key={gestao.slug}
-            id={`gestao-${gestao.slug}`}
-            className="vl6-bio-sec vl6-ancora"
-          >
-            <h2>{plural ? `Gestão ${gestao.nome}` : 'A Gestão que ele conduziu'}</h2>
-            <p>
-              {gestao.periodo}
-              {gestao.nota ? ` ${gestao.nota}` : ''}
-            </p>
-            {gestao.vigilantes.length ? (
-              <ul className="vl6-elos">
-                {gestao.vigilantes.map((vigilante) => {
-                  const conteudo = (
-                    <>
-                      <FotoPublica
-                        key={vigilante.nome}
-                        nome={vigilante.nome}
-                        fotoUrl={vigilante.fotoUrl}
-                        className="vl6-exv-foto"
-                      />
-                      <span className="vl6-elo-texto">
-                        <span className="vl6-pessoa-cargo">{vigilante.cargo}</span>
-                        <span className="vl6-exv-nome">{vigilante.nome}</span>
-                        {vigilante.slug ? (
-                          <span className="vl6-bio-note">
-                            Ex-Venerável, Gestão {vigilante.gestoes.join(' e ')}
-                          </span>
-                        ) : null}
-                      </span>
-                    </>
-                  );
-                  return (
-                    <li key={`${vigilante.cargo}-${vigilante.nome}`}>
-                      {vigilante.slug ? (
-                        <ExVeneravelLink
-                          slug={vigilante.slug}
-                          onAbrir={onAbrir}
-                          className="vl6-elo vl6-elo-liga"
-                        >
-                          {conteudo}
-                        </ExVeneravelLink>
-                      ) : (
-                        <span className="vl6-elo">{conteudo}</span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : null}
-          </section>
-        ))}
-        {irmaoLogado && !bio.publicada ? (
-          <section className="vl6-bio-sec vl6-bio-constr">
-            <h2>Biografia em construção</h2>
-            <p>
-              Ainda estamos reunindo a história deste Irmão. Fotos, documentos e lembranças ajudam a
-              completar esta página.
-            </p>
-            <a
-              href={`${CONTATO.whatsappHref}?text=${encodeURIComponent(
-                `Olá! Tenho informações, fotos ou documentos sobre o Irmão ${bio.nome}, Ex-Venerável da Verdadeira Luz nº 06, para a biografia no site.`,
-              )}`}
-              target="_blank"
-              rel="noreferrer"
-              className="vl6-btn vl6-btn-gold"
-            >
-              Conhece a história deste Irmão? Contribua
-            </a>
-            <p className="vl6-bio-note mt-3">
-              A conversa abre no WhatsApp da Loja,{' '}
-              <span className="whitespace-nowrap">{CONTATO.telefone}</span>.
-            </p>
+        {bio.caminho.length ? (
+          <section className="vl6-bio-sec">
+            <h2>Trajetória maçônica</h2>
+            <ol className="vl6-passos">
+              {bio.caminho.map((passo) => (
+                <li
+                  key={`${passo.cargo}-${passo.gestao}`}
+                  className={passo.veneralato ? 'vl6-passo-malhete' : undefined}
+                >
+                  {passo.cargo} <span>{passo.gestao}</span>
+                </li>
+              ))}
+            </ol>
           </section>
         ) : null}
+        {temBiografia ? (
+          <details key={bio.slug} className="vl6-bio-abre">
+            <summary>Biografia</summary>
+            <ExVeneravelHistoria bio={bio} />
+            {irmaoLogado && !bio.publicada ? <ConviteAContribuir nome={bio.nome} /> : null}
+          </details>
+        ) : null}
+        {bio.gestoes.map((gestao) => (
+          <section key={gestao.slug} id={`gestao-${gestao.slug}`} className="vl6-ancora">
+            <div className="vl6-bio-sec vl6-ficha-gestao">
+              <h2>{plural ? `Gestão ${gestao.nome}` : 'A Gestão que ele conduziu'}</h2>
+              <p>
+                {gestao.periodo}
+                {gestao.nota ? ` ${gestao.nota}` : ''}
+              </p>
+            </div>
+            <PublicGestaoAdministracao gestao={gestao} onAbrir={onAbrir} />
+          </section>
+        ))}
       </div>
       <nav className="vl6-ficha-nav" aria-label="Outros Ex-Veneráveis">
         {anterior ? (

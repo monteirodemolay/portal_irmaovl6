@@ -33,7 +33,7 @@ export function GaleriaDeHonra({
 }: {
   bios: PublicBiographyView[];
   irmaoLogado: boolean;
-  /** Quem tem cargos, matérias ou Comissões além do que cabe no pop-up. */
+  /** Quem tem Palavra ou Notícias da Gestão, que ficam na página inteira. */
   comMais?: string[];
   buscaInicial?: string;
 }) {
@@ -54,7 +54,7 @@ export function GaleriaDeHonra({
           bio.datas?.cidadeNatal,
           ...bio.gestoes.flatMap((gestao) => [
             gestao.nome,
-            ...gestao.vigilantes.map((vigilante) => vigilante.nome),
+            ...gestao.diretoria.map((seat) => seat.nome),
           ]),
         ]
           .filter(Boolean)

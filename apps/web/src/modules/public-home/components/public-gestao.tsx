@@ -3,12 +3,13 @@ import { quadrosDeComissao } from '../lib/comissoes-publicas';
 import type {
   FotoAjuste,
   PublicAgendaItem,
-  PublicBoardSeat,
   PublicCommittee,
   PublicEditorialItem,
 } from '../lib/public-home';
+import type { PublicCargoDaGestao } from '../lib/public-biography-view';
 import { FotoPublica } from './foto-publica';
-import { formatPublicDate } from './public-shell';
+import { formatPublicDate } from '../lib/public-date';
+import { ExVeneravelLink } from './ex-veneravel-link';
 
 /**
  * Peças da Gestão, as mesmas na página da Gestão atual e na página de
@@ -16,29 +17,50 @@ import { formatPublicDate } from './public-shell';
  * ou nome: parte sem cadastro simplesmente não aparece.
  */
 
+type AbrirFicha = (slug: string, href: string) => void;
+
 /** Venerável e Vigilantes, com retrato grande e inteiro. */
-export function PublicLuzes({ diretoria }: { diretoria: PublicBoardSeat[] }) {
+export function PublicLuzes({
+  diretoria,
+  onAbrir,
+}: {
+  diretoria: PublicCargoDaGestao[];
+  onAbrir?: AbrirFicha;
+}) {
   const luzes = luzesDe(diretoria);
   if (luzes.length === 0) return null;
   return (
     <ul className="vl6-luzes">
-      {luzes.map((seat) => (
-        <li key={`${seat.cargo}-${seat.nome}`}>
-          <FotoPublica
-            nome={seat.nome}
-            fotoUrl={seat.fotoUrl}
-            className="vl6-foto vl6-foto-luz"
-            largura={600}
-          />
-          <span className="vl6-pessoa-cargo">{seat.cargoLabel}</span>
-          <span className="vl6-luz-nome">{seat.nome}</span>
-        </li>
-      ))}
+      {luzes.map((seat) => {
+        const conteudo = (
+          <>
+            <FotoPublica
+              nome={seat.nome}
+              fotoUrl={seat.fotoUrl}
+              className="vl6-foto vl6-foto-luz"
+              largura={600}
+            />
+            <span className="vl6-pessoa-cargo">{seat.cargoLabel}</span>
+            <span className="vl6-luz-nome">{seat.nome}</span>
+          </>
+        );
+        return (
+          <li key={`${seat.cargo}-${seat.nome}`}>
+            {seat.fichaSlug ? (
+              <ExVeneravelLink slug={seat.fichaSlug} onAbrir={onAbrir} className="vl6-luz-liga">
+                {conteudo}
+              </ExVeneravelLink>
+            ) : (
+              conteudo
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
-function luzesDe(diretoria: PublicBoardSeat[]): PublicBoardSeat[] {
+function luzesDe(diretoria: PublicCargoDaGestao[]): PublicCargoDaGestao[] {
   return diretoria.filter(
     (seat) => seat.cargo === 'veneravel_mestre' || seat.cargo.includes('vigilante'),
   );
@@ -65,30 +87,28 @@ function Pessoa({
 }
 
 /**
- * Luzes, demais cargos e Comissões de uma Gestão, nesta ordem. Na página
- * do Ex-Venerável as Luzes já estão na ficha dele: `semLuzes` evita
- * mostrar as mesmas pessoas duas vezes.
+ * Luzes, demais cargos e Comissões de uma Gestão, nesta ordem: o mesmo
+ * quadro na Gestão atual e na ficha de cada Ex-Venerável.
  */
 export function PublicGestaoAdministracao({
   gestao,
-  semLuzes = false,
+  onAbrir,
 }: {
-  gestao: { diretoria: PublicBoardSeat[]; comissoes: PublicCommittee[] };
-  semLuzes?: boolean;
+  gestao: { diretoria: PublicCargoDaGestao[]; comissoes: PublicCommittee[] };
+  onAbrir?: AbrirFicha;
 }) {
-  const asLuzes = luzesDe(gestao.diretoria);
-  const luzes = semLuzes ? [] : asLuzes;
-  const demais = gestao.diretoria.filter((seat) => !asLuzes.includes(seat));
+  const luzes = luzesDe(gestao.diretoria);
+  const demais = gestao.diretoria.filter((seat) => !luzes.includes(seat));
   const quadros = quadrosDeComissao(gestao.comissoes ?? []);
   return (
     <>
-      {luzes.length + demais.length > 0 && (
+      {gestao.diretoria.length > 0 && (
         <section className="vl6-sec" style={{ paddingTop: 48 }}>
           <div className="vl6-wrap vl6-gestao-partes">
             {luzes.length > 0 && (
               <div>
                 <h2 className="vl6-h2">As Luzes da Loja</h2>
-                <PublicLuzes diretoria={gestao.diretoria} />
+                <PublicLuzes diretoria={gestao.diretoria} onAbrir={onAbrir} />
               </div>
             )}
             {demais.length > 0 && (

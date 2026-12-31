@@ -1,23 +1,20 @@
 import { normalizeBiographyName, publicBiographySlug, type PublicBiography } from '@vl6/domain';
 import type { PublicGestao } from './load-public-home';
+import type { PublicBoardSeat, PublicCommittee } from './public-home';
 import { formatPublicCivilDate } from './public-date';
 
-/** Vigilante de uma Gestão, ligado à ficha dele quando também foi Venerável. */
-export interface PublicVigilante {
-  cargo: string;
-  nome: string;
-  fotoUrl: string | null;
-  /** Endereço da ficha, só para quem também está na Galeria de Honra. */
-  slug: string | null;
-  /** Gestões que ele conduziu depois ou antes, para o rótulo da ligação. */
-  gestoes: string[];
-}
+/** Cargo da Gestão, ligado à ficha do Irmão quando ele também foi Venerável. */
+export type PublicCargoDaGestao = PublicBoardSeat & {
+  /** Endereço da ficha, só para outro Irmão que está na Galeria de Honra. */
+  fichaSlug?: string | null;
+};
 
 export interface PublicGestaoDoVeneravel {
   nome: string;
   slug: string;
   periodo: string;
-  vigilantes: PublicVigilante[];
+  diretoria: PublicCargoDaGestao[];
+  comissoes: PublicCommittee[];
   nota: string | null;
 }
 
@@ -147,12 +144,11 @@ export function buildPublicBiographyViews(
   }
   for (const view of fichas.values()) {
     for (const gestao of view.gestoes) {
-      for (const vigilante of gestao.vigilantes) {
-        const ficha = fichas.get(normalizeBiographyName(vigilante.nome));
+      for (const seat of gestao.diretoria) {
+        const ficha = fichas.get(normalizeBiographyName(seat.nome));
         if (!ficha) continue;
-        vigilante.slug = ficha.slug;
-        vigilante.fotoUrl = vigilante.fotoUrl ?? ficha.fotoUrl;
-        vigilante.gestoes = ficha.gestoes.map((dele) => dele.nome);
+        seat.fotoUrl = seat.fotoUrl ?? ficha.fotoUrl;
+        seat.fichaSlug = ficha === view ? null : ficha.slug;
       }
     }
   }
@@ -172,15 +168,8 @@ function gestaoDoVeneravel(gestao: PublicGestao): PublicGestaoDoVeneravel {
     nome: gestao.nome,
     slug: gestao.slug,
     periodo: `De ${formatPublicCivilDate(gestao.periodoInicio)} a ${formatPublicCivilDate(gestao.periodoFim)}.`,
-    vigilantes: gestao.diretoria
-      .filter((seat) => seat.cargo.includes('vigilante'))
-      .map((seat) => ({
-        cargo: seat.cargoLabel,
-        nome: seat.nome,
-        fotoUrl: seat.fotoUrl,
-        slug: null,
-        gestoes: [],
-      })),
+    diretoria: gestao.diretoria.map((seat) => ({ ...seat })),
+    comissoes: gestao.comissoes ?? [],
     nota: gestao.nota,
   };
 }

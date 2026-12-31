@@ -1770,28 +1770,20 @@
   outline: 3px solid #c9a24a;
   outline-offset: 2px;
 }
-.vl6-elos {
-  list-style: none;
-  margin: 14px 0 0 !important;
-  padding: 0 !important;
+.vl6-luz-liga {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
-.vl6-elos > li {
-  margin: 0;
-  padding: 12px 0;
-  border-top: 1px solid #e6dfcf;
+.vl6-luz-liga .vl6-luz-nome {
+  text-decoration: underline;
+  text-decoration-color: #c9a24a;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
 }
-.vl6-elos .vl6-elo {
-  grid-template-columns: 60px minmax(0, 1fr);
-}
-.vl6-elos .vl6-elo-liga {
-  grid-template-columns: 60px minmax(0, 1fr) 10px;
-}
-.vl6-elos .vl6-foto-iniciais {
-  font-size: 22px;
-  border-bottom-width: 4px;
-}
-.vl6-elos .vl6-exv-nome {
-  font-size: 20px;
+.vl6-luz-liga:focus-visible {
+  outline: 3px solid #c9a24a;
+  outline-offset: 4px;
 }
 .vl6-passos {
   list-style: none;
@@ -1841,8 +1833,79 @@
 .vl6-passos .vl6-passo-malhete::before {
   background: #c9a24a;
 }
+/* O quadro da Gestão se ajusta à largura da ficha, não à da tela. */
 .vl6-ficha-miolo {
-  margin-bottom: 28px;
+  container-type: inline-size;
+  container-name: site;
+  margin-bottom: 32px;
+}
+.vl6-ficha-miolo .vl6-wrap {
+  padding-inline: 0;
+}
+.vl6-ficha-miolo .vl6-sec {
+  padding-block: 20px 28px !important;
+  background: none !important;
+}
+.vl6-ficha-miolo .vl6-sec .vl6-h2 {
+  font-size: 26px;
+}
+.vl6-ficha-miolo .vl6-gestao-partes {
+  gap: 32px;
+}
+.vl6-ficha-miolo .vl6-gestao-partes ul {
+  margin-top: 16px;
+}
+@container site (min-width:600px) {
+  .vl6-ficha-miolo .vl6-pessoas-cargos {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.vl6-ficha-miolo .vl6-comissoes {
+  margin-top: 16px;
+}
+.vl6-ficha-miolo .vl6-ficha-gestao {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.vl6-bio-abre {
+  border-bottom: 1px solid #e6dfcf;
+}
+.vl6-bio-abre > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding-right: 6px;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--font-publico-serif), 'Cormorant Garamond', serif;
+  font-weight: 600;
+  font-size: 25px;
+  color: #13234f;
+}
+.vl6-bio-abre > summary::-webkit-details-marker {
+  display: none;
+}
+.vl6-bio-abre > summary::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border: solid #7d5c14;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.vl6-bio-abre[open] > summary::after {
+  transform: rotate(-135deg);
+}
+.vl6-bio-abre > summary:focus-visible {
+  outline: 3px solid #c9a24a;
+  outline-offset: 2px;
+}
+.vl6-bio-abre > :last-child {
+  border-bottom: 0;
+}
+.vl6-bio-abre .vl6-bio-constr {
+  padding-top: 4px;
 }
 .vl6-ficha-miolo .vl6-bio-sec {
   padding-inline: 0;
@@ -1978,7 +2041,8 @@
   padding: 20px 24px;
   border-bottom: 1px solid #e6dfcf;
 }
-.vl6-bio-sec h2 {
+.vl6-bio-sec h2,
+.vl6-bio-sec h3 {
   font-family: var(--font-publico-serif), 'Cormorant Garamond', serif;
   font-weight: 600;
   font-size: 25px;

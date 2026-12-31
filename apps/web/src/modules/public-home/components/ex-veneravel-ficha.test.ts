@@ -32,14 +32,17 @@ function ficha(irmaoLogado: boolean): string {
 
 describe('ficha do Ex-Venerável', () => {
   it('convida a contribuir só no Portal fechado', () => {
-    expect(ficha(true)).toContain('Contribua');
-    expect(ficha(false)).not.toContain('Contribua');
-    expect(ficha(false)).not.toContain('Biografia em construção');
+    expect(ficha(false)).not.toContain('Contribuir');
+    expect(ficha(false)).not.toContain('Biografia');
   });
 
-  it('não repete o Irmão abaixo do nome', () => {
-    const texto = ficha(false).replace(/<nav class="mt-10[\s\S]*$/, '');
-    expect(texto).toContain('Fulano');
-    expect(texto).not.toContain('José Ribamar Ferreira');
+  it('guarda o convite dentro da Biografia fechada', () => {
+    expect(ficha(true)).toMatch(/<details class="vl6-bio-abre"><summary>Biografia.*Contribuir/s);
+  });
+
+  it('mostra a Gestão no mesmo quadro da Gestão atual', () => {
+    const html = ficha(false);
+    expect(html).toContain('As Luzes da Loja');
+    expect(html).toContain('Fulano');
   });
 });

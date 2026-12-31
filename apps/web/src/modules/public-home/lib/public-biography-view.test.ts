@@ -155,12 +155,13 @@ describe('ficha pública do Ex-Venerável', () => {
     );
     const celio = views.find((view) => view.nome === 'Célio de Paula')!;
     const fernando = views.find((view) => view.nome === 'Fernando Veríssimo')!;
-    expect(fernando.gestoes[0]!.vigilantes[0]).toMatchObject({
+    expect(fernando.gestoes[0]!.diretoria[1]).toMatchObject({
       nome: 'Celio de Paula',
-      slug: celio.slug,
-      gestoes: ['2023/2024'],
+      fichaSlug: celio.slug,
     });
-    expect(celio.gestoes[0]!.vigilantes[0]!.slug).toBeNull();
+    // O próprio Irmão não leva à ficha em que já se está.
+    expect(fernando.gestoes[0]!.diretoria[0]!.fichaSlug).toBeNull();
+    expect(celio.gestoes[0]!.diretoria[1]!.fichaSlug).toBeUndefined();
     expect(celio.caminho.map((p) => `${p.cargo} ${p.gestao}`)).toEqual([
       '1º Vigilante 2022/2023',
       'Venerável Mestre 2023/2024',

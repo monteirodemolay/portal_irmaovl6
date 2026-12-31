@@ -916,9 +916,8 @@ const readPublicGestaoEventsShared = unstable_cache(
 );
 
 /**
- * Gestões com algo além das Luzes (outros cargos, Comissões, Palavra ou
- * Notícias), para a ficha em pop-up só oferecer a página inteira a quem
- * tem o que mostrar nela.
+ * Gestões com Palavra ou Notícias publicadas no período, para a ficha em
+ * pop-up só oferecer a página inteira a quem tem o que mostrar nela.
  */
 export async function gestoesComMais(): Promise<Set<string>> {
   const [gestoes, home] = await Promise.all([
@@ -930,10 +929,6 @@ export async function gestoesComMais(): Promise<Set<string>> {
     gestoes
       .filter(
         (gestao) =>
-          gestao.comissoes.length > 0 ||
-          gestao.diretoria.some(
-            (seat) => seat.cargo !== 'veneravel_mestre' && !seat.cargo.includes('vigilante'),
-          ) ||
           editorialInGestaoPeriod(materias, gestao.periodoInicio, gestao.periodoFim).length > 0,
       )
       .map((gestao) => gestao.slug),
