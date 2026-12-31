@@ -307,7 +307,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
   {
     href: '/admin/pessoas/irmaos',
     label: 'Irmãos',
-    description: 'Lista e ficha única de cada Irmão.',
+    description: 'Comunidade com os filtros do cadastro; a edição é no perfil de cada Irmão.',
     group: 'Pessoas e Loja',
     permissions: ['member:read'],
     area: 'irmaos',
@@ -844,7 +844,7 @@ export const ADMIN_CHILD_ROUTES: { href: string; parent: string }[] = [
   { href: '/admin/conteudo/frases/nova', parent: '/admin/conteudo/frases' },
   { href: '/admin/conteudo/links/novo', parent: '/admin/conteudo/links' },
   { href: '/admin/comunicacao/modelos/novo', parent: '/admin/comunicacao/modelos' },
-  { href: '/admin/pessoas/irmaos/novo', parent: '/admin/pessoas/irmaos' },
+  { href: '/admin/pessoas/irmaos/novo', parent: '/admin/novo/teste-irmao/comunidade' },
   { href: '/admin/pessoas/gestoes/cargos-repetidos', parent: '/admin/pessoas/gestoes' },
   { href: '/admin/pessoas/gestoes/nova', parent: '/admin/pessoas/gestoes' },
   { href: '/admin/acervo/arquivos/novo', parent: '/admin/acervo/arquivos' },

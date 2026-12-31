@@ -11,7 +11,7 @@ import type { ProfileFieldAction, ProfileFieldActionState } from '../profile-fie
 /**
  * Mensagem de homenagem da página In Memoriam — exclusivo da edição
  * administrativa, só renderizado quando `member.situacao === 'falecido'`
- * (`MemberEditPanel`). Nunca editável pelo próprio Irmão.
+ * (`carregarSecoesDaFicha`). Nunca editável pelo próprio Irmão.
  */
 export function MemberMemorialCard({
   member,

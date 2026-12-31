@@ -495,3 +495,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido de Luís em 30/12/2026: nada do perfil depende de aprovação, e a Administração pode modificar o que parecer suspeito.
 - **Itens alterados:** inventário de dados ("Correção do VL6 Business pela Administração"); Política de Privacidade e Termos de Uso (seção "VL6 Business").
 - **Novo aceite:** não obrigatório, porque não há dado novo, finalidade nova nem mais gente vendo os dados.
+
+### Lista única de Irmãos na Comunidade
+
+- **Classificação:** `ajuste_informativo` (muda o lugar da lista, sem dado, finalidade ou compartilhamento novo; o acesso ficou mais restrito).
+- **Motivo:** pedido de Luís em 31/12/2026: acabar com a tela antiga do cadastro.
+- **Itens alterados:** inventário de dados ("Lista única de Irmãos na Comunidade"). Política de Privacidade e Termos de Uso: sem alteração.
+- **Novo aceite:** não.

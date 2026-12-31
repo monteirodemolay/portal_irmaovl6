@@ -185,6 +185,20 @@ describe('GetPublicMemberProfileUseCase', () => {
     expect(result.value?.trajetoria).not.toBeNull(); // trajetória não passa pelos blocos
   });
 
+  it('cadastro de teste não existe para os outros Irmãos, mas abre para quem edita cadastros', async () => {
+    const { useCase, memberRepository } = buildUseCase();
+    await memberRepository.create(buildMember({ contaTeste: true, userId: 'conta-de-teste' }));
+
+    const irmao = await useCase.execute(ctx, 'member-1');
+    expect(irmao.ok && irmao.value).toBeNull();
+
+    const gestao = await useCase.execute(
+      { ...ctx, permissions: [...ctx.permissions, 'member:update'] },
+      'member-1',
+    );
+    expect(gestao.ok && gestao.value).not.toBeNull();
+  });
+
   it('traz a trajetória institucional independente dos blocos de publicação', async () => {
     const {
       useCase,

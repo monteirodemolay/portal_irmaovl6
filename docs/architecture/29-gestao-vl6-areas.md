@@ -156,3 +156,11 @@ Secretário e Tesoureiro (`auditLog:read`).
 - A correção de um indicado não renova o prazo de 90 dias, e a escolha de mostrar os dados do perfil no currículo continua só do dono.
 - O contador "Negócios aguardando revisão" saiu do painel, porque aqueles negócios antigos não aparecem em nenhuma tela.
 - Continuam com aprovação as publicações no site público, os textos enviados pela família de um Ex-Venerável, os comentários em notícias e as fotos enviadas ao Acervo. Não são dados do perfil.
+
+## Atualização de 31/12/2026: lista única de Irmãos
+
+- Pedido de Luís: "ainda existe aquela tela antiga, que tanto pedi pra mudar". A tela "Cadastro de Irmãos" (`/admin/pessoas/irmaos`) repetia a Comunidade. Agora a lista é uma só, a Comunidade.
+- Quem edita ou exporta cadastros (`member:update` ou `member:export`) vê na Comunidade o quadro "Só a Gestão vê": Novo Irmão, Relatório, Duplicados, filtros por situação, grau, cargo e cidade, e, em cada cartão, CIM, situação, acesso e o que falta. A busca da Gestão acha também por CIM, cidade, cunhada e filhos (`lib/membership/comunidade-gestao.ts`).
+- `/admin/pessoas/irmaos` continua valendo para links e números do painel, e leva os filtros junto.
+- A página de reserva da ficha (`member-edit-panel.tsx`) foi retirada. A conta de teste abre no perfil para quem edita cadastros; para os demais continua invisível.
+- Não crie outra lista de Irmãos nem outra tela de edição do cadastro.

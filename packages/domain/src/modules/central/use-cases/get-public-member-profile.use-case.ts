@@ -1,7 +1,7 @@
 import { origemMaconica } from '../../membership/lib/loja-de-origem';
 import { TERMINAL_MEMBER_SITUATION_STATUSES } from '@vl6/shared';
 import type { AuthContext } from '../../../shared/auth-context';
-import { requirePermission } from '../../../shared/auth-context';
+import { hasPermission, requirePermission } from '../../../shared/auth-context';
 import { ok, type Result } from '../../../shared/result';
 import {
   buildPublicMemberProfileDTO,
@@ -101,8 +101,13 @@ export class GetPublicMemberProfileUseCase {
       return ok(null);
     }
     // Cadastro técnico de conferência não é perfil de terceiro: só o
-    // próprio usuário teste abre a sua ficha; para os demais, não existe.
-    if (member.contaTeste === true && member.userId !== ctx.uid) {
+    // próprio usuário teste e quem edita cadastros abrem a sua ficha; para os
+    // demais, não existe.
+    if (
+      member.contaTeste === true &&
+      member.userId !== ctx.uid &&
+      !hasPermission(ctx, 'member:update')
+    ) {
       return ok(null);
     }
 

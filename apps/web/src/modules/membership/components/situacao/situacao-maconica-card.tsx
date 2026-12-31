@@ -20,7 +20,7 @@ function formatDate(date: Date | null): string {
  * Seção "Situação Maçônica" da ficha do Irmão (docs pedidos pelo
  * Administrador §6) — selo da situação atual + ações de mudança no topo,
  * "Histórico Maçônico" (linha do tempo) logo abaixo. `vigente`/`historico`
- * já vêm carregados pelo Server Component pai (`MemberEditPanel`).
+ * já vêm carregados pelo Server Component pai (`carregarSecoesDaFicha`).
  */
 export function SituacaoMaconicaCard({
   member,

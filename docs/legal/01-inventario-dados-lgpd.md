@@ -427,3 +427,9 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **Dados novos:** nenhum.
 - **Garantias:** o Irmão recebe aviso interno de cada correção ou remoção, e tudo fica na Auditoria. A Administração não altera a escolha do Irmão de mostrar os dados do perfil no currículo nem renova o prazo do indicado.
 - **Aprovação prévia:** nenhum dado do perfil espera aprovação para aparecer aos Irmãos. A supervisão acontece depois.
+
+### Lista única de Irmãos na Comunidade, adicionado em 31/12/2026
+
+- **O que muda:** a lista do cadastro da Gestão passou para dentro da Comunidade. CIM, situação de acesso, papel e dados que faltam aparecem só para quem edita ou exporta cadastros (`member:update` ou `member:export`).
+- **Quem vê:** menos pessoas do que antes. A lista antiga abria para qualquer perfil da Gestão com leitura do cadastro. Os demais Irmãos continuam vendo só o que cada um autorizou.
+- **Dados novos:** nenhum.

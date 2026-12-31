@@ -21,7 +21,7 @@ function formatDate(date: Date | null): string {
  * institucional de todas as Honrarias e Condecorações concedidas (§3, §5 e
  * §6 do levantamento), a um Irmão cadastrado ou a um homenageado externo.
  * Leitura só (`honor:read`, o mesmo gate de "Trajetória e Honrarias" no
- * Perfil); cadastro continua exclusivo do `MemberEditPanel`
+ * Perfil); cadastro continua exclusivo da canetinha do perfil
  * (`honor:manage`).
  */
 export default async function HonorGalleryPage({
