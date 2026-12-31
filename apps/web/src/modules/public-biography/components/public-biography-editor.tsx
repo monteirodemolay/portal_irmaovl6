@@ -160,7 +160,7 @@ export function PublicBiographyEditor({
       <section className={cartao}>
         <h2 className={subtitulo}>O que fica à mostra no site</h2>
         <p className={ajuda}>
-          Sem nada ligado, o pop-up mostra só o nome, a foto oficial, as Gestões e os Vigilantes.
+          Sem nada ligado, a ficha mostra só o nome, a foto oficial e as Gestões.
         </p>
         <div className="mt-2">
           <Chave
