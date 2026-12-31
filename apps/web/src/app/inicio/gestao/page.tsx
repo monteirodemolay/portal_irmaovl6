@@ -6,11 +6,8 @@ import {
   loadPublicHome,
 } from '@/modules/public-home/lib/load-public-home';
 import { GESTAO_LEMA } from '@/modules/public-home/lib/institutional-content';
-import {
-  formatPublicDate,
-  PublicPageHeader,
-  PublicShell,
-} from '@/modules/public-home/components/public-shell';
+import { PublicPageHeader, PublicShell } from '@/modules/public-home/components/public-shell';
+import { formatPublicCivilDate } from '@/modules/public-home/lib/public-date';
 import { PublicShare } from '@/modules/public-home/components/public-share';
 import {
   PublicGestaoAdministracao,
@@ -38,7 +35,7 @@ export default async function PublicGestaoPage() {
         titulo={`Gestão ${nome}`}
         resumo={`${GESTAO_LEMA}.${
           gestao
-            ? ` De ${formatPublicDate(gestao.periodoInicio)} a ${formatPublicDate(gestao.periodoFim)}.`
+            ? ` De ${formatPublicCivilDate(gestao.periodoInicio)} a ${formatPublicCivilDate(gestao.periodoFim)}.`
             : ''
         }`}
       />

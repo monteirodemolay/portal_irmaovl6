@@ -1,6 +1,6 @@
 import { normalizeBiographyName, publicBiographySlug, type PublicBiography } from '@vl6/domain';
 import type { PublicGestao } from './load-public-home';
-import { formatPublicDate } from './public-date';
+import { formatPublicCivilDate } from './public-date';
 
 /** Vigilante de uma Gestão, ligado à ficha dele quando também foi Venerável. */
 export interface PublicVigilante {
@@ -171,7 +171,7 @@ function gestaoDoVeneravel(gestao: PublicGestao): PublicGestaoDoVeneravel {
   return {
     nome: gestao.nome,
     slug: gestao.slug,
-    periodo: `De ${formatPublicDate(gestao.periodoInicio)} a ${formatPublicDate(gestao.periodoFim)}.`,
+    periodo: `De ${formatPublicCivilDate(gestao.periodoInicio)} a ${formatPublicCivilDate(gestao.periodoFim)}.`,
     vigilantes: gestao.diretoria
       .filter((seat) => seat.cargo.includes('vigilante'))
       .map((seat) => ({

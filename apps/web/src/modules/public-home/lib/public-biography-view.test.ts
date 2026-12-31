@@ -103,6 +103,14 @@ describe('ficha pública do Ex-Venerável', () => {
     expect(views[0]!.decadas).toEqual(['1980', '1990']);
   });
 
+  it('mostra o dia certo de início da Gestão, gravado à meia-noite UTC', () => {
+    const item = gestao('2022/2023', '2022-06-01', 'Fernando Veríssimo');
+    item.periodoInicio = '2022-06-01T00:00:00.000Z';
+    item.periodoFim = '2023-05-31T00:00:00.000Z';
+    const [view] = buildPublicBiographyViews([item], []);
+    expect(view!.gestoes[0]!.periodo).toBe('De 01/06/2022 a 31/05/2023.');
+  });
+
   it('mostra só os blocos ligados', () => {
     const [view] = buildPublicBiographyViews(gestoes, [source({ loja: true })]);
     expect(view!.loja?.realizacoes).toEqual(['Biblioteca', 'Cadeiras de rodas']);
