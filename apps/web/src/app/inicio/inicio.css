@@ -1555,13 +1555,13 @@
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 18px;
 }
+/* O retrato aparece inteiro, na proporção do original e preso ao alto:
+   ampliar aqui cortava a cabeça dos Irmãos (Luís, 31/12/2026). */
 .vl6-exv-foto {
-  aspect-ratio: 10/11;
+  aspect-ratio: 3/4;
 }
 .vl6-exv-foto > img {
-  object-position: center 14%;
-  transform: scale(1.32);
-  transform-origin: 50% 20%;
+  object-position: 50% 0;
 }
 .vl6-exv-foto.vl6-foto-iniciais {
   display: grid;
@@ -1636,9 +1636,33 @@
     font-size: 18px;
   }
   .vl6-comissoes,
-  .vl6-gestao-atual,
-  .vl6-ficha-topo {
+  .vl6-gestao-atual {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* No celular a foto fica ao lado do nome (Luís, 31/12/2026). */
+  .vl6-ficha-cabeca {
+    padding-block: 26px 28px;
+  }
+  .vl6-ficha-topo {
+    grid-template-columns: minmax(0, min(42%, 260px)) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .vl6-ficha-topo .vl6-eyebrow {
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+  }
+  .vl6-ficha-topo .vl6-h1 {
+    margin-top: 8px;
+    font-size: clamp(24px, 8cqw, 38px);
+    line-height: 1.08;
+    overflow-wrap: break-word;
+  }
+  .vl6-ficha-topo .vl6-lead {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .vl6-ficha-foto.vl6-foto-iniciais {
+    font-size: 44px;
   }
   .vl6-comissoes {
     gap: 14px;
@@ -1647,8 +1671,7 @@
   .vl6-gestao-atual {
     padding: 18px;
   }
-  .vl6-gestao-atual,
-  .vl6-ficha-topo {
+  .vl6-gestao-atual {
     gap: 22px;
   }
   .vl6-gestao-atual > div > img {
@@ -1656,9 +1679,6 @@
   }
   .vl6-gestao-atual .vl6-btn {
     width: 100%;
-  }
-  .vl6-ficha-foto {
-    max-width: 230px;
   }
   .vl6-exv-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

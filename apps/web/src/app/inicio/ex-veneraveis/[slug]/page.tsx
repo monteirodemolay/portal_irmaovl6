@@ -118,7 +118,7 @@ export default async function PublicExVeneravelPage({
           __html: JSON.stringify(personJsonLd(bio)).replace(/</g, '\\u003c'),
         }}
       />
-      <section className="vl6-head">
+      <section className="vl6-head vl6-ficha-cabeca">
         <div className="vl6-wrap">
           <p className="vl6-crumb">
             <Link href="/inicio">Início</Link> › <Link href="/inicio/gestoes">Gestões</Link> ›{' '}

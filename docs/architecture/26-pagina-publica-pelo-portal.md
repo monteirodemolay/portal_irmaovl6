@@ -185,6 +185,9 @@ Regras:
 1. Retrato público só pela peça `FotoPublica`: foto do perfil com o
    enquadramento salvo ou, sem foto ou com arquivo quebrado, as iniciais.
    Nunca brasão no lugar do rosto.
+   Na Galeria de Honra e na página do Ex-Venerável, o retrato aparece
+   inteiro, em 3 por 4 e sem ampliação, para não cortar a cabeça; no
+   celular, ao lado do nome.
 2. Cargos, Comissões e matérias de uma Gestão só pelas peças de
    `public-gestao.tsx`, iguais na Gestão atual e nas anteriores.
 3. Nas Comissões, ordem alfabética e o mesmo tamanho para todos.
