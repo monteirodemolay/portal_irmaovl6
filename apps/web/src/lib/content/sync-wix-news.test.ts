@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({ importNews: vi.fn(), publish: vi.fn() }));
 vi.mock('./import-news-from-url', () => ({ importNewsFromUrl: mocks.importNews }));
 vi.mock('./scrape-news-metadata', () => ({ scrapeNewsMetadata: vi.fn() }));
 
-import { syncWixNews } from './sync-wix-news';
+import { fetchWixRecentNews, syncWixNews } from './sync-wix-news';
 
 const FEED = `<rss><channel>
 <item><title>Notícia nova</title><link>https://www.vl6.com.br/post/noticia-nova-%C3%A7</link>
@@ -267,5 +267,24 @@ describe('syncWixNews', () => {
       'https://www.vl6.com.br/post/palavra-do-venerável-mestre',
       { categoria: 'Palavra do Venerável' },
     );
+  });
+});
+
+describe('fetchWixRecentNews', () => {
+  it('lista pela API só as 20 matérias mais recentes, com o ID do Wix', async () => {
+    const posts = Array.from({ length: 25 }, (_, index) => ({
+      id: `id-${index}`,
+      title: `Notícia ${index}`,
+      slug: `notícia-${index}`,
+      firstPublishedDate: '2026-12-31T18:36:54Z',
+    }));
+    const items = await fetchWixRecentNews(async () => posts);
+    expect(items).toHaveLength(20);
+    expect(items[0]!.wixPostId).toBe('id-5');
+    expect(items.at(-1)).toMatchObject({
+      link: 'https://www.vl6.com.br/post/notícia-24',
+      categories: ['Notícias'],
+      wixPostId: 'id-24',
+    });
   });
 });

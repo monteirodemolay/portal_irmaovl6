@@ -10,6 +10,7 @@ import {
   normalizeWixPostUrl,
   parseWixBlogFeed,
   WIX_BLOG_FEED_URL,
+  WIX_NEWS_CATEGORY,
   type WixFeedItem,
 } from './wix-blog-feed';
 
@@ -18,6 +19,8 @@ type ServerContainer = ReturnType<typeof createServerContainer>;
 const FETCH_TIMEOUT_MS = 15_000;
 const PAGE_SIZE = 500;
 const MAX_NEWS = 3000;
+/** Mesma janela do RSS antigo: só as matérias mais recentes são conferidas. */
+const RECENT_NEWS_LIMIT = 20;
 const SOURCE_URL_REGEX = /(?:Importado de|Fonte original:)\s*<a href="([^"]+)"/;
 
 export interface WixNewsSyncReport {
@@ -45,6 +48,28 @@ export async function fetchWixBlogFeed(): Promise<string> {
     throw new Error(`Feed do site VL6 respondeu ${response.status}`);
   }
   return response.text();
+}
+
+/**
+ * Matérias recentes de Notícias. Vêm da API do Wix, porque o RSS público
+ * deixou de existir quando www.vl6.com.br passou a ser servido pelo Portal.
+ * Sem chave configurada, tenta o RSS.
+ */
+export async function fetchWixRecentNews(
+  listPosts: typeof listWixCategoryPosts = listWixCategoryPosts,
+): Promise<WixFeedItem[]> {
+  const posts = await listPosts('Notícias');
+  if (!posts) return parseWixBlogFeed(await fetchWixBlogFeed());
+  return posts.slice(-RECENT_NEWS_LIMIT).map((post) => {
+    const publishedAt = post.firstPublishedDate ? new Date(post.firstPublishedDate) : null;
+    return {
+      title: post.title,
+      link: `https://www.vl6.com.br/post/${post.slug}`,
+      categories: [WIX_NEWS_CATEGORY],
+      publishedAt: publishedAt && !Number.isNaN(publishedAt.getTime()) ? publishedAt : null,
+      wixPostId: post.id,
+    };
+  });
 }
 
 async function loadNews(
@@ -96,7 +121,7 @@ async function loadKnownSourceUrls(
 }
 
 export interface SyncWixNewsOptions {
-  /** Leitura do feed; substituível em testes. */
+  /** Leitura do RSS no lugar da API; usada em testes. */
   fetchFeed?: FetchFeed;
   /** Lista completa das Palavras pela API do Wix; substituível em testes. */
   fetchPalavras?: FetchPalavras;
@@ -139,7 +164,7 @@ function looksLikePalavraDoVeneravel(normalized: string): boolean {
  * sem cron próprio: é chamada pelo aviso da automação do Wix
  * (`/api/integrations/wix/blog-post-published`), pelo cron diário já
  * existente `reconcile-news-archive` (rede de segurança) e pelo botão
- * "Buscar agora". Lê o feed RSS público, separa as categorias "Notícias" e
+ * "Buscar agora". Lê o blog pela API do Wix, separa as categorias "Notícias" e
  * "Palavra do Venerável" e importa cada uma na sua editoria, pela mesma
  * rotina da importação manual, toda matéria cujo link
  * ainda não aparece como "Fonte original" de alguma notícia do Portal
@@ -155,7 +180,6 @@ export async function syncWixNews(
   authContext: AuthContext,
   options: SyncWixNewsOptions = {},
 ): Promise<WixNewsSyncReport> {
-  const fetchFeed = options.fetchFeed ?? fetchWixBlogFeed;
   const known = await loadKnownSourceUrls(container, authContext.tenantId);
   const report: WixNewsSyncReport = {
     feedItems: 0,
@@ -222,7 +246,9 @@ export async function syncWixNews(
     }
   }
 
-  const feed = parseWixBlogFeed(await fetchFeed());
+  const feed = options.fetchFeed
+    ? parseWixBlogFeed(await options.fetchFeed())
+    : await fetchWixRecentNews();
   const newsItems = feed.filter(isWixNewsItem);
   // O RSS só traz os posts mais recentes do blog todo: as Palavras antigas
   // ficavam de fora. A lista completa vem da API do Wix, paginada por
@@ -275,20 +301,26 @@ export async function syncWixNews(
     const inFeed =
       feed.some((item) => normalizeWixPostUrl(item.link) === postNormalized) ||
       (postNormalized !== null && palavraByUrl.has(postNormalized));
-    if (!inFeed) {
-      const categoriaAvisada =
-        postNormalized && looksLikePalavraDoVeneravel(postNormalized)
-          ? PALAVRA_DO_VENERAVEL_CATEGORIA
-          : 'Notícias VL6';
-      // O aviso chega segundos depois da publicação. Se a matéria nasceu no
-      // Portal, o mapa `wixPostId`/`wixPostUrl` pode ainda estar sendo
-      // gravado: espera um pouco e relê antes de importar, para não duplicar.
+    // O aviso chega segundos depois da publicação. Se a matéria nasceu no
+    // Portal, o mapa `wixPostId`/`wixPostUrl` pode ainda estar sendo
+    // gravado: espera um pouco e relê antes de importar, para não duplicar.
+    // Vale também para a matéria já listada, porque a API a lista na hora.
+    const alreadyKnown =
+      (postNormalized !== null && known.has(postNormalized)) ||
+      Boolean(options.postId && known.has(`wix-post-id:${options.postId}`));
+    if (!alreadyKnown) {
       const wait =
         options.waitBeforeWebhookImport ??
         (() => new Promise<void>((resolve) => setTimeout(resolve, WEBHOOK_SETTLE_MS)));
       await wait();
       const fresh = await loadKnownSourceUrls(container, authContext.tenantId);
       for (const entry of fresh) known.add(entry);
+    }
+    if (!inFeed) {
+      const categoriaAvisada =
+        postNormalized && looksLikePalavraDoVeneravel(postNormalized)
+          ? PALAVRA_DO_VENERAVEL_CATEGORIA
+          : 'Notícias VL6';
       if (options.postId && known.has(`wix-post-id:${options.postId}`)) {
         report.alreadyInPortal += 1;
       } else {
@@ -309,7 +341,7 @@ export async function syncWixNews(
     ...newsItems.map((item) => ({
       item,
       categoria: 'Notícias VL6',
-      wixPostId: undefined as string | undefined,
+      wixPostId: item.wixPostId,
     })),
     ...palavraEntries.map(({ item, wixPostId }) => ({
       item,

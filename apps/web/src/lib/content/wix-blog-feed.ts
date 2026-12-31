@@ -14,6 +14,8 @@ export interface WixFeedItem {
   link: string;
   categories: string[];
   publishedAt: Date | null;
+  /** ID do post no Wix, quando a lista vem da API (o RSS não o traz). */
+  wixPostId?: string;
 }
 
 function decodeEntities(value: string): string {

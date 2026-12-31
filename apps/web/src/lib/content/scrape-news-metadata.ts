@@ -2,6 +2,7 @@ import 'server-only';
 import { logger } from '@vl6/shared';
 import * as Sentry from '@sentry/nextjs';
 import { extractOgMetadata } from '@/modules/content/lib/extract-og-metadata';
+import { fetchWixPostBySlug, wixPostSlugFromUrl } from './wix-blog-post';
 
 const FETCH_TIMEOUT_MS = 15_000;
 const ALLOWED_HOSTS = new Set(['vl6.com.br', 'www.vl6.com.br']);
@@ -495,7 +496,49 @@ export type ScrapeNewsMetadataResult =
   | { ok: false; error: string };
 
 /**
+ * Matéria do blog lida pela API do Wix, no mesmo formato da leitura da
+ * página. `null` quando não é link de matéria ou não há chave configurada.
+ */
+async function readWixBlogPost(pageUrl: string): Promise<ScrapeNewsMetadataResult | null> {
+  const slug = wixPostSlugFromUrl(pageUrl);
+  if (!slug) return null;
+  const post = await fetchWixPostBySlug(slug);
+  if (!post) return null;
+
+  const cover = post.coverUrl ? canonicalWixImageUrl(post.coverUrl) : null;
+  const candidates = [...new Set(post.imageUrls.map(canonicalWixImageUrl))].slice(0, 60);
+  const checked = new Set(
+    await filterReachablePhotos([...new Set([...(cover ? [cover] : []), ...candidates])]),
+  );
+  const images = candidates.filter((url) => checked.has(url));
+  const image = cover && checked.has(cover) ? cover : (images[0] ?? null);
+  const contentHtml = appendImageGallery(
+    post.contentHtml || (post.excerpt ? `<p>${escapeHtml(post.excerpt)}</p>` : ''),
+    images.filter((url) => url !== image),
+  );
+  if (!contentHtml.trim()) {
+    return { ok: false, error: 'A matéria foi encontrada no Wix, mas está sem texto.' };
+  }
+  const publishedAt = post.publishedAt ? new Date(post.publishedAt) : null;
+  return {
+    ok: true,
+    title: post.title.trim(),
+    description: post.excerpt,
+    image,
+    contentHtml,
+    images,
+    media: images.map((url) => ({ url, kind: 'image' as const })),
+    publishedAt: publishedAt && !Number.isNaN(publishedAt.getTime()) ? publishedAt : null,
+  };
+}
+
+/**
  * Importa conteúdo do site institucional da VL6.
+ *
+ * Matéria do blog (`/post/<slug>`) é lida pela API do Wix, porque a página
+ * antiga deixou de existir quando o Site passou a ser servido pelo Portal.
+ * A leitura da página continua para os demais links e para quando não há
+ * chave do Wix configurada.
  *
  * A origem é deliberadamente restrita a vl6.com.br para evitar SSRF. Primeiro
  * tenta o JSON-LD de Article/NewsArticle/BlogPosting (que normalmente contém o
@@ -513,6 +556,17 @@ export async function scrapeNewsMetadata(pageUrl: string): Promise<ScrapeNewsMet
 
   if (parsedUrl.protocol !== 'https:' || !ALLOWED_HOSTS.has(parsedUrl.hostname.toLowerCase())) {
     return { ok: false, error: 'Informe um link de notícia do site vl6.com.br.' };
+  }
+
+  try {
+    const post = await readWixBlogPost(parsedUrl.toString());
+    if (post) return post;
+  } catch (error) {
+    logger.warn('Falha ao ler a matéria pela API do Wix', {
+      route: 'scrapeNewsMetadata',
+      pageUrl,
+      ...(error instanceof Error ? { message: error.message } : {}),
+    });
   }
 
   let response: Response;

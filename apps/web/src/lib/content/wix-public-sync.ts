@@ -88,7 +88,7 @@ interface SyncOptions {
   now?: () => Date;
 }
 
-async function wixRequest(
+export async function wixRequest(
   config: WixPublicConfig,
   fetchFn: FetchFn,
   method: string,
