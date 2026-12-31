@@ -33,7 +33,7 @@ export default async function EditNewsPage({
   ) {
     const event = await container.repositories.event.findById(news.eventId);
     if (event && event.tenantId === session.authContext.tenantId && !event.deletedAt)
-      redirect(`/admin/publicacoes/${encodeURIComponent(event.id)}#noticia`);
+      redirect(`/admin/publicacoes/${encodeURIComponent(event.id)}?parte=relato`);
   }
 
   const eventsPage = await container.useCases.listAllEvents.execute(session.authContext, {

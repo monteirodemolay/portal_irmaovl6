@@ -22,20 +22,23 @@ export interface PublishType {
   permission: PermissionKey;
   /** Tipos principais aparecem em destaque; os demais em "Outros conteúdos". */
   primary: boolean;
+  /** Sai pela ficha do acontecimento; a porta já oferece Registrar e Continuar. */
+  acontecimento?: boolean;
 }
 
 export const PUBLISH_TYPES: PublishType[] = [
   {
     key: 'acontecimento',
     title: 'Sessão ou evento',
-    cta: 'Registrar acontecimento',
-    href: '/admin/publicacoes/novo',
+    cta: 'Registrar sessão ou evento',
+    href: '/admin/novo/publicar/registrar',
     what: 'O fato com data e local. É o ponto de partida: aviso, notícia, fotos e artes se ligam a ele.',
     appearsIn: 'Agenda, Início (próxima sessão e próximo evento) e linha do tempo do Acervo.',
     howPublishes:
-      'Vale para quem tem acesso assim que você salva. Escolha o nível de acesso ao cadastrar.',
+      'Salvar e publicar coloca na Agenda; Salvar como rascunho deixa só para a Gestão até você publicar.',
     permission: 'event:create',
     primary: true,
+    acontecimento: true,
   },
   {
     key: 'aviso',
@@ -53,13 +56,14 @@ export const PUBLISH_TYPES: PublishType[] = [
     key: 'noticia',
     title: 'Notícia',
     cta: 'Escolher o acontecimento',
-    href: '/admin/publicacoes',
+    href: '/admin/novo/publicar',
     what: 'Matéria com texto, capa e categoria. Nasce sempre ligada a um acontecimento.',
     appearsIn: 'Notícias e Início (destaques).',
     howPublishes:
-      'Abra o acontecimento na lista, escreva a notícia na ficha, salve e use Publicar. Se o fato ainda não existe, registre-o primeiro.',
+      'Abra o acontecimento, escreva em Contar como foi e escolha Notícias em Onde sai. Se o fato ainda não existe, registre-o primeiro.',
     permission: 'news:create',
     primary: true,
+    acontecimento: true,
   },
   {
     key: 'palavra-do-veneravel',
@@ -76,13 +80,25 @@ export const PUBLISH_TYPES: PublishType[] = [
   {
     key: 'fotos',
     title: 'Fotos, vídeos e documentos de um acontecimento',
-    cta: 'Enviar para o Acervo',
-    href: '/admin/acervo/publicar',
-    what: 'Assistente em 4 passos: escolher o acontecimento, enviar, organizar e publicar.',
+    cta: 'Escolher o acontecimento',
+    href: '/admin/novo/publicar',
+    what: 'Enviados na própria ficha do acontecimento, todos de uma vez.',
     appearsIn: 'Acervo, Galeria e Ficha do acontecimento.',
-    howPublishes: 'Começa como rascunho. O último passo do assistente publica.',
+    howPublishes: 'Começa como rascunho. Sai quando você publica em Onde sai, na ficha.',
     permission: 'archiveItem:create',
     primary: true,
+    acontecimento: true,
+  },
+  {
+    key: 'arte',
+    title: 'Arte para as redes sociais',
+    cta: 'Preparar arte',
+    href: '/admin/comunicacao',
+    what: 'Card pronto a partir do evento, com legenda.',
+    appearsIn: 'Instagram e WhatsApp, enviado por você.',
+    howPublishes: 'Escolha o modelo, confira os campos e baixe a arte.',
+    permission: 'communication:manage',
+    primary: false,
   },
   {
     key: 'publicacao-irmao',
@@ -90,7 +106,8 @@ export const PUBLISH_TYPES: PublishType[] = [
     cta: 'Abrir as Publicações dos Irmãos',
     href: '/admin/conteudo/publicacoes-irmaos',
     what: 'Artigo, peça de arquitetura, estudo ou poema de um Irmão. O próprio Irmão publica no Portal; aqui a Gestão lança em nome dele e aprova o site.',
-    appearsIn: 'Publicações do Portal, perfil do Irmão e, se aprovada, Produções dos Irmãos no site.',
+    appearsIn:
+      'Publicações do Portal, perfil do Irmão e, se aprovada, Produções dos Irmãos no site.',
     howPublishes:
       'Lançada pela Gestão, vale para quem o Irmão escolheu ver. Para o site, o Venerável Mestre ou a Administração aprova na fila.',
     permission: 'memberCentral:manage',

@@ -52,8 +52,8 @@ export function ImportFromUrlPanel({ onImportUrls }: { onImportUrls: (urls: stri
     <div className="border-border mt-4 flex flex-col gap-3 rounded-lg border border-dashed p-4">
       <p className="text-sm font-medium">Importar fotos de um link já publicado</p>
       <p className="text-muted text-xs">
-        Cole o link de um post do vl6.com.br — buscamos as fotos que já estão lá e você escolhe
-        quais entram neste evento.
+        Cole o link de um post do vl6.com.br. Buscamos as fotos que já estão lá e você escolhe quais
+        entram neste evento.
       </p>
       <div className="flex gap-2">
         <Input

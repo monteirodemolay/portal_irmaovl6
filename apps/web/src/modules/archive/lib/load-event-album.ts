@@ -1,3 +1,4 @@
+import { acontecimentoPublicado } from '@vl6/domain';
 import 'server-only';
 import type { AuthContext, Member, Role } from '@vl6/domain';
 import type { ServerContainer } from '@vl6/infra';
@@ -70,7 +71,13 @@ export async function loadEventAlbum(
   eventId: string,
 ): Promise<EventAlbumData | null> {
   const event = await container.repositories.event.findById(eventId);
-  if (!event || event.tenantId !== authContext.tenantId || event.deletedAt) return null;
+  if (
+    !event ||
+    event.tenantId !== authContext.tenantId ||
+    event.deletedAt ||
+    !acontecimentoPublicado(event)
+  )
+    return null;
 
   const visibility = { authenticated: true, role };
 
@@ -154,7 +161,9 @@ export async function loadEventAlbum(
     null;
 
   const boardTermId = items.find((item) => item.boardTermId)?.boardTermId ?? null;
-  const boardTerm = boardTermId ? await container.repositories.boardTerm.findById(boardTermId) : null;
+  const boardTerm = boardTermId
+    ? await container.repositories.boardTerm.findById(boardTermId)
+    : null;
 
   return {
     event: {
@@ -208,7 +217,13 @@ export async function loadEventArchiveSummary(
     .filter((m) => m.tenantId === tenantId && !m.deletedAt && m.publicacaoStatus === 'publicado');
   if (media.length === 0) return null;
 
-  const summary: EventArchiveSummary = { totalCount: media.length, fotos: 0, videos: 0, audios: 0, documentos: 0 };
+  const summary: EventArchiveSummary = {
+    totalCount: media.length,
+    fotos: 0,
+    videos: 0,
+    audios: 0,
+    documentos: 0,
+  };
   for (const item of media) {
     if (item.mediaType === 'foto') summary.fotos += 1;
     else if (item.mediaType === 'video') summary.videos += 1;

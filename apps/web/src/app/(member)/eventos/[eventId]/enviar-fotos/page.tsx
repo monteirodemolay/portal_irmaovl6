@@ -1,3 +1,4 @@
+import { acontecimentoPublicado } from '@vl6/domain';
 import type { Metadata } from 'next';
 import Link from '@/components/layout/context-link';
 import { notFound } from 'next/navigation';
@@ -32,7 +33,12 @@ export default async function SendEventPhotosPage({
 
   const container = createServerContainer();
   const event = await container.repositories.event.findById(eventId);
-  if (!event || event.tenantId !== session.authContext.tenantId || event.deletedAt) {
+  if (
+    !event ||
+    event.tenantId !== session.authContext.tenantId ||
+    event.deletedAt ||
+    !acontecimentoPublicado(event)
+  ) {
     notFound();
   }
 

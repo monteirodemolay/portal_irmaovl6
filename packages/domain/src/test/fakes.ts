@@ -509,6 +509,15 @@ export class InMemoryCommitteeRepository implements ICommitteeRepository {
 export class InMemoryNewsRepository implements INewsRepository {
   private readonly byId = new Map<string, News>();
 
+  async listByEventIds(tenantId: string, eventIds: string[]) {
+    return [...this.byId.values()].filter(
+      (item) =>
+        item.tenantId === tenantId &&
+        !item.deletedAt &&
+        Boolean(item.eventId) &&
+        eventIds.includes(item.eventId!),
+    );
+  }
   async findById(id: string) {
     return this.byId.get(id) ?? null;
   }
@@ -562,6 +571,15 @@ export class InMemoryNewsRepository implements INewsRepository {
 export class InMemoryAnnouncementRepository implements IAnnouncementRepository {
   private readonly byId = new Map<string, Announcement>();
 
+  async listByEventIds(tenantId: string, eventIds: string[]) {
+    return [...this.byId.values()].filter(
+      (item) =>
+        item.tenantId === tenantId &&
+        !item.deletedAt &&
+        Boolean(item.eventId) &&
+        eventIds.includes(item.eventId!),
+    );
+  }
   async findById(id: string) {
     return this.byId.get(id) ?? null;
   }
@@ -908,6 +926,15 @@ export class InMemoryArchiveContributionRepository implements IArchiveContributi
 export class InMemoryArchiveItemRepository implements IArchiveItemRepository {
   private readonly byId = new Map<string, ArchiveItem>();
 
+  async listByEventIds(tenantId: string, eventIds: string[]) {
+    return [...this.byId.values()].filter(
+      (item) =>
+        item.tenantId === tenantId &&
+        !item.deletedAt &&
+        Boolean(item.eventId) &&
+        eventIds.includes(item.eventId!),
+    );
+  }
   async findById(id: string) {
     return this.byId.get(id) ?? null;
   }
@@ -1429,8 +1456,19 @@ export class InMemoryEventRepository implements IEventRepository {
     );
   }
   async countUpcomingByTenant(tenantId: string, from: Date) {
-    return [...this.byId.values()].filter((e) => e.tenantId === tenantId && e.dataInicio >= from)
-      .length;
+    return [...this.byId.values()].filter(
+      (e) => e.tenantId === tenantId && e.dataInicio >= from && !e.rascunho,
+    ).length;
+  }
+  async listDrafts(tenantId: string) {
+    return [...this.byId.values()].filter(
+      (e) => e.tenantId === tenantId && e.rascunho === true && !e.deletedAt,
+    );
+  }
+  async listScheduled(tenantId: string) {
+    return [...this.byId.values()].filter(
+      (e) => e.tenantId === tenantId && Boolean(e.agendamentoPublicacao?.para) && !e.deletedAt,
+    );
   }
   async create(event: Event) {
     this.byId.set(event.id, event);

@@ -1,3 +1,4 @@
+import { acontecimentoPublicado } from '../../agenda/entities/event.entity';
 import { ARCHIVE_ITEM_TYPE_LABELS, type ArchiveItemTypeKey } from '@vl6/shared';
 import type { AuthContext } from '../../../shared/auth-context';
 import { hasPermission, requirePermission } from '../../../shared/auth-context';
@@ -83,9 +84,10 @@ export class GetConstellationRootsUseCase {
       }
     }
 
-    if (eventsPage.items.length > 0) {
+    const publishedEvents = eventsPage.items.filter(acontecimentoPublicado);
+    if (publishedEvents.length > 0) {
       groups.push(
-        buildGroupNode('event', 'Eventos', 'Sessões e eventos da Loja', eventsPage.items.length),
+        buildGroupNode('event', 'Eventos', 'Sessões e eventos da Loja', publishedEvents.length),
       );
     }
     if (boardTerms.length > 0) {

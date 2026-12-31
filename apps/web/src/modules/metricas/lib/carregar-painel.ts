@@ -1,3 +1,4 @@
+import { acontecimentoPublicado } from '@vl6/domain';
 import 'server-only';
 import { createServerContainer } from '@vl6/infra';
 import type { Dia } from './leitura';
@@ -47,10 +48,11 @@ export async function carregarComunicacao(
     const container = createServerContainer();
     const primeiro = new Date(`${dias[0]}T00:00:00-03:00`);
     const ultimo = new Date(`${dias[dias.length - 1]}T23:59:59-03:00`);
-    const [todos, eventos] = await Promise.all([
+    const [todos, eventosDoPeriodo] = await Promise.all([
       container.repositories.announcement.listAll(tenantId),
       container.repositories.event.listInRange(tenantId, primeiro, ultimo),
     ]);
+    const eventos = eventosDoPeriodo.filter(acontecimentoPublicado);
     const doPeriodo = todos
       .filter((a) => a.publicado && noPeriodo(a.dataPublicacao, dias))
       .slice(0, 20);

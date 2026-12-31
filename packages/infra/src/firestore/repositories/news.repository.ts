@@ -1,5 +1,6 @@
 import { FieldValue, type Firestore, type Query } from 'firebase-admin/firestore';
 import type { INewsRepository, News, PageRequest, PageResult } from '@vl6/domain';
+import { buscarPorAcontecimentos } from '../por-acontecimentos';
 import { createEntityConverter } from '../converters/entity.converter';
 import { paginateInMemory } from '../paginate-in-memory';
 
@@ -13,6 +14,10 @@ export class FirestoreNewsRepository implements INewsRepository {
     this.collection = db
       .collection(COLLECTION)
       .withConverter(createEntityConverter<News>(DATE_FIELDS));
+  }
+
+  async listByEventIds(tenantId: string, eventIds: string[]): Promise<News[]> {
+    return buscarPorAcontecimentos(this.collection, tenantId, eventIds);
   }
 
   async findById(id: string): Promise<News | null> {

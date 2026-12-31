@@ -1,20 +1,12 @@
+import { acontecimentoPublicado } from '@vl6/domain';
 import 'server-only';
 
-import type {
-  ArchiveItem,
-  ArchiveMedia,
-  AuthContext,
-  Event,
-  Role,
-} from '@vl6/domain';
+import type { ArchiveItem, ArchiveMedia, AuthContext, Event, Role } from '@vl6/domain';
 import type { ServerContainer } from '@vl6/infra';
 import { ARCHIVE_ITEM_TYPE_LABELS, BRAZIL_TIME_ZONE } from '@vl6/shared';
 import { isAccessLevelVisible } from './access-level-visibility';
 import { isConstellationVisualMedia } from './constellation-media-eligibility';
-import type {
-  ConstellationMemory,
-  MemoryConstellationBundle,
-} from './constellation-memory.types';
+import type { ConstellationMemory, MemoryConstellationBundle } from './constellation-memory.types';
 
 const PAGE_SIZE = 500;
 const MAX_EVENTS = 3000;
@@ -46,7 +38,8 @@ async function loadEvents(
 ): Promise<Event[]> {
   if (year) {
     const range = buildYearRange(year);
-    return container.repositories.event.listInRange(tenantId, range.from, range.to);
+    const doAno = await container.repositories.event.listInRange(tenantId, range.from, range.to);
+    return doAno.filter(acontecimentoPublicado);
   }
 
   const events: Event[] = [];
@@ -57,7 +50,7 @@ async function loadEvents(
       limit: Math.min(PAGE_SIZE, MAX_EVENTS - events.length),
       ...(cursor ? { cursor } : {}),
     });
-    events.push(...page.items);
+    events.push(...page.items.filter(acontecimentoPublicado));
     if (!page.hasMore || !page.nextCursor) break;
     cursor = page.nextCursor;
   }
@@ -207,26 +200,20 @@ export async function loadConstellationMemories(
     if (linkedMedia.length === 0) continue;
     const photoCount = linkedMedia.filter((media) => media.mediaType === 'foto').length;
     const videoCount = linkedMedia.filter((media) => media.mediaType === 'video').length;
-    const peopleIds = new Set(
-      linkedMedia.flatMap((media) => media.pessoasIdentificadas ?? []),
-    );
+    const peopleIds = new Set(linkedMedia.flatMap((media) => media.pessoasIdentificadas ?? []));
     const boardTermId =
       event.boardTermId ?? linkedItems.find((item) => item.boardTermId)?.boardTermId ?? null;
     const boardTerm = boardTermId ? termById.get(boardTermId) : null;
     const kindLabels = [
       ...new Set(
-        linkedItems.map(
-          (item) => ARCHIVE_ITEM_TYPE_LABELS[item.tipo] ?? 'Registro do Acervo',
-        ),
+        linkedItems.map((item) => ARCHIVE_ITEM_TYPE_LABELS[item.tipo] ?? 'Registro do Acervo'),
       ),
     ];
     const primaryItem = linkedItems[0];
     const description =
       linkedItems.find((item) => item.descricao)?.descricao ?? event.descricao ?? null;
     const archiveTitle =
-      primaryItem && primaryItem.titulo.trim() !== event.titulo.trim()
-        ? primaryItem.titulo
-        : null;
+      primaryItem && primaryItem.titulo.trim() !== event.titulo.trim() ? primaryItem.titulo : null;
     const year = Number(
       new Intl.DateTimeFormat('en', {
         year: 'numeric',

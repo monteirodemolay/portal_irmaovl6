@@ -167,8 +167,8 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'rotina',
   },
   {
-    href: '/admin/publicacoes/novo',
-    label: 'Registrar acontecimento',
+    href: '/admin/novo/publicar/registrar',
+    label: 'Registrar sessão ou evento',
     description: 'Cadastre o fato uma única vez.',
     group: 'Publicações e Agenda',
     permissions: ['event:create'],
@@ -456,17 +456,6 @@ export const ADMIN_TOOLS: AdminTool[] = [
     area: 'acervo',
     destaque: true,
     tier: 'rotina',
-  },
-  {
-    href: '/admin/acervo/publicar',
-    label: 'Publicar',
-    description: 'Enviar mídias e documentos de um acontecimento.',
-    group: 'Acervo e Biblioteca',
-    permissions: ['archiveItem:create'],
-    area: 'acervo',
-    destaque: true,
-    tier: 'rotina',
-    entry: true,
   },
   {
     href: '/admin/acervo/biblioteca',

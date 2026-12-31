@@ -26,6 +26,10 @@ const TELAS_UNIFICADAS: Array<[string, string]> = [
   ['/dashboard', '/admin/novo/teste-irmao'],
   ['/arquivos', `${MEMORIA}/documentos`],
   ['/irmaos/galeria-de-honra', '/admin/novo/teste-irmao/galeria-de-honra'],
+  // Porta única de publicação (31/12/2026): três telas viraram uma.
+  ['/admin/publicacoes/novo', '/admin/novo/publicar/registrar'],
+  ['/admin/novo/evento', '/admin/novo/publicar'],
+  ['/admin/acervo/publicar', '/admin/novo/publicar'],
 ];
 
 const nextConfig: NextConfig = {

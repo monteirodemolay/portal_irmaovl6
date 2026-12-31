@@ -5,20 +5,23 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import * as Sentry from '@sentry/nextjs';
 import {
-  announcementSchema,
   BRAZIL_TIME_ZONE,
   errorToLogContext,
   EVENT_KIND_LABELS,
   eventSchema,
   logger,
-  newsSchema,
   parseBrazilDateTimeLocal,
   type SessionAccessKind,
   type SessionType,
   type SessionWorkDegree,
   VL6_LODGE_LOCATION,
 } from '@vl6/shared';
-import { requirePermission, type AttendanceResponse, type Event } from '@vl6/domain';
+import {
+  acontecimentoNaAgenda,
+  requirePermission,
+  type AttendanceResponse,
+  type Event,
+} from '@vl6/domain';
 import { createServerContainer, type ServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import {
@@ -27,52 +30,14 @@ import {
 } from '@/modules/archive/lib/resolve-archive-item';
 import { parseArchiveItemId } from '@/modules/archive/lib/archive-item-id';
 import { notifyAllActiveUsers } from '@/modules/notification/lib/notify-all-active-users';
+import { syncEventToConnectedGoogleCalendars } from '@/modules/agenda/lib/sincronizar-google';
 import { eventoNaJanelaDeAviso } from '@/modules/notification/lib/regras-de-aviso';
 import { uploadEventCover, validateEventCoverFile } from '@/lib/agenda/event-cover-upload';
 import { scrapeNewsMetadata } from '@/lib/content/scrape-news-metadata';
-import { toggleAnnouncementPublishedAction } from '@/modules/content/actions/content-actions';
-import { toggleNewsPublishedWithArchiveAction } from '@/modules/content/actions/news-publish-with-archive-action';
-import { appendGalleryImages } from '@/modules/content/lib/news-gallery-html';
-import { syncNewsMediaToArchive } from '@/lib/content/sync-news-media-to-archive';
 
 export interface AgendaActionState {
   error: string | null;
   success?: string;
-}
-
-/**
- * Fan-out "Agenda da Loja → Google Agenda" — dispara ao criar/editar um
- * evento VL6, mas nunca pode impedir a criação/edição em si: uma falha aqui
- * (token expirado, API do Google fora do ar) só é registrada em
- * observabilidade, nunca propagada pro admin que só queria salvar o evento.
- */
-async function syncEventToConnectedGoogleCalendars(
-  container: ServerContainer,
-  tenantId: string,
-  event: Event,
-): Promise<void> {
-  try {
-    const { failedUserIds } = await container.useCases.syncVl6EventToAllConnectedUsers.execute(
-      tenantId,
-      event,
-    );
-    if (failedUserIds.length > 0) {
-      logger.error('Falha ao sincronizar evento VL6 com o Google Agenda de alguns Irmãos', {
-        route: 'syncEventToConnectedGoogleCalendars',
-        eventId: event.id,
-        failedUserIds,
-      });
-    }
-  } catch (error) {
-    logger.error('Falha inesperada no fan-out Loja → Google Agenda', {
-      route: 'syncEventToConnectedGoogleCalendars',
-      eventId: event.id,
-      ...errorToLogContext(error),
-    });
-    Sentry.captureException(error, {
-      tags: { route: 'syncEventToConnectedGoogleCalendars', eventId: event.id },
-    });
-  }
 }
 
 function formatEventDateTime(date: Date): string {
@@ -99,6 +64,7 @@ async function notifyEventRescheduled(
   const changedDate = before.dataInicio.getTime() !== after.dataInicio.getTime();
   const changedLocal = before.local !== after.local;
   if (!changedDate && !changedLocal) return;
+  if (!acontecimentoNaAgenda(after)) return;
   if (!eventoNaJanelaDeAviso([before.dataInicio, after.dataInicio], new Date())) return;
 
   await notifyAllActiveUsers(container, tenantId, {
@@ -115,6 +81,7 @@ async function notifyEventCancelled(
   tenantId: string,
   event: Event,
 ): Promise<void> {
+  if (!acontecimentoNaAgenda(event)) return;
   if (!eventoNaJanelaDeAviso([event.dataInicio], new Date())) return;
   await notifyAllActiveUsers(container, tenantId, {
     tipo: 'event',
@@ -220,6 +187,7 @@ function parseEventForm(formData: FormData, capaUrl: string | null) {
     traje: formData.get('traje') || null,
     chegadaSugerida: formData.get('chegadaSugerida') || null,
     observacoes: formData.get('observacoes') || null,
+    ...(formData.get('nivelAcesso') ? { nivelAcesso: formData.get('nivelAcesso') } : {}),
     arquivosRelacionados: formData.getAll('arquivosRelacionados').map(String),
     sessionType: isSessao ? formData.get('sessionType') || null : null,
     sessionNature: isSessao ? formData.get('sessionNature') || null : null,
@@ -254,20 +222,16 @@ async function saveNewEvent(
     return { error: 'Dados inválidos. Verifique os campos obrigatórios e as datas.' };
   }
 
+  // Rascunho: só a Gestão vê, até publicar em "Onde sai", na ficha.
+  const rascunho = formData.get('intent') === 'rascunho';
   const container = createServerContainer();
-  const result = await container.useCases.createEvent.execute(session.authContext, input);
+  const result = await container.useCases.createEvent.execute(session.authContext, {
+    ...input,
+    rascunho,
+  });
   if (!result.ok) return { error: result.error.message };
 
-  // Rascunho da Gestão VL6 (rota paralela): registra sem avisar ninguém e
-  // sem sincronizar agenda externa. Complementar e publicar depois, na ficha.
-  const rascunho = formData.get('rascunho') === '1';
-  if (!rascunho) {
-    await syncEventToConnectedGoogleCalendars(
-      container,
-      session.authContext.tenantId,
-      result.value,
-    );
-  }
+  await syncEventToConnectedGoogleCalendars(container, session.authContext.tenantId, result.value);
 
   revalidatePath('/admin/conteudo/agenda');
   invalidarSitePublico('agenda');
@@ -300,9 +264,9 @@ async function saveEvent(
   let input;
   try {
     input = parseEventForm(formData, capaUrl);
-    // Estes campos são mantidos na distribuição/classificação da Ficha, não neste formulário.
+    // Mantido em "Onde sai", na ficha, não neste formulário.
     input.exibirNaLinhaDoTempo = before.exibirNaLinhaDoTempo;
-    input.nivelAcesso = before.nivelAcesso;
+    if (!formData.get('nivelAcesso')) input.nivelAcesso = before.nivelAcesso;
   } catch {
     return { error: 'Dados inválidos. Verifique os campos obrigatórios e as datas.' };
   }
@@ -522,214 +486,4 @@ export async function updateWorkspaceEventAction(
   formData: FormData,
 ) {
   return saveEvent(true, eventId, state, formData);
-}
-
-function stepsSlugify(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
-}
-
-function stepsEscapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-/**
- * Fatia 1B: publicar de dentro do Evento, em passos.
- * Registrar uma vez; do mesmo Evento saem agenda e presença, notícia no
- * Portal e no Site, aviso aos Irmãos e chamado de WhatsApp (texto gerado
- * na tela). Rascunho guarda Evento, notícia e aviso sem avisar ninguém;
- * só a confirmação final publica e notifica, reutilizando as ações
- * existentes de publicação de notícia e aviso.
- */
-export async function publishEventFromStepsAction(
-  _prevState: AgendaActionState,
-  formData: FormData,
-): Promise<AgendaActionState> {
-  const session = await requireSession();
-  const ctx = session.authContext;
-  requirePermission(ctx, 'event:create');
-  requirePermission(ctx, 'event:read');
-
-  const publish = formData.get('intent') === 'publicar';
-  const wantAgenda = formData.get('destinoAgenda') === '1';
-  const wantNews = formData.get('destinoNoticia') === '1';
-  const wantAnnouncement = formData.get('destinoAviso') === '1';
-  if (wantNews) {
-    requirePermission(ctx, 'news:create');
-    if (publish) requirePermission(ctx, 'news:publish');
-  }
-  if (wantAnnouncement) {
-    requirePermission(ctx, 'announcement:create');
-    if (publish) requirePermission(ctx, 'announcement:publish');
-  }
-
-  const titulo = String(formData.get('titulo') || '').trim();
-  const descricao = String(formData.get('descricao') || '').trim();
-  const destaques = String(formData.get('destaques') || '').trim();
-  const legendaCapa = String(formData.get('legendaCapa') || '').trim();
-  let fotoUrls: string[] = [];
-  try {
-    const parsed = JSON.parse(String(formData.get('fotoUrls') || '[]'));
-    if (Array.isArray(parsed)) {
-      fotoUrls = parsed.filter(
-        (url): url is string => typeof url === 'string' && /^https?:\/\//.test(url),
-      );
-    }
-  } catch {
-    fotoUrls = [];
-  }
-  const capaRaw = String(formData.get('capaUrl') || '').trim();
-  const capaUrl = fotoUrls.includes(capaRaw) ? capaRaw : (fotoUrls[0] ?? null);
-
-  let eventInput;
-  try {
-    const dataInicioRaw = formData.get('dataInicio');
-    eventInput = eventSchema.parse({
-      tipo: formData.get('tipo'),
-      titulo,
-      descricao: [descricao, destaques].filter(Boolean).join('\n\n') || null,
-      local: formData.get('local'),
-      dataInicio:
-        typeof dataInicioRaw === 'string' ? parseBrazilDateTimeLocal(dataInicioRaw) : null,
-      dataFim: null,
-      // Registro do que já aconteceu: nunca pede confirmação de presença.
-      exigeConfirmacaoPresenca: false,
-      capacidadeMaxima: null,
-      traje: null,
-      chegadaSugerida: null,
-      observacoes: legendaCapa || null,
-      arquivosRelacionados: [],
-      capaUrl,
-      sessionType: formData.get('tipo') === 'sessao' ? 'ordinaria' : null,
-      sessionNature: formData.get('tipo') === 'sessao' ? 'regular' : null,
-    });
-  } catch {
-    return { error: 'Dados inválidos. Verifique título, data, local e relato.' };
-  }
-  if (wantNews && descricao.length < 10) {
-    return { error: 'Escreva o relato do Evento para gerar a notícia.' };
-  }
-
-  const container = createServerContainer();
-  const eventResult = await container.useCases.createEvent.execute(ctx, eventInput);
-  if (!eventResult.ok) return { error: eventResult.error.message };
-  const event = eventResult.value;
-
-  let newsId: string | null = null;
-  if (wantNews) {
-    const paragraphs = descricao
-      .split(/\n{2,}/)
-      .map((part) => `<p>${stepsEscapeHtml(part.trim()).replace(/\n/g, '<br />')}</p>`)
-      .join('\n');
-    const conteudoHtml = appendGalleryImages(paragraphs, fotoUrls);
-    try {
-      const newsInput = newsSchema.parse({
-        titulo,
-        subtitulo: destaques || null,
-        slug: stepsSlugify(titulo) || 'noticia',
-        imagemCapaUrl: capaUrl,
-        conteudoHtml,
-        categoria: 'Notícias',
-        destaque: false,
-        destaquePrincipal: false,
-        eventId: event.id,
-        publicarPortalPublico: true,
-        conteudoPublicoHtml: null,
-        dataPublicacao: event.dataInicio,
-      });
-      const newsResult = await container.useCases.createNews.execute(ctx, newsInput);
-      if (!newsResult.ok) {
-        return {
-          error: `Evento registrado, mas a notícia não foi criada: ${newsResult.error.message} Continue na ficha do Evento.`,
-        };
-      }
-      newsId = newsResult.value.id;
-      await syncNewsMediaToArchive({
-        container,
-        authContext: ctx,
-        news: newsResult.value,
-        sourceUrl: null,
-      });
-    } catch {
-      return {
-        error: 'Evento registrado, mas a notícia não foi criada. Continue na ficha do Evento.',
-      };
-    }
-  }
-
-  let announcementId: string | null = null;
-  if (wantAnnouncement) {
-    try {
-      const announcementInput = announcementSchema.parse({
-        eventId: event.id,
-        titulo: `Notícia publicada: ${titulo}`.slice(0, 150),
-        descricao:
-          destaques ||
-          `A notícia de ${titulo} já está publicada no Portal do Irmão e no Site da Loja.`,
-        prioridade: 'media',
-        destacar: false,
-        dataExpiracao: null,
-        notificarIrmaos: true,
-        requiresAcknowledgement: false,
-      });
-      const announcementResult = await container.useCases.createAnnouncement.execute(
-        ctx,
-        announcementInput,
-      );
-      if (!announcementResult.ok) {
-        return {
-          error: `Evento registrado, mas o aviso não foi criado: ${announcementResult.error.message} Continue na ficha do Evento.`,
-        };
-      }
-      announcementId = announcementResult.value.id;
-    } catch {
-      return {
-        error: 'Evento registrado, mas o aviso não foi criado. Continue na ficha do Evento.',
-      };
-    }
-  }
-
-  if (publish) {
-    try {
-      if (wantAgenda) {
-        await syncEventToConnectedGoogleCalendars(container, ctx.tenantId, event);
-      }
-      if (newsId) await toggleNewsPublishedWithArchiveAction(newsId, true);
-      if (announcementId) await toggleAnnouncementPublishedAction(announcementId, true);
-    } catch (error) {
-      logger.error('Falha ao publicar a partir do Evento em passos', {
-        route: 'publishEventFromStepsAction',
-        eventId: event.id,
-        ...errorToLogContext(error),
-      });
-      Sentry.captureException(error, {
-        tags: { route: 'publishEventFromStepsAction', eventId: event.id },
-      });
-      revalidatePath(`/admin/publicacoes/${event.id}`);
-      invalidarSitePublico();
-      return {
-        error:
-          'O Evento foi registrado, mas a publicação não concluiu. Confira a situação na ficha antes de tentar novamente.',
-      };
-    }
-  }
-
-  revalidatePath('/admin/conteudo/agenda');
-  revalidatePath('/admin/publicacoes');
-  revalidatePath(`/admin/publicacoes/${event.id}`);
-  revalidatePath('/admin/novo');
-  revalidatePath('/admin/novo/teste-irmao/agenda');
-  revalidatePath('/admin/novo/teste-irmao/avisos');
-  revalidatePath('/admin/novo/teste-irmao/palavra-e-noticias');
-  revalidatePath('/noticias');
-  invalidarSitePublico();
-  redirect(`/admin/publicacoes/${event.id}`);
 }

@@ -228,7 +228,7 @@ Fotografias, documentos e demais materiais do Acervo Histórico constituem patri
 
 Quando uma notícia institucional do site oficial da Loja (`vl6.com.br`) é vinculada por um administrador a um Evento ou Sessão do Acervo, o Portal pode importar automaticamente para o Acervo as fotografias, vídeos diretos e documentos que integrem a área editorial dessa notícia. Essa cópia tem finalidade exclusiva de preservação da memória institucional e não altera a data editorial da matéria: o contexto histórico permanece determinado pela data do Evento relacionado. Os arquivos incorporados seguem os mesmos controles de acesso, armazenamento, retenção e auditoria aplicáveis ao restante do Acervo.
 
-Fotografias enviadas diretamente por administradores ao redigir uma notícia institucional ficam armazenadas no mesmo serviço de arquivos do Portal, sem rotina de exclusão automática, e podem ser acessadas por quem tiver o endereço do arquivo — a notícia em si é exibida apenas a Irmãos autenticados. Por isso, só devem ser enviadas fotografias cuja divulgação institucional esteja autorizada.
+Fotografias enviadas diretamente por administradores ao redigir uma notícia institucional e fotografias do Acervo que um administrador escolhe para ilustrar a notícia do mesmo acontecimento ficam armazenadas no mesmo serviço de arquivos do Portal, sem rotina de exclusão automática, e podem ser acessadas por quem tiver o endereço do arquivo — a notícia em si é exibida a Irmãos autenticados e, quando quem publica escolhe, no site público. Por isso, só devem ser enviadas fotografias cuja divulgação institucional esteja autorizada.
 
 ### 17.3 Conteúdo enviado pelos Irmãos (contribuições ao Acervo e à Biblioteca)
 
@@ -292,7 +292,7 @@ A administração autorizada pode retirar uma formação do catálogo por exclus
 
 ## Publicação no site público da Loja
 
-Notícias e Palavra do Venerável publicadas no Portal são sempre publicadas também no site público da Loja (vl6.com.br, hospedado no Wix), sem marcação extra. Nesse caso são enviados ao Wix apenas título, subtítulo, texto destinado ao público, categoria, capa e imagens da matéria e data, com autor institucional "Redação". Dados de cadastro, cartas, conhecimento, avisos internos, comentários e metadados não são enviados. A despublicação ou a exclusão no Portal retira a matéria do site público.
+A Palavra do Venerável publicada no Portal é publicada também no site público da Loja (vl6.com.br, hospedado no Wix). Nas Notícias, quem publica escolhe se a matéria sai também no site; a notícia pode ficar só para os Irmãos autenticados. Quando sai no site, são enviados ao Wix apenas título, subtítulo, texto destinado ao público, categoria, capa e imagens da matéria e data, com autor institucional "Redação". Dados de cadastro, cartas, conhecimento, avisos internos, comentários e metadados não são enviados. A despublicação ou a exclusão no Portal retira a matéria do site público.
 
 ## Biografia pública dos Ex-Veneráveis
 

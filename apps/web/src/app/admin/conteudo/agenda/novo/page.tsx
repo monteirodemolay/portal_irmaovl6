@@ -7,5 +7,5 @@ export default async function NewEventPage({
 }) {
   const { tipo } = await searchParams;
   const suffix = tipo ? `?tipo=${encodeURIComponent(tipo)}` : '';
-  redirect(`/admin/publicacoes/novo${suffix}`);
+  redirect(`/admin/novo/publicar/registrar${suffix}`);
 }

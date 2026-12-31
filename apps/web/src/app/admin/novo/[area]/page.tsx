@@ -20,7 +20,7 @@ import {
   type Roteiro,
 } from '@/modules/membership/lib/acompanhamentos';
 import { AjudaBotao } from '@/modules/admin/components/ajuda-botao';
-import { PortaPublicar } from '@/modules/admin/components/porta-publicar';
+import { PortaPublicar } from '@/modules/publicacao/components/porta-publicar';
 import { TabelaAgenda } from '@/modules/admin/components/tabela-agenda';
 import { gestaoUi as ui } from '@/components/gestao-ui';
 import { carregarAvisosDeSeguranca, LIMITE_FALHAS_LOGIN_DIA } from '@/modules/metricas/lib/avisos';
@@ -166,35 +166,37 @@ export default async function GestaoModuloPage({ params }: { params: Promise<{ a
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
-      <section className="rounded-3xl p-6 text-white" style={{ backgroundColor: modulo.cor }}>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="m-0 text-xs font-semibold uppercase tracking-[0.18em] text-white/70">
-              Gestão VL6
-            </p>
-            <h1 className="vl6-titulo-tela mt-1">{pagina.title}</h1>
-            <p className="mt-2 max-w-2xl text-sm text-white/85">{pagina.description}</p>
+      {area === 'publicar' ? (
+        <PortaPublicar session={session} />
+      ) : (
+        <section className="rounded-3xl p-6 text-white" style={{ backgroundColor: modulo.cor }}>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="m-0 text-xs font-semibold uppercase tracking-[0.18em] text-white/70">
+                Gestão VL6
+              </p>
+              <h1 className="vl6-titulo-tela mt-1">{pagina.title}</h1>
+              <p className="mt-2 max-w-2xl text-sm text-white/85">{pagina.description}</p>
+            </div>
+            <AjudaBotao titulo={`Como usar: ${pagina.title}`}>{modulo.ajuda}</AjudaBotao>
           </div>
-          <AjudaBotao titulo={`Como usar: ${pagina.title}`}>{modulo.ajuda}</AjudaBotao>
-        </div>
-        {numeros.length > 0 ? (
-          <dl className="m-0 mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {numeros.map((n) => (
-              <Link
-                key={n.key}
-                href={n.href}
-                className="rounded-2xl bg-white/10 px-4 py-3 hover:bg-white/15"
-                title={n.detail}
-              >
-                <dt className="text-xs font-semibold text-white/75">{n.label}</dt>
-                <dd className="font-display m-0 text-3xl font-semibold">{n.value}</dd>
-              </Link>
-            ))}
-          </dl>
-        ) : null}
-      </section>
-
-      {area === 'publicar' ? <PortaPublicar session={session} /> : null}
+          {numeros.length > 0 ? (
+            <dl className="m-0 mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {numeros.map((n) => (
+                <Link
+                  key={n.key}
+                  href={n.href}
+                  className="rounded-2xl bg-white/10 px-4 py-3 hover:bg-white/15"
+                  title={n.detail}
+                >
+                  <dt className="text-xs font-semibold text-white/75">{n.label}</dt>
+                  <dd className="font-display m-0 text-3xl font-semibold">{n.value}</dd>
+                </Link>
+              ))}
+            </dl>
+          ) : null}
+        </section>
+      )}
 
       {pendencias.length > 0 ? (
         <section className={ui.cartao} aria-labelledby="atencao">
@@ -257,7 +259,7 @@ export default async function GestaoModuloPage({ params }: { params: Promise<{ a
       {roteiro ? <BlocoRoteiro roteiro={roteiro} /> : null}
       {agenda ? <TabelaAgenda {...agenda} /> : null}
 
-      {pagina.principais.length > 0 && (
+      {area !== 'publicar' && pagina.principais.length > 0 && (
         <section className={ui.cartao} aria-labelledby="fazer">
           <h2 id="fazer" className={ui.subtitulo}>
             O que fazer

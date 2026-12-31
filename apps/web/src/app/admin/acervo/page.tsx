@@ -47,10 +47,10 @@ export default async function AcervoIndexPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Link
-              href="/admin/publicacoes/novo"
+              href="/admin/novo/publicar"
               className="bg-primary hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white"
             >
-              Registrar acontecimento
+              Enviar fotos e arquivos
             </Link>
             <Link
               href="/admin/publicacoes"

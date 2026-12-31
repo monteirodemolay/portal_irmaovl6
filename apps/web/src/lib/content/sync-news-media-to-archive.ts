@@ -332,11 +332,23 @@ export async function syncNewsMediaToArchive(input: {
         .map((asset) => asset.sha256),
     );
 
+    // Foto do próprio Acervo usada na notícia: já está aqui, nem precisa baixar.
+    const existingWixIds = new Set(
+      existingAssets
+        .filter((asset) => asset?.storageKey.startsWith(WIX_STORAGE_KEY_PREFIX))
+        .map((asset) => asset!.storageKey.slice(WIX_STORAGE_KEY_PREFIX.length)),
+    );
+
     const storage = createMediaStorage();
     let nextOrder = existingMedia.length;
     let firstNewPhotoId: string | null = null;
 
     for (const candidate of unique) {
+      const wixId = wixFileIdFromStaticUrl(candidate.url);
+      if (wixId && existingWixIds.has(wixId)) {
+        result.skipped += 1;
+        continue;
+      }
       const downloaded = await fetchMedia(candidate.url);
       if (!downloaded) { result.skipped += 1; continue; }
 

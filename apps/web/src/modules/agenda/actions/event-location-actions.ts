@@ -25,7 +25,7 @@ function text(value: FormDataEntryValue | null): string {
 function revalidateLocations() {
   revalidatePath('/admin/conteudo/agenda/locais');
   revalidatePath('/admin/publicacoes', 'layout');
-  revalidatePath('/admin/publicar', 'layout');
+  revalidatePath('/admin/novo/publicar', 'layout');
   revalidatePath('/agenda', 'layout');
 }
 

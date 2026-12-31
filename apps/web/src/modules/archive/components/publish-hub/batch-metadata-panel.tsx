@@ -68,7 +68,7 @@ export function BatchMetadataPanel({
         <p className="font-medium">Metadados em lote</p>
         <p className="text-muted text-sm">
           Aplica os campos preenchidos a todos os arquivos já enviados nesta sessão. Data, local e
-          nível de acesso padrão já foram herdados do evento — use aqui só para complementar ou
+          nível de acesso padrão já foram herdados do evento. Use aqui só para complementar ou
           sobrescrever.
         </p>
         <div className="grid gap-4 sm:grid-cols-2">

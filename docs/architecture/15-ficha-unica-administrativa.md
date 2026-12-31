@@ -1,5 +1,7 @@
 # 15. Ficha Única Administrativa e fluxo operacional
 
+> **Nota de 31/12/2026:** a criação e a publicação passaram para a porta única (`/admin/novo/publicar`) e para a ficha do acontecimento. `/admin/publicacoes/novo`, `/admin/novo/evento` e `/admin/acervo/publicar` só redirecionam. Vale o documento [29](./29-gestao-vl6-areas.md).
+
 > Estado proposto/implementado em 09/10/2026 para simplificar a Administração sem desmontar módulos já existentes.
 
 ## 15.1 Princípio

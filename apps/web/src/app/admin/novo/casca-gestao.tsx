@@ -25,6 +25,7 @@ const CSS_CASCA = `
 .casca-gestao .vl6-wrap{box-sizing:border-box;width:100%;max-width:1180px;margin-inline:auto;padding-inline:max(16px,4%)}
 .casca-gestao main{min-width:0;max-width:100%}
 .casca-gestao main>*{min-width:0;max-width:100%}
+.casca-gestao :is(input,select,textarea){scroll-margin-block:96px 24px}
 .casca-gestao main .justify-between{flex-wrap:wrap;row-gap:.75rem}
 .casca-gestao main .justify-between>.flex{flex-wrap:wrap}
 .casca-gestao main .justify-between>.flex>a,.casca-gestao main .justify-between>.flex>button{white-space:nowrap}
@@ -37,7 +38,6 @@ export interface PassoTrilha {
 }
 
 const AREA_DE_ROTA_DA_GESTAO: Record<string, { area: AdminWorkspaceArea; titulo: string }> = {
-  '/admin/novo/evento': { area: 'publicar', titulo: 'Contar como foi' },
   '/admin/novo/administracao/usuario-teste': {
     area: 'sistema',
     titulo: 'Conta teste do Irmão comum',

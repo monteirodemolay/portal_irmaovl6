@@ -1,3 +1,4 @@
+import { acontecimentoPublicado } from '@vl6/domain';
 import 'server-only';
 import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
@@ -56,7 +57,13 @@ async function lerAcervoPublicado(tenantId: string): Promise<BaseItem[]> {
   const base: BaseItem[] = [];
   for (const [index, item] of publicados.entries()) {
     const evento = eventos[index];
-    if (!evento || evento.tenantId !== tenantId || evento.deletedAt) continue;
+    if (
+      !evento ||
+      evento.tenantId !== tenantId ||
+      evento.deletedAt ||
+      !acontecimentoPublicado(evento)
+    )
+      continue;
     const midias = (midiasPorItem[index] ?? []).filter(
       (media) => !media.deletedAt && media.publicacaoStatus === 'publicado',
     );

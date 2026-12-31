@@ -43,6 +43,7 @@ interface EditorialSource {
   categoria: string;
   publicado: boolean;
   dataPublicacao: Date | null;
+  foraDoSite?: boolean;
   deletedAt?: Date | null;
   wixPostUrl?: string | null;
 }
@@ -329,6 +330,7 @@ export function publicProfilePhotoUrl(value: string | null | undefined): string 
 }
 
 export function toPublicEditorialItem(item: EditorialSource): PublicEditorialItem | null {
+  if (item.foraDoSite) return null;
   if (!item.publicado || item.deletedAt || !item.titulo.trim() || !item.slug.trim()) return null;
   const categoria = publicEditorialCategory(item);
   if (!categoria) return null;

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from '@/components/link';
+import { gestaoUi as ui, normalizarBusca } from '@/components/gestao-ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   DEFAULT_LABELS,
@@ -25,12 +26,13 @@ function setNativeSelectValue(element: HTMLSelectElement, value: string) {
 export function EventFormExperience({
   children,
   templates = [],
-  cancelHref = '/admin/publicacoes',
+  repetirHref,
 }: {
   children: React.ReactNode;
   /** Acontecimentos anteriores usados para sugerir o preenchimento. */
   templates?: EventTemplate[];
-  cancelHref?: string;
+  /** Endereço do registro; com ele aparece "Repetir um acontecimento anterior". */
+  repetirHref?: string;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [formReady, setFormReady] = useState(false);
@@ -95,40 +97,11 @@ export function EventFormExperience({
     setApplied(found.source.id);
   }
 
-  function submitForm() {
-    const form = rootRef.current?.querySelector<HTMLFormElement>('form');
-    form?.requestSubmit();
-  }
-
   return (
     <div ref={rootRef} data-event-form-experience className="space-y-5">
-      <div className="grid gap-3 md:grid-cols-3">
-        <div className="border-accent bg-accent/10 rounded-2xl border p-4">
-          <p className="text-accent text-xs font-semibold uppercase tracking-wide">1 · Essencial</p>
-          <p className="mt-1 font-semibold">Registre o fato</p>
-          <p className="text-muted mt-1 text-xs">
-            Tipo, título, data e local são a base do Acontecimento.
-          </p>
-        </div>
-        <div className="border-border bg-surface rounded-2xl border p-4">
-          <p className="text-muted text-xs font-semibold uppercase tracking-wide">
-            2 · Complementos
-          </p>
-          <p className="mt-1 font-semibold">Complete quando souber</p>
-          <p className="text-muted mt-1 text-xs">
-            Descrição, presença, traje e anexos podem ser incluídos sem pressa.
-          </p>
-        </div>
-        <div className="border-border bg-surface rounded-2xl border p-4">
-          <p className="text-muted text-xs font-semibold uppercase tracking-wide">
-            3 · Depois do evento
-          </p>
-          <p className="mt-1 font-semibold">Construa a memória</p>
-          <p className="text-muted mt-1 text-xs">
-            Notícia, fotos, vídeos, documentos e Acervo ficam na mesma Ficha.
-          </p>
-        </div>
-      </div>
+      {repetirHref && templates.length > 0 && (
+        <RepetirAnterior templates={templates} href={repetirHref} />
+      )}
 
       {formReady && suggestion && suggestionKey !== dismissed && suggestionKey !== applied && (
         <div
@@ -175,30 +148,52 @@ export function EventFormExperience({
         </p>
       )}
 
-      <div className="border-border bg-surface rounded-2xl border p-5 md:p-6">{children}</div>
-
-      {formReady && (
-        <div className="border-border bg-surface/95 sticky bottom-3 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3 shadow-xl backdrop-blur">
-          <p className="text-muted hidden text-sm md:block">
-            As ações permanecem disponíveis enquanto você preenche.
-          </p>
-          <div className="ml-auto flex items-center gap-2">
-            <Link
-              href={cancelHref}
-              className="border-border min-h-11 rounded-xl border px-4 py-2.5 text-sm font-semibold"
-            >
-              Cancelar
-            </Link>
-            <button
-              type="button"
-              onClick={submitForm}
-              className="bg-primary min-h-11 rounded-xl px-5 py-2.5 text-sm font-semibold text-white"
-            >
-              Salvar e continuar
-            </button>
-          </div>
-        </div>
-      )}
+      {children}
     </div>
+  );
+}
+
+const DIA = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  dateStyle: 'short',
+});
+
+function RepetirAnterior({ templates, href }: { templates: EventTemplate[]; href: string }) {
+  const [busca, setBusca] = useState('');
+  const termo = normalizarBusca(busca.trim());
+  const achados = templates
+    .filter(
+      (t) =>
+        !termo ||
+        normalizarBusca(`${t.titulo} ${DIA.format(new Date(t.dataInicio))}`).includes(termo),
+    )
+    .slice(0, 6);
+  return (
+    <details className="rounded-2xl border border-[#e7dfca] bg-[#fbf7ec] p-4">
+      <summary className="flex min-h-9 cursor-pointer items-center font-extrabold text-[#0b1f3a]">
+        Repetir um acontecimento anterior
+      </summary>
+      <input
+        type="search"
+        value={busca}
+        onChange={(e) => setBusca(e.target.value)}
+        aria-label="Buscar acontecimento para repetir"
+        placeholder="Buscar pelo título ou pela data"
+        className={`${ui.campo} mt-3`}
+      />
+      <ul className="m-0 mt-3 grid list-none gap-2 p-0">
+        {achados.map((t) => (
+          <li key={t.id}>
+            <Link href={`${href}?repetir=${t.id}`} className={`${ui.link} block`}>
+              <span className={ui.linkTitulo}>{t.titulo}</span>
+              <span className={ui.linkTexto}>{DIA.format(new Date(t.dataInicio))}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {achados.length === 0 && (
+        <p className={`${ui.texto} mt-3`}>Nenhum acontecimento encontrado.</p>
+      )}
+    </details>
   );
 }

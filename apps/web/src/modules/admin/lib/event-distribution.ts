@@ -57,8 +57,13 @@ export function resolveEventDistribution({
   );
   const publishedItems = archive.filter((a) => a.publicacaoStatus === 'publicado' && !a.deletedAt);
   const visual = isEventConstellationEligible(event, archive, media);
-  const future = !event.deletedAt && event.dataInicio >= now;
+  const future =
+    !event.deletedAt &&
+    !event.rascunho &&
+    event.exibirNaAgenda !== false &&
+    event.dataInicio >= now;
   const home = event.exibirNaTelaInicial !== false;
+  const ficha = `/admin/publicacoes/${event.id}`;
   const unknown = (sources: string[]) => sources.some((s) => unavailable.includes(s));
   return [
     {
@@ -75,7 +80,7 @@ export function resolveEventDistribution({
               ? 'Acontecimento oculto no Início'
               : 'Agenda do Início encerrada',
       rule: 'Seleção atual: até três próximos por tipo, três notícias recentes e todos os avisos vigentes por destaque/prioridade. O controle abaixo afeta a vitrine do acontecimento; notícias e avisos seguem suas publicações.',
-      href: '#distribuicao-controles',
+      href: `${ficha}/mais#exibicao`,
     },
     {
       name: 'Próximas Sessões',
@@ -92,13 +97,19 @@ export function resolveEventDistribution({
                   : 'Aguardando posição na vitrine'
                 : 'Elegível no Início',
       rule: 'Automático para sessões futuras habilitadas na Tela Inicial. A Agenda continua preservada.',
-      href: '#distribuicao-controles',
+      href: `${ficha}/mais#exibicao`,
     },
     {
       name: 'Agenda',
-      state: event.deletedAt ? 'Arquivado' : 'Disponível na Agenda',
-      rule: 'Automático a partir da data e dos dados do Acontecimento. Arquivar retira o registro da operação.',
-      href: '#dados',
+      state: event.deletedAt
+        ? 'Arquivado'
+        : event.rascunho
+          ? 'Rascunho, só a Gestão vê'
+          : event.exibirNaAgenda === false
+            ? 'Fora da Agenda, por escolha'
+            : 'Disponível na Agenda',
+      rule: 'Escolhida em Onde sai, com a data e os dados do Acontecimento.',
+      href: `${ficha}?parte=onde-sai`,
     },
     {
       name: 'Notícias',
@@ -110,7 +121,7 @@ export function resolveEventDistribution({
             ? 'Aguardando publicação'
             : 'Sem notícia vinculada',
       rule: 'Publicação manual da notícia na ficha. Destaque e capa são editados na notícia; não há outro cadastro.',
-      href: '#noticia',
+      href: `${ficha}?parte=relato`,
     },
     {
       name: 'Acervo VL6',
@@ -121,14 +132,14 @@ export function resolveEventDistribution({
           : media.length
             ? 'Aguardando revisão e publicação'
             : 'Aguardando conteúdo',
-      rule: 'Envio e publicação manual no bloco Memória. Sem mídia, não criar álbum vazio. Acesso definido no item e na mídia.',
-      href: '#memoria',
+      rule: 'Envio em Fotos e arquivos, publicação em Onde sai. Sem mídia, não criar álbum vazio. Acesso definido no item e na mídia.',
+      href: `${ficha}?parte=fotos`,
     },
     {
       name: 'Linha do Tempo',
       state: event.exibirNaLinhaDoTempo !== false ? 'Habilitada automaticamente' : 'Oculta',
       rule: 'Usa a data do Acontecimento e respeita o nível de acesso. Notícias vinculadas são derivados do mesmo fato.',
-      href: '#distribuicao-controles',
+      href: `${ficha}/mais#exibicao`,
     },
     {
       name: 'Constelação VL6',
@@ -140,7 +151,7 @@ export function resolveEventDistribution({
             ? 'Elegível para seleção automática'
             : 'Aguardando foto ou vídeo publicado',
       rule: 'Automático: item publicado com foto/vídeo publicado e arquivo válido. Respeita acesso, filtros e limite de seleção; elegível não garante exibição imediata.',
-      href: '#memoria',
+      href: `${ficha}?parte=fotos`,
     },
     {
       name: 'Instagram',
@@ -150,7 +161,7 @@ export function resolveEventDistribution({
           ? 'Link externo registrado'
           : 'Sem link de publicação registrado',
       rule: 'Envio manual fora do Portal. Prepare a arte e registre o link na ficha. O link não comprova disponibilidade atual no Instagram.',
-      href: '#comunicacao',
+      href: `${ficha}/mais#ligacoes`,
     },
     {
       name: 'Comunicação interna',
@@ -162,7 +173,7 @@ export function resolveEventDistribution({
             ? 'Avisos em rascunho ou expirados'
             : 'Sem aviso vinculado',
       rule: 'Publicação manual do aviso; validade e destaque vêm do aviso; notificações dependem da escolha explícita no cadastro. Notícia publicada tem finalidade pública: use aviso para comunicação interna.',
-      href: '#aviso',
+      href: `${ficha}/mais#aviso`,
     },
   ];
 }

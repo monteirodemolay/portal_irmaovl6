@@ -16,7 +16,7 @@ import type { IArchiveMediaRepository } from '../repositories/archive-media.repo
 import type { IArchiveRelationRepository } from '../repositories/archive-relation.repository';
 import type { BoardTerm } from '../../governance/entities/board-term.entity';
 import type { IBoardTermRepository } from '../../governance/repositories/board-term.repository';
-import type { Event } from '../../agenda/entities/event.entity';
+import { acontecimentoPublicado, type Event } from '../../agenda/entities/event.entity';
 import type { IEventRepository } from '../../agenda/repositories/event.repository';
 import type { Member } from '../../membership/entities/member.entity';
 import type { IMemberRepository } from '../../membership/repositories/member.repository';
@@ -114,7 +114,7 @@ export class ExpandConstellationNodeUseCase {
       });
       return ok({
         center: groupCenterNode(groupId, 'Eventos'),
-        nodes: page.items.map((e) => eventNode(e)),
+        nodes: page.items.filter(acontecimentoPublicado).map((e) => eventNode(e)),
         edges: [],
         nextCursor: page.hasMore ? (page.nextCursor ?? null) : null,
       });
@@ -193,7 +193,7 @@ export class ExpandConstellationNodeUseCase {
       this.deps.archiveMediaRepository.findByArchiveItemId(item.id),
     ]);
 
-    if (event && event.tenantId === ctx.tenantId) {
+    if (event && event.tenantId === ctx.tenantId && acontecimentoPublicado(event)) {
       nodes.push(eventNode(event));
       derived.push(
         buildEdge(centerKey, `event:${event.id}`, 'ocorreu_durante', 'Ocorreu durante este evento'),
@@ -299,7 +299,7 @@ export class ExpandConstellationNodeUseCase {
     canSeeAdminOnly: boolean,
   ): Promise<Result<ExplorerExpansion>> {
     const event = await this.deps.eventRepository.findById(id);
-    if (!event || event.tenantId !== ctx.tenantId) {
+    if (!event || event.tenantId !== ctx.tenantId || !acontecimentoPublicado(event)) {
       return err(new NotFoundError('Event', id));
     }
 
@@ -398,7 +398,7 @@ export class ExpandConstellationNodeUseCase {
     }
 
     for (const event of eventsPage.items) {
-      if (event.boardTermId !== boardTerm.id) continue;
+      if (event.boardTermId !== boardTerm.id || !acontecimentoPublicado(event)) continue;
       nodes.push(eventNode(event));
       derived.push(
         buildEdge(
@@ -538,7 +538,8 @@ export class ExpandConstellationNodeUseCase {
       }
       case 'event': {
         const event = await this.deps.eventRepository.findById(id);
-        if (!event || event.tenantId !== ctx.tenantId) return null;
+        if (!event || event.tenantId !== ctx.tenantId || !acontecimentoPublicado(event))
+          return null;
         return eventNode(event);
       }
       case 'archiveCollection': {

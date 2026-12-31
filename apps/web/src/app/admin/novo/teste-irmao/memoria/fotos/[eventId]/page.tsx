@@ -1,6 +1,6 @@
 import Link from '@/components/link';
 import { notFound } from 'next/navigation';
-import { hasPermission } from '@vl6/domain';
+import { acontecimentoPublicado, hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import { ArchiveEventAlbum } from '@/modules/archive/components/archive-event-album';
@@ -27,7 +27,13 @@ export default async function MemoriaAlbumPage({
   const { eventId } = await params;
   const container = createServerContainer();
   const event = await container.repositories.event.findById(eventId);
-  if (!event || event.tenantId !== session.authContext.tenantId || event.deletedAt) notFound();
+  if (
+    !event ||
+    event.tenantId !== session.authContext.tenantId ||
+    event.deletedAt ||
+    !acontecimentoPublicado(event)
+  )
+    notFound();
 
   const album = await loadEventAlbum(container, session.authContext, session.role, eventId);
   const midias = album?.media ?? [];

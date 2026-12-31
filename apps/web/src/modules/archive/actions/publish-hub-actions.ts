@@ -6,25 +6,20 @@ import { revalidatePath } from 'next/cache';
 import * as Sentry from '@sentry/nextjs';
 import {
   errorToLogContext,
-  eventSchema,
   logger,
-  parseBrazilDateTimeLocal,
   updateArchiveMediaBatchSchema,
   validateInstagramPostUrl,
   type AccessLevel,
   type ArchiveItemTypeKey,
   type ArchiveMediaTypeKey,
 } from '@vl6/shared';
-import {
-  ARCHIVE_ITEM_PUBLICATION_BLOCKER_LABELS,
-  ForbiddenError,
-  getArchiveItemPublicationBlockers,
-  type Event,
-} from '@vl6/domain';
+import { ForbiddenError } from '@vl6/domain';
 import { createServerContainer, createMediaStorage } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
+import { enderecoPublicoDaMidia } from '../lib/endereco-publico-da-midia';
 
-const PUBLISH_HUB_PATH = '/admin/acervo/publicar';
+/** Fotos e arquivos ficam na ficha do acontecimento. */
+const atualizarFicha = () => revalidatePath('/admin/publicacoes/[eventId]', 'page');
 
 // ---------------------------------------------------------------------
 // Central de Publicação (Fase 2, docs/architecture/11-acervo-vl6.md
@@ -81,102 +76,6 @@ function sanitizeFileName(name: string): string {
   const safe = withoutAccents.replace(/[^a-zA-Z0-9._-]/g, '-');
   return safe.slice(-150) || 'arquivo';
 }
-
-// ---------------------------------------------------------------------
-// Passo 1 — Evento
-// ---------------------------------------------------------------------
-
-export interface BoardTermPreview {
-  id: string;
-  nome: string;
-}
-
-/**
- * Preview (sem persistir) da Gestão identificada para uma data — disparado
- * ao mudar a data no cadastro retroativo inline do passo 1, ANTES de
- * salvar o evento.
- */
-export async function previewBoardTermForDateAction(
-  dataInicio: string,
-): Promise<BoardTermPreview | null> {
-  const session = await requireSession();
-  const date = parseBrazilDateTimeLocal(dataInicio);
-  if (Number.isNaN(date.getTime())) return null;
-
-  const container = createServerContainer();
-  const boardTerm = await container.useCases.findBoardTermForDate.execute(
-    session.authContext,
-    date,
-  );
-  return boardTerm ? { id: boardTerm.id, nome: boardTerm.nome } : null;
-}
-
-export interface CreateEventForPublishState {
-  error: string | null;
-  event: Event | null;
-}
-
-/**
- * Cadastro retroativo inline do passo 1. `CreateEventUseCase` deriva
- * `boardTermId` sozinho a partir de `dataInicio` — não precisa ser
- * calculado aqui; `previewBoardTermForDateAction` já cuida só da prévia
- * exibida na tela antes do submit.
- */
-export async function createEventForPublishAction(
-  _prevState: CreateEventForPublishState,
-  formData: FormData,
-): Promise<CreateEventForPublishState> {
-  const session = await requireSession();
-
-  const dataInicioRaw = formData.get('dataInicio');
-  const parsedDate =
-    typeof dataInicioRaw === 'string' ? parseBrazilDateTimeLocal(dataInicioRaw) : null;
-
-  const container = createServerContainer();
-
-  const tipo = formData.get('tipo');
-  const isSessao = tipo === 'sessao';
-
-  let input;
-  try {
-    input = eventSchema.parse({
-      tipo,
-      titulo: formData.get('titulo'),
-      descricao: null,
-      local: formData.get('local'),
-      dataInicio: parsedDate,
-      dataFim: null,
-      exigeConfirmacaoPresenca: false,
-      capacidadeMaxima: null,
-      traje: null,
-      chegadaSugerida: null,
-      observacoes: null,
-      arquivosRelacionados: [],
-      // Classificação da Sessão só existe no formulário quando `tipo ===
-      // 'sessao'` (mesma regra de `parseEventForm` da Agenda completa) —
-      // sem isso, o cadastro retroativo do passo 1 não conseguia criar uma
-      // Sessão de verdade e empurrava o Administrador a criar "Evento"
-      // avulso por Irmão.
-      sessionType: isSessao ? formData.get('sessionType') || null : null,
-      sessionNature: isSessao ? formData.get('sessionNature') || null : null,
-      degreeWork: isSessao ? formData.get('degreeWork') || null : null,
-      access: isSessao ? formData.get('access') || null : null,
-    });
-  } catch {
-    return { error: 'Dados inválidos. Verifique título, local e data.', event: null };
-  }
-
-  const result = await container.useCases.createEvent.execute(session.authContext, input);
-  if (!result.ok) return { error: result.error.message, event: null };
-
-  revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico('acervo', 'agenda');
-  return { error: null, event: result.value };
-}
-
-// ---------------------------------------------------------------------
-// Passo 2 — Enviar (upload unificado)
-// ---------------------------------------------------------------------
 
 export interface UploadArchiveMediaResult {
   ok: boolean;
@@ -382,9 +281,7 @@ async function uploadArchiveMediaInner(formData: FormData): Promise<UploadArchiv
     return uploadFailure(attachResult.error.message);
   }
 
-  revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico('acervo');
-
+  // Arquivo novo nasce rascunho: nada público muda. A ficha se atualiza uma vez, no fim da fila.
   return {
     ok: true,
     error: null,
@@ -602,9 +499,7 @@ async function importPostImageInner(
     return uploadFailure(attachResult.error.message);
   }
 
-  revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico('acervo');
-
+  // Arquivo novo nasce rascunho: nada público muda. A ficha se atualiza uma vez, no fim da fila.
   return {
     ok: true,
     error: null,
@@ -673,7 +568,7 @@ export async function updateArchiveMediaBatchAction(
   });
   if (!result.ok) return { ok: false, error: result.error.message };
 
-  revalidatePath(PUBLISH_HUB_PATH);
+  atualizarFicha();
   invalidarSitePublico('acervo');
   return { ok: true, error: null };
 }
@@ -705,7 +600,7 @@ export async function deleteDraftArchiveItemAction(
   );
   if (!result.ok) return { ok: false, error: result.error.message };
 
-  revalidatePath(PUBLISH_HUB_PATH);
+  atualizarFicha();
   invalidarSitePublico('acervo');
   return { ok: true, error: null };
 }
@@ -736,14 +631,13 @@ export async function mergeArchiveItemsAction(
   );
   if (!result.ok) return { ok: false, error: result.error.message, itensMesclados: 0 };
 
-  revalidatePath(PUBLISH_HUB_PATH);
+  atualizarFicha();
   invalidarSitePublico('acervo');
   return { ok: true, error: null, itensMesclados: result.value.itensMesclados };
 }
 
 // ---------------------------------------------------------------------
-// Passo 3 — Organizar / Publicar (Fase 3,
-// docs/architecture/11-acervo-vl6.md §11.6)
+// Organização das fotos e arquivos, na ficha do acontecimento
 // ---------------------------------------------------------------------
 
 export interface ReorderArchiveMediaState {
@@ -765,7 +659,7 @@ export async function reorderArchiveMediaAction(
   );
   if (!result.ok) return { ok: false, error: result.error.message };
 
-  revalidatePath(PUBLISH_HUB_PATH);
+  atualizarFicha();
   invalidarSitePublico('acervo');
   return { ok: true, error: null };
 }
@@ -789,7 +683,7 @@ export async function setArchiveItemCoverAction(
   );
   if (!result.ok) return { ok: false, error: result.error.message };
 
-  revalidatePath(PUBLISH_HUB_PATH);
+  atualizarFicha();
   invalidarSitePublico('acervo');
   return { ok: true, error: null };
 }
@@ -822,7 +716,7 @@ export async function setArchiveItemInstagramLinkAction(
   );
   if (!result.ok) return { ok: false, error: result.error.message };
 
-  revalidatePath(PUBLISH_HUB_PATH);
+  atualizarFicha();
   invalidarSitePublico('acervo');
   return { ok: true, error: null };
 }
@@ -839,7 +733,7 @@ export async function softDeleteArchiveMediaAction(
   );
   if (!result.ok) return { ok: false, error: result.error.message };
 
-  revalidatePath(PUBLISH_HUB_PATH);
+  atualizarFicha();
   invalidarSitePublico('acervo');
   return { ok: true, error: null };
 }
@@ -872,99 +766,6 @@ export async function updateArchiveMediaFocalPointAction(
   invalidarSitePublico('acervo');
 }
 
-export interface PublicationChecklistResult {
-  blockers: string[];
-  canPublish: boolean;
-}
-
-/**
- * Checklist de publicação — reaproveita `getArchiveItemPublicationBlockers`
- * (função pura exportada por `PublishArchiveItemUseCase`) para nunca
- * duplicar a regra que decide o que bloqueia a publicação de verdade.
- */
-export async function loadPublicationChecklistAction(
-  archiveItemId: string,
-): Promise<PublicationChecklistResult> {
-  const session = await requireSession();
-  const container = createServerContainer();
-
-  const item = await container.repositories.archiveItem.findById(archiveItemId);
-  if (!item || item.tenantId !== session.authContext.tenantId) {
-    return { blockers: [], canPublish: false };
-  }
-  const medias = await container.repositories.archiveMedia.findByArchiveItemId(archiveItemId);
-  const blockers = getArchiveItemPublicationBlockers(item, medias);
-
-  return {
-    blockers: blockers.map((blocker) => ARCHIVE_ITEM_PUBLICATION_BLOCKER_LABELS[blocker]),
-    canPublish: blockers.length === 0,
-  };
-}
-
-export interface PublishArchiveItemState {
-  ok: boolean;
-  error: string | null;
-}
-
-/** Botão "Publicar Evento" — transição definitiva para `publicado` (`PublishArchiveItemUseCase`). */
-export async function publishArchiveItemAction(
-  archiveItemId: string,
-): Promise<PublishArchiveItemState> {
-  const session = await requireSession();
-  const container = createServerContainer();
-  const result = await container.useCases.publishArchiveItem.execute(
-    session.authContext,
-    archiveItemId,
-  );
-  if (!result.ok) return { ok: false, error: result.error.message };
-
-  // Publicar no Acervo não avisa os Irmãos (Central de Notificações enxuta,
-  // docs/architecture/32): a Memória da Loja já mostra o que entrou.
-  revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico('acervo');
-  return { ok: true, error: null };
-}
-
-export interface ScheduleArchiveItemPublicationState {
-  ok: boolean;
-  error: string | null;
-  publicarEm: string | null;
-}
-
-/**
- * "Agendar publicação" — Fase B "Publicação avançada". `publicarEmLocal`
- * vem do `<input type="datetime-local">` (fuso do navegador do Irmão, mesmo
- * padrão de `dataInicio` no cadastro retroativo de evento) e é convertido
- * com `parseBrazilDateTimeLocal`, a mesma função já usada em todo o resto
- * da Central de Publicação.
- */
-export async function scheduleArchiveItemPublicationAction(
-  archiveItemId: string,
-  publicarEmLocal: string,
-): Promise<ScheduleArchiveItemPublicationState> {
-  const session = await requireSession();
-  const date = parseBrazilDateTimeLocal(publicarEmLocal);
-  if (Number.isNaN(date.getTime())) {
-    return { ok: false, error: 'Data de agendamento inválida.', publicarEm: null };
-  }
-
-  const container = createServerContainer();
-  const result = await container.useCases.scheduleArchiveItemPublication.execute(
-    session.authContext,
-    archiveItemId,
-    date,
-  );
-  if (!result.ok) return { ok: false, error: result.error.message, publicarEm: null };
-
-  revalidatePath(PUBLISH_HUB_PATH);
-  invalidarSitePublico('acervo');
-  return {
-    ok: true,
-    error: null,
-    publicarEm: result.value.publicarEm ? result.value.publicarEm.toISOString() : null,
-  };
-}
-
 /** Cancela o agendamento de publicação — limpa `publicarEm`, sem alterar `publicacaoStatus`. */
 export async function cancelScheduledArchiveItemPublicationAction(
   archiveItemId: string,
@@ -978,7 +779,7 @@ export async function cancelScheduledArchiveItemPublicationAction(
   );
   if (!result.ok) return { ok: false, error: result.error.message };
 
-  revalidatePath(PUBLISH_HUB_PATH);
+  atualizarFicha();
   invalidarSitePublico('acervo');
   return { ok: true, error: null };
 }
@@ -1091,7 +892,7 @@ async function uploadArchiveMediaPosterInner(
     return { ok: false, error: setPosterResult.error.message, posterMediaAssetId: null };
   }
 
-  revalidatePath(PUBLISH_HUB_PATH);
+  atualizarFicha();
   invalidarSitePublico('acervo');
   return { ok: true, error: null, posterMediaAssetId: registerResult.value.mediaAsset.id };
 }
@@ -1118,6 +919,8 @@ export interface ArchiveItemSummaryMedia {
   pessoasIdentificadas: string[];
   focalX: number | null;
   focalY: number | null;
+  /** Endereço aberto do arquivo, para a foto também sair na notícia e no Site; `null` se não houver. */
+  enderecoPublico: string | null;
 }
 
 export interface ArchiveItemSummary {
@@ -1186,6 +989,7 @@ export async function loadArchiveItemSummaryAction(
           pessoasIdentificadas: media.pessoasIdentificadas ?? [],
           focalX: media.focalX ?? null,
           focalY: media.focalY ?? null,
+          enderecoPublico: enderecoPublicoDaMidia(media, asset ?? null),
         };
       }),
   };

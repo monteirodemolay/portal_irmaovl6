@@ -27,7 +27,7 @@ Quem cria uma tela, peça ou regra nova que substitui outra converte tudo o que 
 
 ## Telas que saíram
 
-`/dashboard`, `/arquivos`, `/acervo` (lista, fotografias, audiovisual, documentos, linha do tempo, gestões, pessoas, constelação, exposições, coleções, contribuir, descobrir, pesquisar), lista de `/acervo/biblioteca`, lista de `/acervo/eventos` e `/irmaos/galeria-de-honra` levam à tela nova pela lista `TELAS_UNIFICADAS` de `next.config.ts`. O menu lateral antigo e a gaveta da Agenda foram retirados.
+`/dashboard`, `/arquivos`, `/acervo` (lista, fotografias, audiovisual, documentos, linha do tempo, gestões, pessoas, constelação, exposições, coleções, contribuir, descobrir, pesquisar), lista de `/acervo/biblioteca`, lista de `/acervo/eventos`, `/irmaos/galeria-de-honra`, `/admin/publicacoes/novo`, `/admin/novo/evento` e `/admin/acervo/publicar` levam à tela nova pela lista `TELAS_UNIFICADAS` de `next.config.ts`. O menu lateral antigo e a gaveta da Agenda foram retirados.
 
 `/noticias` e `/galeria` são desviadas dentro da própria página, nunca em `next.config.ts`: aquele desvio roda antes do middleware e vale também para www.vl6.com.br, onde esses endereços são do Site.
 
@@ -73,17 +73,17 @@ Os demais módulos leem ou pedem ao dono. Ninguém guarda cópia.
 
 ### Dependência em uma só direção
 
-Acesso e Irmãos na base; Gestões e Agenda acima; Memória, Publicação, Biblioteca, Conhecimento e Business acima deles; telas no topo. Em 31/12/2026 havia 5 círculos entre módulos de tela e 7 entre regras. Quatro dos cinco de tela foram desfeitos. O que resta está listado no teste, e a lista só diminui.
+Acesso e Irmãos na base; Gestões e Agenda acima; Memória, Publicação, Biblioteca, Conhecimento e Business acima deles; telas no topo. Em 31/12/2026 havia 5 círculos entre módulos de tela e 7 entre regras. Os cinco de tela foram desfeitos. O que resta está listado no teste, e a lista só diminui.
 
 ## Fases
 
 | Fase | Entrega                                                                                                                     | Situação                  |
 | ---- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
 | 1    | Um só visual, telas repetidas fundidas, código antigo fora, teste de guarda                                                 | Feita em 31/12/2026       |
-| 2    | Uma só porta para publicar: juntar `/admin/publicacoes/novo`, `/admin/novo/evento` e `/admin/acervo/publicar` em um caminho | Próxima, com prévia antes |
+| 2    | Uma só porta para publicar: juntar `/admin/publicacoes/novo`, `/admin/novo/evento` e `/admin/acervo/publicar` em um caminho | Feita em 31/12/2026       |
 | 3    | Anúncio de acontecimentos entre módulos, com registro e repetição em caso de falha                                          | Depois da 2               |
 | 4    | Cadastro do Irmão em um só registro: campos hoje repetidos em `members` e `memberCentralProfiles`                           | Exige cópia de segurança  |
 | 5    | Álbuns antigos da Galeria para a Memória e exclusão dos Negócios antigos                                                    | Exige autorização de Luís |
-| 6    | Desfazer os 8 círculos que restam e trocar o nome interno `/admin/novo/teste-irmao` por `/portal`                           | Sem efeito visível        |
+| 6    | Desfazer os 7 círculos que restam entre regras de negócio e trocar o nome interno `/admin/novo/teste-irmao` por `/portal`   | Sem efeito visível        |
 
 O documento 28 continua valendo para módulo futuro apartado.

@@ -61,14 +61,14 @@ export default async function PublicationsPage() {
                 title: e.titulo,
                 createdAt: iso(e.createdAt),
                 type: 'Acontecimento',
-                status: PUBLICATION_STATE_LABEL.publicado,
+                status: PUBLICATION_STATE_LABEL[e.rascunho ? 'rascunho' : 'publicado'],
                 href: `/admin/publicacoes/${e.id}`,
                 eventId: e.id,
                 happenedAt: iso(e.dataInicio),
                 publishedAt: null,
-                scheduledAt: null,
+                scheduledAt: e.agendamentoPublicacao?.para ?? null,
                 expiresAt: null,
-                destination: 'Agenda do Portal',
+                destination: e.exibirNaAgenda === false ? 'Fora da Agenda' : 'Agenda do Portal',
               });
             cursor = result.hasMore ? (result.nextCursor ?? undefined) : undefined;
           } while (cursor);
@@ -86,7 +86,7 @@ export default async function PublicationsPage() {
               status: PUBLICATION_STATE_LABEL[publicationStateOf(a)],
               href:
                 can('event:read') && a.eventId
-                  ? `/admin/publicacoes/${a.eventId}#aviso`
+                  ? `/admin/publicacoes/${a.eventId}/mais#aviso`
                   : `/admin/conteudo/avisos/${a.id}`,
               eventId: can('event:read') ? (a.eventId ?? null) : null,
               happenedAt: null,
@@ -114,7 +114,7 @@ export default async function PublicationsPage() {
                 status: PUBLICATION_STATE_LABEL[publicationStateOf(n)],
                 href:
                   can('event:read') && n.eventId
-                    ? `/admin/publicacoes/${n.eventId}#noticia`
+                    ? `/admin/publicacoes/${n.eventId}?parte=relato`
                     : `/admin/conteudo/noticias/${n.id}`,
                 eventId: can('event:read') ? (n.eventId ?? null) : null,
                 happenedAt: null,
@@ -142,7 +142,7 @@ export default async function PublicationsPage() {
                   : PUBLICATION_STATUS_LABELS[p.publicacaoStatus],
               href:
                 can('event:read') && p.sourceType === 'agenda_event' && p.sourceId
-                  ? `/admin/publicacoes/${p.sourceId}#artes`
+                  ? `/admin/publicacoes/${p.sourceId}/mais#artes`
                   : `/admin/comunicacao/publicacoes/${p.id}`,
               eventId: can('event:read') && p.sourceType === 'agenda_event' ? p.sourceId : null,
               happenedAt: null,
@@ -170,7 +170,7 @@ export default async function PublicationsPage() {
                 status: PUBLICATION_STATE_LABEL[pipelineStateOf(a.publicacaoStatus)],
                 href:
                   can('event:read') && a.eventId
-                    ? `/admin/publicacoes/${a.eventId}#memoria`
+                    ? `/admin/publicacoes/${a.eventId}?parte=fotos`
                     : '/admin/acervo',
                 eventId: can('event:read') ? a.eventId : null,
                 happenedAt: null,
@@ -191,7 +191,7 @@ export default async function PublicationsPage() {
   for (const item of items)
     if (item.eventId) item.happenedAt = events.get(item.eventId) ?? item.happenedAt;
 
-  // A criação é única: "Nova publicação" explica cada tipo e leva à tela certa.
+  // A criação é única: a porta "Publicar" leva cada tipo à tela certa.
   const createLinks =
     visiblePublishTypes((permission) => can(permission)).length > 0
       ? [{ href: '/admin/novo/publicar', label: 'Publicar' }]

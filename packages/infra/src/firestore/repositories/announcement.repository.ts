@@ -1,5 +1,6 @@
 import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import type { Announcement, IAnnouncementRepository, PageRequest, PageResult } from '@vl6/domain';
+import { buscarPorAcontecimentos } from '../por-acontecimentos';
 import { createEntityConverter } from '../converters/entity.converter';
 import { paginateInMemory } from '../paginate-in-memory';
 
@@ -13,6 +14,10 @@ export class FirestoreAnnouncementRepository implements IAnnouncementRepository 
     this.collection = db
       .collection(COLLECTION)
       .withConverter(createEntityConverter<Announcement>(DATE_FIELDS));
+  }
+
+  async listByEventIds(tenantId: string, eventIds: string[]): Promise<Announcement[]> {
+    return buscarPorAcontecimentos(this.collection, tenantId, eventIds);
   }
 
   async findById(id: string): Promise<Announcement | null> {

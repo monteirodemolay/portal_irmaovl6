@@ -1,5 +1,7 @@
 # 20. Painel administrativo em cinco menus
 
+> **Nota de 31/12/2026:** a criação e a publicação passaram para a porta única (`/admin/novo/publicar`) e para a ficha do acontecimento. `/admin/publicacoes/novo`, `/admin/novo/evento` e `/admin/acervo/publicar` só redirecionam. Vale o documento [29](./29-gestao-vl6-areas.md).
+
 Data: 06/12/2026. Refação do painel `/admin`, pedida para concentrar a publicação e acabar com telas repetidas. **Substituído em 19/12/2026 pelo documento 29 (Gestão VL6)** no que toca a menu, abas e página inicial; as normas 3 a 7 continuam valendo. Registro histórico abaixo. Substitui, no que toca ao menu lateral, às abas das áreas e ao botão "Enviar arquivos", o que o documento 16 (seção 16.15) descrevia em 11/10/2026.
 
 ## Normas permanentes do painel

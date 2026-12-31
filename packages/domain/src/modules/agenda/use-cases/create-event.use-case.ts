@@ -41,6 +41,8 @@ export interface CreateEventInput {
   access?: SessionAccessKind | null;
   isJointSession?: boolean;
   participatingLodges?: JointLodgeReference[];
+  /** Nasce só para a Gestão, sem entrar na Agenda (ver `Event.rascunho`). */
+  rascunho?: boolean;
 }
 
 export interface CreateEventDeps {

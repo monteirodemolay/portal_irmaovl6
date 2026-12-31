@@ -1,5 +1,5 @@
 import 'server-only';
-import { hasPermission } from '@vl6/domain';
+import { hasPermission, acontecimentoNaAgenda } from '@vl6/domain';
 import { createServerContainer, FirestoreKnowledgeRepository } from '@vl6/infra';
 import {
   MEMBER_SITUATION_STATUSES,
@@ -147,7 +147,7 @@ export async function loadDashboardOverview(
             c.repositories.event.countUpcomingByTenant(tenantId, now),
             c.repositories.event.listUpcoming(tenantId, now, { limit: 4 }),
           ]);
-          return { count, items: page.items };
+          return { count, items: page.items.filter(acontecimentoNaAgenda) };
         })
       : null,
     can('file:read')
@@ -427,7 +427,7 @@ export async function loadDashboardOverview(
           'Itens cadastrados',
           archive,
           'Itens não excluídos; inclui rascunhos.',
-          '/admin/acervo/publicar',
+          '/admin/publicacoes',
         ),
         metric(
           'archivePublished',

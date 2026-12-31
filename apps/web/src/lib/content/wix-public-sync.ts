@@ -171,8 +171,7 @@ async function importImage(
     ...(folderId ? { parentFolderId: folderId } : {}),
   });
   const file = result.file as
-    | { id?: string; media?: { image?: { width?: number; height?: number } } }
-    | undefined;
+    { id?: string; media?: { image?: { width?: number; height?: number } } } | undefined;
   if (!file?.id) throw new Error('O Wix não devolveu o identificador da imagem importada.');
   return {
     id: file.id,
@@ -188,12 +187,7 @@ async function resolveCategoryId(
 ): Promise<string> {
   const configured = config.categoryIds[categoria];
   if (configured) return configured;
-  const result = await wixRequest(
-    config,
-    fetchFn,
-    'GET',
-    '/blog/v3/categories?paging.limit=100',
-  );
+  const result = await wixRequest(config, fetchFn, 'GET', '/blog/v3/categories?paging.limit=100');
   const categories = Array.isArray(result.categories)
     ? (result.categories as Array<{ id?: string; label?: string }>)
     : [];
@@ -260,9 +254,7 @@ export async function listWixCategoryPosts(
         firstPublishedDate: post.firstPublishedDate ?? null,
       });
     }
-    const paging = result.pagingMetadata as
-      | { total?: number; hasNext?: boolean }
-      | undefined;
+    const paging = result.pagingMetadata as { total?: number; hasNext?: boolean } | undefined;
     if (page.length < limit || paging?.hasNext === false) break;
     if (typeof paging?.total === 'number' && posts.length >= paging.total) break;
   }
@@ -296,7 +288,12 @@ async function recordState(
   patch: Partial<
     Pick<
       News,
-      'wixPostId' | 'wixPostUrl' | 'wixSyncStatus' | 'wixSyncError' | 'wixContentHash' | 'wixSyncedAt'
+      | 'wixPostId'
+      | 'wixPostUrl'
+      | 'wixSyncStatus'
+      | 'wixSyncError'
+      | 'wixContentHash'
+      | 'wixSyncedAt'
     >
   >,
 ): Promise<void> {
@@ -324,7 +321,12 @@ export async function revertNewsFromPublicPortal(
   options: SyncOptions = {},
 ): Promise<WixPublicSyncResult> {
   if (!news.wixPostId) {
-    return { status: 'nao_aplicavel', wixPostId: null, wixPostUrl: news.wixPostUrl ?? null, error: null };
+    return {
+      status: 'nao_aplicavel',
+      wixPostId: null,
+      wixPostUrl: news.wixPostUrl ?? null,
+      error: null,
+    };
   }
   const read = readWixPublicConfig(options.env);
   if ('missing' in read) {
@@ -368,7 +370,12 @@ export async function revertNewsFromPublicPortal(
     await recordState(container, news.id, { wixSyncStatus: 'erro', wixSyncError: message }).catch(
       () => undefined,
     );
-    return { status: 'erro', wixPostId: news.wixPostId, wixPostUrl: news.wixPostUrl ?? null, error: message };
+    return {
+      status: 'erro',
+      wixPostId: news.wixPostId,
+      wixPostUrl: news.wixPostUrl ?? null,
+      error: message,
+    };
   }
 }
 
@@ -397,7 +404,8 @@ export async function syncNewsToPublicPortal(
         return await revertNewsFromPublicPortal(container, news, options);
       }
       // Publicada, mas barrada pelo portão (categoria/texto): avisa na ficha.
-      if (news.publicado && !news.deletedAt) {
+      // Fora do Site por escolha da Gestão não é erro.
+      if (news.publicado && !news.deletedAt && !news.foraDoSite) {
         await recordState(container, news.id, { wixSyncStatus: 'erro', wixSyncError: gate.reason });
         return {
           status: 'erro',
@@ -416,11 +424,21 @@ export async function syncNewsToPublicPortal(
 
     const payload = serializePublicNews(news);
     if (!payload) {
-      return { status: 'nao_aplicavel', wixPostId: news.wixPostId ?? null, wixPostUrl: news.wixPostUrl ?? null, error: null };
+      return {
+        status: 'nao_aplicavel',
+        wixPostId: news.wixPostId ?? null,
+        wixPostUrl: news.wixPostUrl ?? null,
+        error: null,
+      };
     }
     const hash = contentHash(payload);
     if (news.wixPostId && news.wixSyncStatus === 'publicado' && news.wixContentHash === hash) {
-      return { status: 'sem_alteracao', wixPostId: news.wixPostId, wixPostUrl: news.wixPostUrl ?? null, error: null };
+      return {
+        status: 'sem_alteracao',
+        wixPostId: news.wixPostId,
+        wixPostUrl: news.wixPostUrl ?? null,
+        error: null,
+      };
     }
 
     const read = readWixPublicConfig(options.env);
@@ -475,7 +493,9 @@ export async function syncNewsToPublicPortal(
           ),
         );
       } catch {
-        warnings.push('Uma imagem não pôde ser importada para o Wix e ficou de fora da matéria pública.');
+        warnings.push(
+          'Uma imagem não pôde ser importada para o Wix e ficou de fora da matéria pública.',
+        );
       }
     }
     const cover = payload.imagemCapaUrl ? imported.get(payload.imagemCapaUrl) : undefined;

@@ -31,7 +31,7 @@ export default async function EditAnnouncementPage({
   ) {
     const event = await container.repositories.event.findById(announcement.eventId);
     if (event && event.tenantId === session.authContext.tenantId && !event.deletedAt)
-      redirect(`/admin/publicacoes/${encodeURIComponent(event.id)}#aviso`);
+      redirect(`/admin/publicacoes/${encodeURIComponent(event.id)}/mais#aviso`);
   }
 
   return (

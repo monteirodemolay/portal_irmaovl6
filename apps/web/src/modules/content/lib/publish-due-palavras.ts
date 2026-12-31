@@ -16,20 +16,11 @@ type ServerContainer = ReturnType<typeof createServerContainer>;
  * agendadas), não as centenas de publicadas, para a abertura do Início
  * não gastar a cota do banco. Nunca lança: falha aqui não pode derrubar a
  * tela de quem só veio ler.
- */
-export async function publishDuePalavras(
-  container: ServerContainer,
-  tenantId: string,
-  now: Date = new Date(),
-): Promise<number> {
-  return (await publicarVencidasEInformarProxima(container, tenantId, now)).publicadas;
-}
-
-/**
- * Mesma publicação, devolvendo também quando vence a próxima Palavra
- * agendada (ISO) ou null. Os caches de Notícias e da página pública guardam
- * essa hora: quando ela passa, a próxima visita lê de novo e publica a
- * Palavra na hora certa, sem reler a lista a cada visita.
+ *
+ * Devolve também quando vence a próxima Palavra agendada (ISO) ou null. Os
+ * caches de Notícias e da página pública guardam essa hora: quando ela
+ * passa, a próxima visita lê de novo e publica a Palavra na hora certa, sem
+ * reler a lista a cada visita.
  */
 export async function publicarVencidasEInformarProxima(
   container: ServerContainer,

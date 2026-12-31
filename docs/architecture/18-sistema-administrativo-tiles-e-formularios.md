@@ -1,5 +1,7 @@
 # Sistema administrativo VL6 — tiles, formulários e criação contextual
 
+> **Nota de 31/12/2026:** a criação e a publicação passaram para a porta única (`/admin/novo/publicar`) e para a ficha do acontecimento. `/admin/publicacoes/novo`, `/admin/novo/evento` e `/admin/acervo/publicar` só redirecionam. Vale o documento [29](./29-gestao-vl6-areas.md).
+
 > **Nota de 06/12/2026:** este documento define o padrão visual de blocos (tiles) e de formulários. A navegação do painel (cinco menus, submenu lateral, migalhas, sem abas) e o vocabulário de situação (Rascunho, Publicado, Encerrado) seguem o documento [20](./20-painel-admin-cinco-menus.md).
 
 ## Objetivo

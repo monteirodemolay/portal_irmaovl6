@@ -1,5 +1,6 @@
 import { FieldValue, type Firestore, type Query } from 'firebase-admin/firestore';
 import type { ArchiveItem, IArchiveItemRepository, PageRequest, PageResult } from '@vl6/domain';
+import { buscarPorAcontecimentos } from '../por-acontecimentos';
 import { createEntityConverter } from '../converters/entity.converter';
 
 const COLLECTION = 'archiveItems';
@@ -11,6 +12,10 @@ export class FirestoreArchiveItemRepository implements IArchiveItemRepository {
     this.collection = db
       .collection(COLLECTION)
       .withConverter(createEntityConverter<ArchiveItem>(['publicarEm']));
+  }
+
+  async listByEventIds(tenantId: string, eventIds: string[]): Promise<ArchiveItem[]> {
+    return buscarPorAcontecimentos(this.collection, tenantId, eventIds);
   }
 
   async findById(id: string): Promise<ArchiveItem | null> {

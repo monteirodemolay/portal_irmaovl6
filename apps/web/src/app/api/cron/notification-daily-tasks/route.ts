@@ -1,5 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { isLibraryPickupExpired, type LibraryLoan, type LibraryLoanEventKind } from '@vl6/domain';
+import {
+  isLibraryPickupExpired,
+  type LibraryLoan,
+  type LibraryLoanEventKind,
+  acontecimentoNaAgenda,
+} from '@vl6/domain';
 import { logger } from '@vl6/shared';
 import { createServerContainer, getAdminFirestore } from '@vl6/infra';
 import { withApiLogging } from '@/lib/api/with-api-logging';
@@ -73,7 +78,7 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
     );
 
     for (const event of eventsToday) {
-      if (event.deletedAt) continue;
+      if (event.deletedAt || !acontecimentoNaAgenda(event)) continue;
       if (!eventoMereceLembreteDoDia(event)) continue;
       await notifyAllActiveUsers(container, tenantId, {
         tipo: 'event',

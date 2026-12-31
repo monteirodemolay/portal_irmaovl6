@@ -1,3 +1,4 @@
+import { acontecimentoPublicado } from '@vl6/domain';
 import 'server-only';
 import type { AuthContext } from '@vl6/domain';
 import type { ServerContainer } from '@vl6/infra';
@@ -27,7 +28,11 @@ export async function resolveRelationNode(
     case 'archiveItem': {
       const item = await resolveArchiveItem(id, authContext, container);
       if (!item) return null;
-      return { label: item.titulo, kindLabel: item.kindLabel, href: `/acervo/item/${item.compositeId}` };
+      return {
+        label: item.titulo,
+        kindLabel: item.kindLabel,
+        href: `/acervo/item/${item.compositeId}`,
+      };
     }
     case 'member': {
       const member = await container.repositories.member.findById(id);
@@ -49,7 +54,9 @@ export async function resolveRelationNode(
     }
     case 'event': {
       const event = await container.repositories.event.findById(id);
-      if (!event || event.tenantId !== authContext.tenantId) return null;
+      if (!event || event.tenantId !== authContext.tenantId || !acontecimentoPublicado(event)) {
+        return null;
+      }
       return {
         label: event.titulo,
         kindLabel: ARCHIVE_RELATION_NODE_KIND_LABELS.event,

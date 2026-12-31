@@ -11,6 +11,7 @@ export interface Breadcrumb {
 
 const LAST_SEGMENT_LABELS: Record<string, string> = {
   novo: 'Novo',
+  mais: 'Mais opções',
   nova: 'Nova',
   editar: 'Editar',
   historico: 'Histórico',

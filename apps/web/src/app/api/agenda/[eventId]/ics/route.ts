@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import * as Sentry from '@sentry/nextjs';
-import { hasPermission } from '@vl6/domain';
+import { hasPermission, acontecimentoPublicado } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { buildIcsContent, errorToLogContext, logger } from '@vl6/shared';
 import { getCurrentSession } from '@/lib/auth/get-current-session';
@@ -28,7 +28,11 @@ export async function GET(
     const { eventId } = await params;
     const container = createServerContainer();
     const event = await container.repositories.event.findById(eventId);
-    if (!event || event.tenantId !== session.authContext.tenantId) {
+    if (
+      !event ||
+      event.tenantId !== session.authContext.tenantId ||
+      !acontecimentoPublicado(event)
+    ) {
       return NextResponse.json({ error: 'not_found' }, { status: 404 });
     }
 

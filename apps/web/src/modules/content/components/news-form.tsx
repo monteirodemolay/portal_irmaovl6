@@ -117,26 +117,17 @@ export interface NewsFormProps {
   /** Oferece "Salvar e publicar" além de salvar rascunho (quem pode publicar e conteúdo ainda não publicado). */
   publishOnSave?: boolean;
   events?: NewsEventOption[];
-  workspaceEvent?: NewsEventOption;
-  photos?: { id: string; url: string; label: string }[];
 }
 
-export function NewsForm({
-  action,
-  news,
-  events = [],
-  workspaceEvent,
-  photos = [],
-  publishOnSave = false,
-}: NewsFormProps) {
+export function NewsForm({ action, news, events = [], publishOnSave = false }: NewsFormProps) {
   const formId = useId();
   const [state, formAction] = useActionState<ContentActionState, FormData>(action, { error: null });
   const [contentHtml, setContentHtml] = useState(news?.conteudoHtml ?? '');
-  const [title, setTitle] = useState(news?.titulo ?? workspaceEvent?.titulo ?? '');
+  const [title, setTitle] = useState(news?.titulo ?? '');
   const [publicationDate, setPublicationDate] = useState(
     toDateInputValue(news?.dataPublicacao ?? null) ?? '',
   );
-  const [selectedEventId, setSelectedEventId] = useState(workspaceEvent?.id ?? news?.eventId ?? '');
+  const [selectedEventId, setSelectedEventId] = useState(news?.eventId ?? '');
   const [coverUrl, setCoverUrl] = useState(news?.imagemCapaUrl ?? '');
   const [uploadingCount, setUploadingCount] = useState(0);
   const [uploadErrors, setUploadErrors] = useState<string[]>([]);
@@ -299,99 +290,86 @@ export function NewsForm({
         </div>
       </details>
 
-      {workspaceEvent ? (
-        <div className="border-border rounded-xl border p-4">
-          <input type="hidden" name="eventId" value={workspaceEvent.id} />
-          <p className="text-sm">
-            Acontecimento vinculado: <strong>{workspaceEvent.titulo}</strong>
-          </p>
-          <p className="text-muted mt-1 text-xs">
-            Escolha as fotografias já publicadas no acervo deste acontecimento para utilizá-las sem
-            reenviar arquivos.
+      <section className="border-border bg-surface rounded-xl border p-4">
+        <div>
+          <h2 className="font-display text-xl font-bold leading-tight">
+            Contexto histórico no Acervo VL6
+          </h2>
+          <p className="text-muted mt-1 text-xs leading-relaxed">
+            Vincule a notícia ao Evento ou Sessão que realmente originou a matéria. A data editorial
+            permanece própria da notícia; a data histórica é sempre a data do Evento. Se não houver
+            correspondência, deixe sem vínculo: a matéria será publicada normalmente e continuará
+            pesquisável como memória editorial.
           </p>
         </div>
-      ) : (
-        <section className="border-border bg-surface rounded-xl border p-4">
-          <div>
-            <h2 className="font-display text-xl font-bold leading-tight">
-              Contexto histórico no Acervo VL6
-            </h2>
-            <p className="text-muted mt-1 text-xs leading-relaxed">
-              Vincule a notícia ao Evento ou Sessão que realmente originou a matéria. A data
-              editorial permanece própria da notícia; a data histórica é sempre a data do Evento. Se
-              não houver correspondência, deixe sem vínculo: a matéria será publicada normalmente e
-              continuará pesquisável como memória editorial.
+
+        {suggestedEvents.length > 0 && (
+          <div className="mt-4">
+            <p className="text-xs font-semibold">Sugestões automáticas para conferência</p>
+            <div className="mt-2 grid grid-cols-1 gap-2 [&>*]:min-w-0">
+              {suggestedEvents.map((event) => (
+                <button
+                  key={event.id}
+                  type="button"
+                  onClick={() => setSelectedEventId(event.id)}
+                  className={
+                    'border-border hover:border-primary rounded-lg border p-3 text-left text-sm transition-colors ' +
+                    (selectedEventId === event.id ? 'border-primary bg-primary/5' : '')
+                  }
+                >
+                  <span className="font-semibold">{event.titulo}</span>
+                  <span className="text-muted mt-1 block text-xs">
+                    {formatEventOptionDate(event.dataInicio)} · {event.local}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <p className="text-muted mt-2 text-xs">
+              A sugestão usa proximidade de data e palavras do título. O sistema nunca confirma o
+              vínculo sozinho.
             </p>
           </div>
+        )}
 
-          {suggestedEvents.length > 0 && (
-            <div className="mt-4">
-              <p className="text-xs font-semibold">Sugestões automáticas para conferência</p>
-              <div className="mt-2 grid grid-cols-1 gap-2 [&>*]:min-w-0">
-                {suggestedEvents.map((event) => (
-                  <button
-                    key={event.id}
-                    type="button"
-                    onClick={() => setSelectedEventId(event.id)}
-                    className={
-                      'border-border hover:border-primary rounded-lg border p-3 text-left text-sm transition-colors ' +
-                      (selectedEventId === event.id ? 'border-primary bg-primary/5' : '')
-                    }
-                  >
-                    <span className="font-semibold">{event.titulo}</span>
-                    <span className="text-muted mt-1 block text-xs">
-                      {formatEventOptionDate(event.dataInicio)} · {event.local}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <p className="text-muted mt-2 text-xs">
-                A sugestão usa proximidade de data e palavras do título. O sistema nunca confirma o
-                vínculo sozinho.
-              </p>
-            </div>
-          )}
-
-          <div className="mt-4">
-            <label htmlFor={`${formId}-eventId`} className="mb-1.5 block text-sm font-medium">
-              Evento/Sessão relacionado
-            </label>
-            <select
-              id={`${formId}-eventId`}
-              name="eventId"
-              value={selectedEventId}
-              onChange={(event) => setSelectedEventId(event.target.value)}
-              className="border-border bg-background text-foreground focus:border-primary h-11 w-full rounded-lg border px-3 text-sm outline-none"
-            >
-              <option value="">Sem evento relacionado — manter como memória editorial</option>
-              {events.map((event) => (
-                <option key={event.id} value={event.id}>
-                  {formatEventOptionDate(event.dataInicio)} — {event.titulo}
-                </option>
-              ))}
-            </select>
-            <div className="mt-2 flex flex-wrap gap-3 text-xs">
-              {selectedEventId && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedEventId('')}
-                  className="text-muted hover:text-foreground underline"
-                >
-                  Remover vínculo
-                </button>
-              )}
-              <a
-                href="/admin/conteudo/agenda/novo"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary font-semibold hover:underline"
+        <div className="mt-4">
+          <label htmlFor={`${formId}-eventId`} className="mb-1.5 block text-sm font-medium">
+            Evento/Sessão relacionado
+          </label>
+          <select
+            id={`${formId}-eventId`}
+            name="eventId"
+            value={selectedEventId}
+            onChange={(event) => setSelectedEventId(event.target.value)}
+            className="border-border bg-background text-foreground focus:border-primary h-11 w-full rounded-lg border px-3 text-sm outline-none"
+          >
+            <option value="">Sem evento relacionado — manter como memória editorial</option>
+            {events.map((event) => (
+              <option key={event.id} value={event.id}>
+                {formatEventOptionDate(event.dataInicio)} — {event.titulo}
+              </option>
+            ))}
+          </select>
+          <div className="mt-2 flex flex-wrap gap-3 text-xs">
+            {selectedEventId && (
+              <button
+                type="button"
+                onClick={() => setSelectedEventId('')}
+                className="text-muted hover:text-foreground underline"
               >
-                Nenhum evento corresponde? Criar Evento/Sessão ↗
-              </a>
-            </div>
+                Remover vínculo
+              </button>
+            )}
+            <a
+              href="/admin/novo/publicar/registrar"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary font-semibold hover:underline"
+            >
+              Nenhum evento corresponde? Criar Evento/Sessão ↗
+            </a>
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       <section className="border-border bg-surface rounded-xl border p-4">
         <div>
@@ -402,44 +380,6 @@ export function NewsForm({
             gravado ao salvar a notícia.
           </p>
         </div>
-
-        {workspaceEvent && (
-          <div className="border-border mt-4 rounded-lg border p-3">
-            <p className="text-sm font-semibold">Fotos publicadas deste acontecimento</p>
-            {photos.length ? (
-              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 [&>*]:min-w-0">
-                {photos.map((photo) => (
-                  <button
-                    key={photo.id}
-                    type="button"
-                    className="border-border rounded-lg border p-3 text-left text-sm disabled:opacity-50"
-                    disabled={contentImages.includes(photo.url)}
-                    onClick={() =>
-                      setContentHtml((current) => appendGalleryImages(current, [photo.url]))
-                    }
-                  >
-                    <img
-                      src={`${photo.url}?track=0`}
-                      alt={photo.label}
-                      loading="lazy"
-                      className="mb-2 aspect-video w-full rounded-md object-cover"
-                    />
-                    {contentImages.includes(photo.url) ? '✓ Na notícia: ' : '+ Usar na notícia: '}
-                    {photo.label}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="text-muted mt-2 text-xs">
-                Depois de publicar as fotos no painel de arquivos, clique em “Continuar editando
-                este acontecimento” para utilizá-las aqui.
-              </p>
-            )}
-            <a href="#arquivos" className="mt-2 inline-block text-xs underline">
-              Organizar os arquivos deste acontecimento
-            </a>
-          </div>
-        )}
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <label

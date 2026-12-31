@@ -80,7 +80,7 @@ describe('módulos sem dependência circular nova', () => {
 const TITULOS_A_CONVERTER: string[] = [];
 const LETRA_PEQUENA: string[] = [];
 /** Situação de 31/12/2026. Só pode diminuir: ver as fases no documento 41. */
-const CICLOS_TELAS: string[] = ['agenda e archive'];
+const CICLOS_TELAS: string[] = [];
 const CICLOS_DOMINIO: string[] = [
   'agenda e governance',
   'archive e governance',

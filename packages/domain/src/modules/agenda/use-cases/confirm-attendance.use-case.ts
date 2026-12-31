@@ -6,6 +6,7 @@ import { ConflictError, NotFoundError, ok, err, type Result } from '../../../sha
 import type { IMemberRepository } from '../../membership/repositories/member.repository';
 import type { EventAttendance } from '../entities/event-attendance.entity';
 import type { IEventAttendanceRepository } from '../repositories/event-attendance.repository';
+import { acontecimentoPublicado } from '../entities/event.entity';
 import type { IEventRepository } from '../repositories/event.repository';
 
 export type AttendanceResponse = Extract<EventAttendanceStatus, 'confirmado' | 'recusado'>;
@@ -37,7 +38,7 @@ export class ConfirmAttendanceUseCase {
     requirePermission(ctx, 'event:read');
 
     const event = await this.deps.eventRepository.findById(eventId);
-    if (!event || event.tenantId !== ctx.tenantId) {
+    if (!event || event.tenantId !== ctx.tenantId || !acontecimentoPublicado(event)) {
       return err(new NotFoundError('Event', eventId));
     }
     if (!event.exigeConfirmacaoPresenca) {

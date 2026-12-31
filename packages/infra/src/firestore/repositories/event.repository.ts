@@ -107,7 +107,29 @@ export class FirestoreEventRepository implements IEventRepository {
       .where('dataInicio', '>=', Timestamp.fromDate(from))
       .count()
       .get();
-    return snap.data().count;
+    const total = snap.data().count;
+    if (total === 0) return 0;
+    const rascunhos = await this.listDrafts(tenantId);
+    return total - rascunhos.filter((event) => event.dataInicio >= from).length;
+  }
+
+  async listDrafts(tenantId: string): Promise<Event[]> {
+    // Só igualdades: usa os índices simples, sem índice composto novo.
+    const snap = await this.collection
+      .where('tenantId', '==', tenantId)
+      .where('rascunho', '==', true)
+      .get();
+    return semAniversarios(snap.docs.map((doc) => withDefaults(doc.data())))
+      .filter((event) => !event.deletedAt)
+      .sort((a, b) => b.dataInicio.getTime() - a.dataInicio.getTime());
+  }
+
+  async listScheduled(tenantId: string): Promise<Event[]> {
+    // Um campo só na consulta (índice automático); o tenant é conferido aqui.
+    const snap = await this.collection.where('agendamentoPublicacao.para', '>', '').get();
+    return snap.docs
+      .map((doc) => withDefaults(doc.data()))
+      .filter((event) => event.tenantId === tenantId && !event.deletedAt);
   }
 
   async listConcluded(

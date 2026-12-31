@@ -4,12 +4,9 @@ import { useActionState, useEffect, useState, useTransition } from 'react';
 import { useFormStatus } from 'react-dom';
 import type { Announcement, News } from '@vl6/domain';
 import { AnnouncementForm } from '@/modules/content/components/announcement-form';
-import { NewsForm, type NewsEventOption } from '@/modules/content/components/news-form';
 import {
   createWorkspaceAnnouncementAction,
-  createWorkspaceNewsAction,
   updateWorkspaceAnnouncementAction,
-  updateWorkspaceNewsAction,
   type ContentActionState,
 } from '@/modules/content/actions/content-actions';
 import {
@@ -208,60 +205,6 @@ function withPublishOnSave(
       };
     return { error: null, savedId: id, success: 'Salvo e publicado no Portal.' };
   };
-}
-
-export function WorkspaceNewsEditor({
-  event,
-  news,
-  canPublish,
-  photos,
-}: {
-  event: NewsEventOption;
-  news?: News;
-  canPublish: boolean;
-  photos: { id: string; url: string; label: string }[];
-}) {
-  const editor = useSavedEditor(
-    withPublishOnSave(
-      news
-        ? updateWorkspaceNewsAction.bind(null, event.id, news.id)
-        : createWorkspaceNewsAction.bind(null, event.id),
-      event.id,
-      'news',
-      news?.id,
-    ),
-  );
-  return (
-    <div
-      onChange={() => editor.setDirty(true)}
-      onClick={(event) => {
-        const target = event.target as HTMLElement;
-        if (target.closest('form button[type="button"]')) editor.setDirty(true);
-      }}
-    >
-      <p className="mb-4 rounded-xl bg-slate-50 p-4 text-base text-slate-900">
-        {news
-          ? 'Revise o texto e salve as alterações. Rascunho não aparece no Portal.'
-          : 'Escreva a notícia e use Salvar e publicar, ou salve como rascunho para revisar depois. Rascunho não aparece no Portal.'}
-      </p>
-      <NewsForm
-        action={editor.action}
-        news={news}
-        workspaceEvent={event}
-        photos={photos}
-        publishOnSave={canPublish && !news?.publicado}
-      />
-      {news && canPublish && (
-        <PublicationButton
-          eventId={event.id}
-          kind="news"
-          id={news.id}
-          published={news.publicado}
-          dirty={editor.dirty}
-        />
-      )}
-    </div>
-  );
 }
 
 export function WorkspaceAnnouncementEditor({

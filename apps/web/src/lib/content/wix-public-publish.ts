@@ -23,6 +23,8 @@ export interface PublicPublishableNews {
   publicado: boolean;
   dataPublicacao: Date | null;
   publicarPortalPublico?: boolean;
+  /** Escolha de "Onde sai": notícia só para os Irmãos, fora do Site da Loja. */
+  foraDoSite?: boolean;
   deletedAt?: Date | null;
 }
 
@@ -47,8 +49,7 @@ export function publicCategoryOf(categoria: string): WixPublicCategory | null {
 }
 
 export type PublicGateResult =
-  | { ok: true; categoria: WixPublicCategory }
-  | { ok: false; reason: string };
+  { ok: true; categoria: WixPublicCategory } | { ok: false; reason: string };
 
 /**
  * Portão editorial: Notícias e Palavra do Venerável são sempre públicas,
@@ -69,14 +70,16 @@ export function evaluatePublicGate(news: PublicPublishableNews): PublicGateResul
   if (!news.publicado) {
     return { ok: false, reason: 'Aguardando publicação no Portal para sair no vl6.com.br.' };
   }
+  if (news.foraDoSite) {
+    return { ok: false, reason: 'Só para os Irmãos: a Gestão escolheu não levar ao Site da Loja.' };
+  }
   if (!news.titulo.trim()) return { ok: false, reason: 'Notícia sem título.' };
   const conteudo = news.conteudoPublicoHtml?.trim() || news.conteudoHtml.trim();
   if (!conteudo) return { ok: false, reason: 'Notícia sem texto para o Portal público.' };
   return { ok: true, categoria };
 }
 
-const SOURCE_FOOTER_RE =
-  /<p\b[^>]*>\s*(?:<em>)?\s*(?:Importado de|Fonte original:)[\s\S]*?<\/p>/gi;
+const SOURCE_FOOTER_RE = /<p\b[^>]*>\s*(?:<em>)?\s*(?:Importado de|Fonte original:)[\s\S]*?<\/p>/gi;
 
 function httpsUrlOrNull(value: string | null): string | null {
   if (!value) return null;
@@ -199,9 +202,7 @@ function inlineNodes(html: string): RicosNode[] {
       if (tag === 'a') {
         const href = attr(attrs, 'href');
         const url = href ? httpsUrlOrNull(href) : null;
-        return url
-          ? { type: 'LINK', linkData: { link: { url, target: 'BLANK' } } }
-          : null;
+        return url ? { type: 'LINK', linkData: { link: { url, target: 'BLANK' } } } : null;
       }
       return null;
     };
@@ -261,7 +262,12 @@ function galleryNode(refs: RicosImageRef[]): RicosNode {
         },
       })),
       options: {
-        layout: { type: 'GRID', horizontalScroll: false, orientation: 'COLUMNS', numberOfColumns: 3 },
+        layout: {
+          type: 'GRID',
+          horizontalScroll: false,
+          orientation: 'COLUMNS',
+          numberOfColumns: 3,
+        },
         item: { ratio: 1, crop: 'FILL' },
         thumbnails: { placement: 'NONE' },
       },
@@ -345,8 +351,7 @@ export function htmlToRicos(
       const paragraphs = [...inner.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map((item) =>
         paragraphNode(inlineNodes(item[1] ?? '')),
       );
-      const children =
-        paragraphs.length > 0 ? paragraphs : [paragraphNode(inlineNodes(inner))];
+      const children = paragraphs.length > 0 ? paragraphs : [paragraphNode(inlineNodes(inner))];
       if (children.some((child) => (child.nodes?.length ?? 0) > 0)) {
         blocks.push({ type: 'BLOCKQUOTE', nodes: children, blockquoteData: { indentation: 1 } });
       }
@@ -374,7 +379,9 @@ export function htmlToRicos(
       const caption = inner.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i)?.[1];
       const alt = caption
         ? decodeEntities(caption.replace(/<[^>]+>/g, '')).trim()
-        : (imgMatch ? (attr(imgMatch[1] ?? '', 'alt') ?? '') : '');
+        : imgMatch
+          ? (attr(imgMatch[1] ?? '', 'alt') ?? '')
+          : '';
       if (ref) blocks.push(imageNode(ref, alt));
       continue;
     }

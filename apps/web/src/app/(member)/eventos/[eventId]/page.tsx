@@ -1,3 +1,4 @@
+import { acontecimentoPublicado } from '@vl6/domain';
 import { notFound } from 'next/navigation';
 import { createServerContainer } from '@vl6/infra';
 import { EVENT_KIND_LABELS, eventLocationKey } from '@vl6/shared';
@@ -28,7 +29,8 @@ export default async function EventDetailPage({
 
   const container = createServerContainer();
   const event = await container.repositories.event.findById(eventId);
-  if (!event || event.tenantId !== session.authContext.tenantId) notFound();
+  if (!event || event.tenantId !== session.authContext.tenantId || !acontecimentoPublicado(event))
+    notFound();
 
   const member = await container.repositories.member.findByUserId(
     session.authContext.tenantId,

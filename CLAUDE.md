@@ -17,7 +17,7 @@ Ao criar ou alterar telas, menus, formulários ou listas do `/admin`, siga as no
 
 1. Uma casca só (`app/admin/novo/casca-gestao.tsx`), no padrão do Site Novo, com página Hoje em `/admin/novo` e seis áreas em `/admin/novo/<área>`: Publicar, Sessão e agenda, Irmãos e Gestões, Memória e acervo, Comunicação, Portal e Sistema. O topo e o menu são os do Site (`SiteHeader`), iguais em todas as telas do Site, do Portal e da Gestão (documento 40); não crie outro menu. Não crie abas, menu lateral nem segunda barra de navegação na página.
 2. Toda tela nova entra em `ADMIN_TOOLS` (ou `ADMIN_CHILD_ROUTES` e `ADMIN_REDIRECT_ROUTES`), com área e no máximo 5 telas `destaque` por área. Não deixe rota órfã.
-3. Todo tipo de conteúdo que se cria tem cartão em `publish-types.ts`. Criação nova passa por `/admin/publicar` ou por Publicar pelo Evento (`/admin/novo/evento`).
+3. Todo tipo de conteúdo que se cria tem cartão em `publish-types.ts`. Criação nova passa pela porta única (`/admin/novo/publicar`), e tudo de uma sessão ou evento se faz na ficha dele (`/admin/publicacoes/[eventId]`, documento 29).
 4. Cadastrar uma vez, relacionar sempre: o acontecimento é a origem; não crie cópia de dado nem segundo cadastro.
 5. Situação sempre como Rascunho, Publicado ou Encerrado (`publication-status.ts`). Não invente rótulos.
 6. Onde há rascunho, ofereça Salvar e publicar e Salvar como rascunho. Publicação em lote reutiliza a ação existente e nunca decide notificação por padrão.

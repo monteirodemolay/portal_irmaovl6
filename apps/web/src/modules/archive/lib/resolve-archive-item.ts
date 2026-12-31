@@ -1,3 +1,4 @@
+import { acontecimentoPublicado } from '@vl6/domain';
 import 'server-only';
 import type { AuthContext, Role } from '@vl6/domain';
 import { hasPermission } from '@vl6/domain';
@@ -248,7 +249,13 @@ async function resolveNewArchiveItem(
   }
 
   const event = await container.repositories.event.findById(item.eventId);
-  if (!event || event.tenantId !== authContext.tenantId || event.deletedAt) return null;
+  if (
+    !event ||
+    event.tenantId !== authContext.tenantId ||
+    event.deletedAt ||
+    !acontecimentoPublicado(event)
+  )
+    return null;
 
   let thumbnailUrl: string | null = null;
   if (item.capaMediaId) {

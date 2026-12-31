@@ -1,3 +1,4 @@
+import { acontecimentoPublicado } from '@vl6/domain';
 import { notFound } from 'next/navigation';
 import { createServerContainer } from '@vl6/infra';
 import { EVENT_KIND_LABELS } from '@vl6/shared';
@@ -28,7 +29,13 @@ export default async function PresencePage({ params }: { params: Promise<{ event
 
   const container = createServerContainer();
   const event = await container.repositories.event.findById(eventId);
-  if (!event || event.tenantId !== session.authContext.tenantId || event.deletedAt) notFound();
+  if (
+    !event ||
+    event.tenantId !== session.authContext.tenantId ||
+    event.deletedAt ||
+    !acontecimentoPublicado(event)
+  )
+    notFound();
 
   const { day, month, weekday, timeRange } = formatEventDate(event.dataInicio, event.dataFim);
   const jaPassou = +new Date(event.dataFim ?? event.dataInicio) < Date.now();

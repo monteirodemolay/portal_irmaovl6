@@ -1,3 +1,4 @@
+import { acontecimentoPublicado } from '@vl6/domain';
 import 'server-only';
 import type { AuthContext, Role } from '@vl6/domain';
 import { hasPermission } from '@vl6/domain';
@@ -47,22 +48,25 @@ export async function loadArchiveSearchResults(
   const canReadCatalog = hasPermission(authContext, 'archiveCatalog:read');
   const canReadArchiveItem = hasPermission(authContext, 'archiveItem:read');
 
-  const [filesPage, libraryItems, albums, catalogEntries, archiveItemsPage, newsPage] = await Promise.all([
-    canReadFiles || canReadLibrary
-      ? container.useCases.listAllFileAssets.execute(authContext, { limit: 200 })
-      : Promise.resolve({ items: [], nextCursor: null, hasMore: false }),
-    canReadLibrary
-      ? container.repositories.libraryItem.listByTenant(authContext.tenantId)
-      : Promise.resolve([]),
-    canReadGallery ? container.useCases.listGalleryAlbums.execute(authContext) : Promise.resolve([]),
-    canReadCatalog
-      ? container.repositories.archiveCatalogEntry.listByTenant(authContext.tenantId)
-      : Promise.resolve([]),
-    canReadArchiveItem
-      ? container.repositories.archiveItem.findByTenant(authContext.tenantId, { limit: 500 })
-      : Promise.resolve({ items: [], nextCursor: null, hasMore: false }),
-    listarNoticiasPublicadas(authContext.tenantId).then((items) => ({ items })),
-  ]);
+  const [filesPage, libraryItems, albums, catalogEntries, archiveItemsPage, newsPage] =
+    await Promise.all([
+      canReadFiles || canReadLibrary
+        ? container.useCases.listAllFileAssets.execute(authContext, { limit: 200 })
+        : Promise.resolve({ items: [], nextCursor: null, hasMore: false }),
+      canReadLibrary
+        ? container.repositories.libraryItem.listByTenant(authContext.tenantId)
+        : Promise.resolve([]),
+      canReadGallery
+        ? container.useCases.listGalleryAlbums.execute(authContext)
+        : Promise.resolve([]),
+      canReadCatalog
+        ? container.repositories.archiveCatalogEntry.listByTenant(authContext.tenantId)
+        : Promise.resolve([]),
+      canReadArchiveItem
+        ? container.repositories.archiveItem.findByTenant(authContext.tenantId, { limit: 500 })
+        : Promise.resolve({ items: [], nextCursor: null, hasMore: false }),
+      listarNoticiasPublicadas(authContext.tenantId).then((items) => ({ items })),
+    ]);
 
   const catalogTextByOrigemId = new Map(
     catalogEntries
@@ -93,10 +97,7 @@ export async function loadArchiveSearchResults(
 
   const documentResults: ArchiveSearchResult[] = filesPage.items
     .filter(
-      (file) =>
-        file.publicado &&
-        !libraryFileIds.has(file.id) &&
-        !migratedFileIds.has(file.id),
+      (file) => file.publicado && !libraryFileIds.has(file.id) && !migratedFileIds.has(file.id),
     )
     .map((file) => ({
       id: file.id,
@@ -150,9 +151,13 @@ export async function loadArchiveSearchResults(
       isAccessLevelVisible(item.nivelAcesso, visibility),
   );
   const [archiveItemEvents, archiveItemMedias] = await Promise.all([
-    Promise.all(publishedArchiveItems.map((item) => container.repositories.event.findById(item.eventId))),
     Promise.all(
-      publishedArchiveItems.map((item) => container.repositories.archiveMedia.findByArchiveItemId(item.id)),
+      publishedArchiveItems.map((item) => container.repositories.event.findById(item.eventId)),
+    ),
+    Promise.all(
+      publishedArchiveItems.map((item) =>
+        container.repositories.archiveMedia.findByArchiveItemId(item.id),
+      ),
     ),
   ]);
 
@@ -160,7 +165,13 @@ export async function loadArchiveSearchResults(
 
   const eventResults: ArchiveSearchResult[] = publishedArchiveItems.flatMap((item, index) => {
     const event = archiveItemEvents[index];
-    if (!event || event.tenantId !== authContext.tenantId || event.deletedAt) return [];
+    if (
+      !event ||
+      event.tenantId !== authContext.tenantId ||
+      event.deletedAt ||
+      !acontecimentoPublicado(event)
+    )
+      return [];
     const visibleMedia = (archiveItemMedias[index] ?? []).filter(
       (media) =>
         !media.deletedAt &&
@@ -171,7 +182,10 @@ export async function loadArchiveSearchResults(
     if (visibleMedia.length === 0) return [];
     eventsWithVisibleContent.add(event.id);
 
-    const captions = visibleMedia.map((media) => media.caption).filter(Boolean).join(' ');
+    const captions = visibleMedia
+      .map((media) => media.caption)
+      .filter(Boolean)
+      .join(' ');
     const coverPhoto =
       visibleMedia.find((media) => media.mediaType === 'foto' && media.isCover) ??
       visibleMedia.find((media) => media.mediaType === 'foto');
@@ -212,5 +226,11 @@ export async function loadArchiveSearchResults(
       imageUrl: news.imagemCapaUrl,
     }));
 
-  return [...documentResults, ...libraryResults, ...galleryResults, ...eventResults, ...newsResults];
+  return [
+    ...documentResults,
+    ...libraryResults,
+    ...galleryResults,
+    ...eventResults,
+    ...newsResults,
+  ];
 }

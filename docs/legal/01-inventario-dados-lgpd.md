@@ -433,3 +433,12 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **O que muda:** a lista do cadastro da Gestão passou para dentro da Comunidade. CIM, situação de acesso, papel e dados que faltam aparecem só para quem edita ou exporta cadastros (`member:update` ou `member:export`).
 - **Quem vê:** menos pessoas do que antes. A lista antiga abria para qualquer perfil da Gestão com leitura do cadastro. Os demais Irmãos continuam vendo só o que cada um autorizou.
 - **Dados novos:** nenhum.
+
+### Porta única de publicação, adicionado em 31/12/2026
+
+- **O que muda:** o acontecimento passa a poder ficar em rascunho, visível só para a Gestão, e a sua publicação pode ser agendada. A notícia pode sair só no Portal, sem ir ao site público.
+- **Campos novos:** em `events`, `rascunho`, `exibirNaAgenda` e `agendamentoPublicacao` (data, lugares escolhidos e identificador de quem agendou); em `news`, `foraDoSite`.
+- **Fotos na notícia:** a Gestão pode usar na notícia as fotografias que já estão no Acervo do mesmo acontecimento, sem novo envio. Elas passam a ter endereço aberto e, se a notícia sair no site, ficam públicas; a tela avisa isso. Arquivo marcado só para a administração não pode ser usado.
+- **Quem vê:** o identificador de quem agendou é usado só para registrar a publicação em nome dessa pessoa, na Auditoria.
+- **Terceiros:** o mesmo Wix já descrito.
+- **Retenção:** o agendamento é apagado quando a publicação sai ou é cancelada.

@@ -9,6 +9,10 @@ export interface IEventRepository {
   listInRange(tenantId: string, from: Date, to: Date): Promise<Event[]>;
   /** Total de eventos futuros a partir de `from` — usado pelo Painel administrativo. */
   countUpcomingByTenant(tenantId: string, from: Date): Promise<number>;
+  /** Rascunhos do tenant (só a Gestão os vê), do mais próximo ao mais antigo. */
+  listDrafts(tenantId: string): Promise<Event[]>;
+  /** Acontecimentos com publicação agendada ainda pendente. */
+  listScheduled(tenantId: string): Promise<Event[]>;
   /** Aba "Concluídos" do admin — eventos passados OU excluídos, mais novo primeiro. */
   listConcluded(tenantId: string, page: PageRequest, at?: Date): Promise<PageResult<Event>>;
   /** Nomes de local (já normalizados) usados em qualquer evento do tenant, sem repetição. */

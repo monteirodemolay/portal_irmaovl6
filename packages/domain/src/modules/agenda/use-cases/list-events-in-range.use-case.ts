@@ -1,6 +1,6 @@
 import type { AuthContext } from '../../../shared/auth-context';
 import { requirePermission } from '../../../shared/auth-context';
-import type { Event } from '../entities/event.entity';
+import { acontecimentoNaAgenda, type Event } from '../entities/event.entity';
 import type { IEventRepository } from '../repositories/event.repository';
 
 export interface ListEventsInRangeDeps {
@@ -18,6 +18,7 @@ export class ListEventsInRangeUseCase {
 
   async execute(ctx: AuthContext, input: ListEventsInRangeInput): Promise<Event[]> {
     requirePermission(ctx, 'event:read');
-    return this.deps.eventRepository.listInRange(ctx.tenantId, input.from, input.to);
+    const events = await this.deps.eventRepository.listInRange(ctx.tenantId, input.from, input.to);
+    return events.filter(acontecimentoNaAgenda);
   }
 }

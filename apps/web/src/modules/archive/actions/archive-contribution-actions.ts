@@ -1,5 +1,6 @@
 'use server';
 
+import { acontecimentoPublicado } from '@vl6/domain';
 import { createHash, randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import * as Sentry from '@sentry/nextjs';
@@ -116,7 +117,12 @@ export async function submitArchiveContributionAction(
   let destino: WixMediaDestino | undefined;
   if (eventId) {
     const event = await container.repositories.event.findById(eventId);
-    if (!event || event.tenantId !== session.authContext.tenantId || event.deletedAt) {
+    if (
+      !event ||
+      event.tenantId !== session.authContext.tenantId ||
+      event.deletedAt ||
+      !acontecimentoPublicado(event)
+    ) {
       return { ...EMPTY_STATE, error: 'Evento não encontrado. Volte e tente pelo evento.' };
     }
     // Fotos do Irmão vão para a pasta do evento no Wix Media (ano > mês > evento).

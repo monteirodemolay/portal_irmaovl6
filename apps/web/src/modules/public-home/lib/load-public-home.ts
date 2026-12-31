@@ -7,11 +7,16 @@ import {
   getBoardPositionLabel,
   getBoardPositionOrdinalLabel,
 } from '@vl6/shared';
-import { dentroDoPeriodo, HISTORICAL_BOARD_TERMS_VL6 } from '@vl6/domain';
+import {
+  dentroDoPeriodo,
+  HISTORICAL_BOARD_TERMS_VL6,
+  acontecimentoNaAgenda,
+  acontecimentoPublicado,
+} from '@vl6/domain';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
 import { PUBLIC_HOME_CACHE_TAG, TAG_DA_PARTE } from '@/lib/public-site/invalidar-site-publico';
 import { comPalavrasEmDia } from '@/modules/content/lib/palavras-em-dia';
-import { publicarVencidasEInformarProxima } from '@/modules/content/lib/publish-due-palavras';
+import { publicarAgendadosEInformarProxima } from '@/modules/publicacao/lib/publicar-agendados';
 import { EX_VENERAVEIS_GESTOES } from './institutional-content';
 import {
   editorialInGestaoPeriod,
@@ -681,7 +686,7 @@ async function readPublicEditorialBlock(
   _marca: string,
 ): Promise<PublicEditorialBlock> {
   const container = createServerContainer();
-  const { proximaAgendada } = await publicarVencidasEInformarProxima(container, tenantId);
+  const { proximaAgendada } = await publicarAgendadosEInformarProxima(container, tenantId);
   const newsPage = await container.useCases.listPublishedNews.execute(tenantId, { limit: 80 });
   const { noticias, palavras } = selectPublicEditorial(newsPage.items as never[]);
   // Texto inteiro só da Palavra mais recente, para leitura completa no
@@ -712,7 +717,7 @@ async function readPublicAgendaBlock(tenantId: string): Promise<PublicAgendaItem
   const eventsPage = await container.repositories.event.listUpcoming(tenantId, new Date(), {
     limit: 30,
   });
-  return selectPublicAgenda(eventsPage.items as never[]);
+  return selectPublicAgenda(eventsPage.items.filter(acontecimentoNaAgenda) as never[]);
 }
 
 async function readPublicGalleryBlock(tenantId: string): Promise<PublicGalleryItem[]> {
@@ -875,7 +880,11 @@ async function readPublicGestaoEvents(
   // nunca sai. Aqui o período já passou, então sem corte de "futuro".
   return events
     .filter(
-      (event) => !event.deletedAt && event.nivelAcesso === 'publico' && event.tipo !== 'sessao',
+      (event) =>
+        !event.deletedAt &&
+        acontecimentoPublicado(event) &&
+        event.nivelAcesso === 'publico' &&
+        event.tipo !== 'sessao',
     )
     .sort((a, b) => b.dataInicio.getTime() - a.dataInicio.getTime())
     .slice(0, 24)

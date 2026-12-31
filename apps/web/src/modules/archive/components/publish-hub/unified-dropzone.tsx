@@ -54,9 +54,7 @@ export function UnifiedDropzone({ onFilesSelected, disabled }: UnifiedDropzonePr
       )}
     >
       <p className="font-medium">Arraste fotos, vídeos, áudios ou documentos aqui</p>
-      <p className="text-muted text-sm">
-        ou clique para selecionar arquivos — envie quantos quiser
-      </p>
+      <p className="text-muted text-sm">ou toque para escolher, quantos quiser</p>
       <input
         ref={inputRef}
         type="file"

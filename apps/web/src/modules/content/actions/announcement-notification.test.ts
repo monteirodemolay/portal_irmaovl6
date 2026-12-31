@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   notify: vi.fn(),
   event: vi.fn(),
 }));
+vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
 vi.mock('@/lib/auth/require-session', () => ({ requireSession: mocks.session }));

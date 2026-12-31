@@ -63,7 +63,7 @@ export function PublicationCenter({
   createLinks: EditorialLink[];
   errors: string[];
 }) {
-  const primaryCreate = createLinks.find((link) => link.href === '/admin/publicacoes/novo');
+  const primaryCreate = createLinks.find((link) => link.href === '/admin/novo/publicar');
   const [view, setView] = useState<'painel' | 'lista' | 'calendario'>('painel');
   const [query, setQuery] = useState('');
   const [type, setType] = useState('Todos');
@@ -150,7 +150,7 @@ export function PublicationCenter({
             href={primaryCreate.href}
             className="bg-primary inline-flex min-h-12 items-center justify-center rounded-2xl px-5 py-3 text-sm font-semibold text-white shadow-sm"
           >
-            + Registrar acontecimento
+            + Publicar
           </Link>
         )}
       </header>

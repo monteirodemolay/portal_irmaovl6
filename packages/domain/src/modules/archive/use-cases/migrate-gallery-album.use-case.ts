@@ -58,7 +58,7 @@ export const MIGRATED_MEDIA_SHA256_PLACEHOLDER = '0'.repeat(64);
  *
  * O `ArchiveItem` resultante nasce sempre `publicacaoStatus: 'rascunho'`
  * — esta ação nunca publica sozinha, o Administrador revisa e publica
- * depois pela Central de Publicação (`/admin/acervo/publicar`), mesmo
+ * depois na ficha do acontecimento (`/admin/publicacoes/[id]`), mesmo
  * espírito de `CreateArchiveItemUseCase`.
  *
  * Idempotência: usa `ArchiveItem.origemGalleryAlbumId` como marcador —

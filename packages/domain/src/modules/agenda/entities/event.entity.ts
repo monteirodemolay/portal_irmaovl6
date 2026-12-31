@@ -50,6 +50,17 @@ export interface Event extends BaseEntity {
   nivelAcesso: AccessLevel;
   /** Se `true`, o evento aparece na Linha do Tempo do Acervo VL6. */
   exibirNaLinhaDoTempo: boolean;
+  /**
+   * Rascunho (31/12/2026): só a Gestão vê, na ficha e em Publicações. Fica
+   * fora da Agenda, do Início, do Acervo, do calendário assinado, da busca e
+   * dos avisos até alguém publicar. Ausente (todo registro anterior) vale
+   * publicado.
+   */
+  rascunho?: boolean;
+  /** Se `false`, o acontecimento publicado não entra na Agenda (ex.: só notícia e fotos). Ausente vale `true`. */
+  exibirNaAgenda?: boolean;
+  /** Publicação marcada para depois, escolhida em "Onde sai". `null`/ausente sem agendamento. */
+  agendamentoPublicacao?: AgendamentoPublicacao | null;
   /** Vitrine de próximas sessões/eventos do Início; legado habilitado. Não altera Agenda ou derivados. */
   exibirNaTelaInicial?: boolean;
   /**
@@ -102,4 +113,38 @@ export interface Event extends BaseEntity {
    * já existente em testes/fixtures/use cases.
    */
   classificationReviewRequired?: boolean;
+}
+
+/** Lugares onde o mesmo acontecimento pode sair, escolhidos uma vez na ficha. */
+export interface DestinosDoAcontecimento {
+  agenda: boolean;
+  noticia: boolean;
+  /** Site da Loja: acompanha a notícia. */
+  site: boolean;
+  acervo: boolean;
+  aviso: boolean;
+  /** Só vale junto do aviso; nunca vem ligado sozinho. */
+  notificarIrmaos: boolean;
+}
+
+export interface AgendamentoPublicacao {
+  /** Data e hora em ISO (UTC): texto, para comparar e guardar sem conversão. */
+  para: string;
+  destinos: DestinosDoAcontecimento;
+  /** Quem marcou; a publicação sai em nome desta pessoa. */
+  porUid: string;
+  /** Início da execução em curso (ISO), para duas visitas não publicarem juntas. */
+  iniciadoEm?: string | null;
+  /** Motivo de não ter saído; enquanto houver, não tenta de novo sozinho. */
+  erro?: string | null;
+}
+
+/** Já saiu do rascunho: pode aparecer para os Irmãos, conforme o acesso. */
+export function acontecimentoPublicado(event: Pick<Event, 'rascunho'>): boolean {
+  return event.rascunho !== true;
+}
+
+/** Entra na Agenda, no calendário assinado e nos lembretes. */
+export function acontecimentoNaAgenda(event: Pick<Event, 'rascunho' | 'exibirNaAgenda'>): boolean {
+  return acontecimentoPublicado(event) && event.exibirNaAgenda !== false;
 }

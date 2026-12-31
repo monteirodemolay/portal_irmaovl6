@@ -4,6 +4,7 @@ import { logger } from '@vl6/shared';
 import { createServerContainer, getAdminFirestore } from '@vl6/infra';
 import { withApiLogging } from '@/lib/api/with-api-logging';
 import { requireCronSecret } from '@/lib/api/require-cron-secret';
+import { publicarAcontecimentosVencidos } from '@/modules/publicacao/lib/publicar-acontecimento';
 
 const ROUTE = 'GET /api/cron/publish-scheduled-archive-items';
 
@@ -27,6 +28,7 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
   const tenantsSnap = await db.collection('tenants').get();
   let publicados = 0;
   let falhas = 0;
+  let acontecimentos = 0;
 
   for (const tenantDoc of tenantsSnap.docs) {
     const tenantId = tenantDoc.id;
@@ -50,9 +52,12 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
         });
       }
     }
+    // Segunda passagem do dia para os acontecimentos com hora marcada.
+    acontecimentos += (await publicarAcontecimentosVencidos(container, tenantId)).publicados;
   }
 
-  if (publicados > 0) invalidarSitePublico('acervo');
+  if (acontecimentos > 0) invalidarSitePublico();
+  else if (publicados > 0) invalidarSitePublico('acervo');
   logger.info('Itens agendados do Acervo publicados', { route: ROUTE, publicados, falhas });
-  return NextResponse.json({ publicados, falhas });
+  return NextResponse.json({ publicados, falhas, acontecimentos });
 });

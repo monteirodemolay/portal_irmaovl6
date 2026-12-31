@@ -1,5 +1,7 @@
 # 17. Varredura de rotas, botões e pontos de entrada
 
+> **Nota de 31/12/2026:** a criação e a publicação passaram para a porta única (`/admin/novo/publicar`) e para a ficha do acontecimento. `/admin/publicacoes/novo`, `/admin/novo/evento` e `/admin/acervo/publicar` só redirecionam. Vale o documento [29](./29-gestao-vl6-areas.md).
+
 ## Objetivo
 
 Manter o Portal VL6 limpo para operação e verificável para administração. A regra é reduzir pontos concorrentes de criação sem apagar capacidades, histórico ou compatibilidade antes da hora.

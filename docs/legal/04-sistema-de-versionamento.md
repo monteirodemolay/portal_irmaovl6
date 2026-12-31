@@ -509,3 +509,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido de Luís em 31/12/2026: "Quero apenas um padrão". As telas novas já não seguiam a escolha de tema.
 - **Itens alterados:** inventário de dados (preferências locais); Política de Privacidade (tabela de finalidades, seções 12 e 13). Termos de Uso: sem alteração.
 - **Novo aceite:** não, porque nenhum dado, finalidade ou compartilhamento foi acrescentado.
+
+### Porta única de publicação
+
+- **Classificação:** `ajuste_informativo` (rascunho e agendamento do acontecimento; a ida da notícia ao site público deixa de ser automática e passa a ser escolha de quem publica; fotos do Acervo do mesmo acontecimento podem ilustrar a notícia).
+- **Motivo:** desenho aprovado por Luís em 31/12/2026, para que tudo de uma sessão ou evento se publique em um lugar só.
+- **Itens alterados:** inventário de dados ("Porta única de publicação"); Política de Privacidade (Acervo Histórico e publicação no site público). Termos de Uso: sem alteração.
+- **Novo aceite:** não, porque a finalidade, o terceiro e quem acessa são os mesmos, e a publicação no site ficou mais restrita.

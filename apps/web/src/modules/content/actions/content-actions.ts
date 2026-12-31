@@ -13,11 +13,10 @@ import {
   type InspirationalQuoteFormValues,
   type NewsFormValues,
 } from '@vl6/shared';
-import type { NotificationPriority } from '@vl6/shared';
-import { requirePermission, type AnnouncementPriority, type News } from '@vl6/domain';
+import { requirePermission, type News } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
-import { notifyAllActiveUsers } from '@/modules/notification/lib/notify-all-active-users';
+import { publicarAviso, publicarNoticia } from '@/modules/content/lib/publicar-conteudo';
 import { syncNewsMediaToArchive } from '@/lib/content/sync-news-media-to-archive';
 import { syncWixNews } from '@/lib/content/sync-wix-news';
 import { revertNewsFromPublicPortal, syncNewsToPublicPortal } from '@/lib/content/wix-public-sync';
@@ -37,15 +36,6 @@ async function syncPublicPortalQuietly(
     // syncNewsToPublicPortal já registra o erro na notícia; aqui é só rede.
   }
 }
-
-const ANNOUNCEMENT_PRIORITY_TO_NOTIFICATION_PRIORITY: Record<
-  AnnouncementPriority,
-  NotificationPriority
-> = {
-  baixa: 'normal',
-  media: 'attention',
-  alta: 'urgent',
-};
 
 export interface ContentActionState {
   error: string | null;
@@ -147,6 +137,22 @@ async function validateNewsEventLink(
   return null;
 }
 
+/** Endereço ainda sem uso: o do título, com a data do acontecimento ou com um número. */
+async function enderecoLivre(
+  container: ReturnType<typeof createServerContainer>,
+  tenantId: string,
+  base: string,
+  data: Date,
+): Promise<string> {
+  const dia = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(data);
+  // O Site aceita até 100 caracteres; cabe a data e o número.
+  const comData = `${base.slice(0, 85).replace(/-+$/, '')}-${dia}`;
+  for (const slug of [base, comData, `${comData}-2`, `${comData}-3`]) {
+    if (!(await container.repositories.news.existsBySlug(tenantId, slug))) return slug;
+  }
+  return base;
+}
+
 async function saveNewNews(
   workspaceEventId: string | null,
   _prevState: ContentActionState,
@@ -191,6 +197,15 @@ async function saveNewNews(
     const event = await container.repositories.event.findById(workspaceEventId);
     if (!event || event.tenantId !== session.authContext.tenantId || event.deletedAt)
       return { error: 'Acontecimento não encontrado.' };
+    // "Sessão Ordinária" se repete toda semana: sem endereço escolhido, a data desempata.
+    if (!formData.get('slug')) {
+      input.slug = await enderecoLivre(
+        container,
+        session.authContext.tenantId,
+        input.slug,
+        event.dataInicio,
+      );
+    }
   }
   const result = await container.useCases.createNews.execute(session.authContext, input);
   if (!result.ok) return { error: result.error.message };
@@ -244,7 +259,7 @@ async function saveNews(
     input = newsSchema.parse({
       titulo: formData.get('titulo'),
       subtitulo: formData.get('subtitulo') || null,
-      slug: slugify(String(formData.get('slug') || '')),
+      slug: slugify(String(formData.get('slug') || formData.get('titulo') || '')),
       imagemCapaUrl: formData.get('imagemCapaUrl') || null,
       conteudoHtml: formData.get('conteudoHtml'),
       categoria: formData.get('categoria'),
@@ -398,22 +413,14 @@ export async function setNewsPrimaryHighlightAction(newsId: string): Promise<voi
 export async function toggleNewsPublishedAction(newsId: string, publicar: boolean): Promise<void> {
   const session = await requireSession();
   const container = createServerContainer();
-  const result = await container.useCases.publishNews.execute(
-    session.authContext,
-    newsId,
-    publicar,
-  );
-  if (!result.ok) throw new Error(result.error.message);
-
-  // Publicar Notícias/Palavra do Venerável sai sempre no vl6.com.br;
-  // despublicar retira do ar. Falha do Wix não desfaz a publicação interna.
-  await syncPublicPortalQuietly(container, newsId);
+  // Sai também no vl6.com.br, salvo escolha em "Onde sai"; despublicar retira do ar.
+  const noticia = await publicarNoticia(container, session.authContext, newsId, publicar);
 
   revalidatePath('/admin/conteudo/noticias');
   revalidatePath('/noticias');
   revalidatePath('/dashboard');
   invalidarSitePublico('editorial');
-  if (result.value.eventId) revalidatePath(`/admin/publicacoes/${result.value.eventId}`);
+  if (noticia.eventId) revalidatePath(`/admin/publicacoes/${noticia.eventId}`);
   revalidatePath(`/admin/conteudo/noticias/${newsId}`);
   invalidarSitePublico('editorial');
 }
@@ -624,36 +631,13 @@ export async function toggleAnnouncementPublishedAction(
 ): Promise<void> {
   const session = await requireSession();
   const container = createServerContainer();
-  const result = await container.useCases.publishAnnouncement.execute(
-    session.authContext,
-    announcementId,
-    publicar,
-  );
-  if (!result.ok) throw new Error(result.error.message);
-
-  if (publicar && result.value.notificarIrmaos === true) {
-    // `dedupeKey` por destinatário no formato `announcement:{id}:user:{uid}`
-    // — além de idempotência, é a chave que o relatório de alcance
-    // (`getAnnouncementReachReportAction`) usa pra encontrar todas as
-    // notificações nascidas desta publicação.
-    await notifyAllActiveUsers(container, session.authContext.tenantId, {
-      tipo: 'announcement',
-      titulo: result.value.titulo,
-      mensagem: result.value.descricao,
-      link: '/avisos',
-      priority: ANNOUNCEMENT_PRIORITY_TO_NOTIFICATION_PRIORITY[result.value.prioridade],
-      expiresAt: result.value.dataExpiracao,
-      requiresAcknowledgement: result.value.requiresAcknowledgement,
-      actionLabel: result.value.requiresAcknowledgement ? 'Estou ciente' : undefined,
-      dedupeKey: (userId) => `announcement:${announcementId}:user:${userId}`,
-    });
-  }
+  const aviso = await publicarAviso(container, session.authContext, announcementId, publicar);
 
   revalidatePath('/admin/conteudo/avisos');
   revalidatePath('/avisos');
   revalidatePath('/', 'layout');
   revalidatePath('/dashboard');
-  if (result.value.eventId) revalidatePath(`/admin/publicacoes/${result.value.eventId}`);
+  if (aviso.eventId) revalidatePath(`/admin/publicacoes/${aviso.eventId}`);
 }
 
 export async function createNewsCommentAction(

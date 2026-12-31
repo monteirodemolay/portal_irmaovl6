@@ -2,6 +2,8 @@ import type { PageRequest, PageResult } from '../../../shared/pagination';
 import type { News } from '../entities/news.entity';
 
 export interface INewsRepository {
+  /** Tudo o que está vinculado a estes acontecimentos, sem os excluídos. */
+  listByEventIds(tenantId: string, eventIds: string[]): Promise<News[]>;
   findById(id: string): Promise<News | null>;
   findPublishedBySlug(tenantId: string, slug: string): Promise<News | null>;
   existsBySlug(tenantId: string, slug: string): Promise<boolean>;

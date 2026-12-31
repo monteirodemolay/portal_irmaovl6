@@ -1,5 +1,7 @@
 # Central de Administração VL6
 
+> **Nota de 31/12/2026:** a criação e a publicação passaram para a porta única (`/admin/novo/publicar`) e para a ficha do acontecimento. `/admin/publicacoes/novo`, `/admin/novo/evento` e `/admin/acervo/publicar` só redirecionam. Vale o documento [29](./29-gestao-vl6-areas.md).
+
 Base: branch `claude/portal-irmao-vl6-co6uvq`, commit `d80e5fdfce23474600d0c3f7d387664c24b12555`. Implementação orientada pelo mock-up aprovado em 07/10/2026.
 
 ## Estrutura

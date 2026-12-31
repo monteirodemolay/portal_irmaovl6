@@ -37,7 +37,9 @@ export async function opcoesDoFormulario(
       .map((m) => ({ id: m.id, rotulo: m.nomeCompleto }))
       .sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR')),
     eventos: eventos
-      .filter((e) => !e.deletedAt && e.tipo !== 'aniversario' && e.tipo !== 'recesso')
+      .filter(
+        (e) => !e.deletedAt && !e.rascunho && e.tipo !== 'aniversario' && e.tipo !== 'recesso',
+      )
       .sort((a, b) => new Date(b.dataInicio).getTime() - new Date(a.dataInicio).getTime())
       .map((e) => ({ id: e.id, rotulo: `${e.titulo}, ${dataBr(new Date(e.dataInicio))}` })),
   };

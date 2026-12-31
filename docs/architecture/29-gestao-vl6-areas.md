@@ -7,7 +7,7 @@ Data: 19/12/2026. Pedido de Luís: juntar toda a antiga Administração dentro d
 - **Uma casca só** (`app/admin/novo/casca-gestao.tsx`), aplicada pelo `app/admin/layout.tsx` a toda tela de `/admin`, inclusive à página inicial e às áreas. Topo e rodapé do Site Novo, fontes Cormorant Garamond e Manrope, creme, azul-marinho e dourado. Os tokens antigos (`--color-primary`, `--font-display`, `--font-body` e afins) são redefinidos dentro da casca, então as telas antigas passam a usar as mesmas fontes e cores sem reescrever cada uma. Números de títulos usam algarismos alinhados.
 - **Página Hoje** (`/admin/novo`): busca de telas, "Precisa de atenção", "Próximos", oito atalhos (Publicar Evento, Publicar a Palavra, Avisos, Agenda e presença, Irmãos, Acervo, Aviso do topo do Site e Ver o Site) e as áreas. Cada item aparece só para quem tem a permissão.
 - **Seis áreas** (`/admin/novo/<área>`): Publicar, Sessão e agenda, Irmãos e Gestões, Memória e acervo, Comunicação, Portal e Sistema. Cada página mostra Principais (no máximo cinco), Mais nesta área e Uso eventual (fechado, no fim).
-- **Publicar pelo Evento** ganhou endereço próprio: `/admin/novo/evento`. O assistente em quatro passos não mudou.
+- **Publicar pelo Evento** ganhou endereço próprio, `/admin/novo/evento`. Desde 31/12/2026 foi substituído pela porta única (ver o fim deste documento).
 - **Caminho no topo** de toda tela: Gestão VL6 › Área › Tela, calculado pelo registro.
 - **Menu**: desde 28/12/2026 é o menu único do Site, com os módulos liberados no grupo Gestão e a busca na lupa (documento 40). Até então, a Gestão tinha um menu próprio (`menu-gestao.tsx`).
 
@@ -169,3 +169,20 @@ Secretário e Tesoureiro (`auditLog:read`).
 
 - Regra permanente de Luís: "Nunca crie um padrão e deixe o antigo. Converta sempre." O padrão visual, os módulos e as fases estão no documento 41.
 - As classes comuns mudaram para `components/gestao-ui.ts`. Permissões e papéis aparecem em português, por `lib/auth/rotulos-permissao.ts`.
+
+## Atualização de 31/12/2026: porta única de publicação
+
+Desenho aprovado por Luís em 31/12/2026. `/admin/publicacoes/novo`, `/admin/novo/evento` e `/admin/acervo/publicar` saíram, e os endereços levam à tela nova.
+
+- **Uma porta** (`/admin/novo/publicar`): registrar sessão ou evento, continuar um acontecimento ou publicar outra coisa.
+- **Um registro** (`/admin/novo/publicar/registrar`): só o essencial, com "Salvar e publicar na Agenda" e "Salvar como rascunho".
+- **Uma ficha por acontecimento** (`/admin/publicacoes/[eventId]`): Dados, Contar como foi, Fotos e arquivos, Onde sai e Conferir. No celular, uma parte por vez (`?parte=`); no computador, tudo na mesma tela. O uso eventual fica em `/admin/publicacoes/[eventId]/mais`.
+
+Normas:
+
+1. Todo texto, foto ou aviso de um acontecimento nasce na ficha dele. Não crie outro assistente nem outro editor de notícia de acontecimento.
+2. O relato é um só. Dele saem a notícia, o Site e o texto do WhatsApp (`modules/publicacao/lib/relato.ts` e `texto-whatsapp.ts`).
+3. Publicar é uma ação só, `publicarAcontecimento` (`modules/publicacao/lib/publicar-acontecimento.ts`), agora ou agendada. Lugar novo entra em `destinos.ts`.
+4. Acontecimento em rascunho (`Event.rascunho`) não aparece em nenhuma tela dos Irmãos, no Site, no calendário assinado nem nas métricas. Leitura nova de eventos usa os repositórios, que já filtram.
+5. Aviso e notificação começam desligados. Quem publica decide.
+6. `modules/publicacao` pode usar Agenda, Conteúdo, Acervo e Gestão. O contrário não: só as páginas chamam a Publicação.

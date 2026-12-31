@@ -2,6 +2,8 @@ import type { PageRequest, PageResult } from '../../../shared/pagination';
 import type { ArchiveItem } from '../entities/archive-item.entity';
 
 export interface IArchiveItemRepository {
+  /** Tudo o que está vinculado a estes acontecimentos, sem os excluídos. */
+  listByEventIds(tenantId: string, eventIds: string[]): Promise<ArchiveItem[]>;
   findById(id: string): Promise<ArchiveItem | null>;
   /** Todos os itens do tenant (não excluídos), paginados — uso administrativo. */
   findByTenant(tenantId: string, page: PageRequest): Promise<PageResult<ArchiveItem>>;

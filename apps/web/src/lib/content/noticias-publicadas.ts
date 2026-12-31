@@ -5,7 +5,7 @@ import type { News } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { TAG_NOTICIAS_DO_PORTAL } from '@/lib/public-site/invalidar-site-publico';
 import { comPalavrasEmDia } from '@/modules/content/lib/palavras-em-dia';
-import { publicarVencidasEInformarProxima } from '@/modules/content/lib/publish-due-palavras';
+import { publicarAgendadosEInformarProxima } from '@/modules/publicacao/lib/publicar-agendados';
 
 /**
  * Notícias e Palavras publicadas, lidas do banco uma vez e guardadas para
@@ -43,7 +43,10 @@ type NoticiaSerializada = Omit<
 };
 
 export function textoSemHtml(html: string | null | undefined): string {
-  return (html ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  return (html ?? '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function data(value: Date | string | null | undefined): string | null {
@@ -89,7 +92,7 @@ interface LoteDeNoticias {
 /** `marca` só separa entradas do cache (ver `comPalavrasEmDia`). */
 async function lerNoticiasPublicadas(tenantId: string, _marca: string): Promise<LoteDeNoticias> {
   const container = createServerContainer();
-  const { proximaAgendada } = await publicarVencidasEInformarProxima(container, tenantId);
+  const { proximaAgendada } = await publicarAgendadosEInformarProxima(container, tenantId);
   const page = await container.useCases.listPublishedNews.execute(tenantId, {
     limit: LIMITE_NOTICIAS_PUBLICADAS,
   });

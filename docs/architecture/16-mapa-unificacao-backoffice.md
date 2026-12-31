@@ -1,5 +1,7 @@
 # 16. Mapa de unificação do Back-office VL6
 
+> **Nota de 31/12/2026:** a criação e a publicação passaram para a porta única (`/admin/novo/publicar`) e para a ficha do acontecimento. `/admin/publicacoes/novo`, `/admin/novo/evento` e `/admin/acervo/publicar` só redirecionam. Vale o documento [29](./29-gestao-vl6-areas.md).
+
 > Levantamento de 09/10/2026 para reduzir redundâncias administrativas sem apagar relações, dados ou capacidades existentes. Este documento complementa a Ficha Única (doc. 15) e passa a definir **fonte da verdade, rota de alimentação e destino das telas redundantes**.
 
 ## 16.1 Regra-mãe
@@ -23,25 +25,25 @@ Essas rotas passam a ser classificadas em quatro classes:
 
 ## 16.3 Fontes oficiais de verdade
 
-| Conceito | Fonte oficial | Quem pode referenciar | Regra de edição |
-| --- | --- | --- | --- |
-| Acontecimento, sessão, evento, visita, atividade datada | `Event` | Agenda, News, Announcement, Publication, ArchiveItem, Linha do Tempo, Constelação | título, data, local, classificação, gestão e entidade são alterados no `Event` |
-| Irmão | `Member` | diretório, presença, Acervo, Conhecimento, Comunicação, Cripta, negócios | dados pessoais/institucionais são alterados no cadastro do Irmão |
-| Usuário/login | `User` + Firebase Auth | sessão, papéis, login | nunca criar outro Irmão para representar conta de acesso |
-| Gestão | `BoardTerm` | Event, ArchiveItem, Acervo, histórico | cadastrar uma vez; associação por data quando aplicável |
-| Entidade paramaçônica | cadastro de entidade paramaçônica | Event, Agenda, perfis, comunidade | `Event.paramasonicEntityId` referencia a entidade existente |
-| Notícia | `News` | Ficha, página pública, importador, Acervo | texto/editorial pertence à notícia; fato histórico permanece no `Event` via `eventId` |
-| Aviso | `Announcement` | Ficha, Central de Avisos, notificações | conteúdo/expiração pertencem ao aviso; acontecimento vem de `eventId` |
-| Arte/comunicação | `Publication` | Ficha, Central de Comunicação | `sourceType/sourceId` referencia Evento/Member; nunca recriar origem |
-| Item de memória | `ArchiveItem` | Acervo, Linha do Tempo, Constelação | exige `eventId`; proveniência deve ser preservada |
-| Mídia do Acervo | `ArchiveMedia` + `MediaAsset` | álbum, Ficha, Constelação, identificação de pessoas | herda proveniência do `ArchiveItem`; não cadastrar evento novamente |
-| Livro/obra bibliográfica | `LibraryItem` e entidades de circulação | Biblioteca, Conhecimento, Acervo quando migrado | Biblioteca continua domínio mestre próprio |
-| Documento avulso legado/institucional | `FileAsset` | Downloads/arquivos; migração assistida ao Acervo | se pertencer a acontecimento, destino preferencial é `ArchiveItem/ArchiveMedia`; legado não é apagado automaticamente |
-| Álbum legado | `GalleryAlbum/GalleryMedia` | migração assistida ao Acervo | não criar novos fluxos paralelos; preservar origem até migração validada |
-| Auditoria | `auditLogs` | Central, Ficha, relatórios | nunca criar segunda trilha concorrente |
-| Termos/Privacidade | versões legais e aceites | login/configurações | domínio independente e versionado |
-| Conhecimento | entidades do módulo Knowledge | Irmãos, Biblioteca | domínio independente; pode referenciar livros/arquivos existentes |
-| Cripta | entidades/arquivos próprios da Cripta | titular e administração autorizada | domínio excepcional; não fundir com Acervo ou Comunicação |
+| Conceito                                                | Fonte oficial                           | Quem pode referenciar                                                             | Regra de edição                                                                                                       |
+| ------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Acontecimento, sessão, evento, visita, atividade datada | `Event`                                 | Agenda, News, Announcement, Publication, ArchiveItem, Linha do Tempo, Constelação | título, data, local, classificação, gestão e entidade são alterados no `Event`                                        |
+| Irmão                                                   | `Member`                                | diretório, presença, Acervo, Conhecimento, Comunicação, Cripta, negócios          | dados pessoais/institucionais são alterados no cadastro do Irmão                                                      |
+| Usuário/login                                           | `User` + Firebase Auth                  | sessão, papéis, login                                                             | nunca criar outro Irmão para representar conta de acesso                                                              |
+| Gestão                                                  | `BoardTerm`                             | Event, ArchiveItem, Acervo, histórico                                             | cadastrar uma vez; associação por data quando aplicável                                                               |
+| Entidade paramaçônica                                   | cadastro de entidade paramaçônica       | Event, Agenda, perfis, comunidade                                                 | `Event.paramasonicEntityId` referencia a entidade existente                                                           |
+| Notícia                                                 | `News`                                  | Ficha, página pública, importador, Acervo                                         | texto/editorial pertence à notícia; fato histórico permanece no `Event` via `eventId`                                 |
+| Aviso                                                   | `Announcement`                          | Ficha, Central de Avisos, notificações                                            | conteúdo/expiração pertencem ao aviso; acontecimento vem de `eventId`                                                 |
+| Arte/comunicação                                        | `Publication`                           | Ficha, Central de Comunicação                                                     | `sourceType/sourceId` referencia Evento/Member; nunca recriar origem                                                  |
+| Item de memória                                         | `ArchiveItem`                           | Acervo, Linha do Tempo, Constelação                                               | exige `eventId`; proveniência deve ser preservada                                                                     |
+| Mídia do Acervo                                         | `ArchiveMedia` + `MediaAsset`           | álbum, Ficha, Constelação, identificação de pessoas                               | herda proveniência do `ArchiveItem`; não cadastrar evento novamente                                                   |
+| Livro/obra bibliográfica                                | `LibraryItem` e entidades de circulação | Biblioteca, Conhecimento, Acervo quando migrado                                   | Biblioteca continua domínio mestre próprio                                                                            |
+| Documento avulso legado/institucional                   | `FileAsset`                             | Downloads/arquivos; migração assistida ao Acervo                                  | se pertencer a acontecimento, destino preferencial é `ArchiveItem/ArchiveMedia`; legado não é apagado automaticamente |
+| Álbum legado                                            | `GalleryAlbum/GalleryMedia`             | migração assistida ao Acervo                                                      | não criar novos fluxos paralelos; preservar origem até migração validada                                              |
+| Auditoria                                               | `auditLogs`                             | Central, Ficha, relatórios                                                        | nunca criar segunda trilha concorrente                                                                                |
+| Termos/Privacidade                                      | versões legais e aceites                | login/configurações                                                               | domínio independente e versionado                                                                                     |
+| Conhecimento                                            | entidades do módulo Knowledge           | Irmãos, Biblioteca                                                                | domínio independente; pode referenciar livros/arquivos existentes                                                     |
+| Cripta                                                  | entidades/arquivos próprios da Cripta   | titular e administração autorizada                                                | domínio excepcional; não fundir com Acervo ou Comunicação                                                             |
 
 ## 16.4 Núcleo Acontecimento: onde está a maior redundância
 
@@ -172,42 +174,42 @@ Esses dois módulos não devem ser artificialmente absorvidos pela Ficha do Acon
 
 ## 16.10 Matriz das telas: manter, incorporar, ocultar da rotina ou remover futuramente
 
-| Área/rota | Classificação alvo | Ação |
-| --- | --- | --- |
-| `/admin` | canônica | manter como Central de Controle |
-| `/admin/publicacoes` | canônica | tornar lista principal de Acontecimentos/Fichas |
-| `/admin/publicacoes/novo` | canônica | única entrada normal de fato datado |
-| `/admin/publicacoes/[eventId]` | canônica | concentrar CRUD e integridade do acontecimento |
-| `/admin/conteudo/agenda` | visão/manutenção | impedir novo fluxo paralelo; editar fato pela Ficha |
-| `/admin/conteudo/noticias` | visão/manutenção | lista global; criação ligada a fato deve partir da Ficha |
-| `/admin/conteudo/avisos` | visão/manutenção | lista global; criação ligada a fato deve partir da Ficha |
-| `/admin/comunicacao` | visão especializada | campanhas/modelos; Evento usa Ficha |
-| `/admin/comunicacao/publicacoes/*` | especializada | preservar; origem deve ser referência, não cópia |
-| `/admin/acervo/publicar` | especializada | item histórico avulso/migração; Evento usa Ficha |
-| `/admin/acervo/galeria` | legado | manter leitura/migração até paridade comprovada |
-| `/admin/acervo/arquivos` | legado/avulso | manter documentos independentes; Evento usa Acervo da Ficha |
-| `/admin/acervo/biblioteca` | cadastro mestre | manter |
-| `/admin/acervo/colecoes` | cadastro mestre curatorial | manter |
-| `/admin/acervo/relacoes` | avançada | ocultar da rotina; relações automáticas primeiro |
-| `/admin/acervo/catalogacao` | avançada | usar quando necessário; não exigir no cadastro básico |
-| `/admin/acervo/contribuicoes` | fila operacional | manter |
-| `/admin/acervo/lixeira` | avançada | manter |
-| `/admin/acervo/duplicidade` | avançada | manter |
-| `/admin/acervo/metricas` | relatório | preferir Central; manter detalhamento |
-| migrações do Acervo | avançada | não expor na rotina |
-| `/admin/pessoas/irmaos` | cadastro mestre | manter |
-| `/admin/pessoas/gestoes` | cadastro mestre | manter |
-| `/admin/pessoas/paramaconicas` | cadastro mestre | manter |
-| `/admin/pessoas/loja` | cadastro mestre | manter |
-| `/admin/pessoas/usuarios` | infraestrutura | manter, fora da rotina de cadastro de Irmão |
-| `/admin/pessoas/permissoes` | infraestrutura | manter |
-| `/admin/pessoas/central` | extensão | referenciar `Member` |
-| `/admin/pessoas/negocios` | extensão | referenciar `Member` |
-| migrações de pessoas | avançada | não expor na rotina |
-| `/admin/configuracoes/auditoria` | relatório avançado | Central/Ficha mostram resumo; esta mantém detalhe |
-| `/admin/configuracoes/manutencao` | avançada | manter isolada |
-| `/admin/conhecimento/*` | domínio próprio | manter, reutilizando cadastros mestres |
-| `/admin/cripta/*` | domínio excepcional | manter separado; reutilizar `Member`/autorização |
+| Área/rota                          | Classificação alvo         | Ação                                                        |
+| ---------------------------------- | -------------------------- | ----------------------------------------------------------- |
+| `/admin`                           | canônica                   | manter como Central de Controle                             |
+| `/admin/publicacoes`               | canônica                   | tornar lista principal de Acontecimentos/Fichas             |
+| `/admin/publicacoes/novo`          | canônica                   | única entrada normal de fato datado                         |
+| `/admin/publicacoes/[eventId]`     | canônica                   | concentrar CRUD e integridade do acontecimento              |
+| `/admin/conteudo/agenda`           | visão/manutenção           | impedir novo fluxo paralelo; editar fato pela Ficha         |
+| `/admin/conteudo/noticias`         | visão/manutenção           | lista global; criação ligada a fato deve partir da Ficha    |
+| `/admin/conteudo/avisos`           | visão/manutenção           | lista global; criação ligada a fato deve partir da Ficha    |
+| `/admin/comunicacao`               | visão especializada        | campanhas/modelos; Evento usa Ficha                         |
+| `/admin/comunicacao/publicacoes/*` | especializada              | preservar; origem deve ser referência, não cópia            |
+| `/admin/acervo/publicar`           | especializada              | item histórico avulso/migração; Evento usa Ficha            |
+| `/admin/acervo/galeria`            | legado                     | manter leitura/migração até paridade comprovada             |
+| `/admin/acervo/arquivos`           | legado/avulso              | manter documentos independentes; Evento usa Acervo da Ficha |
+| `/admin/acervo/biblioteca`         | cadastro mestre            | manter                                                      |
+| `/admin/acervo/colecoes`           | cadastro mestre curatorial | manter                                                      |
+| `/admin/acervo/relacoes`           | avançada                   | ocultar da rotina; relações automáticas primeiro            |
+| `/admin/acervo/catalogacao`        | avançada                   | usar quando necessário; não exigir no cadastro básico       |
+| `/admin/acervo/contribuicoes`      | fila operacional           | manter                                                      |
+| `/admin/acervo/lixeira`            | avançada                   | manter                                                      |
+| `/admin/acervo/duplicidade`        | avançada                   | manter                                                      |
+| `/admin/acervo/metricas`           | relatório                  | preferir Central; manter detalhamento                       |
+| migrações do Acervo                | avançada                   | não expor na rotina                                         |
+| `/admin/pessoas/irmaos`            | cadastro mestre            | manter                                                      |
+| `/admin/pessoas/gestoes`           | cadastro mestre            | manter                                                      |
+| `/admin/pessoas/paramaconicas`     | cadastro mestre            | manter                                                      |
+| `/admin/pessoas/loja`              | cadastro mestre            | manter                                                      |
+| `/admin/pessoas/usuarios`          | infraestrutura             | manter, fora da rotina de cadastro de Irmão                 |
+| `/admin/pessoas/permissoes`        | infraestrutura             | manter                                                      |
+| `/admin/pessoas/central`           | extensão                   | referenciar `Member`                                        |
+| `/admin/pessoas/negocios`          | extensão                   | referenciar `Member`                                        |
+| migrações de pessoas               | avançada                   | não expor na rotina                                         |
+| `/admin/configuracoes/auditoria`   | relatório avançado         | Central/Ficha mostram resumo; esta mantém detalhe           |
+| `/admin/configuracoes/manutencao`  | avançada                   | manter isolada                                              |
+| `/admin/conhecimento/*`            | domínio próprio            | manter, reutilizando cadastros mestres                      |
+| `/admin/cripta/*`                  | domínio excepcional        | manter separado; reutilizar `Member`/autorização            |
 
 ## 16.11 Política obrigatória para novos recursos
 

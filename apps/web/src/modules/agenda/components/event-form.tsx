@@ -4,6 +4,9 @@ import { useId, useActionState, useMemo, useState, useTransition } from 'react';
 import { useFormStatus } from 'react-dom';
 import type { Event } from '@vl6/domain';
 import {
+  ACCESS_LEVEL_KEYS,
+  ACCESS_LEVEL_LABELS,
+  BRAZIL_TIME_ZONE,
   normalizeEventLocation,
   EVENT_KINDS,
   EVENT_KIND_LABELS,
@@ -25,6 +28,7 @@ import {
   type SessionWorkDegree,
 } from '@vl6/shared';
 import { Button, Image as ImageIcon, Input, Select, Textarea } from '@vl6/ui';
+import { gestaoUi } from '@/components/gestao-ui';
 import { FormField } from '@/components/forms/form-field';
 import type { ResolvedArchiveItem } from '@/modules/archive/lib/resolve-archive-item';
 import { AgendaAttachmentPicker } from './agenda-attachment-picker';
@@ -47,12 +51,16 @@ const EMPTY_LODGE: JointLodgeReference = {
   observacao: null,
 };
 
+/** Sempre no fuso da Loja: o mesmo que a ação usa ao salvar. */
 function toDatetimeLocalValue(date: Date | null): string | undefined {
   if (!date) return undefined;
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
-    date.getHours(),
-  )}:${pad(date.getMinutes())}`;
+  return new Intl.DateTimeFormat('sv-SE', {
+    timeZone: BRAZIL_TIME_ZONE,
+    dateStyle: 'short',
+    timeStyle: 'short',
+  })
+    .format(date)
+    .replace(' ', 'T');
 }
 
 export interface AgendaParamasonicEntityOption {
@@ -68,7 +76,10 @@ export function EventForm({
   action: workspaceAction,
   locations = [],
   canCreateLocation = true,
+  modelo,
 }: {
+  /** Acontecimento anterior a repetir: preenche tudo, menos data, capa e arquivos. */
+  modelo?: Event;
   /** Lista de Locais dos eventos (Templo primeiro). */
   locations?: EventLocationOption[];
   canCreateLocation?: boolean;
@@ -84,36 +95,43 @@ export function EventForm({
   const formId = useId();
   // "Mais opções" já abre quando o acontecimento tem algum desses dados, para
   // nada ficar escondido de quem edita.
+  const base = event ?? modelo;
   const hasOptionalValues = Boolean(
     event?.capaUrl ||
-    event?.capacidadeMaxima ||
-    event?.traje ||
-    event?.chegadaSugerida ||
-    event?.observacoes ||
+    base?.capacidadeMaxima ||
+    base?.traje ||
+    base?.chegadaSugerida ||
+    base?.observacoes ||
+    base?.descricao ||
+    base?.exigeConfirmacaoPresenca ||
+    base?.isJointSession ||
+    (base && base.nivelAcesso !== 'irmaos') ||
+    (base?.agendaContext && base.agendaContext !== 'loja') ||
+    (event?.dataFim && event.tipo !== 'recesso') ||
     initialAttachments.length > 0,
   );
   const [state, formAction] = useActionState<AgendaActionState, FormData>(action, EMPTY_STATE);
 
-  const [tipo, setTipo] = useState(event?.tipo ?? initialType ?? '');
+  const [tipo, setTipo] = useState(base?.tipo ?? initialType ?? '');
   const [agendaContext, setAgendaContext] = useState<'loja' | 'paramaconica' | 'outro'>(
-    event?.agendaContext ?? 'loja',
+    base?.agendaContext ?? 'loja',
   );
   const isSessao = tipo === 'sessao';
   const isRecesso = tipo === 'recesso';
 
-  const [sessionType, setSessionType] = useState<SessionType | ''>(event?.sessionType ?? '');
-  const [sessionNature, setSessionNature] = useState(event?.sessionNature ?? '');
-  const [degreeWork, setDegreeWork] = useState<SessionWorkDegree | ''>(event?.degreeWork ?? '');
-  const [access, setAccess] = useState<SessionAccessKind | ''>(event?.access ?? '');
-  const [isJointSession, setIsJointSession] = useState(event?.isJointSession ?? false);
+  const [sessionType, setSessionType] = useState<SessionType | ''>(base?.sessionType ?? '');
+  const [sessionNature, setSessionNature] = useState(base?.sessionNature ?? '');
+  const [degreeWork, setDegreeWork] = useState<SessionWorkDegree | ''>(base?.degreeWork ?? '');
+  const [access, setAccess] = useState<SessionAccessKind | ''>(base?.access ?? '');
+  const [isJointSession, setIsJointSession] = useState(base?.isJointSession ?? false);
   const [lodges, setLodges] = useState<JointLodgeReference[]>(
-    event?.participatingLodges?.length ? event.participatingLodges : [EMPTY_LODGE],
+    base?.participatingLodges?.length ? base.participatingLodges : [EMPTY_LODGE],
   );
-  const [tituloTocado, setTituloTocado] = useState(Boolean(event));
+  const [tituloTocado, setTituloTocado] = useState(Boolean(base));
   const [titulo, setTitulo] = useState(
-    event?.titulo ?? (initialType === 'recesso' ? 'Recesso Maçônico' : ''),
+    base?.titulo ?? (initialType === 'recesso' ? 'Recesso Maçônico' : ''),
   );
-  const [descricao, setDescricao] = useState(event?.descricao ?? '');
+  const [descricao, setDescricao] = useState(base?.descricao ?? '');
   const [capaUrlExterna, setCapaUrlExterna] = useState<string | null>(null);
 
   const naturezasDisponiveis = sessionType ? SESSION_NATURES_BY_TYPE[sessionType] : [];
@@ -170,10 +188,36 @@ export function EventForm({
     setCapaUrlExterna(imported.capaUrl);
   }
 
-  return (
-    <form action={formAction} className="flex max-w-lg flex-col gap-4">
-      {!isRecesso && <ImportFromVl6Field onImported={handleImportedFromVl6} />}
+  // No recesso o término é parte do essencial; nos demais fica em "Mais opções".
+  const campoFim = (
+    <FormField
+      label={isRecesso ? 'Fim do recesso' : 'Fim (opcional)'}
+      htmlFor={`${formId}-dataFim`}
+      description={
+        isRecesso
+          ? 'Obrigatório. Use a data em que o recesso termina.'
+          : 'Deixe em branco quando não houver horário de encerramento definido (comum em sessões).'
+      }
+    >
+      <Input
+        id={`${formId}-dataFim`}
+        name="dataFim"
+        type="datetime-local"
+        required={isRecesso}
+        defaultValue={event ? toDatetimeLocalValue(event.dataFim) : undefined}
+      />
+    </FormField>
+  );
 
+  return (
+    <form
+      action={formAction}
+      onInvalidCapture={(e) => {
+        // Campo obrigatório dentro de "Mais opções" precisa estar à vista.
+        (e.target as HTMLElement).closest('details')?.setAttribute('open', '');
+      }}
+      className="flex max-w-2xl flex-col gap-4"
+    >
       <FormField label="Tipo" htmlFor={`${formId}-tipo`}>
         <Select
           id={`${formId}-tipo`}
@@ -198,50 +242,6 @@ export function EventForm({
           ))}
         </Select>
       </FormField>
-
-      <div className="border-border bg-surface flex flex-col gap-3 rounded-xl border p-4">
-        <div>
-          <p className="text-sm font-semibold">Origem na Agenda Central</p>
-          <p className="text-muted mt-0.5 text-xs">
-            Define em qual área institucional o compromisso será apresentado.
-          </p>
-        </div>
-        <FormField label="Contexto" htmlFor={`${formId}-agendaContext`}>
-          <Select
-            id={`${formId}-agendaContext`}
-            name="agendaContext"
-            value={agendaContext}
-            onChange={(e) => setAgendaContext(e.target.value as 'loja' | 'paramaconica' | 'outro')}
-          >
-            <option value="loja">Loja Verdadeira Luz nº 06</option>
-            <option value="paramaconica">Entidade Paramaçônica</option>
-            <option value="outro">Outra atividade</option>
-          </Select>
-        </FormField>
-        {agendaContext === 'paramaconica' && (
-          <FormField
-            label="Entidade Paramaçônica"
-            htmlFor={`${formId}-paramasonicEntityId`}
-            description="O evento continuará sendo único; este vínculo apenas define sua origem e seus filtros na Agenda."
-          >
-            <Select
-              id={`${formId}-paramasonicEntityId`}
-              name="paramasonicEntityId"
-              required
-              defaultValue={event?.paramasonicEntityId ?? ''}
-            >
-              <option value="" disabled>
-                Selecione…
-              </option>
-              {paramasonicEntities.map((entity) => (
-                <option key={entity.id} value={entity.id}>
-                  {entity.label}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-        )}
-      </div>
 
       {isRecesso && (
         <div className="border-accent/30 bg-accent/5 flex flex-col gap-1 rounded-lg border p-3">
@@ -302,7 +302,7 @@ export function EventForm({
             <FormField
               label="Grau dos trabalhos"
               htmlFor={`${formId}-degreeWork`}
-              description="Preenchido automaticamente quando a Natureza já implica um grau — ajuste se necessário."
+              description="Preenchido automaticamente quando a Natureza já implica um grau, ajuste se necessário."
             >
               <Select
                 id={`${formId}-degreeWork`}
@@ -339,72 +339,9 @@ export function EventForm({
             </FormField>
           </div>
 
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              name="isJointSession"
-              className="h-4 w-4"
-              checked={isJointSession}
-              onChange={(e) => setIsJointSession(e.target.checked)}
-            />
-            Sessão realizada conjuntamente com outra Loja
-          </label>
-
-          {isJointSession && (
-            <div className="flex flex-col gap-3">
-              {lodges.map((lodge, index) => (
-                <div
-                  key={index}
-                  className="border-border-soft grid grid-cols-2 gap-2 rounded-md border p-2"
-                >
-                  <Input
-                    name="lodgeNome"
-                    placeholder="Nome da Loja"
-                    value={lodge.nome}
-                    onChange={(e) => updateLodge(index, { nome: e.target.value })}
-                  />
-                  <Input
-                    name="lodgeNumero"
-                    placeholder="Número"
-                    value={lodge.numero ?? ''}
-                    onChange={(e) => updateLodge(index, { numero: e.target.value })}
-                  />
-                  <Input
-                    name="lodgeOriente"
-                    placeholder="Oriente"
-                    value={lodge.oriente ?? ''}
-                    onChange={(e) => updateLodge(index, { oriente: e.target.value })}
-                  />
-                  <Input
-                    name="lodgePotencia"
-                    placeholder="Potência"
-                    value={lodge.potencia ?? ''}
-                    onChange={(e) => updateLodge(index, { potencia: e.target.value })}
-                  />
-                  <Input
-                    name="lodgeObservacao"
-                    placeholder="Observação (opcional)"
-                    className="col-span-2"
-                    value={lodge.observacao ?? ''}
-                    onChange={(e) => updateLodge(index, { observacao: e.target.value })}
-                  />
-                </div>
-              ))}
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="w-fit"
-                onClick={() => setLodges((current) => [...current, EMPTY_LODGE])}
-              >
-                + Adicionar Loja
-              </Button>
-            </div>
-          )}
-
           {sugestaoTitulo && (
             <p className="text-muted text-xs">
-              Nome sugerido: <strong>{sugestaoTitulo}</strong> — ajustável no campo Título abaixo.
+              Nome sugerido: <strong>{sugestaoTitulo}</strong>, ajustável no campo Título abaixo.
             </p>
           )}
         </div>
@@ -422,30 +359,8 @@ export function EventForm({
           }}
         />
       </FormField>
-      <FormField label="Descrição (opcional)" htmlFor={`${formId}-descricao`}>
-        <Textarea
-          id={`${formId}-descricao`}
-          name="descricao"
-          rows={3}
-          value={descricao}
-          onChange={(e) => setDescricao(e.target.value)}
-        />
-      </FormField>
-      <EventLocationField
-        id={`${formId}-local`}
-        locations={locations}
-        defaultValue={event?.local ? normalizeEventLocation(event.local) : null}
-        label={isRecesso ? 'Referência/local (opcional)' : 'Local'}
-        allowEmpty={isRecesso}
-        canCreate={canCreateLocation}
-        description={
-          isRecesso
-            ? 'Sem local, o Recesso aparece como Loja Maçônica Verdadeira Luz nº 06.'
-            : undefined
-        }
-      />
       <FormField
-        label={isRecesso ? 'Início do recesso' : 'Início'}
+        label={isRecesso ? 'Início do recesso' : 'Data e hora'}
         htmlFor={`${formId}-dataInicio`}
       >
         <Input
@@ -456,43 +371,20 @@ export function EventForm({
           defaultValue={event ? toDatetimeLocalValue(event.dataInicio) : undefined}
         />
       </FormField>
-      <FormField
-        label={isRecesso ? 'Fim do recesso' : 'Fim (opcional)'}
-        htmlFor={`${formId}-dataFim`}
+      {isRecesso && campoFim}
+      <EventLocationField
+        id={`${formId}-local`}
+        locations={locations}
+        defaultValue={base?.local ? normalizeEventLocation(base.local) : null}
+        label={isRecesso ? 'Referência/local (opcional)' : 'Local'}
+        allowEmpty={isRecesso}
+        canCreate={canCreateLocation}
         description={
           isRecesso
-            ? 'Obrigatório. Use a data em que o recesso termina.'
-            : 'Deixe em branco quando não houver horário de encerramento definido (comum em sessões).'
+            ? 'Sem local, o Recesso aparece como Loja Maçônica Verdadeira Luz nº 06.'
+            : undefined
         }
-      >
-        <Input
-          id={`${formId}-dataFim`}
-          name="dataFim"
-          type="datetime-local"
-          required={isRecesso}
-          defaultValue={event ? toDatetimeLocalValue(event.dataFim) : undefined}
-        />
-      </FormField>
-      {/* Presença indispensável vale para qualquer tipo, Sessão inclusive, e
-          vem sempre desligada: só com ela ligada o Irmão vê "Confirmar
-          presença" / "Não poderei ir" e o link de confirmação existe. */}
-      {isRecesso ? null : (
-        <label className="flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            name="exigeConfirmacaoPresenca"
-            className="mt-0.5 h-4 w-4"
-            defaultChecked={event?.exigeConfirmacaoPresenca}
-          />
-          <span>
-            Presença indispensável (pedir confirmação)
-            <span className="text-muted block text-xs">
-              Só nesses eventos o Irmão vê &quot;Confirmar presença&quot; e &quot;Não poderei
-              ir&quot;, e a Gestão ganha o link de confirmação para o WhatsApp.
-            </span>
-          </span>
-        </label>
-      )}
+      />
 
       <details
         data-mais-opcoes
@@ -502,10 +394,168 @@ export function EventForm({
         <summary className="cursor-pointer text-sm font-semibold">
           Mais opções
           <span className="text-muted ml-2 text-xs font-normal">
-            capa, capacidade, traje, chegada, observações e arquivos
+            quem pode ver, término, descrição, sessão conjunta, entidade paramaçônica, presença,
+            traje, capa e arquivos
           </span>
         </summary>
         <div className="mt-4 space-y-4">
+          <FormField label="Quem pode ver" htmlFor={`${formId}-nivelAcesso`}>
+            <Select
+              id={`${formId}-nivelAcesso`}
+              name="nivelAcesso"
+              defaultValue={base?.nivelAcesso ?? 'irmaos'}
+            >
+              {ACCESS_LEVEL_KEYS.map((nivel) => (
+                <option key={nivel} value={nivel}>
+                  {ACCESS_LEVEL_LABELS[nivel]}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+          {!isRecesso && campoFim}
+          <FormField label="Descrição (opcional)" htmlFor={`${formId}-descricao`}>
+            <Textarea
+              id={`${formId}-descricao`}
+              name="descricao"
+              rows={3}
+              value={descricao}
+              onChange={(e) => setDescricao(e.target.value)}
+            />
+          </FormField>
+          {isSessao && (
+            <div className="flex flex-col gap-3">
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="isJointSession"
+                  className="h-4 w-4"
+                  checked={isJointSession}
+                  onChange={(e) => setIsJointSession(e.target.checked)}
+                />
+                Sessão realizada conjuntamente com outra Loja
+              </label>
+
+              {isJointSession && (
+                <div className="flex flex-col gap-3">
+                  {lodges.map((lodge, index) => (
+                    <div
+                      key={index}
+                      className="border-border-soft grid grid-cols-2 gap-2 rounded-md border p-2"
+                    >
+                      <Input
+                        name="lodgeNome"
+                        placeholder="Nome da Loja"
+                        value={lodge.nome}
+                        onChange={(e) => updateLodge(index, { nome: e.target.value })}
+                      />
+                      <Input
+                        name="lodgeNumero"
+                        placeholder="Número"
+                        value={lodge.numero ?? ''}
+                        onChange={(e) => updateLodge(index, { numero: e.target.value })}
+                      />
+                      <Input
+                        name="lodgeOriente"
+                        placeholder="Oriente"
+                        value={lodge.oriente ?? ''}
+                        onChange={(e) => updateLodge(index, { oriente: e.target.value })}
+                      />
+                      <Input
+                        name="lodgePotencia"
+                        placeholder="Potência"
+                        value={lodge.potencia ?? ''}
+                        onChange={(e) => updateLodge(index, { potencia: e.target.value })}
+                      />
+                      <Input
+                        name="lodgeObservacao"
+                        placeholder="Observação (opcional)"
+                        className="col-span-2"
+                        value={lodge.observacao ?? ''}
+                        onChange={(e) => updateLodge(index, { observacao: e.target.value })}
+                      />
+                    </div>
+                  ))}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="w-fit"
+                    onClick={() => setLodges((current) => [...current, EMPTY_LODGE])}
+                  >
+                    + Adicionar Loja
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+          <div className="border-border bg-surface flex flex-col gap-3 rounded-xl border p-4">
+            <div>
+              <p className="text-sm font-semibold">Origem na Agenda Central</p>
+              <p className="text-muted mt-0.5 text-xs">
+                Define em qual área institucional o compromisso será apresentado.
+              </p>
+            </div>
+            <FormField label="Contexto" htmlFor={`${formId}-agendaContext`}>
+              <Select
+                id={`${formId}-agendaContext`}
+                name="agendaContext"
+                value={agendaContext}
+                onChange={(e) =>
+                  setAgendaContext(e.target.value as 'loja' | 'paramaconica' | 'outro')
+                }
+              >
+                <option value="loja">Loja Verdadeira Luz nº 06</option>
+                <option value="paramaconica">Entidade Paramaçônica</option>
+                <option value="outro">Outra atividade</option>
+              </Select>
+            </FormField>
+            {agendaContext === 'paramaconica' && (
+              <FormField
+                label="Entidade Paramaçônica"
+                htmlFor={`${formId}-paramasonicEntityId`}
+                description="O evento continuará sendo único; este vínculo apenas define sua origem e seus filtros na Agenda."
+              >
+                <Select
+                  id={`${formId}-paramasonicEntityId`}
+                  name="paramasonicEntityId"
+                  required
+                  defaultValue={base?.paramasonicEntityId ?? ''}
+                >
+                  <option value="" disabled>
+                    Selecione…
+                  </option>
+                  {paramasonicEntities.map((entity) => (
+                    <option key={entity.id} value={entity.id}>
+                      {entity.label}
+                    </option>
+                  ))}
+                </Select>
+              </FormField>
+            )}
+          </div>
+
+          {/* Presença indispensável vale para qualquer tipo, Sessão inclusive, e
+          vem sempre desligada: só com ela ligada o Irmão vê "Confirmar
+          presença" / "Não poderei ir" e o link de confirmação existe. */}
+          {isRecesso ? null : (
+            <label className="flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                name="exigeConfirmacaoPresenca"
+                className="mt-0.5 h-4 w-4"
+                defaultChecked={base?.exigeConfirmacaoPresenca}
+              />
+              <span>
+                Presença indispensável (pedir confirmação)
+                <span className="text-muted block text-xs">
+                  Só nesses eventos o Irmão vê &quot;Confirmar presença&quot; e &quot;Não poderei
+                  ir&quot;, e a Gestão ganha o link de confirmação para o WhatsApp.
+                </span>
+              </span>
+            </label>
+          )}
+
+          {!event && !isRecesso && <ImportFromVl6Field onImported={handleImportedFromVl6} />}
           <FormField
             label="Imagem de capa (opcional)"
             htmlFor={`${formId}-capaImagem`}
@@ -524,7 +574,7 @@ export function EventForm({
               name="capacidadeMaxima"
               type="number"
               min={1}
-              defaultValue={event?.capacidadeMaxima ?? undefined}
+              defaultValue={base?.capacidadeMaxima ?? undefined}
             />
           </FormField>
           <FormField
@@ -532,7 +582,7 @@ export function EventForm({
             htmlFor={`${formId}-traje`}
             description='Ex.: "Social completo (terno escuro)".'
           >
-            <Input id={`${formId}-traje`} name="traje" defaultValue={event?.traje ?? ''} />
+            <Input id={`${formId}-traje`} name="traje" defaultValue={base?.traje ?? ''} />
           </FormField>
           <FormField
             label="Chegada sugerida (opcional)"
@@ -542,7 +592,7 @@ export function EventForm({
             <Input
               id={`${formId}-chegadaSugerida`}
               name="chegadaSugerida"
-              defaultValue={event?.chegadaSugerida ?? ''}
+              defaultValue={base?.chegadaSugerida ?? ''}
             />
           </FormField>
           <FormField label="Observações (opcional)" htmlFor={`${formId}-observacoes`}>
@@ -550,7 +600,7 @@ export function EventForm({
               id={`${formId}-observacoes`}
               name="observacoes"
               rows={2}
-              defaultValue={event?.observacoes ?? ''}
+              defaultValue={base?.observacoes ?? ''}
             />
           </FormField>
 
@@ -577,7 +627,7 @@ export function EventForm({
         </p>
       )}
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-      <SubmitButton isEditing={Boolean(event)} />
+      <BotoesDeSalvar editando={Boolean(event)} />
     </form>
   );
 }
@@ -738,11 +788,35 @@ function EventCoverField({
   );
 }
 
-function SubmitButton({ isEditing }: { isEditing: boolean }) {
+function BotoesDeSalvar({ editando }: { editando: boolean }) {
   const { pending } = useFormStatus();
+  if (editando) {
+    return (
+      <button type="submit" disabled={pending} className={`${gestaoUi.primario} w-full sm:w-fit`}>
+        {pending ? 'Salvando…' : 'Salvar alterações'}
+      </button>
+    );
+  }
   return (
-    <Button type="submit" disabled={pending} className="w-fit">
-      {pending ? 'Salvando…' : isEditing ? 'Salvar alterações' : 'Criar evento'}
-    </Button>
+    <div className="flex flex-col gap-3 sm:flex-row">
+      <button
+        type="submit"
+        name="intent"
+        value="publicar"
+        disabled={pending}
+        className={gestaoUi.primario}
+      >
+        {pending ? 'Salvando…' : 'Salvar e publicar na Agenda'}
+      </button>
+      <button
+        type="submit"
+        name="intent"
+        value="rascunho"
+        disabled={pending}
+        className={gestaoUi.secundario}
+      >
+        Salvar como rascunho
+      </button>
+    </div>
   );
 }

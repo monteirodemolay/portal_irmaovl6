@@ -1,6 +1,6 @@
 import Link from '@/components/layout/context-link';
 import { notFound } from 'next/navigation';
-import { hasPermission, getEventCeremonyMembers } from '@vl6/domain';
+import { hasPermission, getEventCeremonyMembers, acontecimentoPublicado } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import {
   CalendarDays,
@@ -17,7 +17,7 @@ import { MemberAvatar } from '@/components/membership/member-avatar';
 import { Panel } from '@/components/membership/institutional-panel';
 import { ArchiveEventAlbum } from '@/modules/archive/components/archive-event-album';
 import { CoverPositionPicker } from '@/modules/archive/components/cover-position-picker';
-import { InstagramPreviewCard } from '@/modules/archive/components/publish-hub/publication-preview-cards';
+import { InstagramPreviewCard } from '@/modules/archive/components/publish-hub/instagram-preview-card';
 import { updateArchiveMediaFocalPointAction } from '@/modules/archive/actions/publish-hub-actions';
 import { loadEventAlbum } from '@/modules/archive/lib/load-event-album';
 import { NewsInstagramLinks } from '@/modules/content/components/news-instagram-links';
@@ -41,7 +41,12 @@ export default async function EventAlbumPage({ params }: { params: Promise<{ eve
 
   const container = createServerContainer();
   const event = await container.repositories.event.findById(eventId);
-  if (!event || event.tenantId !== session.authContext.tenantId || event.deletedAt) {
+  if (
+    !event ||
+    event.tenantId !== session.authContext.tenantId ||
+    event.deletedAt ||
+    !acontecimentoPublicado(event)
+  ) {
     notFound();
   }
 

@@ -2,6 +2,8 @@ import type { PageRequest, PageResult } from '../../../shared/pagination';
 import type { Announcement } from '../entities/announcement.entity';
 
 export interface IAnnouncementRepository {
+  /** Tudo o que está vinculado a estes acontecimentos, sem os excluídos. */
+  listByEventIds(tenantId: string, eventIds: string[]): Promise<Announcement[]>;
   findById(id: string): Promise<Announcement | null>;
   listActive(tenantId: string, at?: Date): Promise<Announcement[]>;
   listHighlighted(tenantId: string): Promise<Announcement[]>;

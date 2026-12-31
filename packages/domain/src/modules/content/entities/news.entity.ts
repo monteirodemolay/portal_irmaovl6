@@ -44,18 +44,18 @@ export interface News extends BaseEntity {
    * Ver docs/architecture/25-sincronizacao-noticias-wix.md.
    */
   publicarPortalPublico?: boolean;
+  /**
+   * Notícia só para os Irmãos: publicada no Portal, não vai ao Site da Loja.
+   * Escolha feita em "Onde sai"; ausente (padrão) sai nos dois lugares.
+   */
+  foraDoSite?: boolean;
   /** Texto só para o público; vazio usa o texto da notícia (a tela avisa). */
   conteudoPublicoHtml?: string | null;
   /** Mapa Portal ↔ Wix (idempotência e anti-laço da importação inversa). */
   wixPostId?: string | null;
   wixPostUrl?: string | null;
   wixSyncStatus?:
-    | 'nao_sincronizado'
-    | 'aguardando_configuracao'
-    | 'publicado'
-    | 'despublicado'
-    | 'erro'
-    | null;
+    'nao_sincronizado' | 'aguardando_configuracao' | 'publicado' | 'despublicado' | 'erro' | null;
   wixSyncError?: string | null;
   wixContentHash?: string | null;
   wixSyncedAt?: Date | null;
