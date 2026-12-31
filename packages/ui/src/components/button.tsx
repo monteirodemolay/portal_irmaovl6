@@ -4,20 +4,20 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../lib/cn';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-button,999px)] text-sm font-bold shadow-sm transition disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-safe:active:scale-[0.98]',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-button,999px)] text-sm font-extrabold transition disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-safe:active:scale-[0.98]',
   {
     variants: {
       variant: {
         primary: 'bg-primary text-white hover:bg-primary/90',
-        accent: 'bg-accent text-primary-dark shadow-accent/25 hover:bg-accent/90',
-        outline: 'border border-border bg-transparent hover:bg-surface',
-        ghost: 'hover:bg-surface',
+        accent: 'bg-accent text-primary-dark hover:bg-accent/90',
+        outline: 'border border-[#d8c98f] bg-white text-primary hover:bg-[#f7f1df]',
+        ghost: 'text-primary hover:bg-[#f7f1df]',
         destructive: 'bg-red-600 text-white hover:bg-red-600/90',
       },
       size: {
-        sm: 'h-9 px-3.5',
-        md: 'h-11 px-5',
-        lg: 'h-12 px-6 text-base',
+        sm: 'min-h-10 px-4',
+        md: 'min-h-11 px-5',
+        lg: 'min-h-12 px-6 text-[15px]',
       },
     },
     defaultVariants: {

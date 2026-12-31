@@ -34,7 +34,10 @@ export const BUSCA_PATH = '/busca-do-site';
 
 /** Palavras do termo, sem acento nem pontuação. */
 export function palavrasDoTermo(termo: string): string[] {
-  return termo.split(/[\s\-_/.,;:]+/).map(normalizeForSearch).filter(Boolean);
+  return termo
+    .split(/[\s\-_/.,;:]+/)
+    .map(normalizeForSearch)
+    .filter(Boolean);
 }
 
 /** Todas as palavras do termo precisam aparecer no texto. */
@@ -75,12 +78,7 @@ export function buscarPaginas(sessao: SiteSessao | null, termo: string): GrupoBu
   });
   const site = PUBLIC_MENU.map((item) => ({ href: item.href, titulo: item.label, sub: item.sub }));
   const portal = sessao?.liberado
-    ? [
-        PORTAL_INICIO,
-        ...PORTAL_GRUPOS.flatMap((g) => g.itens),
-        ...sessao.mais,
-        ...sessao.soNaBusca,
-      ]
+    ? [PORTAL_INICIO, ...PORTAL_GRUPOS.flatMap((g) => g.itens), ...sessao.mais, ...sessao.soNaBusca]
     : [];
   return [
     grupo('Páginas', site),

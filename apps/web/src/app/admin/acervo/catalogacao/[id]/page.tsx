@@ -31,7 +31,7 @@ export default async function EditArchiveCatalogEntryPage({
     <div className="flex flex-col gap-6">
       <div>
         <p className="text-muted text-xs uppercase tracking-wide">Catalogação</p>
-        <h1 className="font-display text-2xl font-semibold">{itemLabel}</h1>
+        <h1 className="vl6-titulo-tela">{itemLabel}</h1>
       </div>
       <ArchiveCatalogEntryEditForm
         entry={entry}

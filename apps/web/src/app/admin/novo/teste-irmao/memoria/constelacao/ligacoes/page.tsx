@@ -166,7 +166,7 @@ export default async function LigacoesPage({
           <section className={`${card} grid gap-4`}>
             <div className="flex min-w-0 flex-wrap items-center gap-4 rounded-2xl bg-[#0b1f3a] p-4 text-white">
               <AvatarNo no={centro} />
-              <span className="min-w-0 flex-1">
+              <span className="min-w-0 flex-[1_1_11rem]">
                 <strong className="font-display block text-2xl font-bold">{centro.nome}</strong>
                 <span className="block text-sm text-[#f3d98b]">
                   {[
@@ -226,7 +226,7 @@ export default async function LigacoesPage({
                     >
                       <span
                         style={{ color: COR_LIGACAO[l.tipo] }}
-                        className="block text-[11px] font-extrabold uppercase tracking-wide"
+                        className="block text-xs font-extrabold uppercase tracking-wide"
                       >
                         {l.rotulo}
                       </span>

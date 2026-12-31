@@ -1,7 +1,6 @@
 'use client';
 import { normalizeForSearch } from '@vl6/shared';
 
-
 import { type FormEvent, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import jsQR from 'jsqr';
 import type { LibraryCopy, LibraryItem } from '@vl6/domain';
@@ -158,7 +157,7 @@ export function PresentialCheckout({
     return physicalItems
       .filter(
         (item) =>
-          normalizeForSearch((item.titulo ?? '')).includes(query) &&
+          normalizeForSearch(item.titulo ?? '').includes(query) &&
           (availableByItem.get(item.id) ?? 0) > 0,
       )
       .slice(0, 8);
@@ -672,7 +671,7 @@ export function PresentialCheckout({
                         >
                           <span className="min-w-0 truncate">{option.nomeCompleto}</span>
                           {!option.temAcessoPortal && (
-                            <Badge variant="outline" className="shrink-0 text-[10px]">
+                            <Badge variant="outline" className="shrink-0 text-xs">
                               sem Portal
                             </Badge>
                           )}
@@ -689,7 +688,7 @@ export function PresentialCheckout({
                   </span>
                   <div className="flex shrink-0 items-center gap-2">
                     {!member.temAcessoPortal && (
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="text-xs">
                         sem Portal
                       </Badge>
                     )}

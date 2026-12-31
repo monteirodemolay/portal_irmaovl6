@@ -79,14 +79,14 @@ export default async function LoginPage() {
             <span className="via-accent/70 h-px flex-1 bg-gradient-to-l from-transparent to-transparent" />
           </div>
 
-          <p className="text-[11px] uppercase tracking-[0.25em] text-white/60">
+          <p className="text-xs uppercase tracking-[0.25em] text-white/60">
             Área restrita da Loja Maçônica
           </p>
           <strong className="text-accent mt-1.5 block text-xs font-medium uppercase tracking-[0.27em]">
             {tenant?.nome ?? 'Verdadeira Luz nº 06'}
           </strong>
           {tenant && (
-            <p className="mt-1 text-[11px] text-white/40">
+            <p className="mt-1 text-xs text-white/40">
               Loja nº {tenant.numero} — {tenant.potencia}
             </p>
           )}
@@ -104,7 +104,7 @@ export default async function LoginPage() {
                   <strong className="font-display block text-sm font-medium text-white/95">
                     {value.label}
                   </strong>
-                  <small className="block text-[10px] text-white/45">{value.description}</small>
+                  <small className="block text-xs text-white/45">{value.description}</small>
                 </div>
               </div>
             ))}
@@ -128,7 +128,7 @@ export default async function LoginPage() {
           <div className="border-accent/30 text-accent mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full border">
             <Lock size={22} strokeWidth={1.6} />
           </div>
-          <div className="text-accent mb-3 flex items-center justify-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em]">
+          <div className="text-accent mb-3 flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-[0.2em]">
             <span className="bg-accent/40 h-px w-8" />
             {dictionary.login.accessRestricted}
             <span className="bg-accent/40 h-px w-8" />
@@ -157,7 +157,7 @@ export default async function LoginPage() {
             </>
           )}
 
-          <p className="text-muted mt-5 text-center text-[10px] leading-relaxed">
+          <p className="text-muted mt-5 text-center text-xs leading-relaxed">
             Ambiente de acesso exclusivo aos membros autorizados.
           </p>
           <p className="mt-3 text-center text-xs">

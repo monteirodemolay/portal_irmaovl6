@@ -1,5 +1,6 @@
 'use client';
 
+import { gestaoUi } from '@/components/gestao-ui';
 import Link from '@/components/link';
 import { useMemo, useState } from 'react';
 import { filterEditorialItems, editorialDate } from './publication-filters';
@@ -138,7 +139,7 @@ export function PublicationCenter({
           <p className="text-accent text-xs font-semibold uppercase tracking-[0.14em]">
             Operação cotidiana
           </p>
-          <h1 className="font-display mt-1 text-3xl font-semibold md:text-4xl">Acontecimentos</h1>
+          <h1 className="vl6-titulo-tela mt-1">Acontecimentos</h1>
           <p className="text-muted mt-2 max-w-3xl">
             A Agenda é a origem. Depois do fato, abra a mesma ficha para acrescentar comunicação,
             mídias e memória, sem recriar o registro.
@@ -156,38 +157,18 @@ export function PublicationCenter({
 
       <section
         aria-label="Resumo dos acontecimentos"
-        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid !grid-cols-2 gap-3 xl:!grid-cols-4"
       >
         {[
-          [
-            'Próximos',
-            upcoming.length,
-            'Agenda já cadastrada e ordenada pela data',
-            'border-sky-200 bg-sky-50 text-sky-950',
-          ],
-          [
-            'A complementar',
-            awaiting.length,
-            'Já realizados e ainda sem memória publicada',
-            'border-amber-200 bg-amber-50 text-amber-950',
-          ],
-          [
-            'Memórias publicadas',
-            published.length,
-            'Acontecimentos já preservados no Acervo',
-            'border-emerald-200 bg-emerald-50 text-emerald-950',
-          ],
-          [
-            'Independentes',
-            independent.length,
-            'Registros sem vínculo com um acontecimento',
-            'border-slate-200 bg-slate-50 text-slate-900',
-          ],
-        ].map(([label, count, detail, tone]) => (
-          <div key={String(label)} className={`min-h-36 rounded-2xl border p-5 ${tone}`}>
-            <p className="text-xs font-semibold uppercase tracking-wide opacity-70">{label}</p>
-            <p className="mt-2 text-4xl font-semibold">{count}</p>
-            <p className="mt-2 text-xs opacity-75">{detail}</p>
+          ['Próximos', upcoming.length, 'Agenda já cadastrada e ordenada pela data'],
+          ['A complementar', awaiting.length, 'Já realizados e ainda sem memória publicada'],
+          ['Memórias publicadas', published.length, 'Acontecimentos já preservados no Acervo'],
+          ['Independentes', independent.length, 'Registros sem vínculo com um acontecimento'],
+        ].map(([label, count, detail]) => (
+          <div key={String(label)} className={gestaoUi.cartao}>
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#8a6d12]">{label}</p>
+            <p className="font-display mt-1 text-3xl font-bold text-[#0b1f3a]">{count}</p>
+            <p className="mt-1 text-xs text-[#43536b]">{detail}</p>
           </div>
         ))}
       </section>
@@ -468,12 +449,12 @@ function EventTileGrid({ groups, compact = false }: { groups: EventGroup[]; comp
                 <p className="text-muted text-xs font-semibold uppercase tracking-wide">
                   {formatDate(group.event.happenedAt)}
                 </p>
-                <h3 className="font-display mt-2 text-xl font-semibold leading-tight group-hover:underline">
+                <h3 className="font-display mt-2 text-xl font-bold leading-tight group-hover:underline">
                   {group.event.title}
                 </h3>
               </div>
               <span
-                className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${group.hasPublishedMemory ? 'border-emerald-200 bg-emerald-100 text-emerald-800' : 'border-slate-200 bg-slate-100 text-slate-700'}`}
+                className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${group.hasPublishedMemory ? 'border-emerald-200 bg-emerald-100 text-emerald-800' : 'border-slate-200 bg-slate-100 text-slate-700'}`}
               >
                 {group.hasPublishedMemory ? 'Memória publicada' : 'Ficha aberta'}
               </span>

@@ -11,7 +11,7 @@ export function ItemDoAcervo({ item }: { item: ResolvedArchiveItem }) {
       className="grid min-w-0 content-start gap-2 rounded-2xl border border-[#e7dfca] bg-white p-2 hover:border-[#c9a54a]"
     >
       <CapaOuMarca src={item.thumbnailUrl} rotulo={item.kindLabel} />
-      <span className="px-2 text-[11px] font-extrabold uppercase tracking-wide text-[#8a6d12]">
+      <span className="px-2 text-xs font-extrabold uppercase tracking-wide text-[#8a6d12]">
         {item.kindLabel}
       </span>
       <span className="px-2 font-extrabold leading-snug text-[#0b1f3a]">{item.titulo}</span>

@@ -117,7 +117,7 @@ export function HonorsAdminList({ rows, canManage }: { rows: HonorRow[]; canMana
         />
       ) : (
         <div className="border-border bg-surface overflow-x-auto rounded-xl border">
-          <table className="w-full text-sm">
+          <table className="vl6-tabela w-full text-sm">
             <thead className="border-border border-b text-left">
               <tr>
                 <th className="px-4 py-3 font-medium">Honraria</th>
@@ -135,17 +135,21 @@ export function HonorsAdminList({ rows, canManage }: { rows: HonorRow[]; canMana
                 const pendings = honorPendings(row);
                 return (
                   <tr key={row.id} className="border-border border-b last:border-0">
-                    <td className="px-4 py-3">
+                    <td data-rotulo="Honraria" className="px-4 py-3">
                       <p className="font-medium">{row.nomeOficial}</p>
                       <p className="text-muted text-xs">{HONOR_TYPE_LABELS[row.tipo]}</p>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-rotulo="Homenageado" className="px-4 py-3">
                       {row.homenageado}
                       {!row.memberId && <span className="text-muted block text-xs">Externo</span>}
                     </td>
-                    <td className="text-muted px-4 py-3">{row.instituicao}</td>
-                    <td className="whitespace-nowrap px-4 py-3">{formatDate(row.data)}</td>
-                    <td className="px-4 py-3">
+                    <td data-rotulo="Concedente" className="text-muted px-4 py-3">
+                      {row.instituicao}
+                    </td>
+                    <td data-rotulo="Data" className="whitespace-nowrap px-4 py-3">
+                      {formatDate(row.data)}
+                    </td>
+                    <td data-rotulo="A completar" className="px-4 py-3">
                       {pendings.length === 0 ? (
                         <span className="text-muted text-xs">Completa</span>
                       ) : (
@@ -153,7 +157,7 @@ export function HonorsAdminList({ rows, canManage }: { rows: HonorRow[]; canMana
                           {pendings.map((p) => (
                             <li
                               key={p}
-                              className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] text-amber-900"
+                              className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs text-amber-900"
                             >
                               {HONOR_PENDING_LABELS[p]}
                             </li>

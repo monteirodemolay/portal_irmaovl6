@@ -182,7 +182,7 @@ export default async function MeuEspacoBusiness() {
                   ].map(([n, r]) => (
                     <div key={String(r)} className="rounded-2xl bg-[#f7f1de] p-2">
                       <div className="text-xl font-extrabold">{n}</div>
-                      <div className="text-[11px] text-[#5b6472]">{r}</div>
+                      <div className="text-xs text-[#5b6472]">{r}</div>
                     </div>
                   ))}
                 </div>

@@ -7,7 +7,6 @@ import type { Config } from 'tailwindcss';
  * into a component class name.
  */
 const preset: Partial<Config> = {
-  darkMode: ['class', '[data-theme="dark"]'],
   theme: {
     extend: {
       colors: {
@@ -49,6 +48,8 @@ const preset: Partial<Config> = {
       fontFamily: {
         sans: ['var(--font-body)'],
         display: ['var(--font-display)'],
+        // `font-serif` (Cripta) usa a mesma letra dos títulos: um só padrão.
+        serif: ['var(--font-display)'],
         mono: ['var(--font-mono)'],
       },
       transitionDuration: {

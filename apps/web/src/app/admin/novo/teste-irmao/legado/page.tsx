@@ -37,7 +37,7 @@ export default async function LegadoDaLojaPage({
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       <header className="rounded-3xl bg-[#0b1f3a] px-5 pb-12 pt-8 text-white">
         <p className="m-0 text-xs font-extrabold tracking-[0.12em] text-[#c9a54a]">IRMÃOS</p>
-        <h1 className="font-display m-0 mt-2 text-4xl font-bold leading-tight">Legado da Loja</h1>
+        <h1 className="vl6-titulo-tela m-0 mt-2">Legado da Loja</h1>
         <p className="m-0 mt-2 text-base italic text-[#e9dcb8]">
           Fortalecendo Laços, Construindo o Futuro
         </p>

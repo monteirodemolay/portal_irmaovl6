@@ -34,7 +34,7 @@ export default async function TermosEPrivacidadePage() {
         <span className="text-accent text-xs font-semibold uppercase tracking-wide">
           Minha conta
         </span>
-        <h1 className="font-display text-2xl font-semibold">Termos e Privacidade</h1>
+        <h1 className="vl6-titulo-tela">Termos e Privacidade</h1>
         <p className="text-muted text-sm">
           Política de Privacidade e Termos de Uso vigentes, seu histórico de aceite e o histórico
           completo de versões — nenhuma versão anterior é excluída.
@@ -50,7 +50,7 @@ export default async function TermosEPrivacidadePage() {
         return (
           <section key={documento} className="flex flex-col gap-3">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="font-display text-lg font-semibold">
+              <h2 className="font-display text-xl font-bold leading-tight">
                 {LEGAL_DOCUMENT_TITLES[documento]}
               </h2>
               {vigente && (

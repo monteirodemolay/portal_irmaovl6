@@ -2,7 +2,7 @@ import type { NextConfig } from 'next';
 import { withSentryConfig } from '@sentry/nextjs';
 
 const MEMORIA = '/admin/novo/teste-irmao/memoria';
-const ACERVO_PARA_MEMORIA: Array<[string, string]> = [
+const TELAS_UNIFICADAS: Array<[string, string]> = [
   ['/acervo', MEMORIA],
   ['/acervo/fotografias', `${MEMORIA}/fotos`],
   ['/acervo/audiovisual', `${MEMORIA}/fotos?tipo=videos`],
@@ -19,6 +19,13 @@ const ACERVO_PARA_MEMORIA: Array<[string, string]> = [
   ['/acervo/contribuir', '/admin/novo/teste-irmao/contribuir'],
   ['/acervo/descobrir', MEMORIA],
   ['/acervo/pesquisar', MEMORIA],
+  ['/acervo/pessoas/:memberId', '/admin/novo/teste-irmao/comunidade/:memberId'],
+  // Um só padrão (31/12/2026): telas repetidas levam à tela que ficou.
+  ['/acervo/biblioteca', '/admin/novo/teste-irmao/biblioteca'],
+  ['/acervo/eventos', `${MEMORIA}/fotos`],
+  ['/dashboard', '/admin/novo/teste-irmao'],
+  ['/arquivos', `${MEMORIA}/documentos`],
+  ['/irmaos/galeria-de-honra', '/admin/novo/teste-irmao/galeria-de-honra'],
 ];
 
 const nextConfig: NextConfig = {
@@ -99,8 +106,8 @@ const nextConfig: NextConfig = {
     return [
       // Memória da Loja em portas (fase 2, aprovada por Luís em 21/12/2026):
       // as telas antigas do Acervo passam a abrir as páginas novas do Portal.
-      // As telas antigas continuam no código; tirar a linha daqui as traz de volta.
-      ...ACERVO_PARA_MEMORIA.map(([source, destination]) => ({
+      // As telas antigas saíram do código em 31/12/2026 (um só padrão).
+      ...TELAS_UNIFICADAS.map(([source, destination]) => ({
         source,
         destination,
         permanent: false,

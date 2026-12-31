@@ -150,7 +150,7 @@ export function LinksUteisView({
 
       {featured.length > 0 && (
         <section>
-          <h2 className="font-display mb-3 text-xl font-semibold">Acessos em destaque</h2>
+          <h2 className="font-display mb-3 text-xl font-bold leading-tight">Acessos em destaque</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((link) => {
               const Icon = CATEGORY_ICON[link.categoria];
@@ -166,11 +166,13 @@ export function LinksUteisView({
                     <span className="bg-accent/10 text-accent flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
                       <Icon size={20} strokeWidth={1.7} />
                     </span>
-                    <span className="bg-background text-muted rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide">
+                    <span className="bg-background text-muted rounded-full px-2.5 py-1 text-xs font-bold uppercase tracking-wide">
                       {LINK_CATEGORY_LABELS[link.categoria]}
                     </span>
                   </div>
-                  <h3 className="font-display mt-4 text-lg font-semibold">{link.titulo}</h3>
+                  <h3 className="font-display mt-4 text-xl font-bold leading-tight">
+                    {link.titulo}
+                  </h3>
                   {link.descricao && (
                     <p className="text-muted mt-1 flex-1 text-sm leading-5">{link.descricao}</p>
                   )}
@@ -190,7 +192,7 @@ export function LinksUteisView({
 
       <section>
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-display text-xl font-semibold">Todos os acessos</h2>
+          <h2 className="font-display text-xl font-bold leading-tight">Todos os acessos</h2>
           <span className="text-muted text-sm font-semibold">
             {filtered.length} {filtered.length === 1 ? 'acesso' : 'acessos'}
           </span>
@@ -203,7 +205,7 @@ export function LinksUteisView({
               type="button"
               onClick={() => setFilter(key)}
               className={cn(
-                'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                'min-h-10 rounded-full border px-4 text-sm font-semibold transition-colors',
                 filter === key
                   ? 'border-primary bg-primary text-white'
                   : 'border-border text-muted hover:border-accent hover:text-foreground',
@@ -260,7 +262,7 @@ export function LinksUteisView({
                     rel={link.tipoAcesso === 'externo' ? 'noreferrer' : undefined}
                     className="group flex min-w-0 flex-1 flex-col gap-1"
                   >
-                    <div className="text-accent flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide">
+                    <div className="text-accent flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide">
                       <span className="truncate">{LINK_CATEGORY_LABELS[link.categoria]}</span>
                       <span className="h-1 w-1 shrink-0 rounded-full bg-current" />
                       <span className="shrink-0">{LINK_ACCESS_TYPE_LABELS[link.tipoAcesso]}</span>
@@ -271,7 +273,7 @@ export function LinksUteisView({
                     {link.descricao && (
                       <p className="text-muted line-clamp-2 text-xs leading-5">{link.descricao}</p>
                     )}
-                    <p className="text-muted mt-auto flex min-w-0 items-center gap-1.5 truncate pt-2 text-[11px]">
+                    <p className="text-muted mt-auto flex min-w-0 items-center gap-1.5 truncate pt-2 text-xs">
                       {link.tipoAcesso === 'interno' ? (
                         <Link2 size={12} className="shrink-0" />
                       ) : (

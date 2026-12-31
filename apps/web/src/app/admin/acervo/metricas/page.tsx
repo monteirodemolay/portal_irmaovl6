@@ -23,7 +23,7 @@ export default async function AcervoMetricasPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Métricas do Acervo</h1>
+        <h1 className="vl6-titulo-tela">Métricas do Acervo</h1>
         <p className="text-muted max-w-lg text-sm">
           Itens mais visualizados e uso de armazenamento por Gestão. O que mudou no Acervo está na{' '}
           <Link

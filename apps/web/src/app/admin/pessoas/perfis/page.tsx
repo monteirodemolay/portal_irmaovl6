@@ -48,7 +48,7 @@ export default async function PerfisPage() {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-accent text-xs font-semibold uppercase tracking-[0.18em]">Acessos</p>
-          <h1 className="font-display mt-1 text-3xl font-semibold">Perfis da Gestão</h1>
+          <h1 className="vl6-titulo-tela mt-1">Perfis da Gestão</h1>
           <p className="text-muted mt-2 max-w-2xl text-sm leading-6">
             Cada perfil abre os módulos de uma função. Os acessos se somam. Venerável, Secretário e
             Tesoureiro vêm sozinhos pelo cargo na Gestão vigente.

@@ -6,7 +6,7 @@ export default async function NewArchiveCollectionPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-2xl font-semibold">Nova Coleção</h1>
+      <h1 className="vl6-titulo-tela">Nova Coleção</h1>
       <p className="text-muted max-w-lg text-sm">
         Crie a coleção com o título e a descrição editorial. Depois de criada, você poderá adicionar
         itens do Acervo e publicá-la.

@@ -74,6 +74,14 @@ export default async function BibliotecaIrmaoPage({
   );
   const vencidos = ativos.filter((e) => e.statusEmprestimo === 'atrasado');
   let obras = [...(itens ?? [])].filter((item) => !item.deletedAt && item.ativo);
+  const maisBaixados = obras
+    .filter((i) => i.contagemDownloads > 0)
+    .sort((a, b) => b.contagemDownloads - a.contagemDownloads)
+    .slice(0, 5);
+  const maisRetirados = obras
+    .filter((i) => (i.contagemEmprestimos ?? 0) > 0)
+    .sort((a, b) => (b.contagemEmprestimos ?? 0) - (a.contagemEmprestimos ?? 0))
+    .slice(0, 5);
   if (termo) {
     const busca = normalizar(termo);
     obras = obras.filter((item) =>
@@ -104,8 +112,6 @@ export default async function BibliotecaIrmaoPage({
         <span className={selo}>Biblioteca da Loja</span>
         <h1 className={`${titulo} mt-3`}>Biblioteca</h1>
         <p className={texto}>Buscar, pedir e acompanhar empréstimos em um só caminho.</p>
-        <div className="mt-4">
-        </div>
         <form method="get" className="mt-4 flex min-w-0 flex-wrap gap-2">
           <input
             type="search"
@@ -181,10 +187,23 @@ export default async function BibliotecaIrmaoPage({
             </Link>
           </section>
 
+          {filtro === 'todos' && !termo && (maisBaixados.length || maisRetirados.length) ? (
+            <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
+              <MaisProcurados
+                nome="Mais baixados"
+                itens={maisBaixados.map((i) => ({ ...i, total: i.contagemDownloads }))}
+              />
+              <MaisProcurados
+                nome="Mais retirados"
+                itens={maisRetirados.map((i) => ({ ...i, total: i.contagemEmprestimos ?? 0 }))}
+              />
+            </section>
+          ) : null}
+
           {filtro !== 'emprestimos' ? (
             obras.length ? (
               <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {obras.slice(0, 60).map((item) => {
+                {obras.map((item) => {
                   const fisico = item.formato !== 'digital';
                   const livres = disponiveis.get(item.id) ?? 0;
                   return (
@@ -223,6 +242,9 @@ export default async function BibliotecaIrmaoPage({
                         <p className={texto}>
                           {item.autor ?? 'Autoria não informada'}
                           {item.anoPublicacao ? ` · ${item.anoPublicacao}` : ''}
+                          {item.quantidadeAvaliacoes
+                            ? ` · nota ${((item.somaAvaliacoes ?? 0) / item.quantidadeAvaliacoes).toFixed(1).replace('.', ',')} (${item.quantidadeAvaliacoes})`
+                            : ''}
                         </p>
                         {item.sinopse ? (
                           <p className={`${texto} line-clamp-3`}>{item.sinopse}</p>
@@ -248,6 +270,36 @@ export default async function BibliotecaIrmaoPage({
           ) : null}
         </>
       )}
+    </div>
+  );
+}
+
+function MaisProcurados({
+  nome,
+  itens,
+}: {
+  nome: string;
+  itens: { id: string; titulo?: string | null; total: number }[];
+}) {
+  if (itens.length === 0) return null;
+  return (
+    <div className={card}>
+      <h2 className="font-display m-0 text-xl font-bold text-[#0b1f3a]">{nome}</h2>
+      <ol className="m-0 mt-3 grid list-none gap-1 p-0">
+        {itens.map((item, i) => (
+          <li key={item.id}>
+            <Link
+              href={`/acervo/biblioteca/${item.id}`}
+              className="flex min-h-11 min-w-0 items-center justify-between gap-3 text-[15px] font-bold text-[#0b1f3a] hover:underline"
+            >
+              <span className="min-w-0 [overflow-wrap:anywhere]">
+                {i + 1}. {item.titulo ?? 'Publicação'}
+              </span>
+              <span className="shrink-0 text-[#43536b]">{item.total}</span>
+            </Link>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

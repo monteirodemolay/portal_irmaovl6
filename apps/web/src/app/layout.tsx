@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { cookies, headers } from 'next/headers';
+import { headers } from 'next/headers';
 import { DEFAULT_LOCALE } from '@vl6/shared';
 import { brandingToCssVariables, cssVariablesToStyleString } from '@vl6/ui';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
+import { cormorant, manrope } from '@/lib/fonts/publico';
 import { getDictionary } from '@/lib/i18n/get-dictionary';
 import { ServiceWorkerRegister } from '@/lib/pwa/service-worker-register';
 import { Providers } from './providers';
@@ -60,9 +61,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // (`app/page.tsx`), não existe mais grupo público (docs/architecture/07 §7.0).
   const current = await getCurrentTenant();
 
-  const cookieStore = await cookies();
-  const themePreference = cookieStore.get('theme')?.value;
-
   // Sem tenant (rota /plataforma), fica nos tokens padrão de globals.css —
   // o Administrador Geral não veste a marca de nenhuma Loja específica.
   const styleString = current
@@ -72,13 +70,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const dictionary = getDictionary(locale);
 
   return (
-    <html
-      lang={locale}
-      data-theme={
-        themePreference === 'dark' || themePreference === 'light' ? themePreference : undefined
-      }
-      style={{ colorScheme: themePreference === 'dark' ? 'dark' : 'light' }}
-    >
+    <html lang={locale} style={{ colorScheme: 'light' }}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: `:root { ${styleString} }` }} />
         <script
@@ -88,7 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           }}
         />
       </head>
-      <body>
+      <body className={`${manrope.variable} ${cormorant.variable}`}>
         <Providers dictionary={dictionary}>{children}</Providers>
         <RegistroDeAcesso />
         <ServiceWorkerRegister />

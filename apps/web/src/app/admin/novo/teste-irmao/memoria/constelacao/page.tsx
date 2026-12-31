@@ -63,7 +63,7 @@ export default async function ConstelacaoPage({
         nome="Constelação"
         descricao="Irmãos, famílias, padrinhos, gestões e cerimônias, tudo ligado. Escolha um Irmão e veja com quem e com o que ele se conecta."
       >
-        <div className="mt-4 grid min-w-0 grid-cols-3 gap-2 sm:max-w-md">
+        <div className="mt-4 grid min-w-0 !grid-cols-3 gap-2 sm:max-w-md">
           {[
             [totalIrmaos, 'Irmãos'],
             [totalLigacoes, 'ligações'],

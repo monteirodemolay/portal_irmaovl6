@@ -1,6 +1,6 @@
 import Link from '@/components/link';
 import { requirePagePermission } from '@/lib/auth/require-permission';
-import { gestaoUi as ui } from '@/modules/admin/components/gestao-ui';
+import { gestaoUi as ui } from '@/components/gestao-ui';
 import { AjudaBotao } from '@/modules/admin/components/ajuda-botao';
 import { diaEHora } from '@/modules/metricas/lib/colecoes';
 import { carregarPainel } from '@/modules/metricas/lib/carregar-painel';
@@ -379,7 +379,7 @@ export default async function PainelDeMetricasPage({
             ) : d.comunicacao.avisos.length === 0 ? (
               <p className={ui.texto}>Nenhum Aviso publicado no período.</p>
             ) : (
-              <table className="w-full border-collapse text-left text-[15px] text-[#43536b]">
+              <table className="vl6-tabela w-full border-collapse text-left text-[15px] text-[#43536b]">
                 <thead>
                   <tr className="border-b border-[#e7dfca] text-xs font-bold text-[#5b687d]">
                     <th className="py-2 pr-3">Aviso</th>
@@ -390,9 +390,13 @@ export default async function PainelDeMetricasPage({
                 <tbody>
                   {d.comunicacao.avisos.map((a) => (
                     <tr key={a.id} className="border-b border-[#f1ebdc]">
-                      <td className="py-2 pr-3 font-semibold text-[#0b1f3a]">{a.titulo}</td>
-                      <td className="py-2 pr-3 tabular-nums">{pct(a.lidas, a.total)}</td>
-                      <td className="py-2 tabular-nums">
+                      <td data-rotulo="Aviso" className="py-2 pr-3 font-semibold text-[#0b1f3a]">
+                        {a.titulo}
+                      </td>
+                      <td data-rotulo="Leram" className="py-2 pr-3 tabular-nums">
+                        {pct(a.lidas, a.total)}
+                      </td>
+                      <td data-rotulo="Ciência" className="py-2 tabular-nums">
                         {a.pedeCiencia ? pct(a.ciente, a.total) : 'não pede'}
                       </td>
                     </tr>
@@ -408,7 +412,7 @@ export default async function PainelDeMetricasPage({
             ) : d.comunicacao.eventos.length === 0 ? (
               <p className={ui.texto}>Nenhum evento com confirmação de presença no período.</p>
             ) : (
-              <table className="w-full border-collapse text-left text-[15px] text-[#43536b]">
+              <table className="vl6-tabela w-full border-collapse text-left text-[15px] text-[#43536b]">
                 <thead>
                   <tr className="border-b border-[#e7dfca] text-xs font-bold text-[#5b687d]">
                     <th className="py-2 pr-3">Evento</th>
@@ -419,14 +423,18 @@ export default async function PainelDeMetricasPage({
                 <tbody>
                   {d.comunicacao.eventos.map((e) => (
                     <tr key={e.id} className="border-b border-[#f1ebdc]">
-                      <td className="py-2 pr-3 font-semibold text-[#0b1f3a]">
+                      <td data-rotulo="Evento" className="py-2 pr-3 font-semibold text-[#0b1f3a]">
                         {e.titulo}
                         <span className="block text-xs font-normal text-[#5b687d]">
                           {dataCurta(e.data.slice(0, 10))}
                         </span>
                       </td>
-                      <td className="py-2 pr-3 tabular-nums">{e.confirmados}</td>
-                      <td className="py-2 tabular-nums">{e.recusados}</td>
+                      <td data-rotulo="Confirmaram" className="py-2 pr-3 tabular-nums">
+                        {e.confirmados}
+                      </td>
+                      <td data-rotulo="Não vão" className="py-2 tabular-nums">
+                        {e.recusados}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -481,7 +489,7 @@ export default async function PainelDeMetricasPage({
         </p>
         {d.historico && d.historico.length > 0 ? (
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[480px] border-collapse text-left text-[15px] text-[#43536b]">
+            <table className="vl6-tabela w-full min-w-[480px] border-collapse text-left text-[15px] text-[#43536b]">
               <thead>
                 <tr className="border-b border-[#e7dfca] text-xs font-bold text-[#5b687d]">
                   <th className="py-2 pr-3">Mês</th>
@@ -494,15 +502,21 @@ export default async function PainelDeMetricasPage({
               <tbody>
                 {d.historico.map((m) => (
                   <tr key={m.mes} className="border-b border-[#f1ebdc]">
-                    <td className="py-2 pr-3 font-bold text-[#0b1f3a]">
+                    <td data-rotulo="Mês" className="py-2 pr-3 font-bold text-[#0b1f3a]">
                       <Link href={`/admin/metricas?mes=${m.mes}`} className="underline">
                         {nomeDoMes(m.mes)}
                       </Link>
                     </td>
-                    <td className="py-2 pr-3">{Object.keys(m.irmaos).length}</td>
-                    <td className="py-2 pr-3">{m.portal.total}</td>
-                    <td className="py-2 pr-3">{m.site.visitas}</td>
-                    <td className="py-2">
+                    <td data-rotulo="Irmãos que entraram" className="py-2 pr-3">
+                      {Object.keys(m.irmaos).length}
+                    </td>
+                    <td data-rotulo="Páginas do Portal" className="py-2 pr-3">
+                      {m.portal.total}
+                    </td>
+                    <td data-rotulo="Visitas ao Site" className="py-2 pr-3">
+                      {m.site.visitas}
+                    </td>
+                    <td data-rotulo="Contatos" className="py-2">
                       {Object.values(m.site.contatos).reduce((s, n) => s + n, 0)}
                     </td>
                   </tr>

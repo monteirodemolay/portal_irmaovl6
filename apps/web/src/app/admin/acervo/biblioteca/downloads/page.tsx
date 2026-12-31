@@ -38,7 +38,7 @@ export default async function Page() {
   return (
     <div className="grid gap-6">
       <header>
-        <h1 className="font-display text-2xl font-semibold">Histórico digital</h1>
+        <h1 className="vl6-titulo-tela">Histórico digital</h1>
         <p className="text-muted text-sm">
           {topItem
             ? `Mais baixada nos últimos 30 dias: "${topItem.titulo ?? 'Obra'}" (${topEntry![1]} downloads).`

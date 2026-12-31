@@ -73,7 +73,7 @@ function ConfigStep({
   return (
     <form action={previewAction} className="flex flex-col gap-6">
       <div className="border-border flex flex-col gap-4 rounded-lg border p-4">
-        <h2 className="text-sm font-semibold">Filtros</h2>
+        <h2 className="font-display text-xl font-bold">Filtros</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <Input name="nome" defaultValue={initialFilters.nome} placeholder="Nome…" />
           <Input name="cim" defaultValue={initialFilters.cim} placeholder="CIM…" />
@@ -106,7 +106,7 @@ function ConfigStep({
       </div>
 
       <div className="border-border flex flex-col gap-4 rounded-lg border p-4">
-        <h2 className="text-sm font-semibold">Colunas</h2>
+        <h2 className="font-display text-xl font-bold">Colunas</h2>
         <div className="grid grid-cols-2 gap-x-4 gap-y-2 md:grid-cols-3">
           {MEMBER_REPORT_COLUMNS.map((column) => (
             <label key={column.key} className="flex items-center gap-2 text-sm">

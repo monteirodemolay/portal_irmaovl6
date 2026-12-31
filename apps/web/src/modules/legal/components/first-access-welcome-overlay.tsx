@@ -108,10 +108,10 @@ export function FirstAccessWelcomeOverlay({
                 <path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" />
               </svg>
             </div>
-            <span className="bg-primary text-accent rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide">
+            <span className="bg-primary text-accent rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide">
               {isFirstAccess ? 'Primeiro acesso' : 'Documentos atualizados'}
             </span>
-            <h1 id="welcome-overlay-title" className="font-display text-2xl font-semibold">
+            <h1 id="welcome-overlay-title" className="vl6-titulo-tela">
               {isFirstAccess ? (
                 <>Seja muito bem-vindo à Loja, Irmão {displayName}!</>
               ) : (
@@ -187,7 +187,7 @@ export function FirstAccessWelcomeOverlay({
                 : 'Aceite os documentos acima para continuar'}
           </button>
 
-          <p className="text-muted text-center text-[11px]">
+          <p className="text-muted text-center text-xs">
             Seu aceite fica registrado com data e hora, e pode ser revisto depois em Configurações →
             Termos e Privacidade.
           </p>

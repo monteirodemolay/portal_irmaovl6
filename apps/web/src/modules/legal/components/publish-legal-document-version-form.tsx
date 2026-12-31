@@ -40,7 +40,7 @@ export function PublishLegalDocumentVersionForm({
           <p className="text-accent text-xs font-bold uppercase tracking-wide">
             Revisão preparada automaticamente
           </p>
-          <h2 className="font-display mt-1 text-lg font-semibold">
+          <h2 className="font-display mt-1 text-xl font-bold leading-tight">
             v{preparedRevision.versao} pronta para revisão e publicação
           </h2>
           <p className="text-muted mt-2 text-sm leading-6">
@@ -54,7 +54,9 @@ export function PublishLegalDocumentVersionForm({
               <dd className="mt-1 break-all font-mono">{preparedRevision.marcoBase}</dd>
             </div>
             <div>
-              <dt className="text-muted font-semibold uppercase tracking-wide">Production revisada</dt>
+              <dt className="text-muted font-semibold uppercase tracking-wide">
+                Production revisada
+              </dt>
               <dd className="mt-1 break-all font-mono">{preparedRevision.marcoAtual}</dd>
             </div>
           </dl>
@@ -91,7 +93,11 @@ export function PublishLegalDocumentVersionForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label="Classificação da mudança" htmlFor="classificacao">
-          <Select id="classificacao" name="classificacao" defaultValue={preparedRevision?.classificacao ?? "correcao"}>
+          <Select
+            id="classificacao"
+            name="classificacao"
+            defaultValue={preparedRevision?.classificacao ?? 'correcao'}
+          >
             {Object.entries(CLASSIFICATION_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -100,7 +106,7 @@ export function PublishLegalDocumentVersionForm({
           </Select>
         </FormField>
         <FormField label="Impacto" htmlFor="impacto">
-          <Select id="impacto" name="impacto" defaultValue={preparedRevision?.impacto ?? "baixo"}>
+          <Select id="impacto" name="impacto" defaultValue={preparedRevision?.impacto ?? 'baixo'}>
             {Object.entries(IMPACT_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -115,7 +121,13 @@ export function PublishLegalDocumentVersionForm({
         htmlFor="motivo"
         description="Explicação institucional do porquê desta mudança — fica registrada no histórico de versões."
       >
-        <Textarea id="motivo" name="motivo" required rows={3} defaultValue={preparedRevision?.motivo ?? ""} />
+        <Textarea
+          id="motivo"
+          name="motivo"
+          required
+          rows={3}
+          defaultValue={preparedRevision?.motivo ?? ''}
+        />
       </FormField>
 
       <FormField
@@ -123,7 +135,13 @@ export function PublishLegalDocumentVersionForm({
         htmlFor="itensAlterados"
         description="Um item por linha — aparece como lista no histórico de versões."
       >
-        <Textarea id="itensAlterados" name="itensAlterados" required rows={6} defaultValue={preparedRevision?.itensAlterados.join("\n") ?? ""} />
+        <Textarea
+          id="itensAlterados"
+          name="itensAlterados"
+          required
+          rows={6}
+          defaultValue={preparedRevision?.itensAlterados.join('\n') ?? ''}
+        />
       </FormField>
 
       <FormField
@@ -131,11 +149,21 @@ export function PublishLegalDocumentVersionForm({
         htmlFor="diffResumo"
         description="Texto curto mostrado no aviso de aceite quando esta versão exige novo aceite. Deixe em branco para não exibir resumo."
       >
-        <Textarea id="diffResumo" name="diffResumo" rows={3} defaultValue={preparedRevision?.diffResumo ?? ""} />
+        <Textarea
+          id="diffResumo"
+          name="diffResumo"
+          rows={3}
+          defaultValue={preparedRevision?.diffResumo ?? ''}
+        />
       </FormField>
 
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="exigeNovoAceite" className="h-4 w-4" defaultChecked={preparedRevision?.exigeNovoAceite ?? false} />
+        <input
+          type="checkbox"
+          name="exigeNovoAceite"
+          className="h-4 w-4"
+          defaultChecked={preparedRevision?.exigeNovoAceite ?? false}
+        />
         Exigir novo aceite dos Irmãos (notifica todos os usuários ativos)
       </label>
 

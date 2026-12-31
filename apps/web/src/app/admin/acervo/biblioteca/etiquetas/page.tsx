@@ -61,7 +61,7 @@ export default async function Page({
     <div className="grid gap-6">
       <header className="flex flex-wrap items-start justify-between gap-3 print:hidden">
         <div>
-          <h1 className="font-display text-2xl font-semibold">
+          <h1 className="vl6-titulo-tela">
             {focusedItem
               ? `Etiqueta de "${focusedItem.titulo ?? 'Obra'}"`
               : 'Etiquetas QR dos exemplares'}

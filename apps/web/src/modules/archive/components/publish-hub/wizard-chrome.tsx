@@ -51,7 +51,7 @@ export function WizardStepper({
               disabled={!isDone && !isCurrent}
               onClick={() => onNavigate(step.key)}
               className={cn(
-                'relative z-10 flex h-8 w-8 items-center justify-center rounded-full border text-xs font-semibold',
+                'relative z-10 flex h-9 w-9 items-center justify-center rounded-full border text-sm font-semibold',
                 isDone && 'bg-accent border-accent text-primary-dark',
                 isCurrent && 'border-primary text-primary bg-surface ring-primary/15 ring-4',
                 !isDone && !isCurrent && 'border-border text-muted bg-surface',
@@ -61,8 +61,9 @@ export function WizardStepper({
             </button>
             <span
               className={cn(
-                'text-center text-[11px] font-medium',
-                isCurrent ? 'text-primary' : 'text-muted',
+                'text-center text-xs font-semibold',
+                // No celular só o passo atual mostra o nome; os seis juntos se sobrepõem.
+                isCurrent ? 'text-primary' : 'text-muted sr-only sm:not-sr-only',
               )}
             >
               {step.label}
@@ -119,10 +120,10 @@ export function EventContextBar({
     <div className="from-primary to-primary-dark flex items-center gap-4 rounded-t-xl bg-gradient-to-r px-5 py-3.5 text-white">
       <span className="text-primary flex h-11 w-11 flex-col items-center justify-center rounded-lg bg-white text-xs font-extrabold">
         {day}
-        <small className="text-[9px] font-semibold">{month}</small>
+        <small className="text-xs font-semibold">{month}</small>
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[9px] uppercase tracking-wide text-white/60">Evento selecionado</span>
+        <span className="text-xs uppercase tracking-wide text-white/60">Evento selecionado</span>
         <strong className="truncate text-sm">{title}</strong>
         <p className="truncate text-xs text-white/70">
           {new Intl.DateTimeFormat('pt-BR', {
@@ -135,7 +136,7 @@ export function EventContextBar({
       <button
         type="button"
         onClick={onChangeEvent}
-        className="shrink-0 rounded-full border border-white/25 px-3 py-1 text-xs font-medium hover:bg-white/10"
+        className="min-h-10 shrink-0 rounded-full border border-white/25 px-4 text-sm font-medium hover:bg-white/10"
       >
         {changeLabel}
       </button>

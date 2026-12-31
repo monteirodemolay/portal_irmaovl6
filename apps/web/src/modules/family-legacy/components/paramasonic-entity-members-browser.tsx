@@ -215,7 +215,7 @@ export function ParamasonicEntityMembersBrowser({
               ))}
             </ul>
             <div className="border-border hidden max-w-full overflow-x-auto rounded-xl border sm:block">
-              <table className="w-full text-sm">
+              <table className="vl6-tabela w-full text-sm">
                 <thead className="bg-surface text-muted text-xs uppercase tracking-wide">
                   <tr>
                     <th className="px-4 py-2 text-left font-medium">Nome</th>
@@ -229,7 +229,7 @@ export function ParamasonicEntityMembersBrowser({
                 <tbody>
                   {group.members.map((member) => (
                     <tr key={member.id} className="border-border border-t">
-                      <td className="px-4 py-2">
+                      <td data-rotulo="Nome" className="px-4 py-2">
                         {member.memberId ? (
                           <Link
                             href={hrefDaPessoa('member', member.memberId)}
@@ -242,7 +242,7 @@ export function ParamasonicEntityMembersBrowser({
                         )}
                       </td>
                       {showEntidadeColumn && (
-                        <td className="text-muted px-4 py-2">
+                        <td data-rotulo="Entidade" className="text-muted px-4 py-2">
                           {member.entidadeHref ? (
                             <Link href={member.entidadeHref} className="hover:underline">
                               {member.entidadeNome}
@@ -252,8 +252,10 @@ export function ParamasonicEntityMembersBrowser({
                           )}
                         </td>
                       )}
-                      <td className="text-muted px-4 py-2">{member.cargo ?? '—'}</td>
-                      <td className="px-4 py-2">
+                      <td data-rotulo="Cargo" className="text-muted px-4 py-2">
+                        {member.cargo ?? '—'}
+                      </td>
+                      <td data-rotulo="Situação" className="px-4 py-2">
                         <Badge variant={member.situacao === 'ativo' ? 'success' : 'outline'}>
                           {PARAMASONIC_ENTITY_MEMBER_SITUATION_LABELS[member.situacao]}
                         </Badge>

@@ -22,7 +22,7 @@ export default async function LibraryTrashPage() {
   return (
     <div className="grid gap-6">
       <header>
-        <h1 className="font-display text-2xl font-semibold">Lixeira</h1>
+        <h1 className="vl6-titulo-tela">Lixeira</h1>
         <p className="text-muted text-sm">
           Obras excluídas por engano continuam aqui, prontas pra restaurar sem precisar cadastrar de
           novo — dados, exemplares e QR de etiqueta voltam exatamente como estavam.
@@ -47,7 +47,7 @@ export default async function LibraryTrashPage() {
                       </p>
                     )}
                     {item.deletedAt && (
-                      <Badge variant="outline" className="mt-2 text-[10px]">
+                      <Badge variant="outline" className="mt-2 text-xs">
                         Excluída em {item.deletedAt.toLocaleDateString('pt-BR')}
                       </Badge>
                     )}

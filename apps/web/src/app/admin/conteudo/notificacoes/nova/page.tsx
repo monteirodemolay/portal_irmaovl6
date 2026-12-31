@@ -13,7 +13,7 @@ export default async function SendTargetedNotificationPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Notificação pessoal</h1>
+        <h1 className="vl6-titulo-tela">Notificação pessoal</h1>
         <p className="text-muted max-w-lg text-sm">
           Envie uma notificação só pra quem você escolher — um Irmão específico ou um grupo. Pra um
           aviso oficial pra todos, use os Comunicados.

@@ -25,7 +25,7 @@ export default async function EditInspirationalQuotePage({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold">Editar Frase</h1>
+        <h1 className="vl6-titulo-tela">Editar Frase</h1>
         <div className="flex items-center gap-2">
           <PublishToggleButton
             published={quote.ativa}

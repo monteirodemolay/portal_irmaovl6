@@ -38,7 +38,7 @@ export function LogoUploader({
       ) : (
         <ImageIcon size={22} className="text-muted" strokeWidth={1.5} />
       )}
-      <span className="absolute inset-0 flex items-center justify-center bg-black/0 text-[10px] font-medium text-white opacity-0 transition-opacity group-hover:bg-black/50 group-hover:opacity-100">
+      <span className="absolute inset-0 flex items-center justify-center bg-black/0 text-xs font-medium text-white opacity-0 transition-opacity group-hover:bg-black/50 group-hover:opacity-100">
         Trocar
       </span>
       <input

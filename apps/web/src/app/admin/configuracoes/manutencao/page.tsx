@@ -9,7 +9,7 @@ export default async function MaintenancePage() {
   ).map(({ href, label, group }) => ({ href, label, group }));
   return (
     <div className="space-y-5">
-      <h1 className="font-display text-3xl font-semibold">Manutenção e importações</h1>
+      <h1 className="vl6-titulo-tela">Manutenção e importações</h1>
       <p className="text-muted">
         Ferramentas especializadas de reconciliação e ensaio. Cada destino mantém suas permissões,
         conferências e confirmações antes de executar.

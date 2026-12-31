@@ -2,7 +2,7 @@ import Link from '@/components/link';
 import { createServerContainer } from '@vl6/infra';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import { AjudaBotao } from '@/modules/admin/components/ajuda-botao';
-import { gestaoUi as ui } from '@/modules/admin/components/gestao-ui';
+import { gestaoUi as ui } from '@/components/gestao-ui';
 import {
   SeloEstante,
   nomesDosAutores,
@@ -139,7 +139,7 @@ export default async function PublicacoesDosIrmaosGestaoPage({
             <p className={`${ui.texto} mt-3`}>Ainda não há publicações.</p>
           ) : (
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[640px] border-collapse text-left text-[15px]">
+              <table className="vl6-tabela w-full min-w-[640px] border-collapse text-left text-[15px]">
                 <thead>
                   <tr className="border-b border-[#e7dfca] text-sm text-[#5b6472]">
                     <th className="py-2 pr-3 font-bold">Título</th>
@@ -151,14 +151,18 @@ export default async function PublicacoesDosIrmaosGestaoPage({
                 <tbody>
                   {todas.map((c) => (
                     <tr key={c.id} className="border-b border-[#f1ead7] align-top">
-                      <td className="py-2 pr-3">
+                      <td data-rotulo="Título" className="py-2 pr-3">
                         <Link href={c.href} className="font-bold text-[#0b1f3a]">
                           {c.titulo}
                         </Link>
                       </td>
-                      <td className="py-2 pr-3 text-[#43536b]">{nomesDosAutores(c)}</td>
-                      <td className="py-2 pr-3 text-[#43536b]">{c.estanteRotulo}</td>
-                      <td className="py-2 pr-3 text-[#43536b]">
+                      <td data-rotulo="Autor" className="py-2 pr-3 text-[#43536b]">
+                        {nomesDosAutores(c)}
+                      </td>
+                      <td data-rotulo="Estante" className="py-2 pr-3 text-[#43536b]">
+                        {c.estanteRotulo}
+                      </td>
+                      <td data-rotulo="Situação" className="py-2 pr-3 text-[#43536b]">
                         {situacaoParaAutor(c)} · {c.publico}
                       </td>
                     </tr>

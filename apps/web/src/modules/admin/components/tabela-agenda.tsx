@@ -1,7 +1,7 @@
 import Link from '@/components/link';
-import type { LinhaSessao } from '@/modules/admin/lib/acompanhamentos';
+import type { LinhaSessao } from '@/modules/membership/lib/acompanhamentos';
 import { AjudaBotao } from './ajuda-botao';
-import { gestaoUi as ui } from './gestao-ui';
+import { gestaoUi as ui } from '@/components/gestao-ui';
 
 const data = (d: Date) =>
   new Intl.DateTimeFormat('pt-BR', {
@@ -17,7 +17,7 @@ function Tabela({ linhas, acao }: { linhas: LinhaSessao[]; acao: string }) {
   if (linhas.length === 0) return <p className={`${ui.texto} mt-3`}>Nada por aqui.</p>;
   return (
     <div className="mt-4 overflow-x-auto">
-      <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+      <table className="vl6-tabela w-full min-w-[560px] border-collapse text-left text-sm">
         <thead>
           <tr className="border-b border-[#e7ddc4] text-xs uppercase tracking-wide text-[#5b687d]">
             <th className="py-2 pr-3">Quando</th>
@@ -30,10 +30,16 @@ function Tabela({ linhas, acao }: { linhas: LinhaSessao[]; acao: string }) {
         <tbody>
           {linhas.map((l) => (
             <tr key={l.id} className="border-b border-[#f0e8d4]">
-              <td className="whitespace-nowrap py-2 pr-3">{data(l.quando)}</td>
-              <td className="py-2 pr-3">{l.tipo}</td>
-              <td className="py-2 pr-3 font-semibold text-[#0b1f3a]">{l.titulo}</td>
-              <td className="py-2 pr-3">
+              <td data-rotulo="Quando" className="whitespace-nowrap py-2 pr-3">
+                {data(l.quando)}
+              </td>
+              <td data-rotulo="Tipo" className="py-2 pr-3">
+                {l.tipo}
+              </td>
+              <td data-rotulo="Título" className="py-2 pr-3 font-semibold text-[#0b1f3a]">
+                {l.titulo}
+              </td>
+              <td data-rotulo="Situação" className="py-2 pr-3">
                 <span
                   className={
                     l.atrasado

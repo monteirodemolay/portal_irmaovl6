@@ -1,5 +1,5 @@
 import Link from '@/components/link';
-import { gestaoUi as ui } from '@/modules/admin/components/gestao-ui';
+import { gestaoUi as ui } from '@/components/gestao-ui';
 
 export const ABAS_METRICAS = [
   { href: '/admin/metricas', label: 'Visão geral' },
@@ -122,7 +122,7 @@ export function ColunasPorDia({ dias }: { dias: { dia: string; valor: number }[]
           />
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-[11px] text-[#5b687d]">
+      <div className="mt-1 flex justify-between text-xs text-[#5b687d]">
         <span>{dias[0]?.dia.split('-').reverse().slice(0, 2).join('/')}</span>
         <span>hoje</span>
       </div>

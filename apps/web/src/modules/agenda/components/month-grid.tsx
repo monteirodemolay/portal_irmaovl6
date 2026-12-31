@@ -82,7 +82,7 @@ export function MonthGrid({ items, selectedDate, onSelectDate }: MonthGridProps)
           type="button"
           aria-label="Mês anterior"
           onClick={() => setDisplayedMonth(new Date(year, month - 1, 1))}
-          className="text-muted hover:text-foreground"
+          className="text-muted hover:text-foreground inline-flex h-10 w-10 items-center justify-center rounded-full"
         >
           <ChevronLeft size={16} />
         </button>
@@ -91,13 +91,13 @@ export function MonthGrid({ items, selectedDate, onSelectDate }: MonthGridProps)
           type="button"
           aria-label="Próximo mês"
           onClick={() => setDisplayedMonth(new Date(year, month + 1, 1))}
-          className="text-muted hover:text-foreground"
+          className="text-muted hover:text-foreground inline-flex h-10 w-10 items-center justify-center rounded-full"
         >
           <ChevronRight size={16} />
         </button>
       </div>
 
-      <div className="text-muted mb-1 grid grid-cols-7 text-center text-[9px] font-bold">
+      <div className="text-muted mb-1 grid grid-cols-7 text-center text-xs font-bold">
         {WEEKDAY_LABELS.map((label) => (
           <span key={label}>{label}</span>
         ))}

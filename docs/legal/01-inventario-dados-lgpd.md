@@ -194,7 +194,7 @@ A Cripta introduz uma categoria própria de tratamento, diferente do Acervo inst
 
 A tela unificada de Configurações passou a concentrar segurança da conta, MFA, visibilidade do perfil, preferências de comunicação, Google Calendar, Termos e Privacidade e personalização visual.
 
-As preferências de aparência/acessibilidade (tema, tamanho do texto, contraste reforçado e redução de animações) são gravadas no `localStorage` do navegador. Quando o usuário escolhe explicitamente tema claro ou escuro, um cookie funcional `theme` pode ser gravado por até um ano para aplicar o tema antes da renderização. Esses valores não são usados para publicidade ou perfilamento.
+As preferências de aparência/acessibilidade (tamanho do texto, contraste reforçado e redução de animações) são gravadas no `localStorage` do navegador. Desde 31/12/2026 o Portal tem uma só aparência: a escolha de tema claro ou escuro e o cookie funcional `theme` deixaram de existir. Esses valores não são usados para publicidade ou perfilamento.
 
 A mudança de local dos controles de visibilidade do Perfil para Configurações não cria nova categoria de dado nem nova finalidade: apenas centraliza o consentimento/controle já existente em `PublicationSettings`.
 

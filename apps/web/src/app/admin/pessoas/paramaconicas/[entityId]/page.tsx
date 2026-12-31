@@ -104,7 +104,7 @@ export default async function ParamasonicEntityDetailPage({
           <span className="text-accent text-xs font-semibold uppercase tracking-wide">
             {FRATERNAL_AFFILIATION_LABELS[entity.kind]}
           </span>
-          <h1 className="font-display text-2xl font-semibold">{entity.shortName}</h1>
+          <h1 className="vl6-titulo-tela">{entity.shortName}</h1>
           <p className="text-muted mt-1 text-sm">{entity.name}</p>
           <p className="text-muted mt-1 text-xs">{entity.parentUnitName}</p>
         </div>
@@ -116,7 +116,7 @@ export default async function ParamasonicEntityDetailPage({
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h2 className="font-display text-lg font-semibold">Cargos</h2>
+            <h2 className="font-display text-xl font-bold leading-tight">Cargos</h2>
             <p className="text-muted text-xs">
               Cadastre uma vez e reaproveite ao adicionar integrantes.
             </p>
@@ -146,7 +146,7 @@ export default async function ParamasonicEntityDetailPage({
 
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="font-display text-lg font-semibold">Integrantes</h2>
+          <h2 className="font-display text-xl font-bold leading-tight">Integrantes</h2>
           <div className="flex items-center gap-2">
             {entity.kind === 'female_fraternity' && (
               <SyncSpousesToParamasonicEntityRunner entityId={entity.id} />
@@ -173,7 +173,7 @@ export default async function ParamasonicEntityDetailPage({
                 {group.label} ({group.members.length})
               </h3>
               <div className="border-border max-w-full overflow-x-auto rounded-xl border">
-                <table className="w-full text-sm">
+                <table className="vl6-tabela w-full text-sm">
                   <thead className="bg-surface text-muted text-xs uppercase tracking-wide">
                     <tr>
                       <th className="px-4 py-2 text-left font-medium">Nome</th>
@@ -187,7 +187,7 @@ export default async function ParamasonicEntityDetailPage({
                   <tbody>
                     {group.members.map((member) => (
                       <tr key={member.id} className="border-border border-t">
-                        <td className="px-4 py-2">
+                        <td data-rotulo="Nome" className="px-4 py-2">
                           {member.nomeCompleto}
                           {member.conjugeDeNome && (
                             <span className="text-muted block text-xs">
@@ -195,18 +195,20 @@ export default async function ParamasonicEntityDetailPage({
                             </span>
                           )}
                         </td>
-                        <td className="text-muted px-4 py-2">
+                        <td data-rotulo="Categoria" className="text-muted px-4 py-2">
                           {member.categoria
                             ? PARAMASONIC_ENTITY_MEMBER_CATEGORY_LABELS[member.categoria]
                             : '—'}
                         </td>
-                        <td className="text-muted px-4 py-2">{member.cargo ?? '—'}</td>
-                        <td className="px-4 py-2">
+                        <td data-rotulo="Cargo" className="text-muted px-4 py-2">
+                          {member.cargo ?? '—'}
+                        </td>
+                        <td data-rotulo="Situação" className="px-4 py-2">
                           <Badge variant={member.situacao === 'ativo' ? 'success' : 'outline'}>
                             {PARAMASONIC_ENTITY_MEMBER_SITUATION_LABELS[member.situacao]}
                           </Badge>
                         </td>
-                        <td className="text-muted px-4 py-2">
+                        <td data-rotulo="Origem" className="text-muted px-4 py-2">
                           {member.memberId ? 'Irmão vinculado' : 'Corpo próprio'}
                         </td>
                         <td className="px-4 py-2 text-right">

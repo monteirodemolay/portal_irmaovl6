@@ -74,7 +74,7 @@ export default async function ColecoesPage() {
                   className="grid min-w-0 content-start gap-2 rounded-2xl border border-[#e7dfca] bg-white p-2 hover:border-[#c9a54a]"
                 >
                   <CapaOuMarca src={e.capaUrl} rotulo="Exposição" />
-                  <span className="px-2 text-[11px] font-extrabold uppercase tracking-wide text-[#8a6d12]">
+                  <span className="px-2 text-xs font-extrabold uppercase tracking-wide text-[#8a6d12]">
                     Exposição · {e.secoes.length} {e.secoes.length === 1 ? 'parte' : 'partes'}
                   </span>
                   <span className="font-display px-2 text-xl font-bold leading-tight text-[#0b1f3a]">

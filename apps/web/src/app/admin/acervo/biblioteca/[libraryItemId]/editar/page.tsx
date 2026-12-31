@@ -33,11 +33,12 @@ export default async function EditLibraryItemPage({
     <section className="flex flex-col gap-6" aria-labelledby="library-item-data-title">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 id="library-item-data-title" className="font-display text-xl font-semibold">
+          <h2 id="library-item-data-title" className="font-display text-xl font-bold leading-tight">
             Dados e exemplar
           </h2>
           <p className="text-muted text-sm">
-            Edite os dados da obra na fonte única; QR, circulação e histórico usam este mesmo registro.
+            Edite os dados da obra na fonte única; QR, circulação e histórico usam este mesmo
+            registro.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

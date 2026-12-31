@@ -502,3 +502,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** pedido de Luís em 31/12/2026: acabar com a tela antiga do cadastro.
 - **Itens alterados:** inventário de dados ("Lista única de Irmãos na Comunidade"). Política de Privacidade e Termos de Uso: sem alteração.
 - **Novo aceite:** não.
+
+### Uma só aparência em todo o Portal
+
+- **Classificação:** `ajuste_informativo` (sai a escolha de tema claro ou escuro e o cookie funcional `theme`; o Portal guarda menos dado no aparelho).
+- **Motivo:** pedido de Luís em 31/12/2026: "Quero apenas um padrão". As telas novas já não seguiam a escolha de tema.
+- **Itens alterados:** inventário de dados (preferências locais); Política de Privacidade (tabela de finalidades, seções 12 e 13). Termos de Uso: sem alteração.
+- **Novo aceite:** não, porque nenhum dado, finalidade ou compartilhamento foi acrescentado.

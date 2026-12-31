@@ -31,7 +31,7 @@ export default function MemberAreaError({
   return (
     <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-center">
       <AlertTriangle size={28} className="text-red-600" />
-      <h1 className="text-lg font-semibold">Algo deu errado nesta tela</h1>
+      <h1 className="vl6-titulo-tela">Algo deu errado nesta tela</h1>
       <p className="text-muted max-w-sm text-sm">
         Nossa equipe já foi notificada. Tente novamente — se o problema continuar, saia e entre no
         Portal de novo, ou avise a Secretaria.

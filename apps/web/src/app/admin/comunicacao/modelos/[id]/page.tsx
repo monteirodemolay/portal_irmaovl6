@@ -15,7 +15,7 @@ export default async function EditArtTemplatePage({ params }: { params: Promise<
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold">{template.name}</h1>
+        <h1 className="vl6-titulo-tela">{template.name}</h1>
         <p className="text-muted text-sm">
           Versão {template.version} — reposicionar ou ativar/desativar cria uma nova versão; a
           imagem de fundo não pode ser trocada aqui (cadastre um modelo novo pra isso).

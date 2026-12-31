@@ -22,6 +22,7 @@ Ao criar ou alterar telas, menus, formulários ou listas do `/admin`, siga as no
 5. Situação sempre como Rascunho, Publicado ou Encerrado (`publication-status.ts`). Não invente rótulos.
 6. Onde há rascunho, ofereça Salvar e publicar e Salvar como rascunho. Publicação em lote reutiliza a ação existente e nunca decide notificação por padrão.
 7. Navegação não concede permissão: cada página e ação mantém a verificação no servidor.
-8. Telas novas usam as classes de `modules/admin/components/gestao-ui.ts`.
+8. Telas novas usam as classes de `components/gestao-ui.ts`.
 9. Antes de concluir, rode `npx tsc --noEmit -p .`, `npx eslint` e `TZ=UTC npx vitest run` em `apps/web`, atualize o documento 29 se uma norma mudar e diga na resposta se `docs/legal/` precisou ser atualizado.
 10. Em documentos e textos criados, não use travessão (em ou en dash) como pontuação; separe orações com vírgula.
+11. Um só padrão (documento 41): ao criar tela, peça ou regra que substitui outra, converta todos os usos e retire a antiga na mesma entrega, com o endereço antigo levando ao novo. Não apague dado real sem autorização de Luís.

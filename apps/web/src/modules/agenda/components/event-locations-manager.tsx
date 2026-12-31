@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useId, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { eventLocationMapUrl } from '@vl6/shared';
-import { gestaoUi as ui } from '@/modules/admin/components/gestao-ui';
+import { gestaoUi as ui } from '@/components/gestao-ui';
 import {
   archiveEventLocationAction,
   createEventLocationAction,

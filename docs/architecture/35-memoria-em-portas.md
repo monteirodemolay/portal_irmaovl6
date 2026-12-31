@@ -13,7 +13,7 @@ Data: 21/12/2026. Pedido de Luís: organizar o Acervo em módulos dentro do Port
   - Gestão (`/memoria/gestoes/[gestaoId]`): administração na ordem dos cargos, cada nome ligado ao Perfil, e os eventos do período.
   - Pessoas (`/memoria/pessoas`): administração atual e Irmãos de A a Z, com filtros Todos, Ativos, Ex-Veneráveis e In Memoriam.
 - Constelação, Coleções e Exposições aparecem como portas tracejadas que abrem as telas atuais, até a versão nova (fases 3 e 4).
-- **Endereços antigos** (`next.config.ts`, lista `ACERVO_PARA_MEMORIA`, redirecionamento 307): `/acervo`, `/acervo/fotografias`, `/acervo/audiovisual`, `/acervo/documentos`, `/acervo/linha-do-tempo`, `/acervo/gestoes`, `/acervo/gestoes/[id]` e `/acervo/pessoas` abrem as páginas novas. As telas antigas continuam no código; tirar a linha da lista as traz de volta.
+- **Endereços antigos** (`next.config.ts`, redirecionamento 307): `/acervo`, `/acervo/fotografias`, `/acervo/audiovisual`, `/acervo/documentos`, `/acervo/linha-do-tempo`, `/acervo/gestoes`, `/acervo/gestoes/[id]` e `/acervo/pessoas` abrem as páginas novas. Em 31/12/2026 as telas antigas foram retiradas do código (documento 41); a lista passou a se chamar `TELAS_UNIFICADAS`.
 - O Perfil do Irmão passa a ligar cerimônias ao álbum novo e cargos e comissões à página nova da gestão.
 
 ## Regras

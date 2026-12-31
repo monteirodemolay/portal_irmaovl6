@@ -111,7 +111,7 @@ export default async function MemoriaDocumentosPage({
                 key={doc.id}
                 className="grid min-w-0 grid-cols-[44px_minmax(0,1fr)] items-center gap-3 border-t border-[#efe7d2] py-3 first:border-t-0 sm:grid-cols-[44px_minmax(0,1fr)_auto]"
               >
-                <span className="flex h-12 w-11 items-center justify-center rounded-lg bg-[#f7f1df] text-[11px] font-extrabold text-[#8a6d12]">
+                <span className="flex h-12 w-11 items-center justify-center rounded-lg bg-[#f7f1df] text-xs font-extrabold text-[#8a6d12]">
                   {doc.formato}
                 </span>
                 <span className="min-w-0">

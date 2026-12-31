@@ -93,7 +93,7 @@ export default async function PublicarPalavraDoVeneravelPage({
 
       {rascunhos.length > 0 && (
         <Card className="w-full min-w-0 max-w-full p-4 shadow-sm sm:p-6">
-          <h2 className="font-display text-xl font-semibold">
+          <h2 className="font-display text-xl font-bold leading-tight">
             Rascunhos e palavras agendadas
           </h2>
           <ul className="mt-3 flex flex-col">
@@ -111,9 +111,7 @@ export default async function PublicarPalavraDoVeneravelPage({
                       </span>
                     )}
                   </span>
-                  <span className="text-primary shrink-0 text-sm font-semibold">
-                    Continuar
-                  </span>
+                  <span className="text-primary shrink-0 text-sm font-semibold">Continuar</span>
                 </Link>
                 <div className="pb-3">
                   <DeleteButton

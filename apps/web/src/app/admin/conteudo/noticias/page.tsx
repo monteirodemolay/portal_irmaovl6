@@ -62,7 +62,7 @@ export default async function NewsPage({
 
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="font-display text-2xl font-semibold">Notícias</h1>
+        <h1 className="vl6-titulo-tela">Notícias</h1>
         <ConcludedTabNav basePath={BASE_PATH} aba="concluidos" />
         <DataTable
           columns={columns}
@@ -156,7 +156,7 @@ export default async function NewsPage({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-semibold">Notícias</h1>
+          <h1 className="vl6-titulo-tela">Notícias</h1>
           <p className="text-muted mt-1 text-sm">
             Gerencie publicação e a hierarquia editorial exibida no Portal.
           </p>

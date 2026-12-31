@@ -35,10 +35,10 @@ export default async function AcervoIndexPage() {
       <section className="border-border bg-surface rounded-2xl border p-6">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
-            <p className="text-accent text-[11px] font-semibold uppercase tracking-widest">
+            <p className="text-accent text-xs font-semibold uppercase tracking-widest">
               Operação unificada
             </p>
-            <h1 className="font-display mt-1 text-3xl font-semibold">Central do Acervo VL6</h1>
+            <h1 className="vl6-titulo-tela mt-1">Central do Acervo VL6</h1>
             <p className="text-muted mt-3 text-sm leading-6">
               Um único ponto para inserir, acompanhar, revisar e preservar a memória. O
               acontecimento é a origem histórica; notícias, mídias e documentos permanecem
@@ -83,7 +83,7 @@ export default async function AcervoIndexPage() {
       <section>
         <div className="mb-4 flex items-end justify-between gap-4">
           <div>
-            <p className="text-accent text-[11px] font-semibold uppercase tracking-widest">
+            <p className="text-accent text-xs font-semibold uppercase tracking-widest">
               Acompanhamento
             </p>
             <h2 className="font-display text-2xl font-semibold">Memórias em gestão</h2>
@@ -120,7 +120,7 @@ export default async function AcervoIndexPage() {
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
                   <span
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${item.publicacaoStatus === 'publicado' ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`}
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${item.publicacaoStatus === 'publicado' ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`}
                   >
                     {item.publicacaoStatus === 'publicado' ? 'Publicado' : 'Em preparação'}
                   </span>
@@ -143,7 +143,9 @@ export default async function AcervoIndexPage() {
           className="border-border bg-surface hover:border-accent group rounded-2xl border p-5 transition-colors"
         >
           <Archive className="text-accent" size={22} />
-          <h2 className="font-display mt-4 text-lg font-semibold">Memórias por acontecimento</h2>
+          <h2 className="font-display mt-4 text-xl font-bold leading-tight">
+            Memórias por acontecimento
+          </h2>
           <p className="text-muted mt-2 text-sm leading-6">
             Edite o fato histórico, suas publicações, pessoas, fotos, vídeos e documentos na Ficha
             Única.
@@ -154,7 +156,9 @@ export default async function AcervoIndexPage() {
           className="border-border bg-surface hover:border-accent group rounded-2xl border p-5 transition-colors"
         >
           <ShieldCheck className="text-accent" size={22} />
-          <h2 className="font-display mt-4 text-lg font-semibold">Exclusão verificável</h2>
+          <h2 className="font-display mt-4 text-xl font-bold leading-tight">
+            Exclusão verificável
+          </h2>
           <p className="text-muted mt-2 text-sm leading-6">
             Exclusões lógicas, restauração e conferência permanecem disponíveis sem apagar
             silenciosamente a memória.

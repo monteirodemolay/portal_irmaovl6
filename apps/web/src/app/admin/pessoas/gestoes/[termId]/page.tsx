@@ -72,7 +72,7 @@ export default async function BoardTermDetailPage({
     <div className="flex flex-col gap-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold">{term.nome}</h1>
+          <h1 className="vl6-titulo-tela">{term.nome}</h1>
           <p className="text-muted">
             {formatDate(term.periodoInicio)} — {formatDate(term.periodoFim)}
           </p>
@@ -104,7 +104,7 @@ export default async function BoardTermDetailPage({
       </Card>
 
       <div>
-        <h2 className="font-display mb-3 text-lg font-semibold">Diretoria atual</h2>
+        <h2 className="font-display mb-3 text-xl font-bold leading-tight">Diretoria atual</h2>
         {seatsOrdenados.length === 0 ? (
           <p className="text-muted text-sm">Nenhum cargo atribuído nesta gestão ainda.</p>
         ) : (
@@ -126,7 +126,7 @@ export default async function BoardTermDetailPage({
       </div>
 
       <div className="flex flex-col gap-3">
-        <h2 className="font-display text-lg font-semibold">Comissões</h2>
+        <h2 className="font-display text-xl font-bold leading-tight">Comissões</h2>
         {committees.length === 0 ? (
           <p className="text-muted text-sm">Nenhuma comissão criada nesta gestão ainda.</p>
         ) : (

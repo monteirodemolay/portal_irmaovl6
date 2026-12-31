@@ -72,9 +72,7 @@ export default async function NewPublicationPage({
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-white/70">
             Entrada única
           </p>
-          <h1 className="font-display mt-2 text-3xl font-semibold md:text-4xl">
-            Registrar acontecimento
-          </h1>
+          <h1 className="vl6-titulo-tela mt-2">Registrar acontecimento</h1>
           <p className="mt-3 max-w-3xl text-sm text-white/80 md:text-base">
             Cadastre agora somente o que você já sabe. O Acontecimento entra na Agenda e, depois,
             você completa notícia, fotos, vídeos, documentos e Acervo pela mesma Ficha.

@@ -111,8 +111,8 @@ export function PublicPalavraArchive({
           <h2 className="vl6-h2">{titulo}</h2>
           {linhaDoTempo && (
             <p className="vl6-palavra-anteriores-texto">
-              As Palavras anteriores ficam em ordem de data, sempre com foto, nome e Gestão de
-              quem as assinou.
+              As Palavras anteriores ficam em ordem de data, sempre com foto, nome e Gestão de quem
+              as assinou.
             </p>
           )}
         </div>
@@ -132,10 +132,15 @@ export function PublicPalavraArchive({
         <div className="vl6-palavra-linha-tempo">
           {filtrados.map((item) => (
             <article key={item.slug} className="vl6-palavra-card">
-              <time dateTime={item.dataPublicacao ?? undefined}>{dataLonga(item.dataPublicacao)}</time>
+              <time dateTime={item.dataPublicacao ?? undefined}>
+                {dataLonga(item.dataPublicacao)}
+              </time>
               <h3>{item.titulo}</h3>
               {(item.subtitulo || item.excerpt) && <p>{item.subtitulo ?? item.excerpt}</p>}
-              <PublicPalavraAutorProfile autor={autores?.[item.slug] ?? null} brasaoUrl={brasaoUrl} />
+              <PublicPalavraAutorProfile
+                autor={autores?.[item.slug] ?? null}
+                brasaoUrl={brasaoUrl}
+              />
               <div className="vl6-palavra-card-acoes">
                 <Link href={item.href}>Ler a Palavra</Link>
                 {item.videoUrl && (
@@ -155,7 +160,9 @@ export function PublicPalavraArchive({
                 <span className="min-w-0">
                   <span className="vl6-h3 block">{item.titulo}</span>
                   {item.subtitulo && item.subtitulo.length <= 200 && (
-                    <span className="mt-1 block text-[15px] italic text-[#5d4c22]">{item.subtitulo}</span>
+                    <span className="mt-1 block text-[15px] italic text-[#5d4c22]">
+                      {item.subtitulo}
+                    </span>
                   )}
                   <span className="mt-1 block text-sm text-[#6b6656]">
                     {dataLonga(item.dataPublicacao)}

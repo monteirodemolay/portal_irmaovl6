@@ -115,7 +115,7 @@ function PublishedLinksPanel({
           </Button>
         </div>
         {error && <p className="text-xs text-red-600">{error}</p>}
-        <p className="text-muted text-[11px]">
+        <p className="text-muted text-xs">
           Só um registro de onde esse mesmo conteúdo também foi divulgado — nada é postado
           automaticamente.
         </p>
@@ -208,7 +208,9 @@ export function PublishStep({
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-3xl text-emerald-600">
           ✓
         </div>
-        <h2 className="font-display text-xl font-semibold">Evento publicado com sucesso!</h2>
+        <h2 className="font-display text-xl font-bold leading-tight">
+          Evento publicado com sucesso!
+        </h2>
         <p className="text-muted max-w-md text-sm">
           <strong>{summary.titulo}</strong> agora faz parte da memória institucional da Verdadeira
           Luz.
@@ -259,10 +261,10 @@ export function PublishStep({
             ▦
           </div>
           <div>
-            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">
               {summary.itemPublicado ? 'NOVOS ARQUIVOS PARA PUBLICAR' : 'PRONTO PARA PUBLICAR'}
             </span>
-            <h2 className="font-display mt-1 text-lg font-semibold">{summary.titulo}</h2>
+            <h2 className="font-display mt-1 text-xl font-bold leading-tight">{summary.titulo}</h2>
             <div className="text-muted mt-1 flex gap-3 text-xs">
               <span>{byType('foto').length} fotografias</span>
               <span>{byType('video').length} vídeos</span>

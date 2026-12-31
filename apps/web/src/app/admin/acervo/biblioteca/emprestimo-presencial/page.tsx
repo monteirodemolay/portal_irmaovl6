@@ -40,7 +40,7 @@ export default async function LibraryPresentialLoanPage() {
   return (
     <div className="grid gap-6">
       <header>
-        <h1 className="font-display text-2xl font-semibold">Balcão</h1>
+        <h1 className="vl6-titulo-tela">Balcão</h1>
         <p className="text-muted text-sm">
           Escolha "Retirar" ou "Devolver" e aponte a câmera pro QR da etiqueta — igual a um
           autoatendimento: escaneou, já está registrado.

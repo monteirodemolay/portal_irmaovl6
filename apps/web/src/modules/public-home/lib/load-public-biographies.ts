@@ -45,7 +45,10 @@ async function readPublicBiographySources(tenantId: string): Promise<PublicBiogr
           ? safe(container.repositories.honor.listByMemberId(tenantId, member.id), [])
           : Promise.resolve([]),
         biography.mostrar.vida
-          ? safe(container.repositories.memberCentralProfile.findByMemberId(tenantId, member.id), null)
+          ? safe(
+              container.repositories.memberCentralProfile.findByMemberId(tenantId, member.id),
+              null,
+            )
           : Promise.resolve(null),
       ]);
       return {
@@ -114,7 +117,11 @@ export const loadPublicBiographies = cache(async (): Promise<PublicBiographyView
     if (!memberId) return view;
     const dele = publicacoes
       .filter((p) => p.autorMemberIds.includes(memberId))
-      .map((p) => ({ slug: p.slug, titulo: p.titulo, rotulo: `${p.estanteRotulo} · ${p.tipoRotulo}` }));
+      .map((p) => ({
+        slug: p.slug,
+        titulo: p.titulo,
+        rotulo: `${p.estanteRotulo} · ${p.tipoRotulo}`,
+      }));
     return dele.length ? { ...view, publicacoes: dele } : view;
   });
 });

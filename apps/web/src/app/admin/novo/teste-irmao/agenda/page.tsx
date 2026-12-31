@@ -9,6 +9,7 @@ import {
   montarAgenda,
   type RespostaPresenca,
 } from '@/modules/agenda/lib/agenda-da-loja';
+import { safe } from '../etapa2-ui';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Agenda · Portal do Irmão · Verdadeira Luz nº 06' };
@@ -20,14 +21,6 @@ export const metadata = { title: 'Agenda · Portal do Irmão · Verdadeira Luz n
 const DIA = 86_400_000;
 const aviso =
   'm-0 rounded-[18px] border border-[#e7dfca] bg-white p-[18px] text-[15px] text-[#43536b]';
-
-async function safe<T>(load: () => Promise<T>): Promise<T | null> {
-  try {
-    return await load();
-  } catch {
-    return null;
-  }
-}
 
 export default async function AgendaIrmaoPage() {
   const session = await requireSession();
@@ -66,9 +59,7 @@ export default async function AgendaIrmaoPage() {
 
   return (
     <div className="min-w-0">
-      <h1 className="font-display m-0 text-[38px] font-bold leading-[1.05] text-[#0b1f3a]">
-        Agenda da Loja
-      </h1>
+      <h1 className="vl6-titulo-tela m-0">Agenda da Loja</h1>
       <p className="m-0 mb-[18px] mt-1 text-[15px] text-[#43536b]">Sessões, reuniões e eventos.</p>
 
       {!podeLer ? (

@@ -6,7 +6,7 @@ export default async function NewBoardTermPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-2xl font-semibold">Nova Gestão</h1>
+      <h1 className="vl6-titulo-tela">Nova Gestão</h1>
       <BoardTermForm />
     </div>
   );

@@ -462,9 +462,7 @@ export default async function PublicationWorkspacePage({
               <p className="text-sm font-semibold uppercase tracking-[0.14em] text-white/70">
                 Ficha Única do Acontecimento
               </p>
-              <h1 className="font-display mt-2 text-3xl font-semibold md:text-4xl">
-                {event.titulo}
-              </h1>
+              <h1 className="vl6-titulo-tela mt-2">{event.titulo}</h1>
               <p className="mt-3 text-sm text-white/80 md:text-base">
                 {new Intl.DateTimeFormat('pt-BR', {
                   dateStyle: 'long',
@@ -505,7 +503,7 @@ export default async function PublicationWorkspacePage({
             <a
               key={href}
               href={href}
-              className="border-border hover:border-accent min-h-12 whitespace-nowrap rounded-xl border px-4 py-3 text-base font-semibold"
+              className="border-border hover:border-accent inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 text-sm font-semibold"
             >
               {label}
             </a>

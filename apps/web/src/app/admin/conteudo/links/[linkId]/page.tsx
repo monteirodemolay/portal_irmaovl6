@@ -19,7 +19,7 @@ export default async function EditLinkPage({ params }: { params: Promise<{ linkI
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold">Editar Link</h1>
+        <h1 className="vl6-titulo-tela">Editar Link</h1>
         <PublishToggleButton
           published={link.ativo}
           onToggle={setLinkActiveAction.bind(null, link.id)}

@@ -50,8 +50,7 @@ export default async function CartasIrmaoPage() {
         <p className={texto}>
           Uso real simples e protegido, separado de demonstração e laboratório.
         </p>
-        <div className="mt-4">
-        </div>
+        <div className="mt-4"></div>
       </section>
       {!ativo ? (
         <section className={card}>

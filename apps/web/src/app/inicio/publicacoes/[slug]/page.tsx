@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PublicShell } from '@/modules/public-home/components/public-shell';
-import { PublicPublicationDetail } from '@/modules/member-publication/components/public-publications';
+import { PublicPublicationDetail } from '@/modules/public-home/components/public-publications';
 import {
   loadPublicPublication,
   loadPublicPublications,

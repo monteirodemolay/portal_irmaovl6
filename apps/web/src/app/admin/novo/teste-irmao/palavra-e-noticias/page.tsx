@@ -5,6 +5,7 @@ import { requireSession } from '@/lib/auth/require-session';
 import { editorialHref, splitPalavraENoticias } from '@/modules/content/lib/palavra-do-veneravel';
 import { PublicShare } from '@/modules/public-home/components/public-share';
 import { PublicPalavraPopup } from '@/modules/public-home/components/public-palavra-popup';
+import { card, formatarData, linkAcao, safe, selo, texto, titulo, vazio } from '../etapa2-ui';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -17,35 +18,7 @@ export const metadata = {
 // linha de jornal abaixo do conteúdo. O link de publicação do Venerável
 // não muda e nada é publicado por esta tela.
 
-const card =
-  'rounded-3xl border border-[#e7dfca] bg-white/90 p-5 shadow-[0_18px_45px_rgba(11,31,58,0.08)]';
-const selo =
-  'inline-flex items-center rounded-full bg-[#0b1f3a] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#f3d98b]';
-const titulo = 'font-display text-2xl font-bold leading-tight text-[#0b1f3a]';
-const texto = 'mt-2 text-[15px] leading-relaxed text-[#43536b]';
-const vazio = 'mt-2 rounded-2xl bg-[#f7f1df] p-4 text-[15px] leading-relaxed text-[#43536b]';
-const linkAcao =
-  'inline-flex min-h-10 items-center rounded-full border border-[#d8c98f] px-4 text-sm font-extrabold text-[#0b1f3a] hover:bg-[#f7f1df]';
-
-async function safe<T>(load: () => Promise<T>): Promise<T | null> {
-  try {
-    return await load();
-  } catch {
-    return null;
-  }
-}
-
-function dataBr(data: Date | null | undefined): string | null {
-  if (!data) return null;
-  const d = data instanceof Date ? data : new Date(data);
-  if (Number.isNaN(d.getTime())) return null;
-  return new Intl.DateTimeFormat('pt-BR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'America/Sao_Paulo',
-  }).format(d);
-}
+const dataBr = formatarData;
 
 function resumo(item: { subtitulo?: string | null; conteudoHtml: string }): string {
   const base = item.subtitulo?.trim() || item.conteudoHtml.replace(/<[^>]*>/g, ' ');
@@ -106,7 +79,7 @@ export default async function PalavraENoticiasIrmaoPage() {
               <strong className="block text-[#0b1f3a]">
                 {veneravel?.member.nomeCompleto ?? 'Venerável Mestre'}
               </strong>
-              <span className="block text-[11px] font-extrabold uppercase tracking-wide text-[#8a6d12]">
+              <span className="block text-xs font-extrabold uppercase tracking-wide text-[#8a6d12]">
                 Venerável Mestre{board ? ` · Gestão ${board.term.nome}` : ''}
               </span>
               {/* Lema da Gestão 2026/2027 (B7): some sozinho na próxima Gestão. */}
@@ -179,7 +152,7 @@ export default async function PalavraENoticiasIrmaoPage() {
           </div>
         )}
         <p className="m-0 mt-4 flex flex-wrap gap-2">
-          <Link href="/noticias" className={linkAcao}>
+          <Link href="/noticias/todas" className={linkAcao}>
             Todas as notícias do Portal
           </Link>
           <Link href="/inicio/noticias" className={linkAcao}>

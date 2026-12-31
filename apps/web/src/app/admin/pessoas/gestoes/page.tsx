@@ -16,7 +16,7 @@ export default async function BoardTermsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-4">
-        <h1 className="font-display text-2xl font-semibold">Gestões / Diretoria</h1>
+        <h1 className="vl6-titulo-tela">Gestões / Diretoria</h1>
         <div className="flex flex-col items-end gap-2">
           <div className="flex gap-2">
             <Button asChild variant="outline">

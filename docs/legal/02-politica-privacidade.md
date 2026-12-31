@@ -128,19 +128,19 @@ O Portal não coleta, no seu funcionamento atual: geolocalização precisa, **da
 
 ## 10. Finalidades específicas por dado
 
-| Dado                            | Finalidade                                                                                           |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Identificação e contato         | Gestão do quadro de Irmãos, comunicação institucional, Diretório interno                             |
-| Trajetória maçônica             | Registro histórico, controle de regularidade, elegibilidade a cargos                                 |
-| Dados profissionais/negócios    | Rede de apoio profissional entre Irmãos (módulo Negócios), sempre voluntário                         |
-| Dados de familiares             | Lembretes de datas comemorativas; preservação de memória familiar (Família e Legado)                 |
-| Dados de uso/participação       | Organização de eventos, gestão da Biblioteca, estatísticas agregadas de uso do Acervo                |
-| Comentários em notícias         | Interação institucional entre Irmãos em conteúdo editorial, sempre moderada antes de publicar        |
-| Perfil voluntário (Central VL6) | Divulgação voluntária do Irmão a outros membros, conforme blocos que ele mesmo autorizar             |
-| Dados técnicos/segurança        | Prevenção a fraude, investigação de incidentes, auditoria de ações administrativas                   |
-| Arquivos e imagens              | Preservação do patrimônio histórico da Loja, gestão da Biblioteca, comunicação institucional         |
-| Cripta Digital                  | Guarda privada e temporária de cartas e anexos, com custódia e entrega conforme regra institucional  |
-| Preferências locais             | Personalização de tema, contraste, tamanho do texto e redução de animações no dispositivo do usuário |
+| Dado                            | Finalidade                                                                                          |
+| ------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Identificação e contato         | Gestão do quadro de Irmãos, comunicação institucional, Diretório interno                            |
+| Trajetória maçônica             | Registro histórico, controle de regularidade, elegibilidade a cargos                                |
+| Dados profissionais/negócios    | Rede de apoio profissional entre Irmãos (módulo Negócios), sempre voluntário                        |
+| Dados de familiares             | Lembretes de datas comemorativas; preservação de memória familiar (Família e Legado)                |
+| Dados de uso/participação       | Organização de eventos, gestão da Biblioteca, estatísticas agregadas de uso do Acervo               |
+| Comentários em notícias         | Interação institucional entre Irmãos em conteúdo editorial, sempre moderada antes de publicar       |
+| Perfil voluntário (Central VL6) | Divulgação voluntária do Irmão a outros membros, conforme blocos que ele mesmo autorizar            |
+| Dados técnicos/segurança        | Prevenção a fraude, investigação de incidentes, auditoria de ações administrativas                  |
+| Arquivos e imagens              | Preservação do patrimônio histórico da Loja, gestão da Biblioteca, comunicação institucional        |
+| Cripta Digital                  | Guarda privada e temporária de cartas e anexos, com custódia e entrega conforme regra institucional |
+| Preferências locais             | Personalização de contraste, tamanho do texto e redução de animações no dispositivo do usuário      |
 
 O Portal não trata nenhum dado pessoal para finalidade diversa da institucional/fraterna descrita nesta política, e não realiza tomada de decisão automatizada que produza efeitos jurídicos ou de impacto significativo aos titulares.
 
@@ -162,12 +162,12 @@ Não vendemos, alugamos ou compartilhamos dados pessoais para fins de marketing 
 
 ## 12. Cookies
 
-O Portal utiliza cookies estritamente funcionais. O principal é o cookie de sessão de autenticação (`__vl6_session`), com validade de 5 dias, protegido contra acesso por scripts (HttpOnly) e transmitido apenas por conexão segura. Ele vale para os endereços da Loja no domínio vl6.com.br (o site www e o portal), para que o Irmão logado em um deles não precise entrar de novo no outro; um cookie técnico (`__vl6_sessao_dominio`) apenas marca essa passagem e não guarda dado pessoal. Quando o usuário escolhe explicitamente tema claro ou escuro, o Portal também pode gravar um cookie funcional `theme`, com duração de até 1 ano, apenas para aplicar a preferência visual antes da renderização da página. Não utilizamos cookies de publicidade ou rastreamento entre sites.
+O Portal utiliza cookies estritamente funcionais. O principal é o cookie de sessão de autenticação (`__vl6_session`), com validade de 5 dias, protegido contra acesso por scripts (HttpOnly) e transmitido apenas por conexão segura. Ele vale para os endereços da Loja no domínio vl6.com.br (o site www e o portal), para que o Irmão logado em um deles não precise entrar de novo no outro; um cookie técnico (`__vl6_sessao_dominio`) apenas marca essa passagem e não guarda dado pessoal. Não utilizamos cookies de publicidade ou rastreamento entre sites.
 
 ## 13. Sessões, armazenamento local e cache
 
 - Ao usar o Portal como aplicativo instalável (PWA), seu navegador pode manter em cache, localmente no seu dispositivo, páginas já visitadas para permitir uso offline — esse cache pode conter dados pessoais renderizados na tela (ex.: seu próprio nome) e permanece no dispositivo até a atualização automática do aplicativo.
-- Utilizamos armazenamento local do navegador para funcionalidades de conveniência, como o carrinho de retirada de itens da Biblioteca e as preferências de aparência e acessibilidade do próprio dispositivo (tema, tamanho do texto, contraste e redução de animações). Essas preferências não são usadas para publicidade, perfilamento ou rastreamento entre sites.
+- Utilizamos armazenamento local do navegador para funcionalidades de conveniência, como o carrinho de retirada de itens da Biblioteca e as preferências de aparência e acessibilidade do próprio dispositivo (tamanho do texto, contraste e redução de animações). Essas preferências não são usadas para publicidade, perfilamento ou rastreamento entre sites.
 - Não utilizamos IndexedDB próprio nem qualquer mecanismo de rastreamento local para fins de perfilamento.
 
 ## 14. Segurança, criptografia e backups

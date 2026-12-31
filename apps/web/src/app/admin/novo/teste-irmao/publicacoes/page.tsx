@@ -138,7 +138,7 @@ export default async function PublicacoesPage({
               ))}
             </select>
           </label>
-          <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm font-bold text-[#0b1f3a]">
+          <label className="flex min-w-0 flex-[1_1_14rem] flex-col gap-1 text-sm font-bold text-[#0b1f3a]">
             Buscar
             <input
               type="search"

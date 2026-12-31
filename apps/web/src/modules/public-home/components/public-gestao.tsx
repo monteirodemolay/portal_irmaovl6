@@ -89,7 +89,12 @@ export function PublicComissoes({ comissoes }: { comissoes: PublicCommittee[] })
 export function PublicGestoesPassadasLink() {
   return (
     <div className="vl6-memoria-link">
-      <img src="https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp" alt="" width={54} height={54} />
+      <img
+        src="https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp"
+        alt=""
+        width={54}
+        height={54}
+      />
       <div>
         <p className="vl6-eyebrow">Memória da Oficina</p>
         <p className="vl6-memoria-texto">
@@ -151,10 +156,7 @@ export function PublicGestaoEventos({ eventos }: { eventos: PublicAgendaItem[] }
         </div>
         <div>
           {eventos.map((evento) => (
-            <article
-              key={`${evento.dataInicio}-${evento.titulo}`}
-              className="vl6-materia-linha"
-            >
+            <article key={`${evento.dataInicio}-${evento.titulo}`} className="vl6-materia-linha">
               <p className="vl6-meta">{formatPublicDate(evento.dataInicio)}</p>
               <h3 className="vl6-h3" style={{ marginTop: 6 }}>
                 {evento.titulo}

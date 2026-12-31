@@ -40,7 +40,7 @@ export default async function SexoDosFilhosPage() {
         <p className="text-accent text-xs font-semibold uppercase tracking-[0.18em]">
           Irmãos e famílias
         </p>
-        <h1 className="font-display mt-1 text-3xl font-semibold">Filhos: filho ou filha</h1>
+        <h1 className="vl6-titulo-tela mt-1">Filhos: filho ou filha</h1>
         <p className="text-muted mt-2 max-w-2xl text-sm leading-6">
           O Chanceler usa esta informação para escrever filho ou filha nos aniversários. Confira
           cada linha e salve. A sugestão vem do primeiro nome e só vale depois de salva.

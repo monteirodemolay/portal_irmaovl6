@@ -63,7 +63,7 @@ describe('busca do topo: páginas por acesso', () => {
   });
 
   it('sem permissão, o atalho não existe nem no menu nem na busca', () => {
-    expect(itensMaisDoPortal(() => false).map((i) => i.href)).toEqual(['/irmaos/meu-espaco']);
+    expect(itensMaisDoPortal(() => false).map((i) => i.href)).toEqual([]);
     expect(itensDeArquivoDoPortal(() => false).map((i) => i.href)).toEqual(['/agenda']);
   });
 

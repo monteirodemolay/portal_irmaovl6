@@ -72,14 +72,22 @@ export function PageHero({
 
       <div className="relative flex min-w-0 flex-col gap-6 p-5 pb-7 sm:p-9 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 max-w-2xl flex-col gap-3">
-          <span className="text-accent flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.19em]">
+          <span className="text-accent flex items-center gap-2 text-xs font-bold uppercase tracking-[0.19em]">
             {kickerIcon}
             {kicker}
           </span>
-          <h1 className="font-display break-words text-4xl font-semibold leading-[1.02] [overflow-wrap:anywhere] sm:text-5xl">{title}</h1>
-          {description && <p className="max-w-xl text-sm leading-6 text-white/85">{description}</p>}
+          <h1 className="font-display break-words text-4xl font-bold leading-[1.05] [overflow-wrap:anywhere] sm:text-5xl">
+            {title}
+          </h1>
+          {description && (
+            <p className="max-w-xl text-[15px] leading-relaxed text-white/85">{description}</p>
+          )}
           {meta && <p className="text-accent/90 text-xs">{meta}</p>}
-          {actions && <div className="mt-1 flex min-w-0 max-w-full flex-wrap items-center gap-3 [&>*]:max-w-full">{actions}</div>}
+          {actions && (
+            <div className="mt-1 flex min-w-0 max-w-full flex-wrap items-center gap-3 [&>*]:max-w-full">
+              {actions}
+            </div>
+          )}
         </div>
         {side && <div className="w-full min-w-0 max-w-full lg:w-auto lg:shrink-0">{side}</div>}
       </div>

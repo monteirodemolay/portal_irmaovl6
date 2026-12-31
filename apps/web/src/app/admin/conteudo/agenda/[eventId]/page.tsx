@@ -75,7 +75,7 @@ export default async function EventDetailPage({
     <div className="flex flex-col gap-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold">{event.titulo}</h1>
+          <h1 className="vl6-titulo-tela">{event.titulo}</h1>
           <p className="text-muted">
             {EVENT_KIND_LABELS[event.tipo]} · {event.local}
           </p>
@@ -84,7 +84,7 @@ export default async function EventDetailPage({
               ? `${formatDateTime(event.dataInicio)} — ${formatDateTime(event.dataFim)}`
               : formatDateTime(event.dataInicio)}
             {event.dataFim && (
-              <Badge variant="outline" className="text-[10px]">
+              <Badge variant="outline" className="text-xs">
                 Início e término definidos
               </Badge>
             )}

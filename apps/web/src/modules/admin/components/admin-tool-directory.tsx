@@ -15,7 +15,7 @@ export function AdminToolDirectory({
   );
   return (
     <section className="border-border bg-surface rounded-2xl border p-5">
-      <h2 className="font-display text-xl font-semibold">Todas as ferramentas</h2>
+      <h2 className="font-display text-xl font-bold leading-tight">Todas as ferramentas</h2>
       <label className="text-muted mt-3 block text-sm">
         Buscar ferramenta administrativa
         <input

@@ -27,7 +27,7 @@ export default async function NewArchiveRelationPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Nova Relação</h1>
+        <h1 className="vl6-titulo-tela">Nova Relação</h1>
         <p className="text-muted text-sm">
           Conecta dois registros já existentes na Constelação da Memória, sem duplicar nenhum dado.
         </p>

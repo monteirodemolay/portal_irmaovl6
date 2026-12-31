@@ -51,7 +51,7 @@ export default async function GestaoEntradaPage() {
           <p className="text-accent m-0 text-xs font-semibold uppercase tracking-[0.18em]">
             Gestão VL6
           </p>
-          <h1 className="font-display mt-1 text-3xl font-semibold sm:text-4xl">
+          <h1 className="vl6-titulo-tela mt-1">
             {nome ? `Ir∴ ${nome}, o que vamos cuidar agora?` : 'O que vamos cuidar agora?'}
           </h1>
         </div>

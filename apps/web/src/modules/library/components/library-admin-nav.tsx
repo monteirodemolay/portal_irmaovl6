@@ -36,7 +36,7 @@ export function LibraryAdminNav() {
   return (
     <nav
       aria-label="Gestão da Biblioteca"
-      className="border-border bg-surface flex max-w-full gap-1 overflow-x-auto rounded-2xl border p-1.5 shadow-sm"
+      className="border-border bg-surface flex max-w-full gap-1 overflow-x-auto rounded-full border p-1.5 shadow-sm"
     >
       {ITEMS.map((item) => (
         <Link
@@ -44,9 +44,9 @@ export function LibraryAdminNav() {
           href={item.href}
           aria-current={selected?.href === item.href ? 'page' : undefined}
           className={cn(
-            'whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-medium transition-colors',
+            'inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors',
             selected?.href === item.href
-              ? 'bg-primary text-primary-foreground shadow-sm'
+              ? 'bg-primary text-white shadow-sm'
               : 'text-muted hover:bg-muted/60 hover:text-foreground',
           )}
         >

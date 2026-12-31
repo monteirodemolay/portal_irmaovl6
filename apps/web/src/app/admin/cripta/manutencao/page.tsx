@@ -8,7 +8,7 @@ export default async function CriptaMaintenancePage() {
       <Link href="/admin/cripta" className="text-accent underline">
         ← Administração da Cripta
       </Link>
-      <h1 className="font-display text-3xl font-semibold">Manutenção da Cripta</h1>
+      <h1 className="vl6-titulo-tela">Manutenção da Cripta</h1>
       <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
         Ferramentas restritas de ensaio. Zerar tudo apaga dados reais; confirme o alcance e as
         consequências no formulário. Esta operação não faz parte do ciclo anual.

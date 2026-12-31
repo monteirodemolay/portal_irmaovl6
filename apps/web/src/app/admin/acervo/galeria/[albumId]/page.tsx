@@ -32,7 +32,7 @@ export default async function GalleryAlbumDetailPage({
     <div className="flex flex-col gap-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold">{album.titulo}</h1>
+          <h1 className="vl6-titulo-tela">{album.titulo}</h1>
           <p className="text-muted">
             {album.categoria} · {formatDate(album.dataEvento)}
           </p>
@@ -55,7 +55,7 @@ export default async function GalleryAlbumDetailPage({
       </Card>
 
       <div>
-        <h2 className="font-display mb-3 text-lg font-semibold">Mídias</h2>
+        <h2 className="font-display mb-3 text-xl font-bold leading-tight">Mídias</h2>
         {media.length === 0 ? (
           <EmptyState title="Nenhuma mídia enviada ainda" />
         ) : (

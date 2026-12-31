@@ -37,7 +37,7 @@ export default async function EditAnnouncementPage({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold">Editar Aviso</h1>
+        <h1 className="vl6-titulo-tela">Editar Aviso</h1>
         <DeleteButton
           action={deleteAnnouncementAction.bind(null, announcementId)}
           confirmMessage={`Excluir "${announcement.titulo}"? Fica registrado em Concluídos.`}

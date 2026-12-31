@@ -13,7 +13,7 @@ import { hrefDaPessoa } from '@/lib/membership/portal-paths';
 import { requireSession } from '@/lib/auth/require-session';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
 import { loadLegadoDaLojaDTO } from '@/modules/family-legacy/lib/load-legado-da-loja';
-import { faltasDaFicha } from '@/modules/admin/lib/acompanhamentos';
+import { faltasDaFicha } from '@/modules/membership/lib/acompanhamentos';
 import { USER_STATUS_LABEL } from '@/modules/identity-access/user-status-labels';
 import { todosOsIrmaos } from '@/modules/membership/lib/todos-os-irmaos';
 import { FotoIrmao } from '../foto-irmao';

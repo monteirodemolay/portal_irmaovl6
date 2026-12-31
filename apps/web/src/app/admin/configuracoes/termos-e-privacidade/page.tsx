@@ -96,7 +96,7 @@ export default async function LegalAcceptanceOverviewPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold">Termos e Privacidade</h1>
+          <h1 className="vl6-titulo-tela">Termos e Privacidade</h1>
           <p className="text-muted text-sm">
             {rows.length} conta{rows.length === 1 ? '' : 's'} de acesso · {pendentesCount} pendente
             {pendentesCount === 1 ? '' : 's'} de aceite da versão vigente.

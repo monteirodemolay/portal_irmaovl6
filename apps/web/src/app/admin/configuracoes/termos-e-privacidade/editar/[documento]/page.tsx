@@ -56,9 +56,7 @@ export default async function EditLegalDocumentPage({
         >
           <ArrowLeft size={14} /> Voltar
         </Link>
-        <h1 className="font-display mt-2 text-2xl font-semibold">
-          Editar {LEGAL_DOCUMENT_TITLES[documento]}
-        </h1>
+        <h1 className="vl6-titulo-tela mt-2">Editar {LEGAL_DOCUMENT_TITLES[documento]}</h1>
         <p className="text-muted text-sm">
           {vigente
             ? `Versão vigente: v${vigente.versao}, publicada em ${vigente.publicadoEm.toLocaleDateString('pt-BR')}.`
@@ -69,7 +67,9 @@ export default async function EditLegalDocumentPage({
 
       <PublishLegalDocumentVersionForm
         documento={documento}
-        proximaVersaoSugerida={preparedRevision?.versao ?? suggestNextVersion(vigente?.versao ?? null)}
+        proximaVersaoSugerida={
+          preparedRevision?.versao ?? suggestNextVersion(vigente?.versao ?? null)
+        }
         conteudoAtual={preparedRevision?.conteudoMarkdown ?? vigente?.conteudoMarkdown ?? ''}
         responsavelPadrao={vigente?.responsavel ?? 'Diretoria VL6'}
         preparedRevision={preparedRevision}

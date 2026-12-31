@@ -32,7 +32,7 @@ export default async function PublicationPage({ params }: { params: Promise<{ id
 
       <div className="flex items-center gap-3">
         <div>
-          <h1 className="font-display text-2xl font-semibold">{publication.title}</h1>
+          <h1 className="vl6-titulo-tela">{publication.title}</h1>
           <p className="text-muted text-sm">Modelo: {template.name}</p>
         </div>
         <Badge variant="outline">{PUBLICATION_STATUS_LABELS[publication.publicacaoStatus]}</Badge>

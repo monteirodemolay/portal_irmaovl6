@@ -35,7 +35,7 @@ export default async function NegociosAntigosPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Negócios antigos</h1>
+        <h1 className="vl6-titulo-tela">Negócios antigos</h1>
         <p className="text-muted mt-1 max-w-2xl text-sm">
           Empresas e atividades dos Irmãos agora ficam só no VL6 Business. Aqui estão os negócios
           antigos que ainda estavam guardados nos perfis e que não aparecem mais em nenhuma tela.
@@ -47,7 +47,7 @@ export default async function NegociosAntigosPage() {
       ) : (
         <>
           <div className="border-border bg-surface overflow-x-auto rounded-lg border shadow-sm">
-            <table className="w-full text-sm">
+            <table className="vl6-tabela w-full text-sm">
               <thead className="border-border border-b text-left">
                 <tr>
                   <th className="px-4 py-3 font-medium">Irmão</th>
@@ -58,9 +58,15 @@ export default async function NegociosAntigosPage() {
               <tbody>
                 {linhas.map((linha) => (
                   <tr key={linha.id} className="border-border border-b last:border-0">
-                    <td className="px-4 py-3">{linha.irmao}</td>
-                    <td className="px-4 py-3">{linha.empresa}</td>
-                    <td className="px-4 py-3">{linha.situacao}</td>
+                    <td data-rotulo="Irmão" className="px-4 py-3">
+                      {linha.irmao}
+                    </td>
+                    <td data-rotulo="Empresa" className="px-4 py-3">
+                      {linha.empresa}
+                    </td>
+                    <td data-rotulo="Situação" className="px-4 py-3">
+                      {linha.situacao}
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -77,7 +77,7 @@ export default async function MeuPerfilPage({
   if (!member) {
     return (
       <section className="rounded-3xl border border-[#e7dfca] bg-white/90 p-5">
-        <h1 className="font-display m-0 text-2xl text-[#0b1f3a]">Meu perfil</h1>
+        <h1 className="vl6-titulo-tela m-0">Meu perfil</h1>
         <p className={texto}>
           Seu acesso ainda não está vinculado a um cadastro de Irmão. Procure a Secretaria da Loja.
         </p>
@@ -213,9 +213,7 @@ export default async function MeuPerfilPage({
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
         <section className="flex min-w-0 flex-col items-center gap-2 rounded-3xl border border-[#e7dfca] bg-white/90 px-4 py-6 text-center">
           <FotoIrmao fotoUrl={member.fotoUrl} nome={nome} tamanho="redonda" />
-          <h1 className="font-display m-0 text-[26px] font-bold leading-tight text-[#0b1f3a]">
-            Ir∴ {nome}
-          </h1>
+          <h1 className="vl6-titulo-tela m-0">Ir∴ {nome}</h1>
           <p className="m-0 text-sm font-bold text-[#43536b]">
             {grauFilosofico ? `Mestre Maçom · ${grauFilosofico}º grau` : grau}
           </p>

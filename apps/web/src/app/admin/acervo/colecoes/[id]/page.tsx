@@ -34,7 +34,7 @@ export default async function EditArchiveCollectionPage({
     <div className="flex flex-col gap-6">
       <div>
         <p className="text-muted text-xs uppercase tracking-wide">Coleções do Acervo</p>
-        <h1 className="font-display text-2xl font-semibold">{collection.titulo}</h1>
+        <h1 className="vl6-titulo-tela">{collection.titulo}</h1>
       </div>
       <ArchiveCollectionEditForm collection={collection} availableItems={availableItems} />
     </div>

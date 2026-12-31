@@ -1,7 +1,6 @@
 'use client';
 import { normalizeForSearch } from '@vl6/shared';
 
-
 import { useMemo, useState } from 'react';
 import { Button, Card, CardContent, EmptyState, Input, cn } from '@vl6/ui';
 
@@ -33,7 +32,9 @@ export function LibraryLabelSheet({ labels }: { labels: LibraryLabelData[] }) {
     const term = normalizeForSearch(query.trim());
     if (!term) return labels;
     return labels.filter(
-      (l) => normalizeForSearch(l.titulo).includes(term) || normalizeForSearch(l.codigoTombo).includes(term),
+      (l) =>
+        normalizeForSearch(l.titulo).includes(term) ||
+        normalizeForSearch(l.codigoTombo).includes(term),
     );
   }, [query, labels]);
 
@@ -156,14 +157,14 @@ export function LibraryLabelSheet({ labels }: { labels: LibraryLabelData[] }) {
                 dangerouslySetInnerHTML={{ __html: l.svg }}
               />
               <div className="min-w-0 border-l pl-3 print:pl-2">
-                <p className="text-primary text-[9px] font-semibold uppercase tracking-[0.12em]">
+                <p className="text-primary text-xs font-semibold uppercase tracking-[0.12em]">
                   Biblioteca VL6
                 </p>
                 <h2 className="mt-1 line-clamp-2 break-words text-xs font-semibold leading-tight">
                   {l.titulo}
                 </h2>
-                <p className="mt-2 truncate font-mono text-[10px] font-bold">{l.codigoTombo}</p>
-                <p className="text-muted mt-0.5 truncate text-[9px]">{l.localizacaoLabel}</p>
+                <p className="mt-2 truncate font-mono text-xs font-bold">{l.codigoTombo}</p>
+                <p className="text-muted mt-0.5 truncate text-xs">{l.localizacaoLabel}</p>
               </div>
             </CardContent>
           </Card>

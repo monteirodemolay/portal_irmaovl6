@@ -104,7 +104,7 @@ export default async function CommunicationCenterPage({
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-semibold">Central de Comunicação</h1>
+          <h1 className="vl6-titulo-tela">Central de Comunicação</h1>
           <p className="text-muted text-sm">
             Planeje, gere, aprove e entregue as publicações oficiais da Loja em um único ambiente.
           </p>

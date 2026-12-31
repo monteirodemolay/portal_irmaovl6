@@ -41,7 +41,7 @@ export function Panel({
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-muted text-[10px] font-bold tracking-[0.14em]">{kicker}</p>
+          <p className="text-muted text-xs font-bold tracking-[0.14em]">{kicker}</p>
           <h2
             className={
               compact
@@ -132,7 +132,7 @@ export function TimelineEntry({
         <span className="border-border mt-1 w-px grow border-l group-last:hidden" />
       </div>
       <div className="min-w-0 flex-1 pb-5 group-last:pb-0">
-        <span className="text-muted block text-[10px] font-bold uppercase tabular-nums">
+        <span className="text-muted block text-xs font-bold uppercase tabular-nums">
           {dateLabel}
         </span>
         <p
@@ -144,7 +144,7 @@ export function TimelineEntry({
         >
           {label}
           {current && (
-            <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-yellow-700">
+            <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-yellow-700">
               Atual
             </span>
           )}

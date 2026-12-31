@@ -59,7 +59,7 @@ export function PersonalTasksWidget({ tasks }: PersonalTasksWidgetProps) {
             placeholder="Nova tarefa..."
             maxLength={200}
             required
-            className="h-9"
+            className="min-h-11"
           />
           <Button type="submit" size="sm" disabled={isCreating}>
             +

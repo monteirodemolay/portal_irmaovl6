@@ -82,7 +82,7 @@ export function ArchiveCollectionEditForm({
                   className="mt-0.5 h-4 w-4"
                 />
                 <span>
-                  <span className="text-muted text-[10px] font-semibold uppercase tracking-wide">
+                  <span className="text-muted text-xs font-semibold uppercase tracking-wide">
                     {item.kindLabel}
                   </span>
                   <br />

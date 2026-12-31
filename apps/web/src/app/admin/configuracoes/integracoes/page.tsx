@@ -20,7 +20,7 @@ export default async function IntegrationsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-2xl font-semibold">{t.pageTitle}</h1>
+      <h1 className="vl6-titulo-tela">{t.pageTitle}</h1>
 
       <Card className="max-w-lg">
         <CardHeader>
@@ -46,19 +46,19 @@ export default async function IntegrationsPage() {
           {apiKeys.length === 0 ? (
             <p className="text-muted text-sm">{t.noKeysYet}</p>
           ) : (
-            <table className="w-full text-sm">
+            <table className="vl6-tabela w-full text-sm">
               <thead>
                 <tr className="border-border border-b">
-                  <th className="text-muted px-4 py-3 text-left font-mono text-xs uppercase">
+                  <th className="text-muted px-4 py-3 text-left text-xs uppercase">
                     {t.tableName}
                   </th>
-                  <th className="text-muted px-4 py-3 text-left font-mono text-xs uppercase">
+                  <th className="text-muted px-4 py-3 text-left text-xs uppercase">
                     {t.tablePrefix}
                   </th>
-                  <th className="text-muted px-4 py-3 text-left font-mono text-xs uppercase">
+                  <th className="text-muted px-4 py-3 text-left text-xs uppercase">
                     {t.tableLastUsed}
                   </th>
-                  <th className="text-muted px-4 py-3 text-left font-mono text-xs uppercase">
+                  <th className="text-muted px-4 py-3 text-left text-xs uppercase">
                     {t.tableStatus}
                   </th>
                   <th className="px-4 py-3" />
@@ -70,14 +70,19 @@ export default async function IntegrationsPage() {
                   const revogada = apiKey.deletedAt !== null;
                   return (
                     <tr key={apiKey.id} className="border-border border-b last:border-0">
-                      <td className="px-4 py-3">{apiKey.nome}</td>
-                      <td className="text-muted px-4 py-3 font-mono text-xs">
+                      <td data-rotulo={t.tableName} className="px-4 py-3">
+                        {apiKey.nome}
+                      </td>
+                      <td
+                        data-rotulo={t.tablePrefix}
+                        className="text-muted px-4 py-3 font-mono text-xs"
+                      >
                         {apiKey.keyPrefix}…
                       </td>
-                      <td className="text-muted px-4 py-3 text-xs">
+                      <td data-rotulo={t.tableLastUsed} className="text-muted px-4 py-3 text-xs">
                         {apiKey.ultimoUso ? apiKey.ultimoUso.toLocaleString(locale) : t.never}
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-rotulo={t.tableStatus} className="px-4 py-3">
                         <Badge variant={revogada ? 'destructive' : 'success'}>
                           {revogada ? t.revoked : t.active}
                         </Badge>

@@ -30,7 +30,7 @@ Nenhuma tela de trabalho foi apagada: as 63 telas do registro continuam nos mesm
 
 1. **Seis áreas e nada de abas.** Toda tela de `/admin` pertence a uma área da Gestão VL6 pelo campo `area` de `ADMIN_TOOLS`. Não se criam abas, menu lateral nem segunda barra de navegação dentro da página, e a Gestão não tem menu próprio: o topo é o do Site (`SiteHeader`, documento 40).
 2. **Toda tela entra pelo registro único.** Tela nova vai em `ADMIN_TOOLS` com área, classe (`rotina` ou `avancado`), permissões e, se for das principais, `destaque: true`. No máximo cinco principais por área; tela avançada nunca é principal. Criação aberta pela tela-mãe vai em `ADMIN_CHILD_ROUTES`; redirecionamento em `ADMIN_REDIRECT_ROUTES`. Teste: `admin-tool-directory.test.ts`.
-3. **Padrão institucional.** Telas novas usam as classes de `modules/admin/components/gestao-ui.ts`. Nada de cores ou fontes fora do padrão do Site Novo.
+3. **Padrão institucional.** Telas novas usam as classes de `components/gestao-ui.ts`. Nada de cores ou fontes fora do padrão do Site Novo.
 4. **Navegação não concede permissão.** Página Hoje, áreas e menu só mostram o que a sessão pode usar; cada página e ação mantém a verificação no servidor (`requireAdminAreaPage` e as permissões de cada ação).
 5. **Antes de concluir**, rodar `npx tsc --noEmit -p .`, `npx eslint` nos arquivos mexidos e `TZ=UTC npx vitest run` em `apps/web`, atualizar este documento se uma norma mudar e dizer se `docs/legal/` precisou de atualização.
 
@@ -164,3 +164,8 @@ Secretário e Tesoureiro (`auditLog:read`).
 - `/admin/pessoas/irmaos` continua valendo para links e números do painel, e leva os filtros junto.
 - A página de reserva da ficha (`member-edit-panel.tsx`) foi retirada. A conta de teste abre no perfil para quem edita cadastros; para os demais continua invisível.
 - Não crie outra lista de Irmãos nem outra tela de edição do cadastro.
+
+## Atualização de 31/12/2026: um só padrão
+
+- Regra permanente de Luís: "Nunca crie um padrão e deixe o antigo. Converta sempre." O padrão visual, os módulos e as fases estão no documento 41.
+- As classes comuns mudaram para `components/gestao-ui.ts`. Permissões e papéis aparecem em português, por `lib/auth/rotulos-permissao.ts`.

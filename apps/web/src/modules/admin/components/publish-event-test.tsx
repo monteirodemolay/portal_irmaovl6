@@ -153,9 +153,9 @@ export function PublishEventTest({ canCreate }: { canCreate: boolean }) {
         <p className="text-accent text-xs font-semibold uppercase tracking-[0.22em]">
           Gestão VL6 · Publicar de dentro do Evento
         </p>
-        <h2 id="publicar-evento" className="font-display mt-2 text-3xl font-semibold">
+        <h1 id="publicar-evento" className="vl6-titulo-tela mt-2">
           Registrar uma vez, publicar de dentro do Evento
-        </h2>
+        </h1>
         <p className="mt-2 max-w-2xl text-sm text-white/80">
           Do mesmo Evento saem a agenda, a notícia no Portal e no Site, o aviso aos Irmãos e o
           chamado de WhatsApp. Rascunho não avisa ninguém e nada publica sem a confirmação final.
@@ -333,7 +333,7 @@ export function PublishEventTest({ canCreate }: { canCreate: boolean }) {
                   >
                     <img src={url} alt="" className="aspect-square w-full object-cover" />
                     {draft.capa === i && (
-                      <span className="bg-accent text-primary-dark absolute left-2 top-2 rounded-full px-2 py-1 text-[10px] font-black">
+                      <span className="bg-accent text-primary-dark absolute left-2 top-2 rounded-full px-2 py-1 text-xs font-black">
                         CAPA
                       </span>
                     )}

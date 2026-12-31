@@ -42,14 +42,20 @@ export function SuggestLinkCard() {
   return (
     <aside className="from-primary to-primary-dark relative flex flex-col gap-4 rounded-2xl bg-gradient-to-r p-6 text-white shadow-md sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h3 className="font-display text-lg font-semibold">Sentiu falta de algum acesso?</h3>
+        <h3 className="font-display text-xl font-bold leading-tight">
+          Sentiu falta de algum acesso?
+        </h3>
         <p className="mt-1 text-sm text-white/70">
           Indique um link para um Administrador avaliar a inclusão nesta página.
         </p>
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button type="button" variant="outline" className="shrink-0 border-white/40 text-white">
+          <Button
+            type="button"
+            variant="outline"
+            className="shrink-0 border-white/40 bg-transparent text-white hover:bg-white/10"
+          >
             <Send size={14} className="mr-1.5" />
             Sugerir um link
           </Button>

@@ -16,13 +16,13 @@ export function LegalDocumentText({ markdown }: { markdown: string }) {
         switch (block.type) {
           case 'h1':
             return (
-              <h2 key={index} className="font-display mt-2 text-xl font-semibold">
+              <h2 key={index} className="font-display mt-2 text-xl font-bold leading-tight">
                 {renderInline(block.text)}
               </h2>
             );
           case 'h2':
             return (
-              <h3 key={index} className="font-display mt-2 text-lg font-semibold">
+              <h3 key={index} className="font-display mt-2 text-xl font-bold leading-tight">
                 {renderInline(block.text)}
               </h3>
             );

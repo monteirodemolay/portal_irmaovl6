@@ -39,9 +39,7 @@ export default async function BiografiaPublicaPage() {
         >
           ← Editar perfil
         </Link>
-        <h1 className="font-display m-0 mt-2 text-3xl font-bold text-[#0b1f3a]">
-          Biografia pública
-        </h1>
+        <h1 className="vl6-titulo-tela m-0 mt-2">Biografia pública</h1>
         <p className="m-0 mt-1 text-[15px] leading-relaxed text-[#43536b]">
           É o que aparece no site quando alguém toca no seu nome, na Galeria de Ex-Veneráveis e em
           Gestões. Você escolhe o que fica à mostra e publica sozinho. Cada mudança fica na

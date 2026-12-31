@@ -279,14 +279,14 @@ export default async function AllNewsPage({
                   </Link>
 
                   <div className="flex min-w-0 flex-col p-5">
-                    <div className="text-accent flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-wide">
+                    <div className="text-accent flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold uppercase tracking-wide">
                       <span>{item.categoria}</span>
                       <span aria-hidden="true">•</span>
                       <span>{formatDate(item.dataPublicacao)}</span>
                     </div>
 
                     <Link href={'/noticias/' + item.slug} className="group">
-                      <h2 className="font-display mt-2 text-xl font-semibold leading-snug group-hover:underline sm:text-2xl">
+                      <h2 className="font-display mt-2 text-xl font-bold leading-snug leading-tight group-hover:underline sm:text-2xl">
                         {item.titulo}
                       </h2>
                     </Link>
@@ -405,10 +405,10 @@ export default async function AllNewsPage({
 
         <aside className="flex flex-col gap-4">
           <section className="from-primary to-primary-dark rounded-2xl bg-gradient-to-br p-5 text-white">
-            <p className="text-accent text-[11px] font-semibold uppercase tracking-widest">
+            <p className="text-accent text-xs font-semibold uppercase tracking-widest">
               Memória institucional
             </p>
-            <h2 className="font-display mt-2 text-xl font-semibold">
+            <h2 className="font-display mt-2 text-xl font-bold leading-tight">
               Da notícia para a história da Loja
             </h2>
             <p className="mt-2 text-sm leading-6 text-white/75">
@@ -444,7 +444,7 @@ export default async function AllNewsPage({
           </section>
 
           <section className="border-border bg-surface rounded-2xl border p-5">
-            <h2 className="font-display text-lg font-semibold">Arquivo por ano</h2>
+            <h2 className="font-display text-xl font-bold leading-tight">Arquivo por ano</h2>
             <div className="mt-3 flex flex-wrap gap-2">
               {years.map((year) => (
                 <Link
@@ -468,7 +468,7 @@ export default async function AllNewsPage({
           </section>
 
           <section className="border-border bg-surface rounded-2xl border p-5">
-            <h2 className="font-display text-lg font-semibold">Editorias</h2>
+            <h2 className="font-display text-xl font-bold leading-tight">Editorias</h2>
             <div className="mt-3 flex flex-col gap-2">
               {categories.map((category) => (
                 <Link

@@ -42,7 +42,7 @@ export function CeremonyCard({
         <div className="flex items-center gap-2">
           <h2 className="font-serif text-2xl text-[#142a43]">{title}</h2>
           {badge && (
-            <span className="rounded-full bg-black/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#725624]">
+            <span className="rounded-full bg-black/10 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-[#725624]">
               {badge}
             </span>
           )}

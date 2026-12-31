@@ -696,7 +696,7 @@ export function PerfilIrmaoView({
           </svg>
           {/* Texto e botão lado a lado, no fluxo: o botão nunca cobre o texto. */}
           <div className="relative flex items-start gap-3 px-5 pt-4 md:px-8 md:pt-6">
-            <p className="m-0 min-w-0 flex-1 text-[11px] font-extrabold tracking-[0.18em] text-[#f3d98b] md:text-xs">
+            <p className="m-0 min-w-0 flex-1 text-xs font-extrabold tracking-[0.18em] text-[#f3d98b] md:text-xs">
               {memoriam ? 'IN MEMORIAM · ' : ''}
               {proprio ? 'MEU PERFIL · ' : ''}LOJA VERDADEIRA LUZ Nº 6
             </p>
@@ -730,7 +730,7 @@ export function PerfilIrmaoView({
             </div>
             <div className="min-w-0 flex-1 md:pt-5">
               <div className="flex min-w-0 items-start justify-between gap-3">
-                <h1 className="font-display m-0 min-w-0 text-[30px] font-bold leading-tight text-[#0b1f3a] [overflow-wrap:anywhere] md:text-4xl">
+                <h1 className="vl6-titulo-tela m-0 min-w-0 [overflow-wrap:anywhere]">
                   Ir∴ {perfil.nomeCompleto}
                 </h1>
                 <Canetinha edicao={edicao} parte="identificacao" />

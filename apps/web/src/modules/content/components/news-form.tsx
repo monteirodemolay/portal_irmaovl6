@@ -313,7 +313,9 @@ export function NewsForm({
       ) : (
         <section className="border-border bg-surface rounded-xl border p-4">
           <div>
-            <h2 className="font-display text-lg font-semibold">Contexto histórico no Acervo VL6</h2>
+            <h2 className="font-display text-xl font-bold leading-tight">
+              Contexto histórico no Acervo VL6
+            </h2>
             <p className="text-muted mt-1 text-xs leading-relaxed">
               Vincule a notícia ao Evento ou Sessão que realmente originou a matéria. A data
               editorial permanece própria da notícia; a data histórica é sempre a data do Evento. Se
@@ -343,7 +345,7 @@ export function NewsForm({
                   </button>
                 ))}
               </div>
-              <p className="text-muted mt-2 text-[11px]">
+              <p className="text-muted mt-2 text-xs">
                 A sugestão usa proximidade de data e palavras do título. O sistema nunca confirma o
                 vínculo sozinho.
               </p>
@@ -393,7 +395,7 @@ export function NewsForm({
 
       <section className="border-border bg-surface rounded-xl border p-4">
         <div>
-          <h2 className="font-display text-lg font-semibold">Imagens da notícia</h2>
+          <h2 className="font-display text-xl font-bold leading-tight">Imagens da notícia</h2>
           <p className="text-muted mt-1 text-xs leading-relaxed">
             Envie fotos do computador ou do celular — elas entram na galeria da notícia (foto
             grande, miniaturas e tela cheia). Use “Remover” nas que não pertencem à matéria; tudo é

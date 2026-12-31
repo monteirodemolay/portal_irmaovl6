@@ -14,7 +14,7 @@ import { carregarParamaconicasEditor } from '@/modules/family-legacy/lib/carrega
 import { carregarSecoesDaFicha } from '@/modules/membership/components/secoes-da-ficha';
 import { requireSession } from '@/lib/auth/require-session';
 import { getBusinessSnapshot } from '@/lib/business/snapshot';
-import { card, linkAcaoClaro, safe, selo, vazio } from '../../etapa2-ui';
+import { card, linkAcao, safe, selo, vazio } from '../../etapa2-ui';
 import type { EdicaoDoPerfil } from '../../perfil-edicao';
 import { PERFIL_COMUNIDADE, PerfilIrmaoView, linkOuro } from '../../perfil-irmao-view';
 import { MEU_PERFIL_PATH } from '@/lib/membership/portal-paths';
@@ -71,7 +71,7 @@ export default async function PerfilIrmaoPage({
             Este perfil não está disponível para o seu acesso ou o cadastro não foi encontrado.
           </p>
           <p className="m-0 mt-3">
-            <Link href={PERFIL_COMUNIDADE} className={linkAcaoClaro}>
+            <Link href={PERFIL_COMUNIDADE} className={linkAcao}>
               Voltar à Comunidade
             </Link>
           </p>

@@ -21,10 +21,12 @@ export function AttendanceButtons({
     startTransition(() => confirmAttendanceAction(eventId, resposta));
   }
 
-  const outlineClassName = onDark ? 'border-white/30 text-white hover:bg-white/10' : undefined;
+  const outlineClassName = onDark
+    ? 'border-white/30 bg-transparent text-white hover:bg-white/10'
+    : undefined;
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <Button
         variant={
           currentStatus === 'confirmado' || currentStatus === 'pendente' ? 'accent' : 'outline'

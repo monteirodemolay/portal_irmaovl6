@@ -152,7 +152,7 @@ export function MyAgendaView({
               type="button"
               onClick={() => setCategoryFilter(filter.value)}
               className={cn(
-                'h-8 rounded-full border px-3 text-xs font-semibold transition-colors',
+                'min-h-9 rounded-full border px-3.5 text-xs font-semibold transition-colors',
                 categoryFilter === filter.value
                   ? 'bg-primary border-primary text-white'
                   : 'border-border text-muted hover:text-foreground bg-white',
@@ -312,7 +312,7 @@ function CalendarItemRow({
           <p className="truncate text-sm font-semibold">{item.titulo}</p>
           <span
             className={cn(
-              'shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold',
+              'shrink-0 rounded-full px-2 py-0.5 text-xs font-bold',
               CATEGORY_BADGE_CLASS[item.category],
             )}
           >

@@ -9,7 +9,7 @@ import {
 } from '@/lib/audit/audit-action-label';
 import { calcularDiferencas, nomeDoRegistro } from '@/lib/audit/diferencas';
 import { nomesDasContas } from '@/lib/audit/nomes-das-contas';
-import { gestaoUi as ui } from '@/modules/admin/components/gestao-ui';
+import { gestaoUi as ui } from '@/components/gestao-ui';
 import { AjudaBotao } from '@/modules/admin/components/ajuda-botao';
 import { AbasMetricas, FORMATO_DATA_HORA } from '@/modules/metricas/components/pecas';
 import { rotuloDoCaminho } from '@/modules/metricas/lib/rotulos';
@@ -225,7 +225,7 @@ export default async function AuditoriaPage({ searchParams }: { searchParams: Pr
                         {diferencas.length === 1 ? '' : 's'})
                       </summary>
                       <div className="mt-2 overflow-x-auto">
-                        <table className="w-full min-w-[480px] border-collapse text-left text-sm font-normal">
+                        <table className="vl6-tabela w-full min-w-[480px] border-collapse text-left text-sm font-normal">
                           <thead>
                             <tr className="border-b border-[#e7dfca] text-[#5b687d]">
                               <th className="py-2 pr-3 font-bold">Campo</th>
@@ -236,13 +236,22 @@ export default async function AuditoriaPage({ searchParams }: { searchParams: Pr
                           <tbody>
                             {diferencas.map((d) => (
                               <tr key={d.campo} className="border-b border-[#f1ead6] align-top">
-                                <td className="py-2 pr-3 font-semibold text-[#0b1f3a]">
+                                <td
+                                  data-rotulo="Campo"
+                                  className="py-2 pr-3 font-semibold text-[#0b1f3a]"
+                                >
                                   {d.rotulo}
                                 </td>
-                                <td className="py-2 pr-3 text-[#6b2737] [overflow-wrap:anywhere]">
+                                <td
+                                  data-rotulo="Antes"
+                                  className="py-2 pr-3 text-[#6b2737] [overflow-wrap:anywhere]"
+                                >
                                   {d.antes}
                                 </td>
-                                <td className="py-2 text-[#1f4d3a] [overflow-wrap:anywhere]">
+                                <td
+                                  data-rotulo="Depois"
+                                  className="py-2 text-[#1f4d3a] [overflow-wrap:anywhere]"
+                                >
                                   {d.depois}
                                 </td>
                               </tr>

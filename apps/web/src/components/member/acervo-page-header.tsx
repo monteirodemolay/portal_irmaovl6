@@ -17,7 +17,7 @@ export function AcervoPageHeader({
         fallbackHref={backHref ?? '/acervo'}
         fallbackLabel={backLabel ? `Voltar para ${backLabel}` : 'Voltar ao Acervo VL6'}
       />
-      <h1 className="font-display text-2xl font-semibold">{title}</h1>
+      <h1 className="vl6-titulo-tela">{title}</h1>
       {description && <p className="text-muted mt-1 text-sm">{description}</p>}
     </div>
   );

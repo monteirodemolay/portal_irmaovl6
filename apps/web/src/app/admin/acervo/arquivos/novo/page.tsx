@@ -10,7 +10,7 @@ export default async function NewFileAssetPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-2xl font-semibold">Novo Arquivo</h1>
+      <h1 className="vl6-titulo-tela">Novo Arquivo</h1>
       <FileAssetForm categories={categories} />
     </div>
   );

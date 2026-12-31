@@ -1,5 +1,6 @@
 'use client';
 
+import { rotuloDaPermissao } from '@/lib/auth/rotulos-permissao';
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import type { PermissionKey } from '@vl6/shared';
@@ -40,9 +41,9 @@ export function CreateApiKeyForm({
           {t.formPermissionsLegend}
         </legend>
         {availablePermissions.map((permission) => (
-          <label key={permission} className="flex items-center gap-2 text-sm">
+          <label key={permission} className="flex min-h-9 items-center gap-2 text-sm">
             <input type="checkbox" name="permissoes" value={permission} />
-            <span className="font-mono text-xs">{permission}</span>
+            <span title={permission}>{rotuloDaPermissao(permission)}</span>
           </label>
         ))}
       </fieldset>

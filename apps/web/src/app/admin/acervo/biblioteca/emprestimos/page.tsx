@@ -21,7 +21,7 @@ export default async function Page() {
   return (
     <div className="grid gap-6">
       <header>
-        <h1 className="font-display text-2xl font-semibold">Gestão de empréstimos</h1>
+        <h1 className="vl6-titulo-tela">Gestão de empréstimos</h1>
         <p className="text-muted text-sm">Aprovação, retirada, prazo, devolução e cobrança.</p>
       </header>
       {!loans.length ? (

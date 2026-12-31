@@ -67,7 +67,11 @@ export function AccessCard({
           <span className="text-muted text-xs">{accessUser.email}</span>
         </div>
         <form action={boundAssignRole} className="flex items-end gap-2">
-          <Select name="roleId" defaultValue={accessUser.roleId} className="h-8 flex-1 text-xs">
+          <Select
+            name="roleId"
+            defaultValue={accessUser.roleId}
+            className="min-h-11 flex-1 text-xs"
+          >
             {roles.map((role) => (
               <option key={role.id} value={role.id}>
                 {role.nome}
@@ -105,7 +109,7 @@ export function AccessCard({
       </p>
       <form action={activateFormAction} className="flex flex-col gap-2">
         <div className="flex items-end gap-2">
-          <Select name="roleId" defaultValue={defaultRoleId} className="h-8 flex-1 text-xs">
+          <Select name="roleId" defaultValue={defaultRoleId} className="min-h-11 flex-1 text-xs">
             {roles.map((role) => (
               <option key={role.id} value={role.id}>
                 {role.nome}

@@ -48,7 +48,7 @@ export default async function ArchiveExhibitionsAdminPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold">Exposições Virtuais</h1>
+        <h1 className="vl6-titulo-tela">Exposições Virtuais</h1>
         <Button asChild>
           <Link href="/admin/acervo/exposicoes/novo">Nova Exposição</Link>
         </Button>

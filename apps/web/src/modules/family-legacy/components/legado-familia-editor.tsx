@@ -46,14 +46,14 @@ const VAZIO: LegadoActionState = { error: null };
 function Selo({ situacao }: { situacao: 'confirmado' | 'informado' | null }) {
   if (situacao === 'confirmado') {
     return (
-      <span className="rounded-full bg-[#e3efe6] px-2 py-0.5 text-[11px] font-extrabold text-[#1f5a33]">
+      <span className="rounded-full bg-[#e3efe6] px-2 py-0.5 text-xs font-extrabold text-[#1f5a33]">
         Confirmado pelos dois
       </span>
     );
   }
   if (situacao === 'informado') {
     return (
-      <span className="rounded-full bg-[#f1ede3] px-2 py-0.5 text-[11px] font-extrabold text-[#43536b]">
+      <span className="rounded-full bg-[#f1ede3] px-2 py-0.5 text-xs font-extrabold text-[#43536b]">
         Informado, já aparece no perfil
       </span>
     );

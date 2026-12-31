@@ -1,7 +1,7 @@
 import Link from '@/components/link';
 import type { ReactNode } from 'react';
 import { CONTATO } from '../lib/institutional-content';
-import { isTopBannerVisible, loadTopBanner } from '../lib/top-banner';
+import { isTopBannerVisible, loadTopBanner } from '@/modules/content/lib/top-banner';
 import { SiteHeader } from './site-header';
 import { PORTAL_IRMAO_PATH } from '@/lib/auth/portal-routes';
 
@@ -19,7 +19,9 @@ import { PORTAL_IRMAO_PATH } from '@/lib/auth/portal-routes';
  * as páginas que já usavam a casca; o miolo agora é sempre o contêiner
  * de 1240px do modelo, com as seções cuidando do próprio ritmo.
  */
-export async function PublicShell({ children }: {
+export async function PublicShell({
+  children,
+}: {
   tenantNome?: string;
   brasaoUrl?: string | null;
   gestaoNome?: string | null;
@@ -49,9 +51,27 @@ export function PublicFooter() {
       <div className="vl6-wrap vl6-foot">
         <div className="vl6-foot-col">
           <div className="flex items-center gap-2.5">
-            <img src="https://static.wixstatic.com/media/fda302_6d1ff9698e0440dbb7c06407e899c271~mv2.webp" alt="Gestão 2026/2027" width={64} height={64} style={{ width: 64, height: 'auto' }} />
-            <img src="https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp" alt="Brasão da Loja" width={88} height={88} style={{ width: 88, height: 'auto' }} />
-            <img src="https://static.wixstatic.com/media/fda302_3d2178dcc1524ee59b6328559c5cc35e~mv2.webp" alt="Brasão da Grande Loja Maçônica do Estado de Goiás" width={64} height={64} style={{ width: 64, height: 'auto' }} />
+            <img
+              src="https://static.wixstatic.com/media/fda302_6d1ff9698e0440dbb7c06407e899c271~mv2.webp"
+              alt="Gestão 2026/2027"
+              width={64}
+              height={64}
+              style={{ width: 64, height: 'auto' }}
+            />
+            <img
+              src="https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp"
+              alt="Brasão da Loja"
+              width={88}
+              height={88}
+              style={{ width: 88, height: 'auto' }}
+            />
+            <img
+              src="https://static.wixstatic.com/media/fda302_3d2178dcc1524ee59b6328559c5cc35e~mv2.webp"
+              alt="Brasão da Grande Loja Maçônica do Estado de Goiás"
+              width={64}
+              height={64}
+              style={{ width: 64, height: 'auto' }}
+            />
           </div>
           <span>
             Loja Maçônica Verdadeira Luz nº 06, jurisdicionada à Grande Loja Maçônica do Estado de
@@ -72,9 +92,15 @@ export function PublicFooter() {
           <h3>ACOMPANHE</h3>
           <Link href="/inicio/noticias">Notícias</Link>
           <Link href="/inicio/palavra-do-veneravel">Palavra do Venerável</Link>
-          <a href={CONTATO.instagram} target="_blank" rel="noreferrer">Instagram @lojavl6</a>
-          <a href={CONTATO.facebook} target="_blank" rel="noreferrer">Facebook</a>
-          <a href={CONTATO.youtube} target="_blank" rel="noreferrer">YouTube</a>
+          <a href={CONTATO.instagram} target="_blank" rel="noreferrer">
+            Instagram @lojavl6
+          </a>
+          <a href={CONTATO.facebook} target="_blank" rel="noreferrer">
+            Facebook
+          </a>
+          <a href={CONTATO.youtube} target="_blank" rel="noreferrer">
+            YouTube
+          </a>
         </nav>
         <div className="vl6-foot-col">
           <h3>CONTATO</h3>
@@ -83,7 +109,9 @@ export function PublicFooter() {
             <br />
             Rio Verde, GO · 75.901-300
           </span>
-          <a href={CONTATO.whatsappHref} target="_blank" rel="noreferrer">{CONTATO.telefone}</a>
+          <a href={CONTATO.whatsappHref} target="_blank" rel="noreferrer">
+            {CONTATO.telefone}
+          </a>
           <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>
           <Link href="/inicio/contato" style={{ color: '#e3c57a', fontWeight: 700 }}>
             Fale conosco →
@@ -92,7 +120,9 @@ export function PublicFooter() {
       </div>
       <div style={{ borderTop: '1px solid rgba(255,255,255,.12)' }}>
         <div className="vl6-wrap flex flex-wrap justify-between gap-3 py-5 text-[12.5px]">
-          <span>© {ano} Loja Maçônica Verdadeira Luz nº 06 · CNPJ {CONTATO.cnpj}</span>
+          <span>
+            © {ano} Loja Maçônica Verdadeira Luz nº 06 · CNPJ {CONTATO.cnpj}
+          </span>
           <span>
             <Link href="/inicio/contato">Fale conosco</Link>
             {' · '}

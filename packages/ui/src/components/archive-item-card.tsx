@@ -50,7 +50,7 @@ export function ArchiveItemCard({
           <img src={thumbnailUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
         </div>
       )}
-      <div className="text-accent flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider">
+      <div className="text-accent flex items-center gap-2 text-xs font-semibold uppercase tracking-wider">
         {icon}
         {kindLabel}
       </div>

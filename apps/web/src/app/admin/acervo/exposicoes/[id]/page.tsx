@@ -34,7 +34,7 @@ export default async function EditArchiveExhibitionPage({
     <div className="flex flex-col gap-6">
       <div>
         <p className="text-muted text-xs uppercase tracking-wide">Exposições Virtuais</p>
-        <h1 className="font-display text-2xl font-semibold">{exhibition.titulo}</h1>
+        <h1 className="vl6-titulo-tela">{exhibition.titulo}</h1>
       </div>
       <ArchiveExhibitionEditForm exhibition={exhibition} availableItems={availableItems} />
     </div>

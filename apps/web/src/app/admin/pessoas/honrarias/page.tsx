@@ -36,7 +36,7 @@ export default async function HonorsAdminPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Honrarias e condecorações</h1>
+        <h1 className="vl6-titulo-tela">Honrarias e condecorações</h1>
         <p className="text-muted mt-1 max-w-2xl text-sm">
           É exatamente o que a Galeria de Honra mostra aos Irmãos. Para lançar ou corrigir, abra a
           ficha do Irmão homenageado.

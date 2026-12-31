@@ -110,9 +110,7 @@ export default async function BusinessPaginaPage({
                     .filter(Boolean)
                     .join(' · ')}
                 </span>
-                <h1 className="font-display mt-2 break-words text-2xl font-bold leading-tight sm:text-3xl">
-                  {page.nome}
-                </h1>
+                <h1 className="vl6-titulo-tela mt-2 break-words">{page.nome}</h1>
                 <p className="text-sm text-[#d9e0ec]">
                   {[
                     page.cidade && page.uf ? `${page.cidade}/${page.uf}` : page.cidade,

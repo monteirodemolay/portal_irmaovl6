@@ -153,7 +153,7 @@ export function OrganizeStep({
                         className="h-full w-full object-cover"
                       />
                       {media.isCover && (
-                        <span className="bg-accent text-primary-dark absolute bottom-1.5 left-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold">
+                        <span className="bg-accent text-primary-dark absolute bottom-1.5 left-1.5 rounded px-1.5 py-0.5 text-xs font-bold">
                           ★ CAPA
                         </span>
                       )}

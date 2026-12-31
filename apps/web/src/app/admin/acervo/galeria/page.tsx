@@ -18,7 +18,7 @@ export default async function GalleryPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold">Galeria</h1>
+        <h1 className="vl6-titulo-tela">Galeria</h1>
         <Button asChild>
           <Link href="/admin/acervo/galeria/novo">Novo Álbum</Link>
         </Button>

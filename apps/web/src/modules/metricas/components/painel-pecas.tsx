@@ -1,6 +1,6 @@
 import Link from '@/components/link';
 import type { ReactNode } from 'react';
-import { gestaoUi as ui } from '@/modules/admin/components/gestao-ui';
+import { gestaoUi as ui } from '@/components/gestao-ui';
 import {
   META_ADESAO,
   nomeDoMes,

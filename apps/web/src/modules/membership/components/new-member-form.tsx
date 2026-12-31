@@ -137,7 +137,7 @@ export function NewMemberForm({
       )}
 
       <section className="flex flex-col gap-4">
-        <h2 className="font-display text-lg font-semibold">Identificação</h2>
+        <h2 className="font-display text-xl font-bold leading-tight">Identificação</h2>
         <PhotoField nome="" />
         <div className="grid grid-cols-2 gap-4">
           <FormField label="Nome completo" htmlFor="nomeCompleto">
@@ -230,7 +230,7 @@ export function NewMemberForm({
 
       <section className="flex flex-col gap-4">
         <div>
-          <h2 className="font-display text-lg font-semibold">Dados maçônicos</h2>
+          <h2 className="font-display text-xl font-bold leading-tight">Dados maçônicos</h2>
           <p className="text-muted text-xs">
             Opcional — pode ser preenchido depois, quando você tiver os dados em mãos.
           </p>
@@ -347,7 +347,7 @@ export function NewMemberForm({
 
       {roles.length > 0 && (
         <section className="border-border flex flex-col gap-4 rounded-lg border p-4">
-          <h2 className="font-display text-lg font-semibold">Acesso ao Portal</h2>
+          <h2 className="font-display text-xl font-bold leading-tight">Acesso ao Portal</h2>
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"

@@ -1,5 +1,6 @@
 'use client';
 
+import { rotuloDoPapel } from '@/lib/auth/rotulos-permissao';
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import type { Role } from '@vl6/domain';
@@ -25,7 +26,7 @@ export function InviteUserForm({ roles }: { roles: Role[] }) {
           </option>
           {roles.map((role) => (
             <option key={role.id} value={role.id}>
-              {role.nome}
+              {rotuloDoPapel(role.nome)}
             </option>
           ))}
         </Select>

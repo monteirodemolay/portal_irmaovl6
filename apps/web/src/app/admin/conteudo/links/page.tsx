@@ -84,7 +84,7 @@ export default async function LinksPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold">Links Úteis</h1>
+        <h1 className="vl6-titulo-tela">Links Úteis</h1>
         <Button asChild>
           <NextLink href={`${BASE_PATH}/novo`}>Novo Link</NextLink>
         </Button>

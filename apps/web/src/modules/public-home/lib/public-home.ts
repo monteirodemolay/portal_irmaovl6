@@ -17,13 +17,7 @@ import { negritoPorAsteriscos } from '@/modules/content/lib/palavra-negrito';
  */
 
 export type PublicAssunto =
-  | 'Sessões'
-  | 'Eventos'
-  | 'Ação social'
-  | 'Juventude'
-  | 'Estudos'
-  | 'Patrimônio'
-  | 'Notícias';
+  'Sessões' | 'Eventos' | 'Ação social' | 'Juventude' | 'Estudos' | 'Patrimônio' | 'Notícias';
 
 export interface PublicEditorialItem {
   titulo: string;
@@ -54,11 +48,7 @@ interface EditorialSource {
 }
 
 function normalizeLabel(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim();
+  return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
 export function publicEditorialCategory(
@@ -224,12 +214,25 @@ export function palavraPresentation(htmlInput: string): PublicPalavraPresentatio
  * apresentação pública; o título guardado continua como está.
  */
 const PALAVRA_NOMES_PROPRIOS = new Map([
-  ['irmão', 'Irmão'], ['irmãos', 'Irmãos'], ['pai', 'Pai'], ['deus', 'Deus'],
-  ['loja', 'Loja'], ['maçonaria', 'Maçonaria'], ['maçônica', 'Maçônica'],
-  ['venerável', 'Venerável'], ['gestão', 'Gestão'], ['oriente', 'Oriente'],
-  ['independência', 'Independência'], ['brasil', 'Brasil'],
-  ['verdadeira', 'Verdadeira'], ['luz', 'Luz'], ['rio', 'Rio'], ['verde', 'Verde'],
-  ['abnt', 'ABNT'], ['vl6', 'VL6'], ['gleg', 'GLEG'],
+  ['irmão', 'Irmão'],
+  ['irmãos', 'Irmãos'],
+  ['pai', 'Pai'],
+  ['deus', 'Deus'],
+  ['loja', 'Loja'],
+  ['maçonaria', 'Maçonaria'],
+  ['maçônica', 'Maçônica'],
+  ['venerável', 'Venerável'],
+  ['gestão', 'Gestão'],
+  ['oriente', 'Oriente'],
+  ['independência', 'Independência'],
+  ['brasil', 'Brasil'],
+  ['verdadeira', 'Verdadeira'],
+  ['luz', 'Luz'],
+  ['rio', 'Rio'],
+  ['verde', 'Verde'],
+  ['abnt', 'ABNT'],
+  ['vl6', 'VL6'],
+  ['gleg', 'GLEG'],
 ]);
 
 export function palavraTituloPadrao(titulo: string): string {
@@ -392,16 +395,18 @@ export function selectPublicEditorial(items: EditorialSource[]): {
 
 /** HTML público: remove executável e atributos de evento, mantém o jornal. */
 export function sanitizePublicHtml(html: string): string {
-  return html
-    // Primeiro o par abre/fecha com o conteúdo dentro; depois qualquer tag
-    // solta que sobrar. A regex antiga parava no `>` da tag de abertura e
-    // deixava o conteúdo do <script> no HTML público.
-    .replace(/<(script|style|iframe|object|embed)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
-    .replace(/<\/?(script|style|iframe|object|embed|form|button|input|link|meta)\b[^>]*>/gi, '')
-    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/\s(href|src)\s*=\s*(["'])\s*javascript:[\s\S]*?\2/gi, '')
-    .replace(/<img\b[^>]*\bsrc\s*=\s*(["'])(?!https:\/\/)[\s\S]*?\1[^>]*>/gi, '')
-    .trim();
+  return (
+    html
+      // Primeiro o par abre/fecha com o conteúdo dentro; depois qualquer tag
+      // solta que sobrar. A regex antiga parava no `>` da tag de abertura e
+      // deixava o conteúdo do <script> no HTML público.
+      .replace(/<(script|style|iframe|object|embed)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+      .replace(/<\/?(script|style|iframe|object|embed|form|button|input|link|meta)\b[^>]*>/gi, '')
+      .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+      .replace(/\s(href|src)\s*=\s*(["'])\s*javascript:[\s\S]*?\2/gi, '')
+      .replace(/<img\b[^>]*\bsrc\s*=\s*(["'])(?!https:\/\/)[\s\S]*?\1[^>]*>/gi, '')
+      .trim()
+  );
 }
 
 export interface PublicAgendaItem {
@@ -439,9 +444,7 @@ export function selectPublicAgenda(events: AgendaSource[], now = new Date()): Pu
       titulo: event.titulo.trim().slice(0, 200),
       dataInicio: event.dataInicio.toISOString(),
       local: event.local.trim().slice(0, 200),
-      descricaoCurta: event.descricao
-        ? stripHtml(event.descricao).slice(0, 180) || null
-        : null,
+      descricaoCurta: event.descricao ? stripHtml(event.descricao).slice(0, 180) || null : null,
       capaUrl: httpsUrlOrNull(event.capaUrl),
     }));
 }
@@ -523,7 +526,11 @@ export function gestaoSlug(nome: string, periodoInicioIso?: string | null): stri
   if (anos && anos.length === 1) return anos[0]!;
   const inicio = periodoInicioIso ? new Date(periodoInicioIso) : null;
   if (inicio && !Number.isNaN(inicio.getTime())) return String(inicio.getUTCFullYear());
-  return normalizeLabel(nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'gestao';
+  return (
+    normalizeLabel(nome)
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'gestao'
+  );
 }
 
 /**

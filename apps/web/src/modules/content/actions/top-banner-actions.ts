@@ -9,7 +9,7 @@ import {
   TOP_BANNER_CACHE_TAG,
   topBannerFromTexts,
   type TopBanner,
-} from '@/modules/public-home/lib/top-banner';
+} from '@/modules/content/lib/top-banner';
 
 export interface TopBannerActionState {
   error: string | null;
@@ -91,7 +91,9 @@ export async function saveTopBannerAction(
   formData: FormData,
 ): Promise<TopBannerActionState> {
   const banner: TopBanner = {
-    texto: String(formData.get('texto') ?? '').trim().slice(0, 240),
+    texto: String(formData.get('texto') ?? '')
+      .trim()
+      .slice(0, 240),
     inicio: String(formData.get('inicio') ?? '').trim(),
     saida: String(formData.get('saida') ?? '').trim(),
     ativo: formData.get('ativo') === 'true',
@@ -122,7 +124,9 @@ export async function toggleTopBannerAction(
     const settings = await container.repositories.tenantSettings.findByTenantId(
       session.authContext.tenantId,
     );
-    const current = settings ? topBannerFromTexts(settings.textosInstitucionais) : DEFAULT_TOP_BANNER;
+    const current = settings
+      ? topBannerFromTexts(settings.textosInstitucionais)
+      : DEFAULT_TOP_BANNER;
     await saveTopBanner({ ...current, ativo });
     return {
       error: null,

@@ -106,9 +106,7 @@ export default async function CurriculoPage({ params }: { params: Promise<{ resu
               tamanho={104}
             />
           </div>
-          <h1 className="font-display break-words text-2xl font-bold">
-            {r.tipo === 'irmao' ? `Ir. ${nome}` : nome}
-          </h1>
+          <h1 className="vl6-titulo-tela">{r.tipo === 'irmao' ? `Ir. ${nome}` : nome}</h1>
           <p className="text-sm text-[#d9e0ec]">{r.titulo ?? dono?.profissao ?? ''}</p>
           {r.tipo === 'indicado' && (
             <p className="rounded-2xl bg-white/10 p-3 text-sm">

@@ -35,27 +35,27 @@ function Selos({ item, titularPrimeiroNome }: { item: Item; titularPrimeiroNome:
   return (
     <span className="mt-1 flex flex-wrap gap-1.5">
       {item.kind === 'member' ? (
-        <span className="rounded-full bg-[#0b1f3a] px-2 py-0.5 text-[11px] font-extrabold text-white">
+        <span className="rounded-full bg-[#0b1f3a] px-2 py-0.5 text-xs font-extrabold text-white">
           Irmão da Loja
         </span>
       ) : null}
       {item.vinculoFraterno ? (
-        <span className="rounded-full border border-[#c9a54a] px-2 py-0.5 text-[11px] font-extrabold text-[#8a6a1f]">
+        <span className="rounded-full border border-[#c9a54a] px-2 py-0.5 text-xs font-extrabold text-[#8a6a1f]">
           {item.vinculoFraterno}
         </span>
       ) : null}
       {falecido ? (
-        <span className="rounded-full bg-[#e6e3dc] px-2 py-0.5 text-[11px] font-extrabold text-[#43536b]">
+        <span className="rounded-full bg-[#e6e3dc] px-2 py-0.5 text-xs font-extrabold text-[#43536b]">
           In Memoriam
         </span>
       ) : null}
       {item.confirmacao === 'confirmado' ? (
-        <span className="rounded-full bg-[#e3efe6] px-2 py-0.5 text-[11px] font-extrabold text-[#1f5a33]">
+        <span className="rounded-full bg-[#e3efe6] px-2 py-0.5 text-xs font-extrabold text-[#1f5a33]">
           Confirmado pelos dois
         </span>
       ) : null}
       {item.confirmacao === 'informado' ? (
-        <span className="rounded-full bg-[#f1ede3] px-2 py-0.5 text-[11px] font-extrabold text-[#43536b]">
+        <span className="rounded-full bg-[#f1ede3] px-2 py-0.5 text-xs font-extrabold text-[#43536b]">
           Informado por {item.informadoPor ?? titularPrimeiroNome}
         </span>
       ) : null}
@@ -346,11 +346,11 @@ export function FamiliaLegadoPainel({
                     <span className="text-[13px] text-[#5b6472]">{p.papel}</span>
                     <span className="mt-1 flex flex-wrap gap-1.5">
                       {p.confirmacao === 'confirmado' ? (
-                        <span className="rounded-full bg-[#e3efe6] px-2 py-0.5 text-[11px] font-extrabold text-[#1f5a33]">
+                        <span className="rounded-full bg-[#e3efe6] px-2 py-0.5 text-xs font-extrabold text-[#1f5a33]">
                           Confirmado pelos dois
                         </span>
                       ) : (
-                        <span className="rounded-full bg-[#f1ede3] px-2 py-0.5 text-[11px] font-extrabold text-[#43536b]">
+                        <span className="rounded-full bg-[#f1ede3] px-2 py-0.5 text-xs font-extrabold text-[#43536b]">
                           Informado por {p.informadoPor ?? titularPrimeiroNome}
                         </span>
                       )}

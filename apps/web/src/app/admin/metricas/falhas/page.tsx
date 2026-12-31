@@ -1,5 +1,5 @@
 import { requirePagePermission } from '@/lib/auth/require-permission';
-import { gestaoUi as ui } from '@/modules/admin/components/gestao-ui';
+import { gestaoUi as ui } from '@/components/gestao-ui';
 import { AjudaBotao } from '@/modules/admin/components/ajuda-botao';
 import { carregarFalhasDeLogin, motivoDaFalha } from '@/modules/metricas/lib/leitura';
 import { carregarErrosDoSentry } from '@/modules/metricas/lib/sentry';

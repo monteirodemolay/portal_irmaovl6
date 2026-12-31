@@ -26,7 +26,7 @@ export const metadata = { title: 'Portal do Irmão · Verdadeira Luz nº 06' };
 // Notícias; In Memoriam segue na Memória da Loja. Esta página só lê.
 
 const card = 'min-w-0 rounded-2xl border border-[#e7dfca] bg-white/90 p-4 sm:p-5';
-const tag = 'm-0 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#8a6d12]';
+const tag = 'm-0 text-xs font-extrabold uppercase tracking-[0.08em] text-[#8a6d12]';
 const linkTexto = 'text-sm font-extrabold text-[#8a6d12]';
 
 const MESES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
@@ -201,9 +201,7 @@ export default async function PortalIrmaoInicioPage() {
         </div>
         <div className="min-w-0 flex-1">
           <p className="m-0 text-xs text-[#687386]">Bem-vindo,</p>
-          <h1 className="font-display m-0 text-[24px] font-bold leading-tight text-[#0b1f3a] sm:text-[30px]">
-            Ir. {nome}
-          </h1>
+          <h1 className="vl6-titulo-tela m-0">Ir. {nome}</h1>
           {member ? (
             <p className="m-0 mt-1 text-[13px] text-[#43536b]">
               {grau}
@@ -216,7 +214,7 @@ export default async function PortalIrmaoInicioPage() {
           )}
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
             {cargoAtual ? (
-              <span className="rounded-full bg-[#f3ead0] px-2.5 py-0.5 text-[11px] font-extrabold text-[#8a6d12]">
+              <span className="rounded-full bg-[#f3ead0] px-2.5 py-0.5 text-xs font-extrabold text-[#8a6d12]">
                 {getBoardPositionLabel(cargoAtual.assignment.cargo)}
               </span>
             ) : null}
@@ -244,7 +242,7 @@ export default async function PortalIrmaoInicioPage() {
         </Link>
       ) : null}
 
-      <div aria-hidden="true" className="flex items-center gap-2.5 text-[11px] text-[#c9a227]">
+      <div aria-hidden="true" className="flex items-center gap-2.5 text-xs text-[#c9a227]">
         <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#c9a227]" />✦
         <span className="h-px flex-1 bg-gradient-to-r from-[#c9a227] to-transparent" />
       </div>
@@ -260,7 +258,7 @@ export default async function PortalIrmaoInicioPage() {
           tamanho="pequena"
         />
         <span className="min-w-0 flex-1 leading-tight">
-          <span className="block text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#c9a227]">
+          <span className="block text-xs font-extrabold uppercase tracking-[0.08em] text-[#c9a227]">
             Venerável Mestre{board ? ` · Gestão ${board.term.nome}` : ''}
           </span>
           <strong className="font-display block truncate text-lg font-semibold">
@@ -355,7 +353,7 @@ export default async function PortalIrmaoInicioPage() {
                   <strong className="font-display block text-[22px] text-[#0b1f3a]">
                     {fato.dia}
                   </strong>
-                  <span className="text-[10px] font-extrabold text-[#8a6d12]">
+                  <span className="text-xs font-extrabold text-[#8a6d12]">
                     {MESES[fato.mes - 1]}
                   </span>
                 </span>

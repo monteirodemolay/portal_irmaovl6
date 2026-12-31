@@ -151,7 +151,7 @@ export function FaixaParabens({
       >
         <path d="M12 2l2.6 6.3 6.4.5-4.9 4.2 1.5 6.3L12 16l-5.6 3.3 1.5-6.3L3 8.8l6.4-.5z" />
       </svg>
-      <p className="m-0 mt-2 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#c9a227]">
+      <p className="m-0 mt-2 text-xs font-extrabold uppercase tracking-[0.08em] text-[#c9a227]">
         {ehDia ? 'Hoje' : `Semana de ${rotuloSemana}`}
       </p>
       <h2 className="font-display m-0 mt-1 pr-8 text-[26px] font-bold leading-tight">
@@ -204,7 +204,7 @@ function Dialogo({
     >
       <div className="max-h-[85vh] overflow-y-auto p-[18px]">
         <div className="flex items-center gap-2">
-          <p className="m-0 flex-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#8a6d12]">
+          <p className="m-0 flex-1 text-xs font-extrabold uppercase tracking-[0.08em] text-[#8a6d12]">
             {titulo}
           </p>
           <button

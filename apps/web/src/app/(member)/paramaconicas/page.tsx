@@ -258,7 +258,7 @@ export default async function ParamasonicCommunityPage({
                     key={entry.recordId}
                     className="border-border rounded-lg border p-4 text-left"
                   >
-                    <div className="text-accent flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider">
+                    <div className="text-accent flex items-center gap-2 text-xs font-semibold uppercase tracking-wider">
                       {icon}
                       {FRATERNAL_AFFILIATION_LABELS[entry.affiliationKind]}
                     </div>

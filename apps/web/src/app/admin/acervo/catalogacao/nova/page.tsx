@@ -25,7 +25,7 @@ export default async function NewArchiveCatalogEntryPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Nova Ficha de Catalogação</h1>
+        <h1 className="vl6-titulo-tela">Nova Ficha de Catalogação</h1>
         <p className="text-muted max-w-lg text-sm">
           Selecione um item já existente do Acervo e complemente com título curado, contexto
           histórico e tags. Nasce como rascunho — publicar é uma ação separada.

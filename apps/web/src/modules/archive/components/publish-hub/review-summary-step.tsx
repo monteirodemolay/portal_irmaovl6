@@ -81,7 +81,7 @@ export function ReviewSummaryStep({
               </div>
             )}
             <div className="p-4">
-              <h2 className="font-display text-lg font-semibold">{summary.titulo}</h2>
+              <h2 className="font-display text-xl font-bold leading-tight">{summary.titulo}</h2>
               <p className="text-muted text-sm">
                 Evento: {summary.eventoTitulo}
                 {summary.gestaoNome ? ` · ${summary.gestaoNome}` : ' · Sem Gestão identificada'}
@@ -90,7 +90,7 @@ export function ReviewSummaryStep({
                 {(['foto', 'video', 'audio', 'documento'] as const).map((type) => (
                   <div key={type} className="flex flex-col">
                     <b className="text-sm">{byType(type).length}</b>
-                    <small className="text-muted text-[10px]">
+                    <small className="text-muted text-xs">
                       {type === 'foto'
                         ? 'Fotografias'
                         : type === 'video'

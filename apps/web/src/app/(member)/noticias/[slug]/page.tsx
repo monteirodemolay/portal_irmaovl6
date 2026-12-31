@@ -105,9 +105,7 @@ export default async function PublicNewsDetailPage({
               )}
             </div>
 
-            <h1 className="font-display mt-4 text-balance text-4xl font-semibold leading-tight sm:text-5xl">
-              {news.titulo}
-            </h1>
+            <h1 className="vl6-titulo-tela mt-4 text-balance">{news.titulo}</h1>
             {news.subtitulo && (
               <p className="text-muted mt-4 text-lg leading-relaxed">{news.subtitulo}</p>
             )}
@@ -137,12 +135,12 @@ export default async function PublicNewsDetailPage({
           <NewsInstagramLinks urls={news.instagramUrls ?? []} />
 
           <section className="border-border bg-surface mx-auto mt-10 max-w-3xl rounded-2xl border p-5">
-            <p className="text-accent text-[11px] font-semibold uppercase tracking-widest">
+            <p className="text-accent text-xs font-semibold uppercase tracking-widest">
               Memória da Loja
             </p>
             {linkedEvent ? (
               <>
-                <h2 className="font-display mt-2 text-xl font-semibold">
+                <h2 className="font-display mt-2 text-xl font-bold leading-tight">
                   Esta notícia documenta um acontecimento do Acervo VL6
                 </h2>
                 <p className="text-muted mt-2 text-sm leading-6">
@@ -159,7 +157,9 @@ export default async function PublicNewsDetailPage({
               </>
             ) : (
               <>
-                <h2 className="font-display mt-2 text-xl font-semibold">Memória editorial</h2>
+                <h2 className="font-display mt-2 text-xl font-bold leading-tight">
+                  Memória editorial
+                </h2>
                 <p className="text-muted mt-2 text-sm leading-6">
                   Esta notícia ainda não está vinculada a um Evento específico. Ela permanece
                   preservada e pesquisável no Acervo VL6 pela sua data editorial, título, categoria
@@ -209,7 +209,7 @@ export default async function PublicNewsDetailPage({
 
         <aside className="xl:pt-3">
           <div className="border-border bg-surface sticky top-6 rounded-xl border p-4">
-            <h2 className="font-display text-lg font-semibold">Leia também</h2>
+            <h2 className="font-display text-xl font-bold leading-tight">Leia também</h2>
             {related.length === 0 ? (
               <p className="text-muted mt-3 text-sm">Não há outras matérias desta editoria.</p>
             ) : (

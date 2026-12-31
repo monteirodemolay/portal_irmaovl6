@@ -45,10 +45,10 @@ export default async function SendEventPhotosPage({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="text-accent text-[11px] font-semibold uppercase tracking-wider">
+        <p className="text-accent text-xs font-semibold uppercase tracking-wider">
           Contribuir com fotos
         </p>
-        <h1 className="font-display mt-1 text-2xl font-semibold">{event.titulo}</h1>
+        <h1 className="vl6-titulo-tela mt-1">{event.titulo}</h1>
         <p className="text-muted mt-1 flex items-center gap-1.5 text-sm">
           <CalendarDays size={14} /> {weekday}, {timeRange}
           {event.local ? ` · ${event.local}` : ''}
@@ -64,7 +64,7 @@ export default async function SendEventPhotosPage({
       </Card>
 
       <section aria-labelledby="my-event-photos-title">
-        <h2 id="my-event-photos-title" className="font-display text-lg font-semibold">
+        <h2 id="my-event-photos-title" className="font-display text-xl font-bold leading-tight">
           Minhas fotos deste evento
         </h2>
         {myContributions.length === 0 ? (

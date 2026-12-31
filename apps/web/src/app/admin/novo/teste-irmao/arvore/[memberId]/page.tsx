@@ -3,7 +3,7 @@ import type { PublicFamiliaLegadoItemDTO } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { hrefDaPessoa } from '@/lib/membership/portal-paths';
 import { requireSession } from '@/lib/auth/require-session';
-import { card, linkAcaoClaro, safe, selo, vazio } from '../../etapa2-ui';
+import { card, linkAcao, safe, selo, vazio } from '../../etapa2-ui';
 import { FotoIrmao } from '../../foto-irmao';
 import { PERFIL_COMUNIDADE } from '../../perfil-irmao-view';
 
@@ -88,10 +88,10 @@ export default async function ArvorePage({ params }: { params: Promise<{ memberI
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <Link href={`${PERFIL_COMUNIDADE}/${memberId}`} className={linkAcaoClaro}>
+          <Link href={`${PERFIL_COMUNIDADE}/${memberId}`} className={linkAcao}>
             ← Voltar ao perfil
           </Link>
-          <h1 className="font-display m-0 mt-2 text-3xl font-bold text-[#0b1f3a] [overflow-wrap:anywhere]">
+          <h1 className="vl6-titulo-tela m-0 mt-2 [overflow-wrap:anywhere]">
             Árvore da família de {perfil.nomeCompleto}
           </h1>
           <p className="m-0 mt-1 text-[15px] text-[#43536b]">

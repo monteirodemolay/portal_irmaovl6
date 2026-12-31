@@ -39,10 +39,10 @@ describe('menu único', () => {
       expect(existsSync(join(SRC, arquivo)), arquivo).toBe(false);
   });
 
-  it('a barra lateral antiga só resta no projetor da Cripta', () => {
+  it('a barra lateral antiga não existe mais', () => {
     const usos = (readdirSync(join(SRC, 'app'), { recursive: true }) as string[]).filter(
       (arquivo) => arquivo.endsWith('.tsx') && ler(join('app', arquivo)).includes('<AppShell'),
     );
-    expect(usos).toEqual([join('(member)', 'layout.tsx')]);
+    expect(usos).toEqual([]);
   });
 });

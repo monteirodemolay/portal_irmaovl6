@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { PublicShell } from '@/modules/public-home/components/public-shell';
-import { PublicPublicationsList } from '@/modules/member-publication/components/public-publications';
+import { PublicPublicationsList } from '@/modules/public-home/components/public-publications';
 import { loadPublicPublications } from '@/modules/member-publication/lib/load-public-publications';
 
 export const metadata: Metadata = { title: 'Produções dos Irmãos · Verdadeira Luz nº 06' };

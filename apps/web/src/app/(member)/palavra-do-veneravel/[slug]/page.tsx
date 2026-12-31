@@ -88,7 +88,7 @@ export default async function PalavraDoVeneravelDetailPage({
 
       {access.podePublicar && (
         <Card className="mx-auto mt-10 w-full min-w-0 max-w-3xl border-red-200 p-4 shadow-sm sm:p-6">
-          <h2 className="font-display text-xl font-semibold">Palavra errada?</h2>
+          <h2 className="font-display text-xl font-bold leading-tight">Palavra errada?</h2>
           <p className="text-muted mt-1 break-words text-sm leading-6">
             Excluir apaga esta Palavra do Portal do Irmão e do site público (vl6.com.br), nos dois
             lugares. A tela pede confirmação antes.

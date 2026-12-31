@@ -62,7 +62,7 @@ export default async function EditNewsPage({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold">{news.titulo}</h1>
+        <h1 className="vl6-titulo-tela">{news.titulo}</h1>
         <div className="flex items-center gap-2">
           <PublishToggleButton
             published={news.publicado}
@@ -100,7 +100,7 @@ export default async function EditNewsPage({
               defaultValue={(news.instagramUrls ?? []).join('\n')}
               placeholder={'https://www.instagram.com/p/...\nhttps://www.instagram.com/reel/...'}
             />
-            <p className="text-muted mt-2 text-[11px]">
+            <p className="text-muted mt-2 text-xs">
               Aceita publicações e Reels do Instagram. Máximo de 10 links por notícia.
             </p>
             <Button type="submit" className="mt-3">

@@ -16,7 +16,7 @@ export default async function DuplicidadePage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Duplicidade no Acervo</h1>
+        <h1 className="vl6-titulo-tela">Duplicidade no Acervo</h1>
         <p className="text-muted max-w-lg text-sm">
           Arquivos com o mesmo conteúdo enviados mais de uma vez — revise e mantenha só uma cópia de
           cada.

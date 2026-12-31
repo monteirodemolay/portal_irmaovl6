@@ -64,7 +64,7 @@ export default async function PublicParamasonicEntityPage({
             <span className="text-accent text-xs font-semibold uppercase tracking-wide">
               {FRATERNAL_AFFILIATION_LABELS[entity.kind]}
             </span>
-            <h1 className="font-display text-2xl font-semibold">{entity.shortName}</h1>
+            <h1 className="vl6-titulo-tela">{entity.shortName}</h1>
             <p className="text-muted mt-1 text-sm">{entity.name}</p>
             <p className="text-muted mt-1 text-xs">{entity.parentUnitName}</p>
           </div>
@@ -75,7 +75,7 @@ export default async function PublicParamasonicEntityPage({
       </div>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-lg font-semibold">Integrantes</h2>
+        <h2 className="font-display text-xl font-bold leading-tight">Integrantes</h2>
         <ParamasonicEntityMembersBrowser
           members={members.map((m) => ({
             id: m.id,

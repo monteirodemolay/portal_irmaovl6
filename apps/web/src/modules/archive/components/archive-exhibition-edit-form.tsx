@@ -108,7 +108,7 @@ export function ArchiveExhibitionEditForm({
 
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg font-semibold">Seções da narrativa</h2>
+          <h2 className="font-display text-xl font-bold leading-tight">Seções da narrativa</h2>
           <Button type="button" variant="outline" size="sm" onClick={addSection}>
             + Adicionar seção
           </Button>
@@ -170,7 +170,7 @@ export function ArchiveExhibitionEditForm({
                         className="mt-0.5 h-4 w-4"
                       />
                       <span>
-                        <span className="text-muted text-[10px] font-semibold uppercase tracking-wide">
+                        <span className="text-muted text-xs font-semibold uppercase tracking-wide">
                           {item.kindLabel}
                         </span>
                         <br />

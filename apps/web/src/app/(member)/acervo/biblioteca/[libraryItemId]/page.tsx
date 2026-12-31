@@ -71,9 +71,7 @@ export default async function LibraryItemPage({
             )}
           </div>
           <div>
-            <h1 className="font-display break-words text-2xl font-semibold sm:text-3xl">
-              {item.titulo}
-            </h1>
+            <h1 className="vl6-titulo-tela">{item.titulo}</h1>
             <p className="text-muted">{item.autor ?? 'Autoria não informada'}</p>
           </div>
           <dl className="grid grid-cols-1 gap-3 text-sm min-[390px]:grid-cols-2 md:grid-cols-3">
@@ -144,7 +142,7 @@ export default async function LibraryItemPage({
         />
         <Card>
           <CardContent className="grid gap-4 p-4 sm:p-5">
-            <h2 className="font-display text-lg font-semibold">Opiniões dos Irmãos</h2>
+            <h2 className="font-display text-xl font-bold leading-tight">Opiniões dos Irmãos</h2>
             {reviews.length === 0 ? (
               <p className="text-muted text-sm">Seja o primeiro a avaliar esta obra.</p>
             ) : (
@@ -187,7 +185,7 @@ function TextPanel({
   return (
     <Card>
       <CardContent className="p-5">
-        <h2 className="font-display mb-2 text-lg font-semibold">{title}</h2>
+        <h2 className="font-display mb-2 text-xl font-bold leading-tight">{title}</h2>
         <p className="text-muted whitespace-pre-wrap text-sm leading-relaxed">{text || fallback}</p>
       </CardContent>
     </Card>

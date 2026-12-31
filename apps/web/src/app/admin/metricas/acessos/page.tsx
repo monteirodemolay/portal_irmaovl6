@@ -1,6 +1,6 @@
 import Link from '@/components/link';
 import { requirePagePermission } from '@/lib/auth/require-permission';
-import { gestaoUi as ui } from '@/modules/admin/components/gestao-ui';
+import { gestaoUi as ui } from '@/components/gestao-ui';
 import { AjudaBotao } from '@/modules/admin/components/ajuda-botao';
 import {
   carregarAcessosDe,

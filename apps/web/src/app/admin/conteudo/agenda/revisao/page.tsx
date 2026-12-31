@@ -26,7 +26,7 @@ export default async function AgendaClassificationReviewPage() {
           <ArrowLeft size={14} />
           Agenda / Eventos
         </Link>
-        <h1 className="font-display text-2xl font-semibold">Revisão de classificação</h1>
+        <h1 className="vl6-titulo-tela">Revisão de classificação</h1>
         <p className="text-muted text-sm">
           Sessões cujo texto antigo não deu segurança suficiente pra classificar sozinho — confirme
           o Tipo, a Natureza, o Grau dos trabalhos e o Acesso de cada uma.

@@ -71,7 +71,7 @@ export default async function InspirationalQuotesPage({
 
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="font-display text-2xl font-semibold">Frases</h1>
+        <h1 className="vl6-titulo-tela">Frases</h1>
         <ConcludedTabNav basePath={BASE_PATH} aba="concluidos" />
         <DataTable
           columns={columns}
@@ -131,7 +131,7 @@ export default async function InspirationalQuotesPage({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold">Frases</h1>
+        <h1 className="vl6-titulo-tela">Frases</h1>
         <Button asChild>
           <Link href={`${BASE_PATH}/nova`}>Nova Frase</Link>
         </Button>

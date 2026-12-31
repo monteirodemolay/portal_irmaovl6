@@ -21,8 +21,6 @@ import '../../inicio/inicio.css';
 
 const CSS_CASCA = `
 .casca-gestao{container-type:inline-size;container-name:site;background:#f7f4ec;color:#1b2340;font-family:var(--font-publico-sans),Manrope,system-ui,sans-serif;min-height:100vh;box-sizing:border-box;overflow-x:clip}
-.casca-gestao{--font-display:var(--font-publico-serif),'Cormorant Garamond',serif;--font-body:var(--font-publico-sans),Manrope,system-ui,sans-serif;--color-primary:213 68% 14%;--color-primary-dark:213 70% 10%;--color-accent:42 54% 54%;--color-bg:43 47% 95%;--color-border:43 41% 85%;--color-text:224 41% 18%;--color-text-muted:215 23% 34%}
-.casca-gestao .font-display{font-family:var(--font-publico-serif),'Cormorant Garamond',serif}
 .casca-gestao h1,.casca-gestao h2,.casca-gestao h3,.casca-gestao .font-display{font-variant-numeric:lining-nums}
 .casca-gestao .vl6-wrap{box-sizing:border-box;width:100%;max-width:1180px;margin-inline:auto;padding-inline:max(16px,4%)}
 .casca-gestao main{min-width:0;max-width:100%}

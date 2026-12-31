@@ -18,11 +18,11 @@ import {
   roteiroEmprestimo,
   roteiroNovoIrmao,
   type Roteiro,
-} from '@/modules/admin/lib/acompanhamentos';
+} from '@/modules/membership/lib/acompanhamentos';
 import { AjudaBotao } from '@/modules/admin/components/ajuda-botao';
 import { PortaPublicar } from '@/modules/admin/components/porta-publicar';
 import { TabelaAgenda } from '@/modules/admin/components/tabela-agenda';
-import { gestaoUi as ui } from '@/modules/admin/components/gestao-ui';
+import { gestaoUi as ui } from '@/components/gestao-ui';
 import { carregarAvisosDeSeguranca, LIMITE_FALHAS_LOGIN_DIA } from '@/modules/metricas/lib/avisos';
 
 export const dynamic = 'force-dynamic';
@@ -172,7 +172,7 @@ export default async function GestaoModuloPage({ params }: { params: Promise<{ a
             <p className="m-0 text-xs font-semibold uppercase tracking-[0.18em] text-white/70">
               Gestão VL6
             </p>
-            <h1 className="font-display mt-1 text-3xl font-semibold sm:text-4xl">{pagina.title}</h1>
+            <h1 className="vl6-titulo-tela mt-1">{pagina.title}</h1>
             <p className="mt-2 max-w-2xl text-sm text-white/85">{pagina.description}</p>
           </div>
           <AjudaBotao titulo={`Como usar: ${pagina.title}`}>{modulo.ajuda}</AjudaBotao>

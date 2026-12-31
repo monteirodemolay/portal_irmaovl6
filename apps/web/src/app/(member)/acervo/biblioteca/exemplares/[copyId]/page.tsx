@@ -26,7 +26,7 @@ export default async function LibraryCopyQrPage({
         <p className="text-accent text-sm font-semibold uppercase tracking-widest">
           Exemplar identificado
         </p>
-        <h1 className="font-display text-3xl font-semibold">{item.titulo}</h1>
+        <h1 className="vl6-titulo-tela">{item.titulo}</h1>
         <p className="text-muted">{item.autor ?? 'Autoria não informada'}</p>
       </header>
       <Card>

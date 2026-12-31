@@ -28,7 +28,7 @@ export function ArchiveItemHeader({
       className={cn('flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between', className)}
     >
       <div className="min-w-0">
-        <div className="text-accent flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest">
+        <div className="text-accent flex items-center gap-2 text-xs font-semibold uppercase tracking-widest">
           {icon}
           {kindLabel}
         </div>

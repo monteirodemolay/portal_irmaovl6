@@ -14,7 +14,7 @@ export default async function NewLibraryItemPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-2xl font-semibold">Adicionar à Biblioteca</h1>
+      <h1 className="vl6-titulo-tela">Adicionar à Biblioteca</h1>
       <LibraryItemForm categories={categories} fileAssets={filesPage.items} shelves={shelves} />
     </div>
   );

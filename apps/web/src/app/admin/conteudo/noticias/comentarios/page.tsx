@@ -44,7 +44,7 @@ export default async function NewsCommentsModerationPage() {
           <ArrowLeft size={14} strokeWidth={2} />
           Notícias
         </Link>
-        <h1 className="font-display text-2xl font-semibold">Comentários pendentes de moderação</h1>
+        <h1 className="vl6-titulo-tela">Comentários pendentes de moderação</h1>
         <p className="text-muted">
           Todas as notícias juntas — aprove ou rejeite sem precisar abrir uma a uma.
         </p>

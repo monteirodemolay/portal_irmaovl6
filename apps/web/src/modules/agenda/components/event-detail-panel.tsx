@@ -109,7 +109,7 @@ function EventDetailPanelBody({
       <DrawerHeader>
         <span
           className={cn(
-            'w-fit shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold',
+            'w-fit shrink-0 rounded-full px-2 py-0.5 text-xs font-bold',
             SOURCE_BADGE_CLASS[item.source],
           )}
         >
@@ -224,7 +224,7 @@ function PrivateNoteField({ item, initialText }: { item: CalendarItem; initialTe
         onBlur={handleBlur}
         maxLength={2000}
       />
-      <span className="text-muted text-[11px]">
+      <span className="text-muted text-xs">
         {isPending ? 'Salvando...' : saved ? 'Salvo' : 'Alterações não salvas'}
       </span>
     </div>

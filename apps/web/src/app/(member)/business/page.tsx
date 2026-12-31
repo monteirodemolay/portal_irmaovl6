@@ -140,9 +140,7 @@ export default async function BusinessInicioPage({
         <span className="inline-flex rounded-full bg-[#f3d98b] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#0b1f3a]">
           Entre Irmãos
         </span>
-        <h1 className="font-display mt-3 text-3xl font-bold leading-tight sm:text-4xl">
-          VL6 Business
-        </h1>
+        <h1 className="vl6-titulo-tela mt-3">VL6 Business</h1>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#d9e0ec]">
           Onde os Irmãos trabalham, o que oferecem, vagas e currículos. Compre de um Irmão e mostre
           o benefício pelo Portal.

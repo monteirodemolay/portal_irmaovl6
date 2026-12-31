@@ -12,7 +12,7 @@ export default async function NotFound() {
 
   const aviso = (
     <main className="flex min-h-[70vh] flex-col items-center justify-center gap-4 px-6 text-center">
-      <h1 className="font-display text-3xl font-semibold">
+      <h1 className="vl6-titulo-tela">
         {current ? 'Página não encontrada' : 'Domínio não configurado'}
       </h1>
       <p className="text-muted max-w-md text-sm">

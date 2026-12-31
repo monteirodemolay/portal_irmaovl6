@@ -332,19 +332,19 @@ export function EventStep({
                 <div className="flex items-center gap-2.5">
                   <span className="bg-primary flex flex-col items-center justify-center rounded-md px-2.5 py-1 text-xs font-bold text-white">
                     {day}
-                    <small className="text-[8px] font-semibold">{month}</small>
+                    <small className="text-xs font-semibold">{month}</small>
                   </span>
                   <Badge variant="accent">{EVENT_KIND_LABELS[event.tipo]}</Badge>
                   {hasMedia && <Badge variant="success">Já publicado — editar</Badge>}
                   {effectiveBoardTermId.get(event.id) && (
-                    <span className="text-muted ml-auto text-[11px]">
+                    <span className="text-muted ml-auto text-xs">
                       {boardTermNameById.get(effectiveBoardTermId.get(event.id)!) ?? 'Gestão'}
                     </span>
                   )}
                 </div>
                 <h3 className="mt-3 text-sm font-semibold">{event.titulo}</h3>
                 <p className="text-muted mt-1 text-xs">⌖ {event.local}</p>
-                <footer className="text-muted border-border mt-3 flex gap-4 border-t pt-2.5 text-[11px]">
+                <footer className="text-muted border-border mt-3 flex gap-4 border-t pt-2.5 text-xs">
                   {hasMedia ? (
                     <>
                       <span>{counts.foto} fotos</span>

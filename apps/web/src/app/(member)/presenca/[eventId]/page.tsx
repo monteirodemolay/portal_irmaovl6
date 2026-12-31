@@ -75,7 +75,7 @@ export default async function PresencePage({ params }: { params: Promise<{ event
         <div className="relative flex items-start gap-4">
           <div className="flex w-16 shrink-0 flex-col items-center rounded-xl bg-white/10 py-3 ring-1 ring-white/15">
             <span className="text-2xl font-bold leading-none">{day}</span>
-            <span className="text-accent mt-1 text-[11px] font-semibold uppercase leading-none">
+            <span className="text-accent mt-1 text-xs font-semibold uppercase leading-none">
               {month}
             </span>
           </div>
@@ -83,7 +83,7 @@ export default async function PresencePage({ params }: { params: Promise<{ event
             <Badge variant="accent" className="bg-accent text-primary-dark">
               {EVENT_KIND_LABELS[event.tipo]}
             </Badge>
-            <p className="font-display mt-1.5 text-xl font-semibold">{event.titulo}</p>
+            <h1 className="vl6-titulo-tela mt-1.5">{event.titulo}</h1>
           </div>
         </div>
         <div className="relative flex flex-col gap-1.5 text-sm text-white/70">

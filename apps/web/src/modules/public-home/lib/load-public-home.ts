@@ -199,7 +199,13 @@ async function loadGestao(
   const diretoria = ordenados.map(({ cargo, nome, fotoUrl, instagram }) => {
     const posicao = (posicaoPorCargo.get(cargo) ?? 0) + 1;
     posicaoPorCargo.set(cargo, posicao);
-    return { cargo, cargoLabel: getBoardPositionOrdinalLabel(cargo, posicao), nome, fotoUrl, instagram };
+    return {
+      cargo,
+      cargoLabel: getBoardPositionOrdinalLabel(cargo, posicao),
+      nome,
+      fotoUrl,
+      instagram,
+    };
   });
   // Só comissão cadastrada e com membro resolvido aparece; nome e
   // descrição do cadastro e nome dos membros, nada além disso.
@@ -238,8 +244,7 @@ async function loadGestao(
     periodoFim: term.periodoFim.toISOString(),
     vigente,
     veneravelNome: diretoria.find((seat) => seat.cargo === 'veneravel_mestre')?.nome ?? null,
-    veneravelFotoUrl:
-      diretoria.find((seat) => seat.cargo === 'veneravel_mestre')?.fotoUrl ?? null,
+    veneravelFotoUrl: diretoria.find((seat) => seat.cargo === 'veneravel_mestre')?.fotoUrl ?? null,
     logoUrl: vigente
       ? 'https://static.wixstatic.com/media/fda302_6d1ff9698e0440dbb7c06407e899c271~mv2.webp'
       : null,
@@ -257,32 +262,56 @@ async function loadGestao(
  * capa quando o cadastro do Portal não traz foto pública do Venerável.
  */
 const EX_VENERAVEL_PHOTO_BY_GESTAO_NOME: Record<string, string> = {
-  '2025/2026-Helton José Chacarosque da Silva': 'https://static.wixstatic.com/media/fda302_bb02f8e1374248999bfdc4960ec33727~mv2.png',
-  '2024/2025-Timóteo David Marcelino de Oliveira': 'https://static.wixstatic.com/media/fda302_a2e4e5241047437e850ab0db28af08a7~mv2.png',
-  '2023/2024-Célio Fernando de Paula': 'https://static.wixstatic.com/media/fda302_471cd8894da5415a925a9d9f1441f798~mv2.png',
-  '2022/2023-Fernando Veríssimo': 'https://static.wixstatic.com/media/fda302_cfac21b584e14cd886ced8a1c83f9992~mv2.png',
-  '2021/2022-Ricardo Abou Rjeili': 'https://static.wixstatic.com/media/fda302_9210f1eb361e4f8fa65602dc9cbaec37~mv2.png',
-  '2020/2021-Dino Moraes de Sousa': 'https://static.wixstatic.com/media/fda302_885761ba167543dbb69ce7d23a4b9858~mv2.png',
-  '2019/2020-João Mário Vieira de Paula e Silva': 'https://static.wixstatic.com/media/fda302_ef05c8218a9f420f80d28015baf0786c~mv2.png',
-  '2018/2019-Irumuara Interaminense Uliana': 'https://static.wixstatic.com/media/fda302_4204af8649304d2091a9d0892d4e606e~mv2.png',
-  '2017/2018-Bruno Langoni Salgado': 'https://static.wixstatic.com/media/fda302_b5b35576052045c2a156f01925db0abd~mv2.png',
-  '2016/2017-Arício Vieira da Silva': 'https://static.wixstatic.com/media/fda302_66a395f88d604dea956743e6f3f1b33b~mv2.png',
-  '2015/2016-Fernando Rodrigues de Sousa': 'https://static.wixstatic.com/media/fda302_d319fe80a15d4ff79202e1bac82bf7d2~mv2.png',
-  '2014/2015-Sebastião Lázaro Pereira': 'https://static.wixstatic.com/media/fda302_942666c813474f7ab5528286495436ed~mv2.png',
-  '2013/2014-Edivaldo Conceição de Melo': 'https://static.wixstatic.com/media/fda302_e3e724c3b7624bf19c10ce04df556b73~mv2.png',
-  '2012/2013-Ricardo Hahimoto de Menezes': 'https://static.wixstatic.com/media/fda302_c7190edb7ec24bdf8a4bd2fc7815417c~mv2.png',
-  '2012/2013-Eduardo Rodrigues Lima': 'https://static.wixstatic.com/media/fda302_723c1f7eb4664de28befbe763d3c157b~mv2.png',
-  '2011/2012-Vinícius Bozzolan de Lima': 'https://static.wixstatic.com/media/fda302_95b9799c053d4a9996bb66d88642c6eb~mv2.png',
-  '2010/2011-Cícero Otaviano Teixeira': 'https://static.wixstatic.com/media/fda302_9e1f2e8e7d0b44ce828cc85bdd296db8~mv2.png',
-  '2009/2010-Parisi Mário Vittorio': 'https://static.wixstatic.com/media/fda302_6714f1c315334c118bf3dd3fe229a6ff~mv2.png',
+  '2025/2026-Helton José Chacarosque da Silva':
+    'https://static.wixstatic.com/media/fda302_bb02f8e1374248999bfdc4960ec33727~mv2.png',
+  '2024/2025-Timóteo David Marcelino de Oliveira':
+    'https://static.wixstatic.com/media/fda302_a2e4e5241047437e850ab0db28af08a7~mv2.png',
+  '2023/2024-Célio Fernando de Paula':
+    'https://static.wixstatic.com/media/fda302_471cd8894da5415a925a9d9f1441f798~mv2.png',
+  '2022/2023-Fernando Veríssimo':
+    'https://static.wixstatic.com/media/fda302_cfac21b584e14cd886ced8a1c83f9992~mv2.png',
+  '2021/2022-Ricardo Abou Rjeili':
+    'https://static.wixstatic.com/media/fda302_9210f1eb361e4f8fa65602dc9cbaec37~mv2.png',
+  '2020/2021-Dino Moraes de Sousa':
+    'https://static.wixstatic.com/media/fda302_885761ba167543dbb69ce7d23a4b9858~mv2.png',
+  '2019/2020-João Mário Vieira de Paula e Silva':
+    'https://static.wixstatic.com/media/fda302_ef05c8218a9f420f80d28015baf0786c~mv2.png',
+  '2018/2019-Irumuara Interaminense Uliana':
+    'https://static.wixstatic.com/media/fda302_4204af8649304d2091a9d0892d4e606e~mv2.png',
+  '2017/2018-Bruno Langoni Salgado':
+    'https://static.wixstatic.com/media/fda302_b5b35576052045c2a156f01925db0abd~mv2.png',
+  '2016/2017-Arício Vieira da Silva':
+    'https://static.wixstatic.com/media/fda302_66a395f88d604dea956743e6f3f1b33b~mv2.png',
+  '2015/2016-Fernando Rodrigues de Sousa':
+    'https://static.wixstatic.com/media/fda302_d319fe80a15d4ff79202e1bac82bf7d2~mv2.png',
+  '2014/2015-Sebastião Lázaro Pereira':
+    'https://static.wixstatic.com/media/fda302_942666c813474f7ab5528286495436ed~mv2.png',
+  '2013/2014-Edivaldo Conceição de Melo':
+    'https://static.wixstatic.com/media/fda302_e3e724c3b7624bf19c10ce04df556b73~mv2.png',
+  '2012/2013-Ricardo Hahimoto de Menezes':
+    'https://static.wixstatic.com/media/fda302_c7190edb7ec24bdf8a4bd2fc7815417c~mv2.png',
+  '2012/2013-Eduardo Rodrigues Lima':
+    'https://static.wixstatic.com/media/fda302_723c1f7eb4664de28befbe763d3c157b~mv2.png',
+  '2011/2012-Vinícius Bozzolan de Lima':
+    'https://static.wixstatic.com/media/fda302_95b9799c053d4a9996bb66d88642c6eb~mv2.png',
+  '2010/2011-Cícero Otaviano Teixeira':
+    'https://static.wixstatic.com/media/fda302_9e1f2e8e7d0b44ce828cc85bdd296db8~mv2.png',
+  '2009/2010-Parisi Mário Vittorio':
+    'https://static.wixstatic.com/media/fda302_6714f1c315334c118bf3dd3fe229a6ff~mv2.png',
   // Pasta Institucional / Ex-Veneráveis do Media Wix, buscadas pelo nome
   // a pedido de Luís em 16/12/2026: “Na Mídia tem as fotos. Busque pelos nomes”.
-  '2007/2008-Adalberto José da Silva': 'https://static.wixstatic.com/media/fda302_b6e44f49b16847caa6505e285e49ae5d~mv2.png',
-  '1986/1987-Manoel de Souza Vitorelli Bassi': 'https://static.wixstatic.com/media/fda302_42a4ef7e98554c49954776898225477c~mv2.png',
+  '2007/2008-Adalberto José da Silva':
+    'https://static.wixstatic.com/media/fda302_b6e44f49b16847caa6505e285e49ae5d~mv2.png',
+  '1986/1987-Manoel de Souza Vitorelli Bassi':
+    'https://static.wixstatic.com/media/fda302_42a4ef7e98554c49954776898225477c~mv2.png',
 };
 
 function normalizePublicName(nome: string): string {
-  return nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  return nome
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
 }
 
 /**
@@ -316,7 +345,8 @@ function historicalPublicGestoes(): PublicGestao[] {
             nome: segment.nomeCompleto,
             fotoUrl:
               cargo === 'veneravel_mestre'
-                ? (EX_VENERAVEL_PHOTO_BY_GESTAO_NOME[`${term.nome}-${segment.nomeCompleto}`] ?? null)
+                ? (EX_VENERAVEL_PHOTO_BY_GESTAO_NOME[`${term.nome}-${segment.nomeCompleto}`] ??
+                  null)
                 : null,
           };
         })
@@ -329,7 +359,8 @@ function historicalPublicGestoes(): PublicGestao[] {
         periodoFim: fim.toISOString(),
         vigente: false,
         veneravelNome: veneravel.nomeCompleto,
-        veneravelFotoUrl: diretoria.find((seat) => seat.cargo === 'veneravel_mestre')?.fotoUrl ?? null,
+        veneravelFotoUrl:
+          diretoria.find((seat) => seat.cargo === 'veneravel_mestre')?.fotoUrl ?? null,
         logoUrl: null,
         veneravelInstagram: null,
         // Só quem assumiu depois do início recebe a nota; quem abriu
@@ -371,7 +402,8 @@ function mergePublicGestoes(doBanco: PublicGestao[]): PublicGestao[] {
       candidatas.find(
         (item) =>
           gestao.veneravelNome &&
-          normalizePublicName(item.veneravelNome ?? '') === normalizePublicName(gestao.veneravelNome),
+          normalizePublicName(item.veneravelNome ?? '') ===
+            normalizePublicName(gestao.veneravelNome),
       ) ?? (candidatas.length === 1 ? candidatas[0] : undefined);
     if (!alvo && candidatas.length > 1) {
       // Cadastro sem Venerável resolvido numa Gestão com substituição:
@@ -390,11 +422,13 @@ function mergePublicGestoes(doBanco: PublicGestao[]): PublicGestao[] {
       // Gestão do banco fora da nominata (ex.: a vigente): entra inteira,
       // completando as Luzes pela galeria quando o cadastro falhar.
       const daGaleria = EX_VENERAVEIS_GESTOES.find((item) => item.gestao === gestao.nome);
-      merged.push(completeVigenteLuzes({
-        ...gestao,
-        veneravelNome: gestao.veneravelNome ?? daGaleria?.nome ?? null,
-        nota: null,
-      }));
+      merged.push(
+        completeVigenteLuzes({
+          ...gestao,
+          veneravelNome: gestao.veneravelNome ?? daGaleria?.nome ?? null,
+          nota: null,
+        }),
+      );
       continue;
     }
     const seats = [...gestao.diretoria];
@@ -454,7 +488,7 @@ function dedupeGestaoSlugs(gestoes: PublicGestao[]): PublicGestao[] {
       .toLowerCase()
       .split(/[^a-z0-9]+/)
       .filter(Boolean);
-    const sufixo = nome.length > 1 ? `${nome[0]}-${nome[nome.length - 1]}` : nome[0] ?? 'outra';
+    const sufixo = nome.length > 1 ? `${nome[0]}-${nome[nome.length - 1]}` : (nome[0] ?? 'outra');
     let slug = `${gestao.slug}-${sufixo}`;
     let contador = 2;
     while (usados.has(slug)) slug = `${gestao.slug}-${sufixo}-${contador++}`;
@@ -477,9 +511,24 @@ function vigenteFallbackGestao(): PublicGestao {
     veneravelInstagram: null,
     nota: null,
     diretoria: [
-      { cargo: 'veneravel_mestre', cargoLabel: getBoardPositionLabel('veneravel_mestre'), nome: 'Dino Moraes de Sousa', fotoUrl: null },
-      { cargo: 'primeiro_vigilante', cargoLabel: getBoardPositionLabel('primeiro_vigilante'), nome: 'Evando Carmo Peres', fotoUrl: null },
-      { cargo: 'segundo_vigilante', cargoLabel: getBoardPositionLabel('segundo_vigilante'), nome: 'Gilson Borges Mendonça', fotoUrl: null },
+      {
+        cargo: 'veneravel_mestre',
+        cargoLabel: getBoardPositionLabel('veneravel_mestre'),
+        nome: 'Dino Moraes de Sousa',
+        fotoUrl: null,
+      },
+      {
+        cargo: 'primeiro_vigilante',
+        cargoLabel: getBoardPositionLabel('primeiro_vigilante'),
+        nome: 'Evando Carmo Peres',
+        fotoUrl: null,
+      },
+      {
+        cargo: 'segundo_vigilante',
+        cargoLabel: getBoardPositionLabel('segundo_vigilante'),
+        nome: 'Gilson Borges Mendonça',
+        fotoUrl: null,
+      },
     ],
     comissoes: [],
   };
@@ -640,9 +689,13 @@ async function readPublicEditorialBlock(
   // Sanitizado igual à página de leitura; as demais Palavras continuam
   // só com resumo na lista, sem pesar o cache.
   const palavraAtual = palavras[0]
-    ? (newsPage.items as { slug: string; conteudoHtml: string; conteudoPublicoHtml?: string | null }[]).find(
-        (item) => item.slug.trim() === palavras[0]!.slug,
-      )
+    ? (
+        newsPage.items as {
+          slug: string;
+          conteudoHtml: string;
+          conteudoPublicoHtml?: string | null;
+        }[]
+      ).find((item) => item.slug.trim() === palavras[0]!.slug)
     : undefined;
   return {
     proximaAgendada,
@@ -656,7 +709,9 @@ async function readPublicEditorialBlock(
 
 async function readPublicAgendaBlock(tenantId: string): Promise<PublicAgendaItem[]> {
   const container = createServerContainer();
-  const eventsPage = await container.repositories.event.listUpcoming(tenantId, new Date(), { limit: 30 });
+  const eventsPage = await container.repositories.event.listUpcoming(tenantId, new Date(), {
+    limit: 30,
+  });
   return selectPublicAgenda(eventsPage.items as never[]);
 }
 
@@ -749,9 +804,7 @@ export async function assinaturaDaPalavra(
   const daEpoca =
     publicadaEm === null
       ? null
-      : (gestoes.find(
-          (gestao) => dentroDoPeriodo(gestao, new Date(publicadaEm)),
-        ) ?? null);
+      : (gestoes.find((gestao) => dentroDoPeriodo(gestao, new Date(publicadaEm))) ?? null);
   const gestao = daEpoca ?? vigente ?? gestoes.find((item) => item.vigente) ?? null;
   if (!gestao?.veneravelNome) return null;
   return {
@@ -799,7 +852,6 @@ const readPublicEditorialDetailShared = unstable_cache(
   ['public-home-detail-v4'],
   { revalidate: DETAIL_REVALIDATE_SECONDS, tags: [PUBLIC_HOME_CACHE_TAG, TAG_DA_PARTE.editorial] },
 );
-
 
 export interface PublicGestaoDetail {
   gestao: PublicGestao;

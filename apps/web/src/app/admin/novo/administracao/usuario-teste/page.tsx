@@ -13,13 +13,13 @@ export default async function UsuarioTestePage() {
 
   if (!allowed) {
     return (
-      <main className="mx-auto w-full max-w-3xl px-4 py-10 text-[#17365d]">
-        <h1 className="text-3xl font-bold">Conta teste do Irmão comum</h1>
+      <main className="mx-auto w-full max-w-3xl px-4 py-10 text-[#0b1f3a]">
+        <h1 className="vl6-titulo-tela">Conta teste do Irmão comum</h1>
         <p className="mt-4 leading-7">
           Esta conferência é reservada à Administração com gestão de usuários e de Irmãos.
         </p>
         <Link className="mt-6 inline-block font-bold underline" href="/admin/novo/sistema">
-          Voltar à Administração
+          Voltar a Portal e Sistema
         </Link>
       </main>
     );
@@ -34,13 +34,11 @@ export default async function UsuarioTestePage() {
   const blocked = user?.statusConta === 'blocked';
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-8 text-[#17365d] sm:py-12">
-      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#9a7b2d]">
+    <main className="mx-auto w-full max-w-3xl px-4 py-8 text-[#0b1f3a] sm:py-12">
+      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#8a6d12]">
         Gestão VL6 · Conferência
       </p>
-      <h1 className="mt-2 text-3xl font-bold leading-tight sm:text-4xl">
-        Conta teste do Irmão comum
-      </h1>
+      <h1 className="vl6-titulo-tela mt-2">Conta teste do Irmão comum</h1>
       <p className="mt-4 leading-7">
         Conta técnica para ver o Portal exatamente como um Irmão comum, sem Administração, sem
         Gestão VL6 e sem publicar a Palavra. Ela não representa um Irmão da Loja.
@@ -49,19 +47,19 @@ export default async function UsuarioTestePage() {
       <section className="mt-7 rounded-3xl border border-[#d8c49a] bg-white p-5 shadow-sm sm:p-7">
         <dl className="grid gap-4 sm:grid-cols-2">
           <div>
-            <dt className="text-xs font-bold uppercase tracking-[0.12em] text-[#9a7b2d]">Nome</dt>
+            <dt className="text-xs font-bold uppercase tracking-[0.12em] text-[#8a6d12]">Nome</dt>
             <dd className="mt-1 font-semibold">{TEST_MEMBER_NAME}</dd>
           </div>
           <div>
-            <dt className="text-xs font-bold uppercase tracking-[0.12em] text-[#9a7b2d]">E-mail</dt>
+            <dt className="text-xs font-bold uppercase tracking-[0.12em] text-[#8a6d12]">E-mail</dt>
             <dd className="mt-1 break-all font-semibold">{TEST_USER_EMAIL}</dd>
           </div>
           <div>
-            <dt className="text-xs font-bold uppercase tracking-[0.12em] text-[#9a7b2d]">Papel</dt>
+            <dt className="text-xs font-bold uppercase tracking-[0.12em] text-[#8a6d12]">Papel</dt>
             <dd className="mt-1 font-semibold">Irmão comum, Companheiro Maçom</dd>
           </div>
           <div>
-            <dt className="text-xs font-bold uppercase tracking-[0.12em] text-[#9a7b2d]">Estado</dt>
+            <dt className="text-xs font-bold uppercase tracking-[0.12em] text-[#8a6d12]">Estado</dt>
             <dd className="mt-1 font-semibold">
               {!exists ? 'Ainda não criada' : blocked ? 'Bloqueada' : 'Ativa'}
             </dd>
@@ -74,7 +72,7 @@ export default async function UsuarioTestePage() {
       </section>
 
       <section className="mt-6 rounded-3xl bg-[#f7f1e3] p-5 leading-7 sm:p-7">
-        <h2 className="text-xl font-bold">Como entrar sem perder sua conta</h2>
+        <h2 className="font-display text-2xl font-bold">Como entrar sem perder sua conta</h2>
         <ol className="mt-3 list-decimal space-y-2 pl-5">
           <li>Crie a conta ou gere uma nova senha e guarde a senha mostrada uma única vez.</li>
           <li>Abra uma janela anônima ou outro navegador no celular ou computador.</li>
@@ -98,7 +96,7 @@ export default async function UsuarioTestePage() {
       </section>
 
       <Link className="mt-7 inline-block font-bold underline" href="/admin/novo/sistema">
-        Voltar à Administração
+        Voltar a Portal e Sistema
       </Link>
     </main>
   );

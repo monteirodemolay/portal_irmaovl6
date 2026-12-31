@@ -3,11 +3,9 @@
 import { useEffect, useState } from 'react';
 import { Button, Palette, Switch } from '@vl6/ui';
 
-type ThemeChoice = 'system' | 'light' | 'dark';
 type FontScale = 'small' | 'normal' | 'large';
 
 interface PersonalizationState {
-  theme: ThemeChoice;
   fontScale: FontScale;
   highContrast: boolean;
   reduceMotion: boolean;
@@ -16,7 +14,6 @@ interface PersonalizationState {
 const STORAGE_KEY = 'vl6:personalizacao';
 
 const DEFAULT_STATE: PersonalizationState = {
-  theme: 'system',
   fontScale: 'normal',
   highContrast: false,
   reduceMotion: false,
@@ -24,9 +21,6 @@ const DEFAULT_STATE: PersonalizationState = {
 
 function applyPreferences(value: PersonalizationState) {
   const root = document.documentElement;
-
-  if (value.theme === 'system') root.removeAttribute('data-theme');
-  else root.setAttribute('data-theme', value.theme);
 
   root.setAttribute('data-font-scale', value.fontScale);
   root.toggleAttribute('data-high-contrast', value.highContrast);
@@ -42,10 +36,6 @@ export function PersonalizationPreferences() {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       const parsed = raw ? (JSON.parse(raw) as Partial<PersonalizationState>) : {};
       const restored: PersonalizationState = {
-        theme:
-          parsed.theme === 'light' || parsed.theme === 'dark' || parsed.theme === 'system'
-            ? parsed.theme
-            : 'system',
         fontScale:
           parsed.fontScale === 'small' ||
           parsed.fontScale === 'large' ||
@@ -73,18 +63,12 @@ export function PersonalizationPreferences() {
 
   function save() {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
-    if (value.theme === 'system') {
-      document.cookie = 'theme=; Path=/; Max-Age=0; SameSite=Lax';
-    } else {
-      document.cookie = 'theme=' + value.theme + '; Path=/; Max-Age=31536000; SameSite=Lax';
-    }
     applyPreferences(value);
     setSaved(true);
   }
 
   function reset() {
     window.localStorage.removeItem(STORAGE_KEY);
-    document.cookie = 'theme=; Path=/; Max-Age=0; SameSite=Lax';
     setValue(DEFAULT_STATE);
     applyPreferences(DEFAULT_STATE);
     setSaved(true);
@@ -104,45 +88,23 @@ export function PersonalizationPreferences() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium">Tema</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {([
-              ['light', 'Claro'],
-              ['dark', 'Escuro'],
-              ['system', 'Sistema'],
-            ] as const).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => update({ theme: key })}
-                className={
-                  value.theme === key
-                    ? 'bg-primary text-white rounded-lg px-3 py-2 text-xs font-semibold'
-                    : 'border-border bg-surface rounded-lg border px-3 py-2 text-xs font-medium'
-                }
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset className="flex flex-col gap-2">
           <legend className="text-sm font-medium">Tamanho do texto</legend>
           <div className="grid grid-cols-3 gap-2">
-            {([
-              ['small', 'A−'],
-              ['normal', 'Normal'],
-              ['large', 'A+'],
-            ] as const).map(([key, label]) => (
+            {(
+              [
+                ['small', 'A−'],
+                ['normal', 'Normal'],
+                ['large', 'A+'],
+              ] as const
+            ).map(([key, label]) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => update({ fontScale: key })}
                 className={
                   value.fontScale === key
-                    ? 'bg-primary text-white rounded-lg px-3 py-2 text-xs font-semibold'
-                    : 'border-border bg-surface rounded-lg border px-3 py-2 text-xs font-medium'
+                    ? 'bg-primary min-h-10 rounded-full px-4 text-sm font-semibold text-white'
+                    : 'border-border bg-surface min-h-10 rounded-full border px-4 text-sm font-medium'
                 }
               >
                 {label}

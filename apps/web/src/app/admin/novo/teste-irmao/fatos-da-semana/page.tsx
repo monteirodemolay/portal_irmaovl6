@@ -32,7 +32,7 @@ export const metadata = { title: 'Fatos da semana · Portal do Irmão · Verdade
 
 const BASE = '/admin/novo/teste-irmao/fatos-da-semana';
 const perfilHref = (memberId: string) => `/admin/novo/teste-irmao/comunidade/${memberId}`;
-const tag = 'm-0 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#8a6d12]';
+const tag = 'm-0 text-xs font-extrabold uppercase tracking-[0.08em] text-[#8a6d12]';
 
 const SECOES: Array<{ grupo: GrupoFato; titulo: string; regra: string }> = [
   {
@@ -87,7 +87,7 @@ function LinhaFato({ fato, podeGerir }: { fato: FatoComMensagem; podeGerir: bool
         style={{ borderColor: COR_MOMENTO[fato.momento] }}
       >
         <strong className="font-display block text-[24px] text-[#0b1f3a]">{fato.dia}</strong>
-        <span className="text-[10px] font-extrabold text-[#8a6d12]">
+        <span className="text-xs font-extrabold text-[#8a6d12]">
           {diaDaSemanaCurto(fato.civil)}
         </span>
       </span>
@@ -220,9 +220,7 @@ export default async function FatosDaSemanaPage({
         <Link href="/admin/novo/teste-irmao" className="text-[13px] font-extrabold text-[#c9a227]">
           ‹ Início
         </Link>
-        <h1 className="font-display m-0 mt-2 text-[30px] font-bold leading-tight">
-          Fatos da semana
-        </h1>
+        <h1 className="vl6-titulo-tela m-0 mt-2">Fatos da semana</h1>
         <p className="m-0 mt-0.5 text-[13px] text-[#d9d2bd]">
           Nascimentos e Iniciações da Loja, de segunda a domingo
         </p>
@@ -236,7 +234,7 @@ export default async function FatosDaSemanaPage({
           </Link>
           <div className="min-w-0 flex-1 rounded-xl bg-white/10 px-2 py-1.5 text-center">
             <strong className="block text-[15px]">{rotulo}</strong>
-            <span className="text-[11px] font-extrabold tracking-[0.06em] text-[#c9a227]">
+            <span className="text-xs font-extrabold tracking-[0.06em] text-[#c9a227]">
               {ehAtual ? 'ESTA SEMANA' : segunda < semanaAtual ? 'SEMANA PASSADA' : 'PRÓXIMA'}
             </span>
           </div>
@@ -262,7 +260,7 @@ export default async function FatosDaSemanaPage({
               texto={montarRoteiro(fatosSemana, rotulo, eventosRoteiro, segunda)}
               rotuloSemana={rotulo}
             />
-            <p className="m-0 mt-1.5 text-[11px] text-[#b9b19a]">
+            <p className="m-0 mt-1.5 text-xs text-[#b9b19a]">
               Visível para o Chanceler, o Venerável, o Secretário e o Administrador
             </p>
           </div>
@@ -329,7 +327,7 @@ export default async function FatosDaSemanaPage({
                       <strong className="font-display block text-[26px] text-[#0b1f3a]">
                         {f.dia}
                       </strong>
-                      <span className="text-[10px] font-extrabold text-[#8a6d12]">
+                      <span className="text-xs font-extrabold text-[#8a6d12]">
                         {diaDaSemanaCurto(f.civil)}
                       </span>
                     </span>

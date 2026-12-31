@@ -34,7 +34,7 @@ export function ProvenancePanel({ fields, footer, className }: ProvenancePanelPr
       <dl className="mt-4 grid gap-3 sm:grid-cols-2">
         {visibleFields.map((field) => (
           <div key={field.label}>
-            <dt className="text-muted text-[11px] font-semibold uppercase tracking-wide">
+            <dt className="text-muted text-xs font-semibold uppercase tracking-wide">
               {field.label}
             </dt>
             <dd className="mt-0.5 text-sm">{field.value}</dd>

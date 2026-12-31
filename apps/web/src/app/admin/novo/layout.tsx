@@ -14,7 +14,6 @@ import '../../inicio/inicio.css';
 // Celular primeiro: nada pode empurrar a página para fora da tela. Cartões,
 // grades e textos longos encolhem e quebram dentro da margem segura.
 const CSS_IRMAO = `
-.gestao-novo .font-display{font-family:var(--font-publico-serif),'Cormorant Garamond',serif}
 .gestao-novo{font-family:var(--font-publico-sans),Manrope,system-ui,sans-serif;overflow-x:clip;max-width:100vw}
 .gestao-novo .vl6-wrap{box-sizing:border-box;width:100%;padding-inline:max(16px,5%)}
 .gestao-novo main .grid>*{min-width:0;max-width:100%}
@@ -22,7 +21,7 @@ const CSS_IRMAO = `
 .gestao-novo main,.gestao-novo main>*,.gestao-novo main section,.gestao-novo main article{min-width:0;max-width:100%}
 .gestao-novo main h1,.gestao-novo main h2,.gestao-novo main p,.gestao-novo main li,.gestao-novo main strong,.gestao-novo main a{overflow-wrap:anywhere}
 .gestao-novo main img{max-width:100%}
-.gestao-novo main [class*="min-w-"]{min-width:0!important}
+.gestao-novo main [class*="min-w-"]:not(input):not(select):not(textarea){min-width:0!important}
 @media (max-width:640px){
   .irmao-topo>div{gap:8px;padding-inline:12px}
   .gestao-novo main{padding-inline:12px}

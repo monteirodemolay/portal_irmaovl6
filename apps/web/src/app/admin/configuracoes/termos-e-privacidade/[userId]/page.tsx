@@ -88,9 +88,7 @@ export default async function LegalAcceptanceHistoryPage({
         >
           ← Voltar à lista
         </Link>
-        <h1 className="font-display mt-2 text-2xl font-semibold">
-          {member?.nomeCompleto ?? user.email}
-        </h1>
+        <h1 className="vl6-titulo-tela mt-2">{member?.nomeCompleto ?? user.email}</h1>
         <p className="text-muted text-sm">{user.email}</p>
       </div>
 

@@ -86,10 +86,6 @@ type Pode = (permissao: PermissionKey) => boolean;
  */
 export function itensMaisDoPortal(pode: Pode): ItemPortal[] {
   return [
-    { href: '/irmaos/meu-espaco', titulo: 'Meu Espaço', sub: 'Minha página no Portal' },
-    ...(pode('file:read')
-      ? [{ href: '/acervo/documentos', titulo: 'Documentos', sub: 'Documentos do Acervo' }]
-      : []),
     ...(pode('libraryItem:read')
       ? [{ href: '/downloads', titulo: 'Favoritos e downloads', sub: 'O que guardei para ler' }]
       : []),
@@ -106,20 +102,8 @@ export function itensMaisDoPortal(pode: Pode): ItemPortal[] {
 export function itensDeArquivoDoPortal(pode: Pode): ItemPortal[] {
   return [
     { href: '/agenda', titulo: 'Meus compromissos', sub: 'Particulares, só o Irmão vê' },
-    ...(pode('memberDirectory:read')
-      ? [{ href: '/irmaos', titulo: 'Diretório de Irmãos', sub: 'Lista completa, com filtros' }]
-      : []),
-    ...(pode('archiveItem:read')
-      ? [{ href: '/acervo', titulo: 'Acervo completo', sub: 'Tudo o que a Loja guarda' }]
-      : []),
-    ...(pode('gallery:read')
-      ? [{ href: '/acervo/fotografias', titulo: 'Fotos e vídeos', sub: 'Álbuns do Acervo' }]
-      : []),
     ...(pode('paramasonicCommunity:read')
       ? [{ href: '/paramaconicas', titulo: 'Paramaçônicas', sub: 'Página das entidades' }]
-      : []),
-    ...(pode('boardTerm:read')
-      ? [{ href: '/acervo/gestoes', titulo: 'Gestões no Acervo', sub: 'Diretorias e mandatos' }]
       : []),
   ];
 }

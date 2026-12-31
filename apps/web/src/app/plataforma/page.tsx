@@ -21,20 +21,14 @@ export default async function PlatformDashboardPage() {
       {tenants.length === 0 ? (
         <p className="text-muted text-sm">Nenhuma Loja cadastrada ainda.</p>
       ) : (
-        <table className="w-full text-sm">
+        <table className="vl6-tabela w-full text-sm">
           <thead>
             <tr className="border-border border-b">
-              <th className="text-muted px-4 py-3 text-left font-mono text-xs uppercase">Nome</th>
-              <th className="text-muted px-4 py-3 text-left font-mono text-xs uppercase">
-                Subdomínio
-              </th>
-              <th className="text-muted px-4 py-3 text-left font-mono text-xs uppercase">
-                Domínio
-              </th>
-              <th className="text-muted px-4 py-3 text-left font-mono text-xs uppercase">
-                Módulos
-              </th>
-              <th className="text-muted px-4 py-3 text-left font-mono text-xs uppercase">Status</th>
+              <th className="text-muted px-4 py-3 text-left text-xs uppercase">Nome</th>
+              <th className="text-muted px-4 py-3 text-left text-xs uppercase">Subdomínio</th>
+              <th className="text-muted px-4 py-3 text-left text-xs uppercase">Domínio</th>
+              <th className="text-muted px-4 py-3 text-left text-xs uppercase">Módulos</th>
+              <th className="text-muted px-4 py-3 text-left text-xs uppercase">Status</th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
@@ -43,15 +37,19 @@ export default async function PlatformDashboardPage() {
               const toggleAction = setTenantActiveAction.bind(null, tenant.id, !tenant.ativo);
               return (
                 <tr key={tenant.id} className="border-border border-b last:border-0">
-                  <td className="px-4 py-3">{tenant.nome}</td>
-                  <td className="text-muted px-4 py-3 font-mono text-xs">{tenant.subdominio}</td>
-                  <td className="text-muted px-4 py-3 font-mono text-xs">
+                  <td data-rotulo="Nome" className="px-4 py-3">
+                    {tenant.nome}
+                  </td>
+                  <td data-rotulo="Subdomínio" className="text-muted px-4 py-3 font-mono text-xs">
+                    {tenant.subdominio}
+                  </td>
+                  <td data-rotulo="Domínio" className="text-muted px-4 py-3 font-mono text-xs">
                     {tenant.dominio ?? '—'}
                   </td>
-                  <td className="text-muted px-4 py-3 text-xs">
+                  <td data-rotulo="Módulos" className="text-muted px-4 py-3 text-xs">
                     {tenant.modulosHabilitados.length}
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-rotulo="Status" className="px-4 py-3">
                     <Badge variant={tenant.ativo ? 'success' : 'warning'}>
                       {tenant.ativo ? 'Ativa' : 'Suspensa'}
                     </Badge>

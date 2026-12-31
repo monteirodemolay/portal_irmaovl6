@@ -13,7 +13,7 @@ import {
   CartoesParamaconicas,
   vinculosParamaconicos,
 } from '@/modules/family-legacy/lib/vinculos-paramaconicos';
-import { card, formatarDataCivil, linkAcaoClaro, safe, selo, vazio } from '../../../etapa2-ui';
+import { card, formatarDataCivil, linkAcao, safe, selo, vazio } from '../../../etapa2-ui';
 import { FotoIrmao } from '../../../foto-irmao';
 import { Canetinha, Parte, rotuloParte, type EdicaoDoPerfil } from '../../../perfil-edicao';
 import { linkOuro } from '../../../perfil-irmao-view';
@@ -50,7 +50,7 @@ export default async function PessoaPage({
         <span className={selo}>Família e Legado</span>
         <p className={vazio}>Esta pessoa não está disponível para o seu acesso.</p>
         <p className="m-0 mt-3">
-          <Link href={PERFIL_IRMAO_PATH} className={linkAcaoClaro}>
+          <Link href={PERFIL_IRMAO_PATH} className={linkAcao}>
             Voltar à Comunidade
           </Link>
         </p>
@@ -160,7 +160,7 @@ export default async function PessoaPage({
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
       <section className="min-w-0 overflow-hidden rounded-3xl border border-[#e4dcc6] bg-[#f8f4ea] !p-0 shadow-[0_18px_45px_rgba(11,31,58,0.10)]">
         <div className="flex items-start gap-3 bg-[#0b1f3a] px-5 pb-20 pt-4 md:px-8 md:pt-6">
-          <p className="m-0 min-w-0 flex-1 text-[11px] font-extrabold tracking-[0.18em] text-[#f3d98b] md:text-xs">
+          <p className="m-0 min-w-0 flex-1 text-xs font-extrabold tracking-[0.18em] text-[#f3d98b] md:text-xs">
             {falecido ? 'IN MEMORIAM · ' : ''}FAMÍLIA E LEGADO
           </p>
           <Link
@@ -196,7 +196,7 @@ export default async function PessoaPage({
             </div>
           )}
           <div className="flex max-w-full items-center gap-3">
-            <h1 className="font-display m-0 min-w-0 text-[30px] font-bold leading-tight text-[#0b1f3a] [overflow-wrap:anywhere] md:text-4xl">
+            <h1 className="vl6-titulo-tela m-0 min-w-0 [overflow-wrap:anywhere]">
               {pessoa.nomeCompleto}
             </h1>
             <Canetinha edicao={edicao} parte="identificacao" />

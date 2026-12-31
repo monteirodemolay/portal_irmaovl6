@@ -10,11 +10,7 @@ import { ADMIN_AREAS, ADMIN_TOOLS } from '@/modules/admin/lib/admin-tool-directo
 import { canUseAdminTool } from '@/modules/admin/lib/admin-workspace';
 import { filtrar, type GrupoBusca, type ResultadoBusca } from './busca-site';
 import { criarMemoriaCurta } from './memoria-curta';
-import {
-  palavraTituloPadrao,
-  publicEditorialCategory,
-  toPublicEditorialItem,
-} from './public-home';
+import { palavraTituloPadrao, publicEditorialCategory, toPublicEditorialItem } from './public-home';
 
 // Cota grátis do banco: cada lista é lida uma vez e serve a todas as
 // buscas da instância por alguns minutos; digitar não relê nada. A
@@ -157,7 +153,13 @@ async function buscarAgenda(ctx: AuthContext, termo: string): Promise<GrupoBusca
 /** Quem tem o mesmo papel e as mesmas permissões vê a mesma lista. */
 function chaveDoAcervo({ authContext: ctx, role }: CurrentSession): string {
   const permissoes = (
-    ['file:read', 'libraryItem:read', 'gallery:read', 'archiveCatalog:read', 'archiveItem:read'] as const
+    [
+      'file:read',
+      'libraryItem:read',
+      'gallery:read',
+      'archiveCatalog:read',
+      'archiveItem:read',
+    ] as const
   ).filter((permissao) => hasPermission(ctx, permissao));
   const papel = role ? [role.chave, ...[...role.permissoes].sort()].join(',') : 'sem-papel';
   return `${ctx.tenantId}|${papel}|${permissoes.join(',')}`;

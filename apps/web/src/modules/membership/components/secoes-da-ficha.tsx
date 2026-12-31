@@ -32,7 +32,7 @@ import { PhilosophicalJourneyCard } from '@/modules/honors/components/philosophi
 import { listUsedProfessions } from '@/modules/membership/lib/list-used-professions';
 import { listUsedCompanies } from '@/modules/membership/lib/list-used-companies';
 import { listUsedInstitutions } from '@/modules/membership/lib/list-used-institutions';
-import { faltasDaFicha } from '@/modules/admin/lib/acompanhamentos';
+import { faltasDaFicha } from '@/modules/membership/lib/acompanhamentos';
 import { AssistedContentSections } from '@/modules/central/components/assisted/assisted-content-sections';
 import { AfiliacoesTab } from '@/modules/central/components/meu-espaco/afiliacoes-tab';
 import { updateMemberCentralProfileAssistedAction } from '@/modules/central/actions/admin-central-actions';

@@ -77,7 +77,7 @@ export function AnnouncementReachReportCard({ announcementId }: { announcementId
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div>
-      <p className="text-muted text-[11px] uppercase tracking-wide">{label}</p>
+      <p className="text-muted text-xs uppercase tracking-wide">{label}</p>
       <p className="font-display text-xl font-semibold">{value}</p>
     </div>
   );

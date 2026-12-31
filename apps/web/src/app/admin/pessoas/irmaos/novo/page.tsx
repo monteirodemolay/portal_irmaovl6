@@ -17,7 +17,7 @@ export default async function NewMemberPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-2xl font-semibold">Novo Irmão</h1>
+      <h1 className="vl6-titulo-tela">Novo Irmão</h1>
       <NewMemberForm
         action={createMemberAction}
         roles={roles}

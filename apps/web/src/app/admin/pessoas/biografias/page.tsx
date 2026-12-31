@@ -2,7 +2,7 @@ import Link from '@/components/link';
 import { hasPermission, normalizeBiographyName, type HistoricalVenerableRow } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { requirePagePermission } from '@/lib/auth/require-permission';
-import { gestaoUi } from '@/modules/admin/components/gestao-ui';
+import { gestaoUi } from '@/components/gestao-ui';
 import { todosOsIrmaos } from '@/modules/membership/lib/todos-os-irmaos';
 
 export const dynamic = 'force-dynamic';
@@ -82,7 +82,7 @@ export default async function BiografiasPage() {
       <section className={gestaoUi.cartao}>
         <h2 className={gestaoUi.subtitulo}>Ex-Veneráveis</h2>
         <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[560px] text-left text-sm">
+          <table className="vl6-tabela w-full min-w-[560px] text-left text-sm">
             <thead className="text-[#5b6472]">
               <tr>
                 <th className="px-3 py-2 font-semibold">Irmão</th>
@@ -97,7 +97,7 @@ export default async function BiografiasPage() {
                 const bio = id ? bioPorMembro.get(id) : undefined;
                 return (
                   <tr key={linha.nomeCompleto} className="border-t border-[#efe7d3]">
-                    <td className="px-3 py-2 font-semibold text-[#0b1f3a]">
+                    <td data-rotulo="Irmão" className="px-3 py-2 font-semibold text-[#0b1f3a]">
                       {id ? (
                         <Link
                           href={`/admin/pessoas/irmaos/${id}`}
@@ -109,12 +109,14 @@ export default async function BiografiasPage() {
                         linha.nomeCompleto
                       )}
                     </td>
-                    <td className="px-3 py-2">{linha.gestoes.join(', ')}</td>
-                    <td className="px-3 py-2">
+                    <td data-rotulo="Gestão" className="px-3 py-2">
+                      {linha.gestoes.join(', ')}
+                    </td>
+                    <td data-rotulo="Cadastro" className="px-3 py-2">
                       {SITUACAO[linha.situacao]}
                       {linha.parecidoCom ? ` (${linha.parecidoCom})` : ''}
                     </td>
-                    <td className="px-3 py-2">
+                    <td data-rotulo="Biografia" className="px-3 py-2">
                       {bio
                         ? bio.situacaoPublicacao === 'publicado'
                           ? 'Publicada'

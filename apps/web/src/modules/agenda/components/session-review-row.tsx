@@ -70,7 +70,7 @@ export function SessionReviewRow({ event }: { event: Event }) {
             required
             disabled={!sessionType}
             defaultValue=""
-            className="h-9 w-48"
+            className="min-h-11 w-48"
           >
             <option value="" disabled>
               Escolha…
@@ -85,7 +85,7 @@ export function SessionReviewRow({ event }: { event: Event }) {
 
         <label className="flex flex-col gap-1 text-xs">
           Grau dos trabalhos
-          <Select name="degreeWork" defaultValue="" className="h-9 w-44">
+          <Select name="degreeWork" defaultValue="" className="min-h-11 w-44">
             <option value="">—</option>
             {SESSION_WORK_DEGREES.map((degree) => (
               <option key={degree} value={degree}>
@@ -97,7 +97,7 @@ export function SessionReviewRow({ event }: { event: Event }) {
 
         <label className="flex flex-col gap-1 text-xs">
           Acesso
-          <Select name="access" defaultValue="" className="h-9 w-44">
+          <Select name="access" defaultValue="" className="min-h-11 w-44">
             <option value="">—</option>
             {SESSION_ACCESS_KINDS.map((access) => (
               <option key={access} value={access}>

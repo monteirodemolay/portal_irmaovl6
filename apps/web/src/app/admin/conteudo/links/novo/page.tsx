@@ -12,7 +12,7 @@ export default async function NewLinkPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-2xl font-semibold">Novo Link</h1>
+      <h1 className="vl6-titulo-tela">Novo Link</h1>
       <LinkForm action={createLinkAction} prefill={{ titulo, url, descricao }} />
     </div>
   );

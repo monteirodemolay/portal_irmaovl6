@@ -52,9 +52,7 @@ export default async function ExposicaoPage({ params }: { params: Promise<{ slug
         <p className="m-0 mt-3 text-xs font-extrabold uppercase tracking-wide text-[#f3d98b]">
           Exposição{exposicao.curadoPor ? ` · Curadoria de ${exposicao.curadoPor}` : ''}
         </p>
-        <h1 className="font-display m-0 mt-2 text-3xl font-bold leading-tight sm:text-4xl">
-          {exposicao.titulo}
-        </h1>
+        <h1 className="vl6-titulo-tela m-0 mt-2">{exposicao.titulo}</h1>
         {exposicao.descricaoEditorial ? (
           <p className="m-0 mt-3 max-w-3xl text-[15px] leading-relaxed text-[#cdd5e0]">
             {exposicao.descricaoEditorial}

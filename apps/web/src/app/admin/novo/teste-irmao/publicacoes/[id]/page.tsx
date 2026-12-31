@@ -75,9 +75,7 @@ export default async function PublicacaoPage({ params }: { params: Promise<{ id:
             {publicationAudienceLabel(pub)}
           </span>
         </div>
-        <h1 className="font-display m-0 text-[34px] font-bold leading-tight text-[#0b1f3a] sm:text-[42px]">
-          {pub.titulo}
-        </h1>
+        <h1 className="vl6-titulo-tela m-0">{pub.titulo}</h1>
         {pub.subtitulo ? <p className="m-0 text-lg text-[#43536b]">{pub.subtitulo}</p> : null}
         <div className="flex flex-wrap items-center gap-3 border-y border-[#efe8d6] py-3 text-[15px] text-[#43536b]">
           {cartao.autores.map((a) => (

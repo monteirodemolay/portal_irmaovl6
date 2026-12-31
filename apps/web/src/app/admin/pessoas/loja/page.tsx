@@ -9,7 +9,7 @@ export default async function TenantSettingsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-2xl font-semibold">Gestão da Loja</h1>
+      <h1 className="vl6-titulo-tela">Gestão da Loja</h1>
 
       <Card className="max-w-lg">
         <CardHeader>

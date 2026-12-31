@@ -36,7 +36,7 @@ export function SinoNotificacoes({ naoLidas }: { naoLidas: number }) {
       {naoLidas > 0 ? (
         <span
           aria-hidden="true"
-          className="absolute -right-1 -top-1 grid h-[19px] min-w-[19px] place-items-center rounded-full border-2 border-[#f7f4ec] bg-[#a33b32] px-1 text-[11px] font-extrabold leading-none text-white"
+          className="absolute -right-1 -top-1 grid h-[19px] min-w-[19px] place-items-center rounded-full border-2 border-[#f7f4ec] bg-[#a33b32] px-1 text-xs font-extrabold leading-none text-white"
         >
           {naoLidas > 99 ? '99+' : naoLidas}
         </span>

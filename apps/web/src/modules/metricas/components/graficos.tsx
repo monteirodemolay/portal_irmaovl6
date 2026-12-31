@@ -150,7 +150,7 @@ export function MapaDeCalor({ matriz }: { matriz: number[][] }) {
     <div>
       <div className="overflow-x-auto">
         <div
-          className="grid min-w-[560px] gap-[2px] text-[11px] text-[#5b687d]"
+          className="grid min-w-[560px] gap-[2px] text-xs text-[#5b687d]"
           style={{ gridTemplateColumns: '3em repeat(24, minmax(0, 1fr))' }}
           onPointerLeave={() => setFoco(null)}
         >

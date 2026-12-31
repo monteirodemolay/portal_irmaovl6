@@ -39,7 +39,9 @@ export default async function GaleriaDeHonraIrmaoPage({
   const tipos = [...new Set(honrarias.map((h) => h.tipo))] as HonorTypeKey[];
   const filtradas = params.tipo ? honrarias.filter((h) => h.tipo === params.tipo) : honrarias;
 
-  const memberIds = [...new Set(filtradas.map((h) => h.memberId).filter((id): id is string => !!id))];
+  const memberIds = [
+    ...new Set(filtradas.map((h) => h.memberId).filter((id): id is string => !!id)),
+  ];
   const membros = await Promise.all(
     memberIds.map((id) => safe(() => container.repositories.member.findById(id))),
   );
@@ -53,8 +55,7 @@ export default async function GaleriaDeHonraIrmaoPage({
         <p className={texto}>
           Honrarias ligadas ao perfil de cada Irmão e à Gestão correspondente.
         </p>
-        <div className="mt-4">
-        </div>
+        <div className="mt-4"></div>
         {tipos.length > 0 ? (
           <p className="m-0 mt-3 flex flex-wrap gap-2">
             <Link
@@ -85,8 +86,8 @@ export default async function GaleriaDeHonraIrmaoPage({
       ) : filtradas.length === 0 ? (
         <section className={card}>
           <p className={vazio}>
-            Nenhuma honraria cadastrada ainda. Medalhas, comendas e distinções
-            aparecerão aqui assim que forem cadastradas.
+            Nenhuma honraria cadastrada ainda. Medalhas, comendas e distinções aparecerão aqui assim
+            que forem cadastradas.
           </p>
         </section>
       ) : (
@@ -133,9 +134,8 @@ export default async function GaleriaDeHonraIrmaoPage({
             })}
           </div>
           <p className={texto}>
-            Honraria externa pode ser cadastrada pelo próprio Irmão. Ao tocar
-            em um nome, abre o perfil vivo ou o registro In Memoriam
-            correspondente.
+            Honraria externa pode ser cadastrada pelo próprio Irmão. Ao tocar em um nome, abre o
+            perfil vivo ou o registro In Memoriam correspondente.
           </p>
         </section>
       )}

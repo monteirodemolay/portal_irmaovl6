@@ -108,7 +108,7 @@ export default async function AgendaPage({
 
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="font-display text-2xl font-semibold">Agenda / Eventos</h1>
+        <h1 className="vl6-titulo-tela">Agenda / Eventos</h1>
         <ConcludedTabNav basePath={BASE_PATH} aba="concluidos" />
         <DataTable
           columns={columns}
@@ -194,7 +194,7 @@ export default async function AgendaPage({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold">Agenda / Eventos</h1>
+        <h1 className="vl6-titulo-tela">Agenda / Eventos</h1>
         <div className="flex gap-2">
           {pendingReview.length > 0 && (
             <Button asChild variant="outline">

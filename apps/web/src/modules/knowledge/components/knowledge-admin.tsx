@@ -242,22 +242,22 @@ export function KnowledgeAdmin({
                   scores = p.attempts.filter((a) => a.score !== null);
                 return (
                   <tr key={p.id}>
-                    <td>
+                    <td data-rotulo="Irmão">
                       <Link href={`/admin/conhecimento/relatorios/${p.userId}`}>
                         {members.find((m) => m.id === p.memberId)?.name ?? 'Cadastro indisponível'}
                       </Link>
                     </td>
-                    <td>{c?.content.title ?? 'Formação arquivada'}</td>
-                    <td>
+                    <td data-rotulo="Formação">{c?.content.title ?? 'Formação arquivada'}</td>
+                    <td data-rotulo="Conteúdos">
                       {p.completedLessonIds.length}/
                       {c?.content.modules.flatMap((m) => m.lessons).length ?? 0}
                     </td>
-                    <td>
+                    <td data-rotulo="Aproveitamento">
                       {scores.length
                         ? Math.round(scores.reduce((n, a) => n + a.score!, 0) / scores.length) + '%'
                         : '—'}
                     </td>
-                    <td>
+                    <td data-rotulo="Situação">
                       {p.courseVersion !== c?.version
                         ? 'Versão anterior'
                         : p.completedAt
@@ -336,23 +336,24 @@ export function KnowledgeAdmin({
                 .filter(
                   (c) =>
                     (status === 'Todos' || c.content.status === status) &&
-                    normalizeForSearch((c.content.title + ' ' + c.content.responsible))
-                      .includes(normalizeForSearch(search)),
+                    normalizeForSearch(c.content.title + ' ' + c.content.responsible).includes(
+                      normalizeForSearch(search),
+                    ),
                 )
                 .map((c) => (
                   <tr key={c.id}>
-                    <td>
+                    <td data-rotulo="Formação">
                       {c.content.title}
                       <br />
                       <small>Versão {c.version}</small>
                     </td>
-                    <td>
+                    <td data-rotulo="Público">
                       {c.content.audienceMode === 'minimum'
                         ? `${degreeLabels[c.content.minimumDegree]} e graus superiores`
                         : c.content.degrees.map((g) => degreeLabels[g]).join(', ')}
                     </td>
-                    <td>{c.content.responsible}</td>
-                    <td>
+                    <td data-rotulo="Responsável">{c.content.responsible}</td>
+                    <td data-rotulo="Estado">
                       <span className="k-tag">{c.content.status.replace('_', ' ')}</span>
                     </td>
                     <td>

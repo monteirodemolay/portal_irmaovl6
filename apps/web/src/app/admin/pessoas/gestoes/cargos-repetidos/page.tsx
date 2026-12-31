@@ -60,7 +60,7 @@ export default async function CargosRepetidosPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Cargos repetidos</h1>
+        <h1 className="vl6-titulo-tela">Cargos repetidos</h1>
         <p className="text-muted mt-1 max-w-2xl text-sm">
           O mesmo Irmão no mesmo cargo e na mesma Gestão, gravado em mais de um registro. Ao unir,
           cada cargo fica num registro só, com o período da própria Gestão.
@@ -71,7 +71,7 @@ export default async function CargosRepetidosPage() {
       ) : (
         <>
           <div className="overflow-x-auto rounded-2xl border border-[#e4dcc6] bg-white">
-            <table className="w-full text-left text-sm">
+            <table className="vl6-tabela w-full text-left text-sm">
               <thead className="text-[#5b6472]">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Irmão</th>
@@ -83,10 +83,16 @@ export default async function CargosRepetidosPage() {
               <tbody>
                 {repetidos.map((grupo) => (
                   <tr key={grupo.chave} className="border-t border-[#f0e8d4] align-top">
-                    <td className="px-4 py-3">{grupo.irmao}</td>
-                    <td className="px-4 py-3">{grupo.cargo}</td>
-                    <td className="px-4 py-3">{grupo.gestao}</td>
-                    <td className="px-4 py-3">
+                    <td data-rotulo="Irmão" className="px-4 py-3">
+                      {grupo.irmao}
+                    </td>
+                    <td data-rotulo="Cargo" className="px-4 py-3">
+                      {grupo.cargo}
+                    </td>
+                    <td data-rotulo="Gestão" className="px-4 py-3">
+                      {grupo.gestao}
+                    </td>
+                    <td data-rotulo="Registros" className="px-4 py-3">
                       {grupo.registros.map((r, i) => (
                         <span key={i} className="block">
                           {r}

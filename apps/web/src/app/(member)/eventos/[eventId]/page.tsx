@@ -60,7 +60,7 @@ export default async function EventDetailPage({
         <div className="relative flex items-start gap-4">
           <div className="flex w-16 shrink-0 flex-col items-center rounded-xl bg-white/10 py-3 ring-1 ring-white/15">
             <span className="text-2xl font-bold leading-none">{day}</span>
-            <span className="text-accent mt-1 text-[11px] font-semibold uppercase leading-none">
+            <span className="text-accent mt-1 text-xs font-semibold uppercase leading-none">
               {month}
             </span>
           </div>
@@ -68,7 +68,7 @@ export default async function EventDetailPage({
             <Badge variant="accent" className="bg-accent text-primary-dark">
               {EVENT_KIND_LABELS[event.tipo]}
             </Badge>
-            <p className="font-display mt-1.5 text-xl font-semibold">{event.titulo}</p>
+            <h1 className="vl6-titulo-tela mt-1.5">{event.titulo}</h1>
           </div>
         </div>
 
@@ -92,7 +92,7 @@ export default async function EventDetailPage({
       </Card>
 
       <Card className="flex flex-col gap-3 p-5 shadow-none">
-        <p className="font-display text-sm font-semibold">Fotos deste evento</p>
+        <h2 className="vl6-section-title">Fotos deste evento</h2>
         <p className="text-muted text-sm leading-6">
           Tem fotos no celular? Contribua com o álbum do evento. A Administração confere e publica
           as aprovadas com seu nome como autor.
@@ -111,7 +111,7 @@ export default async function EventDetailPage({
 
       {event.exigeConfirmacaoPresenca && (
         <Card className="flex flex-col gap-3 p-5 shadow-none">
-          <p className="font-display text-sm font-semibold">Confirmação de presença</p>
+          <h2 className="vl6-section-title">Confirmação de presença</h2>
           {myAttendance && (
             <Badge variant="outline" className="w-fit">
               Sua resposta atual: {myAttendance.statusPresenca}

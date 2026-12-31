@@ -21,7 +21,7 @@ export default async function CentralModerationPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Central VL6</h1>
+        <h1 className="vl6-titulo-tela">Central VL6</h1>
         <p className="text-muted mt-1 max-w-2xl text-sm">
           Status de publicação do diretório voluntário — a Administração pode suspender ou reativar
           uma publicação, mas nunca decide o que fica visível por um Irmão. Só quem já abriu a aba
@@ -33,7 +33,7 @@ export default async function CentralModerationPage() {
         <EmptyState title="Ninguém abriu a Central ainda" />
       ) : (
         <div className="border-border bg-surface overflow-x-auto rounded-lg border shadow-sm">
-          <table className="w-full text-sm">
+          <table className="vl6-tabela w-full text-sm">
             <thead className="border-border border-b text-left">
               <tr>
                 <th className="px-4 py-3 font-medium">Irmão</th>
@@ -46,8 +46,10 @@ export default async function CentralModerationPage() {
             <tbody>
               {rows.map((row) => (
                 <tr key={row.memberId} className="border-border border-b last:border-0">
-                  <td className="px-4 py-3">{row.nomeCompleto}</td>
-                  <td className="px-4 py-3">
+                  <td data-rotulo="Irmão" className="px-4 py-3">
+                    {row.nomeCompleto}
+                  </td>
+                  <td data-rotulo="Status" className="px-4 py-3">
                     {row.suspendedAt ? (
                       <Badge variant="destructive">Suspenso</Badge>
                     ) : (
@@ -56,8 +58,12 @@ export default async function CentralModerationPage() {
                       </Badge>
                     )}
                   </td>
-                  <td className="px-4 py-3">{formatDate(row.suspendedAt)}</td>
-                  <td className="text-muted px-4 py-3">{row.suspendedReason ?? '—'}</td>
+                  <td data-rotulo="Suspenso em" className="px-4 py-3">
+                    {formatDate(row.suspendedAt)}
+                  </td>
+                  <td data-rotulo="Motivo" className="text-muted px-4 py-3">
+                    {row.suspendedReason ?? '—'}
+                  </td>
                   <td className="px-4 py-3">
                     {row.suspendedAt ? (
                       <ReactivateCentralProfileButton memberId={row.memberId} />

@@ -18,7 +18,11 @@ export interface PublicBiographyView {
   publicada: boolean;
   mestreInstalado: boolean;
   inMemoriam: boolean;
-  datas: { nascimento: string | null; falecimento: string | null; cidadeNatal: string | null } | null;
+  datas: {
+    nascimento: string | null;
+    falecimento: string | null;
+    cidadeNatal: string | null;
+  } | null;
   loja: { lema: string | null; marco: string | null; realizacoes: string[] } | null;
   maconica: { iniciacaoAno: number | null; titulos: string[]; honrarias: string[] } | null;
   vida: {
@@ -107,7 +111,12 @@ export function buildPublicBiographyViews(
     const decada = `${Math.floor(new Date(gestao.periodoInicio).getUTCFullYear() / 10) * 10}`;
     const existente = fichas.get(chave);
     if (existente) {
-      existente.gestoes.push({ nome: gestao.nome, slug: gestao.slug, vigilantes, nota: gestao.nota });
+      existente.gestoes.push({
+        nome: gestao.nome,
+        slug: gestao.slug,
+        vigilantes,
+        nota: gestao.nota,
+      });
       if (!existente.decadas.includes(decada)) existente.decadas.push(decada);
       existente.fotoUrl = existente.fotoUrl ?? gestao.veneravelFotoUrl;
       continue;
@@ -168,7 +177,9 @@ function viewFrom(
     : null;
   const maconica = mostrar?.maconica
     ? {
-        iniciacaoAno: member?.dataIniciacao ? new Date(member.dataIniciacao).getUTCFullYear() : null,
+        iniciacaoAno: member?.dataIniciacao
+          ? new Date(member.dataIniciacao).getUTCFullYear()
+          : null,
         titulos: source?.titulos ?? [],
         honrarias: source?.honrarias ?? [],
       }
@@ -219,6 +230,10 @@ function descricaoDe(view: PublicBiographyView): string {
   const gestoes = view.gestoes.map((gestao) => gestao.nome).join(' e ');
   const base = `${view.nome}, Venerável Mestre da Loja Verdadeira Luz nº 06 na${view.gestoes.length > 1 ? 's Gestões' : ' Gestão'} ${gestoes}.`;
   const extra =
-    view.loja?.marco ?? view.palavras?.[0]?.resposta ?? view.memoria?.texto ?? view.vida?.profissao ?? null;
+    view.loja?.marco ??
+    view.palavras?.[0]?.resposta ??
+    view.memoria?.texto ??
+    view.vida?.profissao ??
+    null;
   return resumo(extra ? `${base} ${extra}` : base);
 }

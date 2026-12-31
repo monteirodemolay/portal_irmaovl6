@@ -65,9 +65,9 @@ export function PhotoPeopleReviewModal({
   const active = photos[activeIndex] ?? null;
   const imageRef = useRef<HTMLImageElement | null>(null);
   const [faceBoxes, setFaceBoxes] = useState<FaceBox[]>([]);
-  const [faceState, setFaceState] = useState<'idle' | 'detecting' | 'done' | 'unsupported' | 'error'>(
-    'idle',
-  );
+  const [faceState, setFaceState] = useState<
+    'idle' | 'detecting' | 'done' | 'unsupported' | 'error'
+  >('idle');
 
   const nameById = useMemo(
     () => new Map(memberOptions.map((option) => [option.id, option.nomeCompleto])),
@@ -92,7 +92,9 @@ export function PhotoPeopleReviewModal({
     });
 
     return [...counts.entries()]
-      .filter(([memberId]) => !active.pessoasIdentificadas.includes(memberId) && nameById.has(memberId))
+      .filter(
+        ([memberId]) => !active.pessoasIdentificadas.includes(memberId) && nameById.has(memberId),
+      )
       .sort((a, b) => b[1] - a[1])
       .slice(0, 8)
       .map(([memberId, occurrences]) => ({
@@ -181,7 +183,7 @@ export function PhotoPeopleReviewModal({
         <p className="text-accent text-xs font-semibold uppercase tracking-wider">
           Quem aparece nesta foto?
         </p>
-        <h2 className="font-display mt-1 text-xl font-semibold">Revisão assistida</h2>
+        <h2 className="font-display mt-1 text-xl font-bold leading-tight">Revisão assistida</h2>
         <p className="text-muted mt-2 text-sm leading-6">
           O navegador pode localizar rostos, mas não decide quem são. Confirme manualmente cada
           pessoa antes de registrar a identificação no Acervo.
@@ -321,7 +323,7 @@ export function PhotoPeopleReviewModal({
                 }}
                 aria-hidden="true"
               >
-                <span className="absolute -top-6 left-0 rounded bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                <span className="absolute -top-6 left-0 rounded bg-black/75 px-1.5 py-0.5 text-xs font-semibold text-white">
                   Rosto {index + 1}
                 </span>
               </div>
@@ -367,7 +369,7 @@ export function PhotoPeopleReviewModal({
               <img src={mediaSrc(photo)} alt="" className="h-full w-full object-cover" />
               {photo.pessoasIdentificadas.length > 0 && (
                 <span
-                  className="absolute bottom-1 right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white"
+                  className="absolute bottom-1 right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1 text-xs font-bold text-white"
                   title="Pessoas confirmadas nesta fotografia"
                 >
                   {photo.pessoasIdentificadas.length}

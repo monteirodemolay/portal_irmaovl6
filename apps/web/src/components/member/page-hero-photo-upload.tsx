@@ -100,7 +100,7 @@ export function PageHeroPhotoUpload({
       )}
 
       {(updateState.error || removeState.error) && (
-        <p className="w-full text-[11px] text-red-200">{updateState.error ?? removeState.error}</p>
+        <p className="w-full text-xs text-red-200">{updateState.error ?? removeState.error}</p>
       )}
     </div>
   );

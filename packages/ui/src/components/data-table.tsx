@@ -58,11 +58,11 @@ export function DataTable<T>({
               {columns.map((col) => (
                 <div key={col.key} className="min-w-0">
                   {col.header && (
-                    <dt className="text-muted font-mono text-[11px] font-medium uppercase tracking-wide">
+                    <dt className="text-xs font-extrabold uppercase tracking-wide text-[#8a6d12]">
                       {col.header}
                     </dt>
                   )}
-                  <dd className={cn('mt-0.5 min-w-0 break-words text-sm', col.className)}>
+                  <dd className={cn('mt-0.5 min-w-0 break-words text-[15px]', col.className)}>
                     {col.cell(row)}
                   </dd>
                 </div>
@@ -79,7 +79,7 @@ export function DataTable<T>({
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className="text-muted px-4 py-3 text-left font-mono text-xs font-medium uppercase tracking-wide"
+                  className="px-4 py-3 text-left text-xs font-extrabold uppercase tracking-wide text-[#8a6d12]"
                 >
                   {col.header}
                 </th>

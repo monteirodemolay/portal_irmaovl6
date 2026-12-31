@@ -27,14 +27,15 @@ export default async function LibraryItemLayout({
           </p>
           <div className="mt-1 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
             <div>
-              <h1 className="font-display text-2xl font-semibold">
-                {item.titulo ?? 'Obra sem título'}
-              </h1>
+              <h1 className="vl6-titulo-tela">{item.titulo ?? 'Obra sem título'}</h1>
               <p className="text-muted mt-1 text-sm">
                 Dados bibliográficos, exemplar físico e histórico em um único registro.
               </p>
             </div>
-            <Link href="/admin/acervo/biblioteca" className="text-accent text-sm font-medium underline">
+            <Link
+              href="/admin/acervo/biblioteca"
+              className="text-accent text-sm font-medium underline"
+            >
               ← Voltar ao catálogo
             </Link>
           </div>

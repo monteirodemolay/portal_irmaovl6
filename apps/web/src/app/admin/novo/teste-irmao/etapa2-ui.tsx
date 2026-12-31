@@ -1,28 +1,26 @@
 import Link from '@/components/link';
+import { gestaoUi } from '@/components/gestao-ui';
 
 // Etapa 2 do Portal do Irmão, aprovada por Luís em 18/12/2026:
 // Comunidade, perfil do outro Irmão, Negócios, Galeria de Honra e Conta e
 // privacidade no padrão do Site Novo. Celular primeiro, grades com
 // minmax(0,1fr) e filhos com min-width:0, sem quebra à direita.
 
-export const card =
-  'min-w-0 rounded-3xl border border-[#e7dfca] bg-white/90 p-5 shadow-[0_18px_45px_rgba(11,31,58,0.08)]';
+// Cartão, título e texto vêm de `gestao-ui`: um só padrão (31/12/2026).
+export const card = gestaoUi.cartao;
 export const selo =
   'inline-flex items-center rounded-full bg-[#0b1f3a] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#f3d98b]';
-export const titulo = 'font-display text-2xl font-bold leading-tight text-[#0b1f3a]';
-export const texto = 'mt-2 text-[15px] leading-relaxed text-[#43536b]';
+export const titulo = gestaoUi.subtitulo;
+export const texto = `mt-2 ${gestaoUi.texto}`;
 export const vazio = 'mt-2 rounded-2xl bg-[#f7f1df] p-4 text-[15px] leading-relaxed text-[#43536b]';
 export const linkAcao =
-  'inline-flex min-h-10 items-center rounded-full border border-[#d8c98f] px-4 text-sm font-extrabold text-[#0b1f3a] hover:bg-[#f7f1df]';
-/** Mesmo botão de linkAcao, para fundo azul-marinho (texto dourado claro). */
-export const linkAcaoClaro =
-  'inline-flex min-h-10 items-center rounded-full border border-[#d8c98f] px-4 text-sm font-extrabold text-[#f3d98b] hover:bg-white/10';
+  'inline-flex min-h-10 items-center justify-center rounded-full border border-[#d8c98f] px-4 text-sm font-extrabold text-[#0b1f3a] hover:bg-[#f7f1df]';
 export const linkPrimario =
-  'inline-flex min-h-11 items-center rounded-full bg-[#0b1f3a] px-5 text-sm font-extrabold text-white hover:bg-[#12294d]';
+  'inline-flex min-h-11 items-center justify-center rounded-full bg-[#0b1f3a] px-5 text-sm font-extrabold text-white hover:bg-[#12294d]';
 // Botão ou aba ativa: azul-marinho com texto branco bem visível, correção
 // aprovada por Luís em 18/12/2026 para todas as telas da Etapa 2.
 export const linkAtivo =
-  'inline-flex min-h-10 items-center rounded-full bg-[#0b1f3a] px-4 text-sm font-extrabold text-white';
+  'inline-flex min-h-10 items-center justify-center rounded-full bg-[#0b1f3a] px-4 text-sm font-extrabold text-white';
 // Abas das Etapas 2 a 6: faixa compacta rolável na horizontal, para não
 // empurrar o conteúdo no celular. Ativa em azul-marinho com texto branco.
 export const abaAcao =

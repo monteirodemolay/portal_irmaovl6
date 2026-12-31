@@ -68,7 +68,7 @@ export default async function ArtTemplateLibraryPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-2xl font-semibold">Modelos de arte</h1>
+          <h1 className="vl6-titulo-tela">Modelos de arte</h1>
           <p className="text-muted text-sm">
             A identidade visual (brasões, moldura, mensagem institucional) fica protegida — só os
             campos que você posicionar aqui ficam disponíveis pra preencher depois.

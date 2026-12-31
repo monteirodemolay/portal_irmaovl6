@@ -38,7 +38,7 @@ export default async function MyLibraryLoansPage() {
           <p className="text-accent text-sm font-semibold uppercase tracking-widest">
             Minha biblioteca
           </p>
-          <h1 className="font-display text-2xl font-semibold sm:text-3xl">Meus empréstimos</h1>
+          <h1 className="vl6-titulo-tela">Meus empréstimos</h1>
           <p className="text-muted">Acompanhe cada pacote, a retirada, o prazo e a devolução.</p>
         </div>
         <Button asChild variant="outline" className="w-full sm:w-auto">
@@ -80,7 +80,7 @@ function PackageSection({
 }) {
   return (
     <section className="grid gap-3">
-      <h2 className="font-display text-xl font-semibold">{title}</h2>
+      <h2 className="font-display text-xl font-bold leading-tight">{title}</h2>
       {packages.length === 0 ? (
         <p className="text-muted rounded-xl border p-5 text-sm">Nenhum pacote nesta área.</p>
       ) : (

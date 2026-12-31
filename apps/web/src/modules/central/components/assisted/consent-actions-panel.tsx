@@ -78,12 +78,12 @@ function CheckboxMatrix({
             </span>
             <span className="flex items-center gap-1.5">
               {published && (
-                <Badge variant="success" className="text-[10px]">
+                <Badge variant="success" className="text-xs">
                   Publicado
                 </Badge>
               )}
               {authorized && !published && (
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-xs">
                   Autorizado
                 </Badge>
               )}

@@ -156,10 +156,12 @@ export default async function EventAlbumPage({ params }: { params: Promise<{ eve
       )}
 
       <section className="border-border bg-surface rounded-2xl border p-5 sm:p-6">
-        <p className="text-accent text-[11px] font-semibold uppercase tracking-widest">
+        <p className="text-accent text-xs font-semibold uppercase tracking-widest">
           Conexões editoriais
         </p>
-        <h2 className="font-display mt-1 text-xl font-semibold">Publicações relacionadas</h2>
+        <h2 className="font-display mt-1 text-xl font-bold leading-tight">
+          Publicações relacionadas
+        </h2>
         <p className="text-muted mt-2 text-sm leading-6">
           Este bloco é permanente no Evento. Notícias e publicações externas vinculadas ao
           acontecimento aparecem aqui automaticamente, preservando a relação entre a memória

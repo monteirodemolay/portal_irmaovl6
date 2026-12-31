@@ -101,7 +101,7 @@ export function WeekAgendaGrid({
           type="button"
           aria-label="Semana anterior"
           onClick={() => setWeekStart((prev) => addDays(prev, -7))}
-          className="text-muted hover:text-foreground"
+          className="text-muted hover:text-foreground inline-flex h-10 w-10 items-center justify-center rounded-full"
         >
           <ChevronLeft size={16} />
         </button>
@@ -110,7 +110,7 @@ export function WeekAgendaGrid({
           type="button"
           aria-label="Próxima semana"
           onClick={() => setWeekStart((prev) => addDays(prev, 7))}
-          className="text-muted hover:text-foreground"
+          className="text-muted hover:text-foreground inline-flex h-10 w-10 items-center justify-center rounded-full"
         >
           <ChevronRight size={16} />
         </button>
@@ -131,7 +131,7 @@ export function WeekAgendaGrid({
                 )}
               >
                 <div className="flex items-baseline gap-1.5 sm:flex-col sm:items-center sm:gap-0">
-                  <span className="text-muted text-[10px] font-bold uppercase tracking-wide">
+                  <span className="text-muted text-xs font-bold uppercase tracking-wide">
                     {WEEKDAY_LABELS[day.getDay()]}
                   </span>
                   <span

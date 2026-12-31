@@ -6,7 +6,7 @@ export default async function NewGalleryAlbumPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-2xl font-semibold">Novo Álbum</h1>
+      <h1 className="vl6-titulo-tela">Novo Álbum</h1>
       <GalleryAlbumForm />
     </div>
   );

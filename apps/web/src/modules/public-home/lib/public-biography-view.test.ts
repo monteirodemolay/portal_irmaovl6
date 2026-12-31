@@ -24,14 +24,25 @@ function gestao(nome: string, inicio: string, veneravel: string, vigente = false
   };
 }
 
-function source(mostrar: Partial<PublicBiography['mostrar']>, situacao = 'ativo'): PublicBiographySource {
+function source(
+  mostrar: Partial<PublicBiography['mostrar']>,
+  situacao = 'ativo',
+): PublicBiographySource {
   return {
     biography: {
       id: 'm1',
       tenantId: 't1',
       memberId: 'm1',
       slug: 'jose-ribamar-ferreira',
-      mostrar: { datas: false, loja: false, maconica: false, vida: false, palavras: false, familia: false, ...mostrar },
+      mostrar: {
+        datas: false,
+        loja: false,
+        maconica: false,
+        vida: false,
+        palavras: false,
+        familia: false,
+        ...mostrar,
+      },
       cidadeNatal: 'Jataí, GO',
       lemaGestao: null,
       marcoGestao: 'Compra do terreno',
@@ -41,7 +52,13 @@ function source(mostrar: Partial<PublicBiography['mostrar']>, situacao = 'ativo'
       quemSou: 'Comerciante.',
       gestaoDeixou: null,
       palavraFutura: null,
-      memoria: { texto: null, frase: null, autorNome: null, parentesco: null, nomesFamiliares: null },
+      memoria: {
+        texto: null,
+        frase: null,
+        autorNome: null,
+        parentesco: null,
+        nomesFamiliares: null,
+      },
       fontes: 'Ata de 1984',
       situacaoPublicacao: 'publicado',
       publicadoEm: new Date('2026-12-20'),

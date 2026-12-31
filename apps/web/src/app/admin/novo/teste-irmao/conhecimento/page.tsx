@@ -84,8 +84,7 @@ export default async function ConhecimentoIrmaoPage({
           Conteúdo do seu grau, progresso claro e material autorizado
           {dados ? ` · ${MEMBER_DEGREE_LABELS[dados.degree]}` : ''}.
         </p>
-        <div className="mt-4">
-        </div>
+        <div className="mt-4"></div>
         <form method="get" className="mt-4 flex min-w-0 flex-wrap gap-2">
           <input
             type="search"

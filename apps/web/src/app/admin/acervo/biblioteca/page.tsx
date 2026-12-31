@@ -54,7 +54,7 @@ export default async function LibraryPage() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-semibold">Catálogo</h1>
+          <h1 className="vl6-titulo-tela">Catálogo</h1>
           <p className="text-muted text-sm">Obras, exemplares e categorias do acervo.</p>
         </div>
         <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">

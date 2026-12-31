@@ -50,7 +50,7 @@ export async function CalendarSubscriptionCard() {
             Revogar link atual e gerar outro
           </Button>
         </form>
-        <p className="text-muted text-[11px]">
+        <p className="text-muted text-xs">
           O endereço é pessoal. Se ele for compartilhado por engano, use a opção acima para
           invalidá-lo imediatamente.
         </p>

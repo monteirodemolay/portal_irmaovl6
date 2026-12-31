@@ -67,7 +67,11 @@ Rascunhos podem permanecer temporariamente disponíveis durante a janela para co
 Dados e conteúdos inseridos na Cripta são de responsabilidade do Irmão que os envia, inclusive quanto à indicação de destinatários e à presença de dados pessoais de terceiros nos textos ou anexos.`;
 
   text = insertBefore(text, '### 8.9 Transparência sobre lacunas técnicas atuais', criptaSection);
-  text = replaceIfPresent(text, '### 8.9 Transparência sobre lacunas técnicas atuais', '### 8.10 Transparência sobre lacunas técnicas atuais');
+  text = replaceIfPresent(
+    text,
+    '### 8.9 Transparência sobre lacunas técnicas atuais',
+    '### 8.10 Transparência sobre lacunas técnicas atuais',
+  );
   text = replaceIfPresent(text, 'ver observação na Seção 8.9', 'ver observação na Seção 8.10');
 
   if (!text.includes('| Cripta Digital')) {
@@ -89,13 +93,13 @@ Dados e conteúdos inseridos na Cripta são de responsabilidade do Irmão que os
   text = replaceIfPresent(
     text,
     'O Portal utiliza apenas **um cookie estritamente necessário**, de sessão de autenticação (`__vl6_session`), com validade de 5 dias, protegido contra acesso por scripts (HttpOnly) e transmitido apenas por conexão segura. Não utilizamos cookies de publicidade, rastreamento entre sites, ou cookies de terceiros.',
-    'O Portal utiliza cookies estritamente funcionais. O principal é o cookie de sessão de autenticação (`__vl6_session`), com validade de 5 dias, protegido contra acesso por scripts (HttpOnly) e transmitido apenas por conexão segura. Quando o usuário escolhe explicitamente tema claro ou escuro, o Portal também pode gravar um cookie funcional `theme`, com duração de até 1 ano, apenas para aplicar a preferência visual antes da renderização da página. Não utilizamos cookies de publicidade ou rastreamento entre sites.',
+    'O Portal utiliza cookies estritamente funcionais. O principal é o cookie de sessão de autenticação (`__vl6_session`), com validade de 5 dias, protegido contra acesso por scripts (HttpOnly) e transmitido apenas por conexão segura. Não utilizamos cookies de publicidade ou rastreamento entre sites.',
   );
 
   text = replaceIfPresent(
     text,
     '- Utilizamos armazenamento local do navegador apenas para funcionalidades de conveniência, como o carrinho de retirada de itens da Biblioteca (que guarda somente identificadores de itens, não dados pessoais).',
-    '- Utilizamos armazenamento local do navegador para funcionalidades de conveniência, como o carrinho de retirada de itens da Biblioteca e as preferências de aparência e acessibilidade do próprio dispositivo (tema, tamanho do texto, contraste e redução de animações). Essas preferências não são usadas para publicidade, perfilamento ou rastreamento entre sites.',
+    '- Utilizamos armazenamento local do navegador para funcionalidades de conveniência, como o carrinho de retirada de itens da Biblioteca e as preferências de aparência e acessibilidade do próprio dispositivo (tamanho do texto, contraste e redução de animações). Essas preferências não são usadas para publicidade, perfilamento ou rastreamento entre sites.',
   );
 
   if (!text.includes('As cartas novas da Cripta')) {
@@ -137,7 +141,11 @@ O ciclo da Cripta pode envolver armazenamento temporário privado no Wix Media M
   );
 
   text = replaceIfPresent(text, '- **Versão:** 1.0.0', '- **Versão:** 2.0.0');
-  text = replaceIfPresent(text, '- **Data de vigência:** 23/09/2026', '- **Data de vigência:** 30/09/2026');
+  text = replaceIfPresent(
+    text,
+    '- **Data de vigência:** 23/09/2026',
+    '- **Data de vigência:** 30/09/2026',
+  );
   text = replaceIfPresent(
     text,
     '- **Classificação desta versão:** Publicação inicial (Mudança institucional)',
@@ -186,7 +194,11 @@ Em casos de falecimento, quite-placet, desligamento ou outra situação excepcio
   text = insertBefore(text, '## 11. Condutas vedadas', criptaTerms);
 
   text = replaceIfPresent(text, '- **Versão:** 1.0.0', '- **Versão:** 2.0.0');
-  text = replaceIfPresent(text, '- **Data de vigência:** 23/09/2026', '- **Data de vigência:** 30/09/2026');
+  text = replaceIfPresent(
+    text,
+    '- **Data de vigência:** 23/09/2026',
+    '- **Data de vigência:** 30/09/2026',
+  );
   text = replaceIfPresent(
     text,
     '- **Classificação desta versão:** Publicação inicial (Mudança institucional)',
@@ -201,7 +213,11 @@ export function getPreparedLegalRevision(
   currentVersion: string | null,
   currentMarkdown: string,
 ): PreparedLegalRevision | null {
-  const knowledgeRevision = getPreparedKnowledgeRevision(documento, currentVersion, currentMarkdown);
+  const knowledgeRevision = getPreparedKnowledgeRevision(
+    documento,
+    currentVersion,
+    currentMarkdown,
+  );
   if (knowledgeRevision) return knowledgeRevision;
 
   if (currentVersion !== '1.0.0') return null;

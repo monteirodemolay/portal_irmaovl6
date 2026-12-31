@@ -9,7 +9,7 @@ import {
   toggleTopBannerAction,
   type TopBannerActionState,
 } from '../actions/top-banner-actions';
-import type { TopBanner } from '@/modules/public-home/lib/top-banner';
+import type { TopBanner } from '@/modules/content/lib/top-banner';
 
 const initialState: TopBannerActionState = { error: null, success: null };
 
@@ -32,7 +32,7 @@ export function TopBannerForm({ banner }: { banner: TopBanner }) {
               <span>{texto}</span>
             </div>
           ) : (
-            <p className="rounded-xl border border-dashed px-4 py-5 text-center text-sm text-muted-foreground">
+            <p className="text-muted-foreground rounded-xl border border-dashed px-4 py-5 text-center text-sm">
               A faixa está retirada e não aparece no site.
             </p>
           )}
@@ -116,12 +116,7 @@ function SaveButton() {
 function ToggleButton({ ativo }: { ativo: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <Button
-      type="submit"
-      variant="outline"
-      disabled={pending}
-      className="min-h-11 w-full sm:w-fit"
-    >
+    <Button type="submit" variant="outline" disabled={pending} className="min-h-11 w-full sm:w-fit">
       {pending ? 'Aguarde…' : ativo ? 'Retirar agora' : 'Voltar a mostrar'}
     </Button>
   );

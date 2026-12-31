@@ -15,7 +15,7 @@ export default async function DuplicateMembersPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Irmãos duplicados</h1>
+        <h1 className="vl6-titulo-tela">Irmãos duplicados</h1>
         <p className="text-muted max-w-lg text-sm">
           Cadastros com o mesmo nome (ignorando acento/maiúscula) — comum depois de uma reimportação
           da nominata histórica com grafia ligeiramente diferente. Escolha qual cadastro manter; o

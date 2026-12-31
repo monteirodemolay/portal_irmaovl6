@@ -40,7 +40,7 @@ export function AjudaBotao({ titulo, children }: { titulo: string; children: Rea
           event.stopPropagation();
           setAberto((v) => !v);
         }}
-        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#c9a24a] bg-[#fffdf7] text-sm font-bold text-[#8a6d12] hover:bg-[#f7f1df] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58a2a]"
+        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#c9a24a] bg-[#fffdf7] text-sm font-bold text-[#8a6d12] hover:bg-[#f7f1df] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58a2a]"
       >
         ?
       </button>

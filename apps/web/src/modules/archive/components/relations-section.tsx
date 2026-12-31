@@ -44,10 +44,10 @@ export async function RelationsSection({
       aria-labelledby="constelacao-title"
       className="border-border rounded-[16px] border p-5"
     >
-      <p className="text-accent text-[11px] font-semibold uppercase tracking-widest">
+      <p className="text-accent text-xs font-semibold uppercase tracking-widest">
         Constelação da Memória
       </p>
-      <h2 id="constelacao-title" className="font-display mt-1 text-lg font-semibold">
+      <h2 id="constelacao-title" className="font-display mt-1 text-xl font-bold leading-tight">
         Relações
       </h2>
       <div className="mt-4">

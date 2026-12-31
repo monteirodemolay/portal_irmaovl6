@@ -214,7 +214,7 @@ export function LoginPopup({
             {}
             <img src={BRASAO_URL} alt="" width={46} height={46} className="shrink-0" />
             <div className="min-w-0">
-              <p className="m-0 text-[11px] font-extrabold uppercase tracking-[0.15em] text-[#8a6d12]">
+              <p className="m-0 text-xs font-extrabold uppercase tracking-[0.15em] text-[#8a6d12]">
                 Portal do Irmão
               </p>
               <h2

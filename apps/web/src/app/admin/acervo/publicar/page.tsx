@@ -30,7 +30,7 @@ export default async function PublicarPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Central de Publicação</h1>
+        <h1 className="vl6-titulo-tela">Central de Publicação</h1>
         <p className="text-muted max-w-lg text-sm">
           Registre um acontecimento e preserve a memória da Verdadeira Luz — Evento → Arquivos →
           Classificação → Organização → Revisão → Publicação.

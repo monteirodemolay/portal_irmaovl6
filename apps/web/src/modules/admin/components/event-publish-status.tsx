@@ -108,7 +108,10 @@ export function EventPublishStatus({
             />
             {item.canPublish &&
               (item.needsNotificationChoice && !item.published ? (
-                <a href={item.href} className="border-border rounded-lg border px-3 py-1.5 text-sm">
+                <a
+                  href={item.href}
+                  className="border-border inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold"
+                >
                   Definir notificação
                 </a>
               ) : (
@@ -116,7 +119,7 @@ export function EventPublishStatus({
                   type="button"
                   disabled={pending}
                   onClick={() => run([item], !item.published)}
-                  className="border-border rounded-lg border px-3 py-1.5 text-sm disabled:opacity-50"
+                  className="border-border inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold disabled:opacity-50"
                 >
                   {item.published ? 'Retirar do Portal' : 'Publicar'}
                 </button>

@@ -91,11 +91,15 @@ export default async function LibraryItemHistoryPage({
   return (
     <section className="flex flex-col gap-6" aria-labelledby="library-item-history-title">
       <div>
-        <h2 id="library-item-history-title" className="font-display text-xl font-semibold">
+        <h2
+          id="library-item-history-title"
+          className="font-display text-xl font-bold leading-tight"
+        >
           Histórico do exemplar
         </h2>
         <p className="text-muted text-sm">
-          {copy ? `Tombo ${copy.codigoTombo} · ` : ''}Empréstimos, devoluções e ocorrências vinculados a esta mesma obra.
+          {copy ? `Tombo ${copy.codigoTombo} · ` : ''}Empréstimos, devoluções e ocorrências
+          vinculados a esta mesma obra.
         </p>
       </div>
 

@@ -32,7 +32,6 @@ import '../../inicio/inicio.css';
 
 const CSS_CASCA = `
 .casca-nova{container-type:inline-size;container-name:site;background:#f7f4ec;color:#1b2340;font-family:var(--font-publico-sans),Manrope,system-ui,sans-serif;min-height:100vh;box-sizing:border-box}
-.casca-nova .font-display{font-family:var(--font-publico-serif),'Cormorant Garamond',serif}
 .casca-nova .vl6-wrap{box-sizing:border-box;width:100%;padding-inline:max(16px,5%)}
 .casca-nova main{min-width:0;max-width:100%}
 .casca-nova main>*{min-width:0;max-width:100%}
@@ -40,18 +39,6 @@ const CSS_CASCA = `
 .casca-nova .casca-grade>*{min-width:0}
 @media print{.site-topo,.casca-rodape{display:none!important}.casca-nova{background:#fff}.casca-nova main{max-width:none;padding:0}}
 `;
-
-/**
- * Destinos do Irmão que ganham a casca nova. É toda a área fechada do
- * Irmão (grupo (member)), porque o clone abre destinos antigos diretos
- * (evento, central de avisos, Biblioteca, Conhecimento, Memória, Cartas,
- * Conta, Meu Espaço) e também links dinâmicos de notificação, cujo alvo
- * varia. Única exceção: o palco do projetor da Cripta, tela de cerimônia
- * em tela cheia, que não é clique do clone e mantém a casca atual.
- */
-export function ehDestinoIrmaoEmoldurado(pathname: string): boolean {
-  return !(pathname === '/cripta-projetor' || pathname.startsWith('/cripta-projetor/'));
-}
 
 /**
  * Menu único (Luís, 28/12/2026): o topo é o mesmo do Site (`SiteHeader`).

@@ -4,7 +4,7 @@ import type { CurrentSession } from '@/lib/auth/get-current-session';
 import { isAdminPathAllowed } from '@/lib/auth/is-admin-tier';
 import { podePublicarPalavraDoVeneravel } from '@/modules/content/lib/palavra-do-veneravel-access';
 import { AjudaBotao } from './ajuda-botao';
-import { gestaoUi as ui } from './gestao-ui';
+import { gestaoUi as ui } from '@/components/gestao-ui';
 
 interface Opcao {
   titulo: string;

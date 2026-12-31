@@ -32,7 +32,7 @@ export default async function ParamasonicEntitiesPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold">Entidades paramaçônicas</h1>
+          <h1 className="vl6-titulo-tela">Entidades paramaçônicas</h1>
           <p className="text-muted mt-1 text-sm">
             Páginas próprias, gestão integrada e acesso controlado pela Loja.
           </p>
@@ -73,7 +73,7 @@ export default async function ParamasonicEntitiesPage() {
                 </p>
               </div>
               <p className="text-muted text-xs leading-5">{entity.name}</p>
-              <p className="text-muted mt-auto text-[11px]">{entity.parentUnitName}</p>
+              <p className="text-muted mt-auto text-xs">{entity.parentUnitName}</p>
             </Link>
           ))}
         </div>

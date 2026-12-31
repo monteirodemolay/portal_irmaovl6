@@ -19,7 +19,7 @@ export default async function MemberReportPage({
   return (
     <div className="flex flex-col gap-6">
       <div className="print:hidden">
-        <h1 className="font-display text-2xl font-semibold">Relatório de Irmãos</h1>
+        <h1 className="vl6-titulo-tela">Relatório de Irmãos</h1>
         <p className="text-muted">
           Ajuste os filtros e as colunas, veja a prévia e baixe em PDF, Word, Excel ou CSV — ou
           imprima direto da tela.

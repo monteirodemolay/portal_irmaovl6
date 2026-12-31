@@ -20,7 +20,7 @@ export default async function Page() {
   return (
     <div className="grid gap-6">
       <header>
-        <h1 className="font-display text-2xl font-semibold">Ocorrências e baixa de livros</h1>
+        <h1 className="vl6-titulo-tela">Ocorrências e baixa de livros</h1>
         <p className="text-muted text-sm">
           Perda, roubo, extravio ou dano irrecuperável, sempre com atesto.
         </p>

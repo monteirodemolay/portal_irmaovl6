@@ -115,9 +115,7 @@ export default async function Page() {
         }
         side={
           <div className="flex w-full min-w-0 flex-col gap-2 rounded-2xl border border-white/15 bg-white/[0.06] p-5 sm:min-w-[200px]">
-            <span className="text-[10px] uppercase tracking-widest text-white/60">
-              Situação agora
-            </span>
+            <span className="text-xs uppercase tracking-widest text-white/60">Situação agora</span>
             <span
               className={`inline-flex w-fit items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold ${
                 open
@@ -331,7 +329,7 @@ function StatCard({
       >
         {icon}
       </span>
-      <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: gold }}>
+      <span className="text-xs font-bold uppercase tracking-wide" style={{ color: gold }}>
         {label}
       </span>
       <strong className={`mt-1 block font-serif ${small ? 'text-xl' : 'text-3xl'}`}>{value}</strong>

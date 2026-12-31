@@ -1,0 +1,89 @@
+# 41. Um só padrão e módulos que conversam entre si
+
+Data: 31/12/2026. Pedido de Luís: "Quero apenas um padrão. Nunca crie um padrão e deixe o antigo. Converta sempre. Elabore uma forma de fundir todos os sistemas em módulos e que eles conversem entre si" e "Eficiência em primeiro lugar. Usabilidade e Intuitividade também". **Em vigor.**
+
+## Regra de conversão
+
+Quem cria uma tela, peça ou regra nova que substitui outra converte tudo o que usava a antiga e retira a antiga na mesma entrega. O endereço antigo leva ao novo. Se a conversão depender de apagar dado real, a tela nova assume, a antiga sai do menu e a exclusão do dado espera a autorização de Luís.
+
+## O padrão visual
+
+| Peça                                         | Onde mora                                                                  |
+| -------------------------------------------- | -------------------------------------------------------------------------- |
+| Cores, letras, cantos                        | `app/globals.css`, no `body`. Nenhuma tela declara as suas                 |
+| Título de tela                               | `.vl6-titulo-tela`. Em faixa azul, a cor clara é automática                |
+| Título de bloco                              | `.vl6-section-title`                                                       |
+| Tabela                                       | `.vl6-tabela`, com `data-rotulo` em cada célula. No celular vira cartão    |
+| Botão, campo, cartão, selo, aba, aviso vazio | `@vl6/ui`                                                                  |
+| Classes de cartão, link e texto              | `components/gestao-ui.ts`, usadas pela Gestão e pelo Portal                |
+| Dourado em texto                             | `text-accent`: escuro no fundo claro, claro na faixa azul                  |
+| Permissão e papel                            | `lib/auth/rotulos-permissao.ts`: nome em português, nunca o código interno |
+
+- O Portal tem uma só aparência. O tema escuro saiu, porque as telas novas já não o seguiam. Continuam o tamanho do texto, o contraste e a redução de animações.
+- Botão e campo com 36 px de altura no mínimo, texto com 11 px no mínimo.
+- A Cripta e o Projetor conservam a cena própria da cerimônia.
+
+`lib/arquitetura/um-so-padrao.test.ts` reprova tela com título fora do padrão, letra pequena, tema próprio ou dependência circular nova entre módulos.
+
+## Telas que saíram
+
+`/dashboard`, `/arquivos`, `/acervo` (lista, fotografias, audiovisual, documentos, linha do tempo, gestões, pessoas, constelação, exposições, coleções, contribuir, descobrir, pesquisar), lista de `/acervo/biblioteca`, lista de `/acervo/eventos` e `/irmaos/galeria-de-honra` levam à tela nova pela lista `TELAS_UNIFICADAS` de `next.config.ts`. O menu lateral antigo e a gaveta da Agenda foram retirados.
+
+`/noticias` e `/galeria` são desviadas dentro da própria página, nunca em `next.config.ts`: aquele desvio roda antes do middleware e vale também para www.vl6.com.br, onde esses endereços são do Site.
+
+## Arquitetura: um monólito modular
+
+O Portal é um só sistema, publicado de uma vez, dividido em módulos com fronteira. Não há motivo para vários sistemas separados: seria mais caro, mais lento e com dado repetido.
+
+```text
+Telas (Site, Portal, Gestão)          apps/web/src/app
+        |
+Módulos de tela                       apps/web/src/modules/<módulo>
+        |
+Regras de negócio (casos de uso)      packages/domain/src/modules/<módulo>
+        |
+Repositórios                          packages/infra
+        |
+Banco de dados
+```
+
+### Um dono para cada dado
+
+Os demais módulos leem ou pedem ao dono. Ninguém guarda cópia.
+
+| Módulo       | É dono de                                                      | Entrega aos outros                      |
+| ------------ | -------------------------------------------------------------- | --------------------------------------- |
+| Irmãos       | cadastro, situação, formações, família, privacidade, honrarias | nome, foto, grau, situação (`memberId`) |
+| Gestões      | períodos, cargos, comissões                                    | quem ocupa cada cargo (`boardTermId`)   |
+| Agenda       | sessões, eventos, presença, locais                             | o acontecimento (`eventId`)             |
+| Publicação   | notícias, avisos, Palavra, frases, artes, links                | o que está publicado, por `eventId`     |
+| Memória      | fotos, vídeos, documentos, coleções, exposições                | álbum e documentos do acontecimento     |
+| Biblioteca   | obras, exemplares, empréstimos                                 | situação do Irmão com a Biblioteca      |
+| Conhecimento | formações por grau, progresso                                  | andamento de cada Irmão                 |
+| VL6 Business | páginas de empresas, vagas, benefícios                         | vínculo do Irmão com a empresa          |
+| Acesso       | contas, papéis, permissões                                     | quem pode o quê                         |
+| Avisos       | notificações                                                   | entrega ao Irmão                        |
+| Cripta       | cartas e guarda                                                | nada, por sigilo                        |
+
+### Como os módulos conversam
+
+1. **Pela chave.** `memberId`, `eventId`, `boardTermId` e `pageId` ligam os registros. Nome digitado não liga nada, por causa dos homônimos.
+2. **Pelo contrato.** Um módulo pede ao outro por caso de uso ou carregador público (`packages/domain` e `modules/<módulo>/lib`), nunca lendo a coleção do outro direto.
+3. **Pelo acontecimento.** Quando algo muda, o módulo dono anuncia uma vez e os interessados reagem. Exemplo: "Irmão passou a In Memoriam" tira das comemorações, encerra cargos e avisa a Biblioteca. Hoje cada ação chama os outros módulos por conta própria. A fase 3 reúne isso.
+
+### Dependência em uma só direção
+
+Acesso e Irmãos na base; Gestões e Agenda acima; Memória, Publicação, Biblioteca, Conhecimento e Business acima deles; telas no topo. Em 31/12/2026 havia 5 círculos entre módulos de tela e 7 entre regras. Quatro dos cinco de tela foram desfeitos. O que resta está listado no teste, e a lista só diminui.
+
+## Fases
+
+| Fase | Entrega                                                                                                                     | Situação                  |
+| ---- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| 1    | Um só visual, telas repetidas fundidas, código antigo fora, teste de guarda                                                 | Feita em 31/12/2026       |
+| 2    | Uma só porta para publicar: juntar `/admin/publicacoes/novo`, `/admin/novo/evento` e `/admin/acervo/publicar` em um caminho | Próxima, com prévia antes |
+| 3    | Anúncio de acontecimentos entre módulos, com registro e repetição em caso de falha                                          | Depois da 2               |
+| 4    | Cadastro do Irmão em um só registro: campos hoje repetidos em `members` e `memberCentralProfiles`                           | Exige cópia de segurança  |
+| 5    | Álbuns antigos da Galeria para a Memória e exclusão dos Negócios antigos                                                    | Exige autorização de Luís |
+| 6    | Desfazer os 8 círculos que restam e trocar o nome interno `/admin/novo/teste-irmao` por `/portal`                           | Sem efeito visível        |
+
+O documento 28 continua valendo para módulo futuro apartado.

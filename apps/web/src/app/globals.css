@@ -37,26 +37,6 @@
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', monospace;
 }
 
-:root[data-theme='dark'] {
-  --color-bg: 209 72% 8%;
-  --color-surface: 211 63% 17%;
-  --color-border: 210 51% 24%;
-  --color-text: 210 27% 96%;
-  --color-text-muted: 210 30% 70%;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --color-bg: 209 72% 8%;
-    --color-surface: 211 63% 17%;
-    --color-border: 210 51% 24%;
-    --color-text: 210 27% 96%;
-    --color-text-muted: 210 30% 70%;
-  }
-}
-
 /* Rede de segurança contra estouro horizontal — qualquer elemento que
    ultrapasse a viewport por engano (ex.: barra de abas com overflow-x
    próprio) nunca deve expandir a página inteira nem forçar o navegador
@@ -113,6 +93,35 @@ button {
   min-width: 0;
 }
 
+/*
+ * Padrão único do Portal (Luís, 31/12/2026: "Quero apenas um padrão").
+ * Cores, raio e fontes valem para todas as telas, janelas e gavetas, e é
+ * aqui, e só aqui, que se mudam. Ver docs/architecture/41.
+ */
+body {
+  --color-primary: 213 68% 14%;
+  --color-primary-dark: 213 70% 10%;
+  --color-accent: 42 54% 54%;
+  --color-bg: 43 47% 95%;
+  --color-surface: 0 0% 100%;
+  --color-border: 43 41% 85%;
+  --color-text: 224 41% 18%;
+  --color-text-muted: 215 23% 34%;
+  --radius: 24px;
+  --radius-button: 999px;
+  --font-body: var(--font-publico-sans), Manrope, system-ui, sans-serif;
+  --font-display: var(--font-publico-serif), 'Cormorant Garamond', serif;
+}
+
+:root[data-high-contrast] body {
+  --color-border: 209 35% 42%;
+  --color-text-muted: 209 45% 24%;
+}
+
+.font-display {
+  font-variant-numeric: lining-nums;
+}
+
 body {
   background-color: hsl(var(--color-bg));
   color: hsl(var(--color-text));
@@ -133,10 +142,75 @@ body {
    azul-marinho, dourado e serifada nos títulos. */
 @layer components {
   .vl6-eyebrow {
-    @apply text-accent text-[11px] font-extrabold uppercase tracking-[0.16em];
+    @apply text-accent text-xs font-extrabold uppercase tracking-[0.16em];
+  }
+  /* Título de cada tela: um só em todo o Portal. */
+  .vl6-titulo-tela {
+    @apply font-display text-[28px] font-bold leading-tight sm:text-4xl;
+    color: #0b1f3a;
+  }
+  /* Dourado em texto: tom escuro no fundo claro, para se ler bem, e tom
+     claro nas faixas azul-marinho. Os ícones seguem a mesma regra. */
+  body .text-accent,
+  body .vl6-eyebrow {
+    color: #8a6d12;
+  }
+  body .bg-primary .text-accent,
+  body .bg-primary .vl6-eyebrow,
+  body .text-white .vl6-eyebrow,
+  body [class*='bg-[#0b1f3a]'] .vl6-eyebrow,
+  body .bg-primary.text-accent,
+  body .text-white .text-accent,
+  body [class*='bg-[#0b1f3a]'] .text-accent {
+    color: #e0be6a;
+  }
+  /* Sobre faixa azul-marinho o título acompanha a cor clara do bloco. */
+  .bg-primary .vl6-titulo-tela,
+  .text-white .vl6-titulo-tela {
+    color: inherit;
+  }
+  /* Faixas que rolam de lado: cada item conserva o próprio tamanho, sem se
+     sobrepor ao vizinho no celular. */
+  .flex.overflow-x-auto > * {
+    flex-shrink: 0;
+  }
+  /* Tabela única: no computador, linhas; no celular, um cartão por linha,
+     com o nome de cada coluna acima do valor (`data-rotulo`). */
+  .vl6-tabela th {
+    @apply font-sans text-xs font-extrabold uppercase tracking-wide;
+    color: #8a6d12;
+  }
+  @media (max-width: 640px) {
+    .vl6-tabela,
+    .vl6-tabela tbody,
+    .vl6-tabela tr,
+    .vl6-tabela td {
+      display: block;
+      width: 100%;
+    }
+    .vl6-tabela thead {
+      display: none;
+    }
+    .vl6-tabela tr {
+      padding: 10px 0;
+    }
+    .vl6-tabela td {
+      padding-block: 5px;
+      text-align: left;
+      white-space: normal;
+      font-size: 15px;
+    }
+    .vl6-tabela td:empty {
+      display: none;
+    }
+    .vl6-tabela td[data-rotulo]::before {
+      content: attr(data-rotulo);
+      @apply block text-xs font-extrabold uppercase tracking-wide;
+      color: #8a6d12;
+    }
   }
   .vl6-section-title {
-    @apply font-display text-xl font-semibold leading-snug;
+    @apply font-display text-2xl font-bold leading-tight;
   }
   .vl6-card {
     @apply border-border bg-surface rounded-3xl border shadow-sm;
@@ -145,7 +219,6 @@ body {
     @apply border-border bg-surface inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors;
   }
 }
-
 
 /* Preferências pessoais de aparência — salvas por dispositivo em
    `vl6:personalizacao` e aplicadas por data-attributes no <html>. */
@@ -159,16 +232,6 @@ body {
 
 :root[data-font-scale='large'] {
   font-size: 18px;
-}
-
-:root[data-high-contrast] {
-  --color-border: 209 35% 42%;
-  --color-text-muted: 209 45% 24%;
-}
-
-:root[data-theme='dark'][data-high-contrast] {
-  --color-border: 210 30% 62%;
-  --color-text-muted: 210 22% 83%;
 }
 
 :root[data-reduce-motion] *,

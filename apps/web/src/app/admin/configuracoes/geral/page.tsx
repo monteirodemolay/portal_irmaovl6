@@ -17,7 +17,7 @@ export default async function AdminSettingsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-2xl font-semibold">{dictionary.settings.pageTitle}</h1>
+      <h1 className="vl6-titulo-tela">{dictionary.settings.pageTitle}</h1>
 
       {canManageTenant && (
         <Card className="max-w-lg">

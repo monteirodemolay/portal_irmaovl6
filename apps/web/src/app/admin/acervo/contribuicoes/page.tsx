@@ -29,7 +29,9 @@ function captureMatchLabel(contribution: ArchiveContribution, event: Event | nul
   const eventStart = new Date(event.dataInicio);
   const eventEnd = event.dataFim ? new Date(event.dataFim) : eventStart;
   const sameDay = (a: Date, b: Date) =>
-    a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
   if (captured >= eventStart && captured <= eventEnd) {
     return 'A data/hora da foto cai dentro do horário do evento.';
   }
@@ -96,7 +98,6 @@ export default async function ArchiveContributionsAdminPage() {
         {contribution.arquivoUrl && contribution.tipo === 'fotografia' ? (
           <a href={contribution.arquivoUrl} target="_blank" rel="noreferrer" className="shrink-0">
             {/* Foto enviada pelo Irmão, em curadoria. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={contribution.arquivoUrl}
               alt={`Foto enviada por ${memberLabel}`}
@@ -107,7 +108,7 @@ export default async function ArchiveContributionsAdminPage() {
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-accent text-[10px] font-semibold uppercase tracking-wider">
+            <span className="text-accent text-xs font-semibold uppercase tracking-wider">
               {ARCHIVE_CONTRIBUTION_TYPE_LABELS[contribution.tipo]}
             </span>
             <Badge
@@ -218,17 +219,20 @@ export default async function ArchiveContributionsAdminPage() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Contribuições dos Irmãos</h1>
+        <h1 className="vl6-titulo-tela">Contribuições dos Irmãos</h1>
         <p className="text-muted max-w-2xl text-sm leading-6">
-          Fotos, documentos e relatos enviados pelos Irmãos. Foto de evento aprovada entra direto
-          no álbum daquele evento, com o Irmão como autor. Confira os dados da foto — quando o
-          celular registra, mostramos data, dimensões, aparelho e local — e corrija o evento se a
-          foto for de outra sessão.
+          Fotos, documentos e relatos enviados pelos Irmãos. Foto de evento aprovada entra direto no
+          álbum daquele evento, com o Irmão como autor. Confira os dados da foto — quando o celular
+          registra, mostramos data, dimensões, aparelho e local — e corrija o evento se a foto for
+          de outra sessão.
         </p>
       </div>
 
       <section aria-labelledby="pending-contributions-title">
-        <h2 id="pending-contributions-title" className="font-display text-lg font-semibold">
+        <h2
+          id="pending-contributions-title"
+          className="font-display text-xl font-bold leading-tight"
+        >
           Aguardando curadoria ({pending.length})
         </h2>
         {pending.length === 0 ? (
@@ -245,7 +249,10 @@ export default async function ArchiveContributionsAdminPage() {
 
       {decided.length > 0 && (
         <section aria-labelledby="decided-contributions-title">
-          <h2 id="decided-contributions-title" className="font-display text-lg font-semibold">
+          <h2
+            id="decided-contributions-title"
+            className="font-display text-xl font-bold leading-tight"
+          >
             Já decididas ({decided.length})
           </h2>
           <ul className="mt-4 flex flex-col gap-3">{decided.map(renderRow)}</ul>

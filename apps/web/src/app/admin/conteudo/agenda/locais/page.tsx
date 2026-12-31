@@ -2,7 +2,7 @@ import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import { AjudaBotao } from '@/modules/admin/components/ajuda-botao';
-import { gestaoUi as ui } from '@/modules/admin/components/gestao-ui';
+import { gestaoUi as ui } from '@/components/gestao-ui';
 import {
   EventLocationRow,
   NewEventLocationForm,

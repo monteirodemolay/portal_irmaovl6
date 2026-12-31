@@ -15,7 +15,7 @@ export default async function NewArtTemplatePage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Novo modelo de arte</h1>
+        <h1 className="vl6-titulo-tela">Novo modelo de arte</h1>
         <p className="text-muted text-sm">
           Envie a imagem de fundo e arraste sobre ela cada campo que deve ficar disponível pra
           preencher depois. A imagem em si nunca é alterada.

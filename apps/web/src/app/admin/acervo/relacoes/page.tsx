@@ -59,7 +59,7 @@ export default async function ArchiveRelationsAdminPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-2xl font-semibold">Constelação da Memória</h1>
+          <h1 className="vl6-titulo-tela">Constelação da Memória</h1>
           <p className="text-muted text-sm">
             Relações entre pessoas, gestões, eventos, coleções e itens do Acervo.
           </p>

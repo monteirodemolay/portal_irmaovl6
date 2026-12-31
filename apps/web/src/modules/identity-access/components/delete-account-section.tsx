@@ -49,7 +49,9 @@ export function DeleteAccountSection({ email }: { email: string }) {
 
   return (
     <div className="border-border rounded-lg border p-5">
-      <h2 className="font-display text-lg font-semibold">Excluir minha conta de acesso</h2>
+      <h2 className="font-display text-xl font-bold leading-tight">
+        Excluir minha conta de acesso
+      </h2>
       <p className="text-muted mt-1 text-sm">
         Você perde o acesso ao Portal imediatamente. Seu registro maçônico não é apagado.
       </p>

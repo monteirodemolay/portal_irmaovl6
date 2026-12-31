@@ -81,7 +81,7 @@ export function TabsList({
       ref={listRef}
       role="tablist"
       onKeyDown={onKeyDown}
-      className={cn('border-border flex gap-1 overflow-x-auto border-b', className)}
+      className={cn('flex gap-2 overflow-x-auto pb-1', className)}
     >
       {children}
     </div>
@@ -110,10 +110,10 @@ export function TabsTrigger({
       tabIndex={active ? 0 : -1}
       onClick={() => ctx.setValue(value)}
       className={cn(
-        'focus-visible:ring-accent shrink-0 whitespace-nowrap rounded-t border-b-2 px-3 py-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+        'focus-visible:ring-accent inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
         active
-          ? 'border-primary text-primary'
-          : 'text-muted hover:text-foreground border-transparent',
+          ? 'border-primary bg-primary text-white'
+          : 'text-primary border-[#d8c98f] hover:bg-[#f7f1df]',
         className,
       )}
     >

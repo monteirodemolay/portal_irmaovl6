@@ -195,7 +195,7 @@ export function MemoryConstellation({ initial }: MemoryConstellationProps) {
     <section aria-label="Central de Memória da Constelação VL6" className="flex flex-col gap-4">
       <div className="border-border bg-surface flex flex-col gap-3 rounded-[18px] border p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <p className="text-accent text-[11px] font-semibold uppercase tracking-[0.18em]">
+          <p className="text-accent text-xs font-semibold uppercase tracking-[0.18em]">
             Escolha apenas o período. A Constelação faz o restante.
           </p>
           <p className="text-muted mt-1 text-xs">
@@ -283,11 +283,11 @@ export function MemoryConstellation({ initial }: MemoryConstellationProps) {
               )}
             >
               <div className="mb-3 flex flex-wrap gap-2">
-                <span className="bg-accent text-primary-dark rounded-full px-3 py-1 text-[11px] font-bold tracking-wide">
+                <span className="bg-accent text-primary-dark rounded-full px-3 py-1 text-xs font-bold tracking-wide">
                   {current.year}
                 </span>
                 {current.boardTermName && (
-                  <span className="rounded-full border border-white/25 bg-black/25 px-3 py-1 text-[11px] font-medium backdrop-blur-sm">
+                  <span className="rounded-full border border-white/25 bg-black/25 px-3 py-1 text-xs font-medium backdrop-blur-sm">
                     {current.boardTermName}
                   </span>
                 )}
@@ -332,7 +332,7 @@ export function MemoryConstellation({ initial }: MemoryConstellationProps) {
 
           <aside className="relative flex min-h-0 min-w-0 flex-col justify-between gap-5 overflow-hidden p-6 text-white sm:p-7 lg:h-full">
             <div className="min-h-0 overflow-y-auto">
-              <p className="text-accent flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em]">
+              <p className="text-accent flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em]">
                 <Sparkles size={14} />
                 Esta memória se conecta a
               </p>
@@ -377,14 +377,14 @@ export function MemoryConstellation({ initial }: MemoryConstellationProps) {
                   <strong className="mt-2 block text-lg">
                     {current.photoCount + current.videoCount}
                   </strong>
-                  <span className="text-[10px] uppercase tracking-wider text-white/50">
+                  <span className="text-xs uppercase tracking-wider text-white/50">
                     {current.photoCount} fotos · {current.videoCount} vídeos
                   </span>
                 </div>
                 <div className="rounded-xl border border-white/10 bg-white/5 p-3">
                   <Users className="text-accent" size={16} />
                   <strong className="mt-2 block text-lg">{current.peopleCount}</strong>
-                  <span className="text-[10px] uppercase tracking-wider text-white/50">
+                  <span className="text-xs uppercase tracking-wider text-white/50">
                     identificados
                   </span>
                 </div>
@@ -414,7 +414,7 @@ export function MemoryConstellation({ initial }: MemoryConstellationProps) {
         <div className="border-border bg-surface rounded-[18px] border p-4 shadow-sm">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div>
-              <p className="text-accent text-[10px] font-semibold uppercase tracking-[0.18em]">
+              <p className="text-accent text-xs font-semibold uppercase tracking-[0.18em]">
                 Próximas lembranças
               </p>
               <p className="text-muted mt-1 text-xs">
@@ -460,7 +460,7 @@ export function MemoryConstellation({ initial }: MemoryConstellationProps) {
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
                   <div className="relative flex min-h-28 flex-col justify-end p-4 text-white">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-white/60">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-white/60">
                       {memory.year}
                     </span>
                     <span className="font-display mt-1 line-clamp-2 text-base font-semibold leading-5">

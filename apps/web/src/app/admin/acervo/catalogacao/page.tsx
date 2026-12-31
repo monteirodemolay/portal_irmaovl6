@@ -67,7 +67,7 @@ export default async function ArchiveCatalogEntriesAdminPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-2xl font-semibold">Catalogação</h1>
+          <h1 className="vl6-titulo-tela">Catalogação</h1>
           <p className="text-muted text-sm">
             Fichas de catalogação formal — enriquecem itens já existentes do Acervo com título
             curado, contexto histórico e tags, sem migrar nem duplicar o registro de origem.
