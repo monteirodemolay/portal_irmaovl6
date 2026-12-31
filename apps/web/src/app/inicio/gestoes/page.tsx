@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from '@/components/link';
 import { GESTAO_LEMA } from '@/modules/public-home/lib/institutional-content';
-import { loadPublicGestoes } from '@/modules/public-home/lib/load-public-home';
+import { gestoesComMais, loadPublicGestoes } from '@/modules/public-home/lib/load-public-home';
 import { loadPublicBiographies } from '@/modules/public-home/lib/load-public-biographies';
 import { GaleriaDeHonra } from '@/modules/public-home/components/galeria-de-honra';
 import { PublicLuzes } from '@/modules/public-home/components/public-gestao';
 import { PublicPageHeader, PublicShell } from '@/modules/public-home/components/public-shell';
 import { PublicShare } from '@/modules/public-home/components/public-share';
+import { loadSiteSessao } from '@/modules/public-home/lib/site-session';
 
 export const metadata: Metadata = {
   title: 'Gestões e Ex-Veneráveis · Verdadeira Luz nº 06',
@@ -27,7 +28,12 @@ export default async function PublicGestoesPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams;
-  const [gestoes, bios] = await Promise.all([loadPublicGestoes(), loadPublicBiographies()]);
+  const [gestoes, bios, sessao, comMais] = await Promise.all([
+    loadPublicGestoes(),
+    loadPublicBiographies(),
+    loadSiteSessao(),
+    gestoesComMais(),
+  ]);
   const atual = gestoes.find((gestao) => gestao.vigente) ?? null;
 
   return (
@@ -74,7 +80,14 @@ export default async function PublicGestoesPage({
           <p className="vl6-lead" style={{ margin: '10px 0 28px', maxWidth: 680 }}>
             Cada Irmão que presidiu a Oficina tem aqui o seu retrato, a sua história e a sua Gestão.
           </p>
-          <GaleriaDeHonra bios={bios} buscaInicial={(q ?? '').slice(0, 80)} />
+          <GaleriaDeHonra
+            bios={bios}
+            irmaoLogado={Boolean(sessao?.liberado)}
+            comMais={bios
+              .filter((bio) => bio.gestoes.some((gestao) => comMais.has(gestao.slug)))
+              .map((bio) => bio.slug)}
+            buscaInicial={(q ?? '').slice(0, 80)}
+          />
           <PublicShare
             path="/inicio/gestoes"
             titulo="Gestões e Ex-Veneráveis · Verdadeira Luz nº 06"

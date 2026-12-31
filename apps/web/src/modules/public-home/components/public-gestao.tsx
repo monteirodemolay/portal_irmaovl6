@@ -64,18 +64,25 @@ function Pessoa({
   );
 }
 
-/** Luzes, demais cargos e Comissões de uma Gestão, nesta ordem. */
+/**
+ * Luzes, demais cargos e Comissões de uma Gestão, nesta ordem. Na página
+ * do Ex-Venerável as Luzes já estão na ficha dele: `semLuzes` evita
+ * mostrar as mesmas pessoas duas vezes.
+ */
 export function PublicGestaoAdministracao({
   gestao,
+  semLuzes = false,
 }: {
   gestao: { diretoria: PublicBoardSeat[]; comissoes: PublicCommittee[] };
+  semLuzes?: boolean;
 }) {
-  const luzes = luzesDe(gestao.diretoria);
-  const demais = gestao.diretoria.filter((seat) => !luzes.includes(seat));
+  const asLuzes = luzesDe(gestao.diretoria);
+  const luzes = semLuzes ? [] : asLuzes;
+  const demais = gestao.diretoria.filter((seat) => !asLuzes.includes(seat));
   const quadros = quadrosDeComissao(gestao.comissoes ?? []);
   return (
     <>
-      {gestao.diretoria.length > 0 && (
+      {luzes.length + demais.length > 0 && (
         <section className="vl6-sec" style={{ paddingTop: 48 }}>
           <div className="vl6-wrap vl6-gestao-partes">
             {luzes.length > 0 && (

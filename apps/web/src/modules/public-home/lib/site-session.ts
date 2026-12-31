@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
@@ -48,7 +49,8 @@ async function seguro<T>(carregar: () => Promise<T>): Promise<T | null> {
   }
 }
 
-export async function loadSiteSessao(): Promise<SiteSessao | null> {
+/** Uma leitura por página, mesmo quando o topo e o miolo perguntam. */
+export const loadSiteSessao = cache(async (): Promise<SiteSessao | null> => {
   const cookieStore = await cookies();
   if (!cookieStore.has(SESSION_COOKIE_NAME)) return null;
 
@@ -109,4 +111,4 @@ export async function loadSiteSessao(): Promise<SiteSessao | null> {
         pode('news:create') || (painel && (await podePublicarPalavraDoVeneravel(ctx))),
     }),
   };
-}
+});

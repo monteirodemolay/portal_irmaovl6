@@ -916,6 +916,31 @@ const readPublicGestaoEventsShared = unstable_cache(
 );
 
 /**
+ * Gestões com algo além das Luzes (outros cargos, Comissões, Palavra ou
+ * Notícias), para a ficha em pop-up só oferecer a página inteira a quem
+ * tem o que mostrar nela.
+ */
+export async function gestoesComMais(): Promise<Set<string>> {
+  const [gestoes, home] = await Promise.all([
+    safe(loadPublicGestoes(), [] as PublicGestao[]),
+    safe(loadPublicHome(), FALLBACK_HOME),
+  ]);
+  const materias = [...home.noticias, ...home.palavras];
+  return new Set(
+    gestoes
+      .filter(
+        (gestao) =>
+          gestao.comissoes.length > 0 ||
+          gestao.diretoria.some(
+            (seat) => seat.cargo !== 'veneravel_mestre' && !seat.cargo.includes('vigilante'),
+          ) ||
+          editorialInGestaoPeriod(materias, gestao.periodoInicio, gestao.periodoFim).length > 0,
+      )
+      .map((gestao) => gestao.slug),
+  );
+}
+
+/**
  * Página própria de cada Gestão pelo ano: cargos e comissões do
  * cadastro dela e Notícias, Palavra e eventos públicos do período
  * (início e fim do Cadastro de Gestões), sem inventar o que não tiver.

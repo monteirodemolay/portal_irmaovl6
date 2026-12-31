@@ -300,11 +300,11 @@ A Loja mostra no site público, a qualquer visitante, quem compõe cada Gestão:
 
 ## Biografia pública dos Ex-Veneráveis
 
-A Loja mostra no site público uma página de cada Ex-Venerável, aberta pela Galeria de Honra, em Gestões, com endereço próprio que pode ser encontrado no Google. A página reúne a biografia e a Gestão que ele conduziu. Sem biografia publicada, aparece só o que já era público: nome, foto oficial, Gestões, cargos e Comissões.
+A Loja mostra no site público uma página de cada Ex-Venerável, aberta pela Galeria de Honra, em Gestões, com endereço próprio que pode ser encontrado no Google. A página reúne a biografia e a Gestão que ele conduziu. Sem biografia publicada, aparece só o que já era público: nome, foto oficial, Gestões, cargos e Comissões, inclusive as Gestões em que foi Vigilante.
 
 - **Irmão vivo:** o próprio Mestre Instalado escolhe, bloco a bloco, o que fica à mostra (datas e cidade natal, o que fez pela Loja, trajetória maçônica em marcos, vida profana, as respostas de "Em suas palavras" e os nomes da família) e publica sozinho. Pode despublicar a qualquer tempo.
 - **Irmão que partiu:** a família escreve por um link individual enviado pela Loja, sem criar conta, ou a Administração escreve. O texto só aparece depois de aprovado pela Administração ou pelo Venerável. Quem escreve informa o nome e o parentesco, que aparecem na assinatura, e decide se os nomes de familiares podem aparecer.
-- **O que nunca sai do Portal:** graus, cargos internos, sessões, cerimônias e a linha do tempo maçônica completa.
+- **O que nunca sai do Portal:** graus, cargos internos (além dos que compõem a Gestão e já são públicos), sessões, cerimônias e a linha do tempo maçônica completa.
 - Toda gravação fica registrada na Auditoria, e a Administração pode corrigir ou retirar uma biografia.
 
 ## Publicações dos Irmãos

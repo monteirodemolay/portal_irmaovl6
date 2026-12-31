@@ -88,7 +88,7 @@ function source(
   };
 }
 
-describe('pop-up público do Ex-Venerável', () => {
+describe('ficha pública do Ex-Venerável', () => {
   const gestoes = [
     gestao('1984/1985', '1984-06-01', 'José Ribamar Ferreira'),
     gestao('1991/1992', '1991-06-01', 'Jose Ribamar Ferreira'),
@@ -129,5 +129,35 @@ describe('pop-up público do Ex-Venerável', () => {
     const [view] = buildPublicBiographyViews(gestoes, [textual]);
     expect(view!.datas?.nascimento).toBe('2 de fevereiro de 1931');
     expect(view!.atualizadoEm).toBe('2026-12-20T00:00:00.000Z');
+  });
+
+  it('liga os Vigilantes às fichas deles e monta os passos na Loja', () => {
+    const comLuzes = (nome: string, inicio: string, ven: string, vig: string, vigente = false) => {
+      const item = gestao(nome, inicio, ven, vigente);
+      item.diretoria[1]!.nome = vig;
+      return item;
+    };
+    const views = buildPublicBiographyViews(
+      [
+        comLuzes('2023/2024', '2023-06-01', 'Célio de Paula', 'Fulano'),
+        comLuzes('2022/2023', '2022-06-01', 'Fernando Veríssimo', 'Celio de Paula'),
+        comLuzes('2026/2027', '2026-06-01', 'Fernando Veríssimo', 'Sicrano', true),
+      ],
+      [],
+    );
+    const celio = views.find((view) => view.nome === 'Célio de Paula')!;
+    const fernando = views.find((view) => view.nome === 'Fernando Veríssimo')!;
+    expect(fernando.gestoes[0]!.vigilantes[0]).toMatchObject({
+      nome: 'Celio de Paula',
+      slug: celio.slug,
+      gestoes: ['2023/2024'],
+    });
+    expect(celio.gestoes[0]!.vigilantes[0]!.slug).toBeNull();
+    expect(celio.caminho.map((p) => `${p.cargo} ${p.gestao}`)).toEqual([
+      '1º Vigilante 2022/2023',
+      'Venerável Mestre 2023/2024',
+    ]);
+    // Só o Veneralato registrado: não repete o que a Gestão já diz.
+    expect(fernando.caminho).toEqual([]);
   });
 });

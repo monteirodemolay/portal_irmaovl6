@@ -169,13 +169,15 @@ Desenho aprovado por Luís. As listas de Gestões e de Ex-Veneráveis
 mostravam as mesmas pessoas em cinco páginas; agora há um caminho só:
 
 - `/inicio/gestoes`: Gestão atual no alto e, em `#galeria-de-honra`, os
-  Ex-Veneráveis, com retratos do mesmo tamanho, em ordem de Gestão, busca
-  e década. É o único item do menu para o assunto.
+  Ex-Veneráveis em linha do tempo por década, com o fio dourado, a foto ao
+  lado do nome e busca. Tocar no Irmão abre a ficha dele em pop-up. É o
+  único item do menu para o assunto.
 - `/inicio/gestao`: a Gestão atual, com Luzes, Administração, Comissões e
   o que aconteceu no período.
-- `/inicio/ex-veneraveis/<nome>`: página do Ex-Venerável, com a história
-  (os mesmos blocos do antigo pop-up, que saiu) e a Gestão ou as Gestões
-  que conduziu.
+- `/inicio/ex-veneraveis/<nome>`: página do Ex-Venerável, com a mesma
+  ficha do pop-up (`ExVeneravelTopo` e `ExVeneravelFicha`) e, abaixo, o que
+  mais houver da Gestão: outros cargos, Comissões, matérias e eventos. O
+  pop-up usa este mesmo endereço, para compartilhar, recarregar e voltar.
 - `/inicio/ex-veneraveis` leva à Galeria e `/inicio/gestoes/<ano>` leva à
   Gestão dentro da página de quem a conduziu. Nenhum endereço antigo se
   perdeu.
@@ -197,3 +199,13 @@ Regras:
    `invalidarSitePublico('gestoes')`. Sem isso, o site ficava até 6 horas
    com o endereço da foto anterior, que já tinha ido para a lixeira do Wix
    e aparecia quebrada.
+5. Na ficha do Ex-Venerável, o Irmão aparece uma vez só, no alto. As Luzes
+   da Gestão mostram só os Vigilantes, e cada um que também foi Venerável
+   leva à ficha dele. A trajetória é montada com as Luzes já públicas de
+   cada Gestão e some quando só repetiria o Veneralato.
+6. O convite a contribuir com a biografia aparece só para o Irmão logado e
+   com o Portal liberado; o visitante não o vê.
+7. O Irmão Severino Maurício da Costa consta na História como Venerável na
+   interrupção de 19/10/1953, mas a nominata da Secretaria registra só o
+   Irmão Olinto Pereira de Castro de 1947 a 1953. Fica fora da Galeria até
+   haver ata ou documento com o período; não se inventa Gestão.

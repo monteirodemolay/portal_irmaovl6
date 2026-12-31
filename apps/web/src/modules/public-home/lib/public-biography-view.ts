@@ -1,18 +1,47 @@
 import { normalizeBiographyName, publicBiographySlug, type PublicBiography } from '@vl6/domain';
 import type { PublicGestao } from './load-public-home';
+import { formatPublicDate } from './public-date';
+
+/** Vigilante de uma Gestão, ligado à ficha dele quando também foi Venerável. */
+export interface PublicVigilante {
+  cargo: string;
+  nome: string;
+  fotoUrl: string | null;
+  /** Endereço da ficha, só para quem também está na Galeria de Honra. */
+  slug: string | null;
+  /** Gestões que ele conduziu depois ou antes, para o rótulo da ligação. */
+  gestoes: string[];
+}
+
+export interface PublicGestaoDoVeneravel {
+  nome: string;
+  slug: string;
+  periodo: string;
+  vigilantes: PublicVigilante[];
+  nota: string | null;
+}
+
+/** Passo do Irmão na Loja, montado com as Luzes de cada Gestão. */
+export interface PublicPassoNaLoja {
+  cargo: string;
+  gestao: string;
+  veneralato: boolean;
+}
 
 /**
- * O que o pop-up público do Ex-Venerável mostra (aprovado por Luís em
- * 20/12/2026). Lista branca: só entram blocos que o Irmão (ou a
+ * O que a ficha pública do Ex-Venerável mostra, no pop-up da Galeria e na
+ * página própria (aprovado por Luís em 20/12/2026 e 31/12/2026). Lista branca: só entram blocos que o Irmão (ou a
  * Administração, para quem partiu) ligou e publicou. Sem biografia
- * publicada, o pop-up mostra só o que já era público (nome, foto oficial,
- * Gestões e Vigilantes) e a frase "Biografia em construção".
+ * publicada, mostra só o que já era público: nome, foto oficial, Gestões e
+ * Vigilantes. O convite a contribuir aparece só para o Irmão logado.
  */
 export interface PublicBiographyView {
   slug: string;
   nome: string;
   fotoUrl: string | null;
-  gestoes: Array<{ nome: string; slug: string; vigilantes: string[]; nota: string | null }>;
+  gestoes: PublicGestaoDoVeneravel[];
+  /** Vazio quando só há o Veneralato registrado: repetiria as Gestões. */
+  caminho: PublicPassoNaLoja[];
   /** Décadas das Gestões, para a busca (ex.: "1980"). */
   decadas: string[];
   publicada: boolean;
@@ -105,35 +134,88 @@ export function buildPublicBiographyViews(
   for (const gestao of anteriores) {
     const nome = gestao.veneravelNome!;
     const chave = normalizeBiographyName(nome);
-    const vigilantes = gestao.diretoria
-      .filter((seat) => seat.cargo.includes('vigilante'))
-      .map((seat) => `${seat.cargoLabel}: ${seat.nome}`);
     const decada = `${Math.floor(new Date(gestao.periodoInicio).getUTCFullYear() / 10) * 10}`;
     const existente = fichas.get(chave);
     if (existente) {
-      existente.gestoes.push({
-        nome: gestao.nome,
-        slug: gestao.slug,
-        vigilantes,
-        nota: gestao.nota,
-      });
+      existente.gestoes.push(gestaoDoVeneravel(gestao));
       if (!existente.decadas.includes(decada)) existente.decadas.push(decada);
       existente.fotoUrl = existente.fotoUrl ?? gestao.veneravelFotoUrl;
       continue;
     }
     const source = porNome.get(chave);
-    fichas.set(chave, viewFrom(nome, gestao, vigilantes, decada, source));
+    fichas.set(chave, viewFrom(nome, gestao, decada, source));
   }
-  const views = [...fichas.values()];
-  for (const view of views) view.descricao = descricaoDe(view);
+  for (const view of fichas.values()) {
+    for (const gestao of view.gestoes) {
+      for (const vigilante of gestao.vigilantes) {
+        const ficha = fichas.get(normalizeBiographyName(vigilante.nome));
+        if (!ficha) continue;
+        vigilante.slug = ficha.slug;
+        vigilante.fotoUrl = vigilante.fotoUrl ?? ficha.fotoUrl;
+        vigilante.gestoes = ficha.gestoes.map((dele) => dele.nome);
+      }
+    }
+  }
+  const passos = passosPorIrmao(gestoes);
+  const views = [...fichas.entries()].map(([chave, view]) => {
+    const caminho = passos.get(chave) ?? [];
+    view.caminho = caminho.some((passo) => !passo.veneralato) ? caminho : [];
+    view.descricao = descricaoDe(view);
+    return view;
+  });
   // Mais recente primeiro, como a galeria.
   return views.reverse();
+}
+
+function gestaoDoVeneravel(gestao: PublicGestao): PublicGestaoDoVeneravel {
+  return {
+    nome: gestao.nome,
+    slug: gestao.slug,
+    periodo: `De ${formatPublicDate(gestao.periodoInicio)} a ${formatPublicDate(gestao.periodoFim)}.`,
+    vigilantes: gestao.diretoria
+      .filter((seat) => seat.cargo.includes('vigilante'))
+      .map((seat) => ({
+        cargo: seat.cargoLabel,
+        nome: seat.nome,
+        fotoUrl: seat.fotoUrl,
+        slug: null,
+        gestoes: [],
+      })),
+    nota: gestao.nota,
+  };
+}
+
+/** Vigilâncias e Veneralatos de cada Irmão, do primeiro ao mais recente. */
+function passosPorIrmao(gestoes: PublicGestao[]): Map<string, PublicPassoNaLoja[]> {
+  const passos = new Map<string, PublicPassoNaLoja[]>();
+  const incluir = (nome: string, passo: PublicPassoNaLoja) => {
+    const chave = normalizeBiographyName(nome);
+    const dele = passos.get(chave) ?? [];
+    if (!dele.some((p) => p.cargo === passo.cargo && p.gestao === passo.gestao)) dele.push(passo);
+    passos.set(chave, dele);
+  };
+  const emOrdem = [...gestoes].sort(
+    (a, b) => new Date(a.periodoInicio).getTime() - new Date(b.periodoInicio).getTime(),
+  );
+  for (const gestao of emOrdem) {
+    for (const seat of gestao.diretoria) {
+      if (!seat.cargo.includes('vigilante')) continue;
+      incluir(seat.nome, { cargo: seat.cargoLabel, gestao: gestao.nome, veneralato: false });
+    }
+    if (gestao.veneravelNome) {
+      incluir(gestao.veneravelNome, {
+        cargo: 'Venerável Mestre',
+        gestao: gestao.nome,
+        veneralato: true,
+      });
+    }
+  }
+  return passos;
 }
 
 function viewFrom(
   nome: string,
   gestao: PublicGestao,
-  vigilantes: string[],
   decada: string,
   source: PublicBiographySource | undefined,
 ): PublicBiographyView {
@@ -203,7 +285,8 @@ function viewFrom(
     slug: bio?.slug ?? publicBiographySlug(nome),
     nome: member?.nomeCompleto ?? nome,
     fotoUrl: gestao.veneravelFotoUrl,
-    gestoes: [{ nome: gestao.nome, slug: gestao.slug, vigilantes, nota: gestao.nota }],
+    gestoes: [gestaoDoVeneravel(gestao)],
+    caminho: [],
     decadas: [decada],
     publicada,
     // Todo Ex-Venerável foi instalado na Cadeira: o título vale para todos.

@@ -1453,8 +1453,7 @@
   color: #13234f;
 }
 .vl6-luzes,
-.vl6-pessoas,
-.vl6-exv-grid {
+.vl6-pessoas {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1551,10 +1550,6 @@
 .vl6-ancora {
   scroll-margin-top: 90px;
 }
-.vl6-exv-grid {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 18px;
-}
 /* O retrato aparece inteiro, na proporção do original e preso ao alto:
    ampliar aqui cortava a cabeça dos Irmãos (Luís, 31/12/2026). */
 .vl6-exv-foto {
@@ -1565,17 +1560,6 @@
 }
 .vl6-exv-foto.vl6-foto-iniciais {
   display: grid;
-}
-.vl6-exv-texto {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
-  padding: 14px;
-}
-.vl6-exv-grid a:focus-visible {
-  outline: 3px solid #c9a24a;
-  outline-offset: -3px;
 }
 .vl6-ficha-topo {
   display: grid;
@@ -1588,9 +1572,6 @@
 }
 .vl6-ficha-foto.vl6-foto-iniciais {
   font-size: 84px;
-}
-.vl6-ficha-gestao {
-  padding-top: 24px;
 }
 /* Sempre uma linha só, no centro: a letra e a folga encolhem com a tela. */
 .vl6-ficha-nav {
@@ -1611,8 +1592,7 @@
   cursor: pointer;
 }
 @container site (max-width:1080px) {
-  .vl6-pessoas-cargos,
-  .vl6-exv-grid {
+  .vl6-pessoas-cargos {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .vl6-comissoes {
@@ -1680,24 +1660,296 @@
   .vl6-gestao-atual .vl6-btn {
     width: 100%;
   }
-  .vl6-exv-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
   .vl6-exv-nome {
     font-size: 19px;
   }
 }
 
-/* A história do Ex-Venerável, na página própria. */
+/* A linha do tempo dos Ex-Veneráveis e a ficha em pop-up (modelo
+   escolhido por Luís em 31/12/2026). */
+.vl6-decadas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 32px;
+}
+.vl6-decadas a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 18px;
+  border: 1px solid #d8c9a3;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  color: #13234f;
+}
+.vl6-decadas a:hover {
+  border-color: #13234f;
+}
+.vl6-corrente-decada {
+  position: relative;
+  padding: 0 0 36px 36px;
+}
+.vl6-corrente-decada::before {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 14px;
+  bottom: -14px;
+  width: 3px;
+  background: #c9a24a;
+}
+.vl6-corrente-decada:last-child::before {
+  bottom: 36px;
+}
+.vl6-corrente-decada > h3 {
+  position: relative;
+  margin-bottom: 16px;
+}
+.vl6-corrente-decada > h3::before {
+  content: '';
+  position: absolute;
+  left: -36px;
+  top: 50%;
+  width: 21px;
+  height: 21px;
+  box-sizing: border-box;
+  transform: translateY(-50%);
+  border: 4px solid #c9a24a;
+  border-radius: 50%;
+  background: #ece6d6;
+}
+.vl6-corrente-decada > ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.vl6-elo {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  height: 100%;
+  box-sizing: border-box;
+}
+.vl6-elo.vl6-card {
+  padding: 12px;
+}
+.vl6-elo .vl6-exv-foto {
+  border-radius: 8px;
+}
+.vl6-elo-texto {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+.vl6-elo-liga {
+  grid-template-columns: 96px minmax(0, 1fr) 10px;
+}
+.vl6-elo-liga::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: solid #7d5c14;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.vl6-elo-liga:hover .vl6-exv-nome {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.vl6-elo-liga:focus-visible {
+  outline: 3px solid #c9a24a;
+  outline-offset: 2px;
+}
+.vl6-elos {
+  list-style: none;
+  margin: 14px 0 0 !important;
+  padding: 0 !important;
+}
+.vl6-elos > li {
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1px solid #e6dfcf;
+}
+.vl6-elos .vl6-elo {
+  grid-template-columns: 60px minmax(0, 1fr);
+}
+.vl6-elos .vl6-elo-liga {
+  grid-template-columns: 60px minmax(0, 1fr) 10px;
+}
+.vl6-elos .vl6-foto-iniciais {
+  font-size: 22px;
+  border-bottom-width: 4px;
+}
+.vl6-elos .vl6-exv-nome {
+  font-size: 20px;
+}
+.vl6-passos {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+}
+.vl6-bio-sec .vl6-passos li {
+  position: relative;
+  margin: 0;
+  padding: 0 0 16px 32px;
+  line-height: 1.4;
+}
+.vl6-bio-sec .vl6-passos li:last-child {
+  padding-bottom: 0;
+}
+.vl6-passos li::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 3px;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 3px solid #c9a24a;
+  border-radius: 50%;
+  background: #fffdf8;
+}
+.vl6-passos li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 12px;
+  bottom: -8px;
+  width: 2px;
+  background: #c9a24a;
+}
+.vl6-passos li > span {
+  font-weight: 700;
+  color: #7d5c14;
+  white-space: nowrap;
+}
+.vl6-passos .vl6-passo-malhete {
+  font-weight: 700;
+  color: #13234f;
+}
+.vl6-passos .vl6-passo-malhete::before {
+  background: #c9a24a;
+}
+.vl6-ficha-miolo {
+  margin-bottom: 28px;
+}
+.vl6-ficha-miolo .vl6-bio-sec {
+  padding-inline: 0;
+}
+.vl6-ficha-miolo > :last-child {
+  border-bottom: 0;
+}
+.vl6-ficha-janela {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(820px, calc(100vw - 32px));
+  max-width: none;
+  height: fit-content;
+  max-height: 92dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #fffdf8;
+  color: #1b2340;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+  animation: vl6-ficha-sobe 0.28s ease-out;
+}
+.vl6-ficha-janela::backdrop {
+  background: rgba(8, 20, 40, 0.72);
+}
+.vl6-ficha-rolagem {
+  max-height: 92dvh;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 36px 40px;
+}
+.vl6-ficha-janela .vl6-ficha-topo {
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 32px;
+  padding-right: 40px;
+}
+.vl6-ficha-janela .vl6-h1 {
+  font-size: 40px;
+  line-height: 1.08;
+}
+.vl6-ficha-fechar {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #d8bd7a;
+  border-radius: 999px;
+  background: #0b1d36;
+  color: #f3d98b;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+@keyframes vl6-ficha-sobe {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@container site (max-width:1080px) {
+  .vl6-corrente-decada > ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container site (max-width:760px) {
+  .vl6-corrente-decada {
+    padding-left: 32px;
+  }
+  .vl6-corrente-decada > h3::before {
+    left: -32px;
+  }
+  .vl6-corrente-decada > ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .vl6-ficha-janela {
+    inset: auto 0 0;
+    margin: 0;
+    width: 100%;
+    border-radius: 24px 24px 0 0;
+  }
+  .vl6-ficha-rolagem {
+    padding: 64px 20px 32px;
+  }
+  .vl6-ficha-janela .vl6-ficha-topo {
+    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+    gap: 16px;
+    padding-right: 0;
+  }
+  .vl6-ficha-janela .vl6-h1 {
+    font-size: clamp(24px, 7.4cqw, 34px);
+  }
+}
+
+/* A história do Ex-Venerável, na ficha dele. */
 .vl6-bio-busca {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin: 0 0 28px;
+  margin: 0 0 14px;
 }
-.vl6-bio-busca input,
-.vl6-bio-busca select {
+.vl6-bio-busca input {
   min-height: 48px;
   border: 1px solid #d8c9a3;
   border-radius: 999px;

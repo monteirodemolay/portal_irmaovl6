@@ -524,3 +524,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Complemento no mesmo dia:** a Gestão pode colocar fotos em lote nos perfis de quem está sem foto, a partir de retratos que a Loja já tinha (artes de aniversário), sempre com conferência do nome antes de gravar.
 - **Itens alterados:** inventário de dados ("Foto do perfil nas Gestões e Comissões do site público" e "Biografia pública dos Ex-Veneráveis"); Política de Privacidade (seções "Gestões e Comissões no site público" e "Biografia pública dos Ex-Veneráveis"). Termos de Uso: sem alteração, porque já tratam da biografia sem dizer em que tela ela abre.
 - **Novo aceite:** recomendado, porque a foto passa a ser vista por quem não é da Loja. No mínimo, aviso aos Irmãos das Comissões, com o caminho para trocar ou retirar a foto.
+
+### Ficha do Ex-Venerável em pop-up e convite a contribuir só no Portal
+
+- **Classificação:** `ajuste_informativo` (a ficha volta a abrir também em pop-up, no mesmo endereço da página; reúne as Gestões em que o Irmão foi Vigilante, que já eram públicas; o convite a contribuir deixa de aparecer ao visitante).
+- **Motivo:** modelo escolhido por Luís em 31/12/2026, com o pedido de deixar o link de contribuição apenas no Portal fechado.
+- **Itens alterados:** inventário de dados e Política de Privacidade ("Biografia pública dos Ex-Veneráveis"). Termos de Uso: sem alteração.
+- **Novo aceite:** não, porque nenhum dado, finalidade ou compartilhamento foi acrescentado.

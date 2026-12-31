@@ -1,19 +1,19 @@
 import Link from '@/components/link';
 import type { PublicBiographyView } from '../lib/public-biography-view';
-import { CONTATO } from '../lib/institutional-content';
 
 /** Frase de contexto do título, aprovada por Luís no mock-up (20/12/2026). */
 const MESTRE_INSTALADO_EXPLICACAO =
   'Título vitalício do Irmão que foi eleito e empossado Venerável Mestre de uma Loja, numa cerimônia própria chamada Instalação.';
 
 /**
- * A história do Ex-Venerável, na página própria dele: só os blocos que o
- * Irmão, a família ou a Administração publicaram.
+ * A história do Ex-Venerável, na ficha dele: os passos na Loja, montados
+ * com as Luzes de cada Gestão, e só os blocos que o Irmão, a família ou a
+ * Administração publicaram.
  */
 export function ExVeneravelHistoria({ bio }: { bio: PublicBiographyView }) {
   const loja = bio.loja;
   return (
-    <div className="vl6-card vl6-bio">
+    <>
       {loja ? (
         <section className="vl6-bio-sec">
           <h2>O que fez pela Loja</h2>
@@ -37,34 +37,48 @@ export function ExVeneravelHistoria({ bio }: { bio: PublicBiographyView }) {
         </section>
       ) : null}
 
-      {bio.maconica ? (
+      {bio.maconica || bio.caminho.length ? (
         <section className="vl6-bio-sec">
           <h2>Trajetória maçônica</h2>
-          <dl className="vl6-bio-kv">
-            {bio.maconica.iniciacaoAno ? (
-              <>
-                <dt>Iniciação</dt>
-                <dd>{bio.maconica.iniciacaoAno}</dd>
-              </>
-            ) : null}
-            <dt>Títulos</dt>
-            <dd>
-              {[
-                'Mestre Instalado',
-                ...bio.maconica.titulos.filter((t) => t !== 'Mestre Instalado'),
-              ].join(', ')}
-              <details className="vl6-bio-explica">
-                <summary>O que é Mestre Instalado?</summary>
-                <p>{MESTRE_INSTALADO_EXPLICACAO}</p>
-              </details>
-            </dd>
-            {bio.maconica.honrarias.length ? (
-              <>
-                <dt>Honrarias</dt>
-                <dd>{bio.maconica.honrarias.join('; ')}</dd>
-              </>
-            ) : null}
-          </dl>
+          {bio.caminho.length ? (
+            <ol className="vl6-passos">
+              {bio.caminho.map((passo) => (
+                <li
+                  key={`${passo.cargo}-${passo.gestao}`}
+                  className={passo.veneralato ? 'vl6-passo-malhete' : undefined}
+                >
+                  {passo.cargo} <span>{passo.gestao}</span>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+          {bio.maconica ? (
+            <dl className="vl6-bio-kv">
+              {bio.maconica.iniciacaoAno ? (
+                <>
+                  <dt>Iniciação</dt>
+                  <dd>{bio.maconica.iniciacaoAno}</dd>
+                </>
+              ) : null}
+              <dt>Títulos</dt>
+              <dd>
+                {[
+                  'Mestre Instalado',
+                  ...bio.maconica.titulos.filter((t) => t !== 'Mestre Instalado'),
+                ].join(', ')}
+                <details className="vl6-bio-explica">
+                  <summary>O que é Mestre Instalado?</summary>
+                  <p>{MESTRE_INSTALADO_EXPLICACAO}</p>
+                </details>
+              </dd>
+              {bio.maconica.honrarias.length ? (
+                <>
+                  <dt>Honrarias</dt>
+                  <dd>{bio.maconica.honrarias.join('; ')}</dd>
+                </>
+              ) : null}
+            </dl>
+          ) : null}
         </section>
       ) : null}
 
@@ -155,31 +169,7 @@ export function ExVeneravelHistoria({ bio }: { bio: PublicBiographyView }) {
         </section>
       ) : null}
 
-      {!bio.publicada ? (
-        <section className="vl6-bio-sec vl6-bio-constr">
-          <h2>Biografia em construção</h2>
-          <p>
-            Ainda estamos reunindo a história deste Irmão. Fotos, documentos e lembranças ajudam a
-            completar esta página.
-          </p>
-          <a
-            href={`${CONTATO.whatsappHref}?text=${encodeURIComponent(
-              `Olá! Tenho informações, fotos ou documentos sobre o Irmão ${bio.nome}, Ex-Venerável da Verdadeira Luz nº 06, para a biografia no site.`,
-            )}`}
-            target="_blank"
-            rel="noreferrer"
-            className="vl6-btn vl6-btn-gold"
-          >
-            Conhece a história deste Irmão? Contribua
-          </a>
-          <p className="vl6-bio-note mt-3">
-            A conversa abre no WhatsApp da Loja,{' '}
-            <span className="whitespace-nowrap">{CONTATO.telefone}</span>.
-          </p>
-        </section>
-      ) : null}
-
       {bio.fontes ? <p className="vl6-bio-fontes">Fontes: {bio.fontes}</p> : null}
-    </div>
+    </>
   );
 }
