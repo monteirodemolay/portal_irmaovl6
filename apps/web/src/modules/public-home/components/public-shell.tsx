@@ -81,9 +81,8 @@ export function PublicFooter() {
         <nav className="vl6-foot-col" aria-label="A Loja">
           <h3>A LOJA</h3>
           <Link href="/inicio/gestao">Gestão 2026/2027</Link>
-          <Link href="/inicio/gestoes">Gestões anteriores</Link>
+          <Link href="/inicio/gestoes#galeria-de-honra">Galeria de Honra</Link>
           <Link href="/inicio/historia">História</Link>
-          <Link href="/inicio/ex-veneraveis">Ex-Veneráveis</Link>
           <Link href="/inicio/linha-do-tempo">Linha do Tempo</Link>
           <Link href="/inicio/a-maconaria">A Maçonaria</Link>
           <Link href="/inicio/paramaconicas">Entidades paramaçônicas</Link>

@@ -16,8 +16,8 @@ até Luís aprovar o corte de domínio. Nada foi apagado no Wix.
   pública, separadas da Palavra.
 - `/inicio/palavra-do-veneravel` e `/inicio/palavra-do-veneravel/[slug]` —
   Palavras anteriores e leitura pública.
-- `/inicio/gestoes` — Gestões e ex-Veneráveis do banco do Portal. No
-  privado, a mesma história continua em `/acervo/gestoes`.
+- `/inicio/gestoes` — entrada única: Gestão atual e Galeria de Honra dos
+  Ex-Veneráveis (31/12/2026, seção no fim). No privado, a mesma história continua em `/acervo/gestoes`.
 - `/inicio/a-maconaria` — correspondente de `/amaconaria` do site atual.
 - `/api/public-media/[id]` — binário anônimo só de foto do Acervo marcada
   `publico` e `publicado`; qualquer outro caso responde 404.
@@ -31,7 +31,7 @@ até Luís aprovar o corte de domínio. Nada foi apagado no Wix.
 | Notícias       | News publicada, Notícias ou Notícias VL6 (importadas) | idem, editoria separada                                                         |
 | Agenda pública | Event futuro `nivelAcesso=publico`, nunca Sessão      | título, data, local, descrição curta, capa https                                |
 | Galeria        | ArchiveMedia foto `accessLevel=publico` + `publicado` | legenda, texto alternativo, binário pelo proxy público                          |
-| Gestões        | BoardTerm + cargos de todas as Gestões                | nome, período, ex-Venerável e diretoria só com nome e cargo                     |
+| Gestões        | BoardTerm + cargos de todas as Gestões                | nome, período, ex-Venerável, diretoria e comissões com nome, cargo e foto       |
 
 Nunca saem: dados de Irmãos além de nome/cargo público, cartas,
 conhecimento restrito, administração, avisos internos, comentários,
@@ -162,3 +162,35 @@ público. Cache das Gestões subiu para `v3` e o da home para `v5`
 pelo novo formato; eventos do período têm cache próprio de 10
 minutos. Login, painel, administração, banco, Blob, domínio e Wix
 intocados.
+
+## Gestões, Comissões e Galeria de Honra (31/12/2026)
+
+Desenho aprovado por Luís. As listas de Gestões e de Ex-Veneráveis
+mostravam as mesmas pessoas em cinco páginas; agora há um caminho só:
+
+- `/inicio/gestoes`: Gestão atual no alto e, em `#galeria-de-honra`, os
+  Ex-Veneráveis, com retratos do mesmo tamanho, em ordem de Gestão, busca
+  e década. É o único item do menu para o assunto.
+- `/inicio/gestao`: a Gestão atual, com Luzes, Administração, Comissões e
+  o que aconteceu no período.
+- `/inicio/ex-veneraveis/<nome>`: página do Ex-Venerável, com a história
+  (os mesmos blocos do antigo pop-up, que saiu) e a Gestão ou as Gestões
+  que conduziu.
+- `/inicio/ex-veneraveis` leva à Galeria e `/inicio/gestoes/<ano>` leva à
+  Gestão dentro da página de quem a conduziu. Nenhum endereço antigo se
+  perdeu.
+
+Regras:
+
+1. Retrato público só pela peça `FotoPublica`: foto do perfil com o
+   enquadramento salvo ou, sem foto ou com arquivo quebrado, as iniciais.
+   Nunca brasão no lugar do rosto.
+2. Cargos, Comissões e matérias de uma Gestão só pelas peças de
+   `public-gestao.tsx`, iguais na Gestão atual e nas anteriores.
+3. Nas Comissões, ordem alfabética e o mesmo tamanho para todos.
+   Bibliotecário, Historiador e Museólogo ficam juntos em "Memória e
+   Cultura" (`comissoes-publicas.ts`).
+4. Toda ação que troca foto, enquadramento ou nome do Irmão chama
+   `invalidarSitePublico('gestoes')`. Sem isso, o site ficava até 6 horas
+   com o endereço da foto anterior, que já tinha ido para a lixeira do Wix
+   e aparecia quebrada.

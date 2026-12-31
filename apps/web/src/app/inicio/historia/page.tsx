@@ -31,8 +31,7 @@ export default async function PublicHistoriaPage() {
   const gestoes = await loadPublicGestoes();
   const ivanDamasceno = gestoes.find(
     (gestao) =>
-      gestao.veneravelNome?.trim().toLowerCase() === 'ivan damasceno' &&
-      gestao.veneravelFotoUrl,
+      gestao.veneravelNome?.trim().toLowerCase() === 'ivan damasceno' && gestao.veneravelFotoUrl,
   );
   return (
     <PublicShell>
@@ -80,7 +79,7 @@ export default async function PublicHistoriaPage() {
             compartilharTitulo="História · Verdadeira Luz nº 06"
           />
           <div className="vl6-stackM mt-16 flex flex-wrap gap-3">
-            <Link href="/inicio/ex-veneraveis" className="vl6-btn">
+            <Link href="/inicio/gestoes#galeria-de-honra" className="vl6-btn">
               Conheça os Ex-Veneráveis
             </Link>
             <Link href="/inicio/linha-do-tempo" className="vl6-btn vl6-btn-ghost">

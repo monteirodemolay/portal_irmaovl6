@@ -1,108 +1,156 @@
 import Link from '@/components/link';
+import { quadrosDeComissao } from '../lib/comissoes-publicas';
 import type {
+  FotoAjuste,
   PublicAgendaItem,
   PublicBoardSeat,
   PublicCommittee,
   PublicEditorialItem,
 } from '../lib/public-home';
+import { FotoPublica } from './foto-publica';
 import { formatPublicDate } from './public-shell';
 
 /**
- * Peças da Gestão no padrão que já estava bom (referência de Luís,
- * vl6.com.br/cópia-a-loja): Luzes e cargos em cartões com foto oficial,
- * demais funções só quando cadastradas. Nada aqui inventa cargo,
- * comissão ou nome: seção sem cadastro simplesmente não aparece.
+ * Peças da Gestão, as mesmas na página da Gestão atual e na página de
+ * cada Ex-Venerável (Luís, 31/12/2026). Nada aqui inventa cargo, comissão
+ * ou nome: parte sem cadastro simplesmente não aparece.
  */
 
-export function PublicSeatCard({
-  seat,
-  destaque = false,
+/** Venerável e Vigilantes, com retrato grande e inteiro. */
+export function PublicLuzes({ diretoria }: { diretoria: PublicBoardSeat[] }) {
+  const luzes = luzesDe(diretoria);
+  if (luzes.length === 0) return null;
+  return (
+    <ul className="vl6-luzes">
+      {luzes.map((seat) => (
+        <li key={`${seat.cargo}-${seat.nome}`}>
+          <FotoPublica
+            nome={seat.nome}
+            fotoUrl={seat.fotoUrl}
+            className="vl6-foto vl6-foto-luz"
+            largura={600}
+          />
+          <span className="vl6-pessoa-cargo">{seat.cargoLabel}</span>
+          <span className="vl6-luz-nome">{seat.nome}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function luzesDe(diretoria: PublicBoardSeat[]): PublicBoardSeat[] {
+  return diretoria.filter(
+    (seat) => seat.cargo === 'veneravel_mestre' || seat.cargo.includes('vigilante'),
+  );
+}
+
+function Pessoa({
+  nome,
+  fotoUrl,
+  ajuste,
+  rotulo,
 }: {
-  seat: PublicBoardSeat;
-  destaque?: boolean;
+  nome: string;
+  fotoUrl: string | null;
+  ajuste?: FotoAjuste | null;
+  rotulo?: string | null;
 }) {
   return (
-    <li className="vl6-card vl6-lift min-w-0 overflow-hidden">
-      {seat.fotoUrl ? (
-        <img
-          src={seat.fotoUrl}
-          alt={`Foto oficial de ${seat.nome}`}
-          loading="lazy"
-          className="vl6-retrato vl6-retrato-inteiro"
-        />
-      ) : (
-        <span className="flex aspect-[3/4] items-center justify-center bg-[#ece6d6] p-10">
-          <img
-            src="https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp"
-            alt=""
-            width={120}
-            height={120}
-            style={{ width: 120, height: 'auto' }}
-          />
-        </span>
-      )}
-      <span className="block p-6 text-center">
-        <span className="vl6-meta block">{seat.cargoLabel}</span>
-        <span className="vl6-h3 mt-2 block" style={destaque ? { fontSize: 27 } : undefined}>
-          {seat.nome}
-        </span>
-      </span>
+    <li className="vl6-pessoa">
+      <FotoPublica nome={nome} fotoUrl={fotoUrl} ajuste={ajuste} />
+      {rotulo ? <span className="vl6-pessoa-cargo">{rotulo}</span> : null}
+      <span className="vl6-pessoa-nome">{nome}</span>
     </li>
   );
 }
 
-/** Comissões cadastradas da Gestão, com seus membros. Sem cadastro, nada. */
-export function PublicComissoes({ comissoes }: { comissoes: PublicCommittee[] }) {
-  if (comissoes.length === 0) return null;
+/** Luzes, demais cargos e Comissões de uma Gestão, nesta ordem. */
+export function PublicGestaoAdministracao({
+  gestao,
+}: {
+  gestao: { diretoria: PublicBoardSeat[]; comissoes: PublicCommittee[] };
+}) {
+  const luzes = luzesDe(gestao.diretoria);
+  const demais = gestao.diretoria.filter((seat) => !luzes.includes(seat));
+  const quadros = quadrosDeComissao(gestao.comissoes ?? []);
   return (
     <>
-      <h2 className="vl6-h2" style={{ marginTop: 64, marginBottom: 12 }}>
-        Comissões da Gestão
-      </h2>
-      <p className="vl6-lead" style={{ marginBottom: 32 }}>
-        As comissões desta Gestão e os Irmãos que as compõem.
-      </p>
-      <ul className="vl6-c3" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-        {comissoes.map((comissao) => (
-          <li key={comissao.id} className="vl6-card min-w-0 p-7">
-            <span className="vl6-meta block">Comissão</span>
-            <span className="vl6-h3 mt-2 block">{comissao.nome}</span>
-            {comissao.descricao && (
-              <span className="mt-3 block text-[15px] leading-relaxed text-[#4a4c5c]">
-                {comissao.descricao}
-              </span>
+      {gestao.diretoria.length > 0 && (
+        <section className="vl6-sec" style={{ paddingTop: 48 }}>
+          <div className="vl6-wrap vl6-gestao-partes">
+            {luzes.length > 0 && (
+              <div>
+                <h2 className="vl6-h2">As Luzes da Loja</h2>
+                <PublicLuzes diretoria={gestao.diretoria} />
+              </div>
             )}
-            <span className="mt-4 block border-t border-[#ece6d6] pt-4 text-[15px] leading-relaxed">
-              {comissao.membros.join(' · ')}
-            </span>
-          </li>
-        ))}
-      </ul>
+            {demais.length > 0 && (
+              <div>
+                <h2 className="vl6-h2">Administração</h2>
+                <ul className="vl6-pessoas vl6-pessoas-cargos">
+                  {demais.map((seat) => (
+                    <Pessoa
+                      key={`${seat.cargo}-${seat.nome}`}
+                      nome={seat.nome}
+                      fotoUrl={seat.fotoUrl}
+                      ajuste={seat.fotoAjuste}
+                      rotulo={seat.cargoLabel}
+                    />
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+      {quadros.length > 0 && (
+        <section className="vl6-sec" style={{ background: '#ece6d6', paddingTop: 64 }}>
+          <div className="vl6-wrap">
+            <h2 className="vl6-h2">Comissões</h2>
+            <p className="vl6-lead" style={{ marginTop: 10 }}>
+              Os Irmãos que cuidam de cada área da Loja nesta Gestão.
+            </p>
+            <div className="vl6-comissoes">
+              {quadros.map((quadro) => (
+                <article key={quadro.id} className="vl6-card vl6-comissao">
+                  <h3 className="vl6-h3">{quadro.nome}</h3>
+                  {quadro.descricao && (
+                    <p className="text-[15px] leading-relaxed text-[#4a4c5c]">{quadro.descricao}</p>
+                  )}
+                  <ul className="vl6-pessoas">
+                    {quadro.membros.map((membro) => (
+                      <Pessoa
+                        key={`${membro.funcao ?? ''}-${membro.nome}`}
+                        nome={membro.nome}
+                        fotoUrl={membro.fotoUrl}
+                        ajuste={membro.fotoAjuste}
+                        rotulo={membro.funcao}
+                      />
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </>
   );
 }
 
-/**
- * Caminho natural para as Gestões anteriores: linha de memória com
- * filete dourado, no ritmo editorial da página, sem botão artificial.
- */
-export function PublicGestoesPassadasLink() {
+const MATERIAS_A_VISTA = 4;
+
+function MateriaLinha({ item }: { item: PublicEditorialItem }) {
   return (
-    <div className="vl6-memoria-link">
-      <img
-        src="https://static.wixstatic.com/media/fda302_c9050d7319d847b5a58c309b3bd08502~mv2.webp"
-        alt=""
-        width={54}
-        height={54}
-      />
-      <div>
-        <p className="vl6-eyebrow">Memória da Oficina</p>
-        <p className="vl6-memoria-texto">
-          Cada Gestão guarda sua página, com cargos, comissões e o que ocorreu no seu tempo.{' '}
-          <Link href="/inicio/gestoes">Conhecer as Gestões anteriores →</Link>
-        </p>
-      </div>
-    </div>
+    <article className="vl6-materia-linha">
+      <p className="vl6-meta">{formatPublicDate(item.dataPublicacao)}</p>
+      <h3 className="vl6-h3" style={{ marginTop: 6 }}>
+        <Link href={item.href}>{item.titulo}</Link>
+      </h3>
+      {item.excerpt && (
+        <p className="mt-2 text-[15px] leading-relaxed text-[#4a4c5c]">{item.excerpt}</p>
+      )}
+    </article>
   );
 }
 
@@ -125,17 +173,17 @@ export function PublicGestaoMaterias({
           </div>
         </div>
         <div>
-          {items.map((item) => (
-            <article key={item.slug} className="vl6-materia-linha">
-              <p className="vl6-meta">{formatPublicDate(item.dataPublicacao)}</p>
-              <h3 className="vl6-h3" style={{ marginTop: 6 }}>
-                <Link href={item.href}>{item.titulo}</Link>
-              </h3>
-              {item.excerpt && (
-                <p className="mt-2 text-[15px] leading-relaxed text-[#4a4c5c]">{item.excerpt}</p>
-              )}
-            </article>
+          {items.slice(0, MATERIAS_A_VISTA).map((item) => (
+            <MateriaLinha key={item.slug} item={item} />
           ))}
+          {items.length > MATERIAS_A_VISTA && (
+            <details className="vl6-mais">
+              <summary>Ver todas ({items.length})</summary>
+              {items.slice(MATERIAS_A_VISTA).map((item) => (
+                <MateriaLinha key={item.slug} item={item} />
+              ))}
+            </details>
+          )}
         </div>
       </div>
     </section>

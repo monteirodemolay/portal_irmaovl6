@@ -52,7 +52,7 @@ function inputFrom(formData: FormData): PublicBiographyInput {
 function depoisDeSalvar(publicar: boolean): PublicBiographyActionState {
   invalidarSitePublico('biografias');
   revalidatePath('/inicio/ex-veneraveis', 'layout');
-  revalidatePath('/inicio/gestoes');
+  revalidatePath('/inicio/gestoes', 'layout');
   return {
     error: null,
     success: publicar

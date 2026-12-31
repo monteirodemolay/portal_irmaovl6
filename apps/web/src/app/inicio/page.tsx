@@ -37,7 +37,7 @@ const CONHECA = [
     texto: 'Os marcos da Oficina, da fundação ao Templo Ivan Damasceno.',
   },
   {
-    href: '/inicio/ex-veneraveis',
+    href: '/inicio/gestoes#galeria-de-honra',
     titulo: 'Ex-Veneráveis',
     texto: 'Os Veneráveis Mestres que conduziram a Oficina ao longo das Gestões.',
   },

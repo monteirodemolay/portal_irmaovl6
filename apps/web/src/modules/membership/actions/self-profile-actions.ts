@@ -13,6 +13,7 @@ import {
 } from '@vl6/shared';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
+import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
 import {
   apagarFotoPerfilAnterior,
   uploadMemberPhoto,
@@ -217,6 +218,9 @@ export async function updateMyPhotoAction(
     nomeIrmao: member.nomeCompleto,
   });
 
+  // A foto aparece nas Gestões e Comissões do Site: sem isto, a página
+  // pública seguia até 6 horas com a foto que acabou de sair do Wix.
+  invalidarSitePublico('gestoes', 'biografias');
   revalidatePath('/irmaos', 'layout');
   revalidatePath('/admin/novo/teste-irmao', 'layout');
   return { error: null, success: 'Alterações salvas com sucesso.' };
@@ -299,6 +303,7 @@ export async function updateMyIdentityAction(
     updatedAt: new Date(),
     updatedBy: session.authContext.uid,
   });
+  if (nome !== member.nomeCompleto) invalidarSitePublico('gestoes', 'biografias');
   revalidatePath('/admin/novo/teste-irmao', 'layout');
   revalidatePath('/irmaos', 'layout');
   return { error: null, success: 'Alterações salvas com sucesso.' };
@@ -328,6 +333,7 @@ export async function updateMyPhotoAdjustmentAction(
     updatedAt: new Date(),
     updatedBy: session.authContext.uid,
   });
+  invalidarSitePublico('gestoes');
   revalidatePath('/admin/novo/teste-irmao', 'layout');
   return { error: null, success: 'Foto ajustada com sucesso.' };
 }

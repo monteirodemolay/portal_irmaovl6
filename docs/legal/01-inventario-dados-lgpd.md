@@ -354,7 +354,7 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 
 ### Biografia pública dos Ex-Veneráveis, adicionado em 20/12/2026
 
-- **O que é:** pop-up de cada Ex-Venerável no site público (Galeria de Ex-Veneráveis e Gestões), com endereço próprio `/ex-veneraveis/<nome>` aberto ao Google. Sem biografia publicada, mostra só o que já era público: nome, foto oficial, Gestões e Vigilantes.
+- **O que é:** página de cada Ex-Venerável no site público (Galeria de Honra, dentro de Gestões; até 31/12/2026 era um pop-up), com endereço próprio `/ex-veneraveis/<nome>` aberto ao Google. Sem biografia publicada, mostra só o que já era público: nome, foto oficial, Gestões e Vigilantes.
 - **Coleções novas (Firestore):** `publicBiographies` (um documento por Irmão: chaves de visibilidade por bloco, cidade natal, lema, marco e realizações da Gestão, serviços à comunidade, obras, as três respostas de "Em suas palavras", memória da família com nome e parentesco de quem escreveu e nomes de familiares, fontes, situação Rascunho ou Publicado) e `biographyFamilySubmissions` (link da família: só o hash do código, validade de 30 dias, nome e parentesco de quem escreve, texto, frase, nomes de familiares, se aceita mostrar os nomes, situação e quem revisou).
 - **Dados do cadastro exibidos quando o bloco é ligado:** data completa de nascimento e de falecimento, ano de iniciação, títulos e honrarias, profissão, formação, nome da esposa e dos filhos. Graus, cargos internos, sessões e a linha do tempo maçônica não saem do Portal.
 - **Quem decide:** o Mestre Instalado vivo liga cada bloco e publica sozinho (Editar perfil, `savePublicBiography` modo `irmao`). Para quem partiu, a família ou a Administração; o texto da família só aparece depois da aprovação da Administração ou do Venerável (`member:update`). A Administração pode corrigir tudo.
@@ -362,6 +362,14 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **Cadastro de quem teve Gestão:** a tela só mostra se cada Venerável da nominata já tem cadastro (`ListHistoricalVenerableMembersUseCase`, só leitura). Cadastro novo ou nome parecido é resolvido direto pela Administração, sem botão no sistema (decisão de 20/12/2026).
 - **Auditoria:** toda gravação nas duas coleções passa por `withAudit`.
 - **Retenção:** enquanto a Loja mantiver a galeria. Despublicar volta a biografia a Rascunho; links da família vencem em 30 dias ou são cancelados.
+
+### Foto do perfil nas Gestões e Comissões do site público, adicionado em 31/12/2026
+
+- **O que é:** a página da Gestão atual e a página de cada Ex-Venerável, abertas a qualquer visitante e aos buscadores, mostram a foto de perfil (`Member.fotoUrl`, com o enquadramento `fotoAjuste`) dos Irmãos que têm cargo e, agora, também dos que compõem as Comissões. Antes, as Comissões mostravam só os nomes.
+- **Dados exibidos:** nome completo, cargo ou comissão e foto de perfil. Contato, endereço, grau, datas e demais dados do cadastro não saem.
+- **Irmão sem foto:** aparecem as iniciais do nome, no mesmo quadro.
+- **Troca ou retirada:** a foto é lida do cadastro. Ao trocar a foto, o enquadramento ou o nome, o cache dessas páginas é vencido e a mudança chega ao site em minutos. Quem sai da comissão ou do cargo deixa de aparecer na Gestão.
+- **Autorização de divulgação externa:** `autorizaDivulgacaoExterna` continua valendo só para as artes de Instagram e WhatsApp, como diz o texto do campo.
 
 ### Publicações dos Irmãos, adicionado em 21/12/2026
 

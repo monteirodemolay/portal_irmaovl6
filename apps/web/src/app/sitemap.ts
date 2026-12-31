@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { loadPublicGestoes, loadPublicHome } from '@/modules/public-home/lib/load-public-home';
+import { loadPublicHome } from '@/modules/public-home/lib/load-public-home';
 import { loadPublicBiographies } from '@/modules/public-home/lib/load-public-biographies';
 
 const PUBLIC_SITE_URL = 'https://www.vl6.com.br';
@@ -12,7 +12,6 @@ const PUBLIC_ROUTES = [
   '/noticias',
   '/historia',
   '/linha-do-tempo',
-  '/ex-veneraveis',
   '/a-maconaria',
   '/paramaconicas',
   '/contato',
@@ -31,13 +30,12 @@ function lastModified(value: string | null): Date | undefined {
 
 /**
  * Mapa do site público no domínio final. Só entram páginas públicas,
- * Notícias e Palavra publicadas e Gestões. Login, administração e área
+ * Notícias e Palavra publicadas, a Gestão atual e cada Ex-Venerável. Login, administração e área
  * do Irmão ficam fora.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [home, gestoes, biografias] = await Promise.all([
+  const [home, biografias] = await Promise.all([
     loadPublicHome().catch(() => null),
-    loadPublicGestoes().catch(() => []),
     loadPublicBiographies().catch(() => []),
   ]);
 
@@ -56,15 +54,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: lastModified(item.dataPublicacao),
       changeFrequency: 'monthly',
       priority: 0.7,
-    });
-  }
-
-  for (const gestao of gestoes) {
-    routes.push({
-      url: publicUrl(`/gestoes/${gestao.slug}`),
-      lastModified: lastModified(gestao.periodoFim),
-      changeFrequency: 'yearly',
-      priority: 0.6,
     });
   }
 

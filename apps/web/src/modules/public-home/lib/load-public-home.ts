@@ -26,6 +26,7 @@ import {
   selectPublicAgenda,
   selectPublicEditorial,
   selectPublicGallery,
+  type FotoAjuste,
   type PublicAgendaItem,
   type PublicBoardSeat,
   type PublicCommittee,
@@ -125,6 +126,7 @@ type MemberCache = Map<
   Promise<{
     nomeCompleto: string;
     fotoUrl: string | null;
+    fotoAjuste?: FotoAjuste | null;
     redesSociais?: { instagram?: string | null } | null;
     deletedAt: Date | null;
   } | null>
@@ -170,15 +172,15 @@ async function loadGestao(
       .map(async (assignment) => {
         const member = await findMemberCached(container, memberCache, assignment.memberId);
         if (!member || member.deletedAt) return null;
-        // Lista branca: nome público, cargo e, só na Gestão vigente ou
-        // para o Venerável de cada Gestão, a foto oficial já pública no
-        // CDN do Wix (doc 27). Nada de contato, cadastro ou outro dado
+        // Lista branca: nome, cargo e a foto do perfil com o
+        // enquadramento salvo. Nada de contato, cadastro ou outro dado
         // pessoal interno, e nenhuma leitura nova: o membro já veio.
         return {
           cargo: assignment.cargo,
           cargoLabel: getBoardPositionLabel(assignment.cargo),
           nome: member.nomeCompleto,
           fotoUrl: publicProfilePhotoUrl(member.fotoUrl),
+          fotoAjuste: member.fotoAjuste ?? null,
           instagram:
             assignment.cargo === 'veneravel_mestre'
               ? publicInstagramHandle(member.redesSociais?.instagram)
@@ -201,7 +203,7 @@ async function loadGestao(
     );
   // Diácono/Experto admitem múltiplos: 1º, 2º... na ordem do cadastro.
   const posicaoPorCargo = new Map<string, number>();
-  const diretoria = ordenados.map(({ cargo, nome, fotoUrl, instagram }) => {
+  const diretoria = ordenados.map(({ cargo, nome, fotoUrl, fotoAjuste, instagram }) => {
     const posicao = (posicaoPorCargo.get(cargo) ?? 0) + 1;
     posicaoPorCargo.set(cargo, posicao);
     return {
@@ -209,24 +211,34 @@ async function loadGestao(
       cargoLabel: getBoardPositionOrdinalLabel(cargo, posicao),
       nome,
       fotoUrl,
+      fotoAjuste,
       instagram,
     };
   });
   // Só comissão cadastrada e com membro resolvido aparece; nome e
-  // descrição do cadastro e nome dos membros, nada além disso.
+  // descrição do cadastro, nome e foto dos membros, nada além disso.
   const comissoes = (
     await Promise.all(
       committees
         .filter((committee) => !committee.deletedAt && committee.nome.trim())
-        .map(async (committee) => {
+        .map(async (committee): Promise<PublicCommittee | null> => {
           const membros = (
             await Promise.all(
               [...new Set(committee.membrosIds)].map(async (memberId) => {
                 const member = await findMemberCached(container, memberCache, memberId);
-                return member && !member.deletedAt ? member.nomeCompleto : null;
+                return member && !member.deletedAt
+                  ? {
+                      nome: member.nomeCompleto,
+                      fotoUrl: publicProfilePhotoUrl(member.fotoUrl),
+                      fotoAjuste: member.fotoAjuste ?? null,
+                    }
+                  : null;
               }),
             )
-          ).filter((nome): nome is string => Boolean(nome));
+          )
+            .filter((membro): membro is NonNullable<typeof membro> => membro !== null)
+            // Ordem alfabética: ninguém vem antes por preferência.
+            .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
           if (membros.length === 0) return null;
           return {
             id: committee.id,
@@ -601,7 +613,7 @@ async function readPublicGestoes(tenantId: string): Promise<PublicGestao[]> {
   return mergePublicGestoes(gestoes);
 }
 
-const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v11'], {
+const readPublicGestoesShared = unstable_cache(readPublicGestoes, ['public-home-gestoes-v12'], {
   revalidate: GESTOES_REVALIDATE_SECONDS,
   tags: [PUBLIC_HOME_CACHE_TAG, TAG_DA_PARTE.gestoes],
 });
@@ -728,7 +740,7 @@ async function readPublicGalleryBlock(tenantId: string): Promise<PublicGalleryIt
 
 const readPublicGestaoVigenteShared = unstable_cache(
   readPublicGestaoVigente,
-  ['public-home-vigente-v1'],
+  ['public-home-vigente-v2'],
   { revalidate: GESTOES_REVALIDATE_SECONDS, tags: [PUBLIC_HOME_CACHE_TAG, TAG_DA_PARTE.gestoes] },
 );
 const readPublicEditorialBlockShared = unstable_cache(

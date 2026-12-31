@@ -8,6 +8,7 @@ import type {
   MergeDuplicateMembersReport,
 } from '@vl6/domain';
 import { requireSession } from '@/lib/auth/require-session';
+import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
 
 export async function loadDuplicateMembersAction(): Promise<DuplicateMemberGroup[]> {
   const session = await requireSession();
@@ -69,6 +70,7 @@ export async function mergeDuplicateMembersAction(
     return { ok: false, error: result.error.message };
   }
 
+  invalidarSitePublico('gestoes', 'biografias');
   revalidatePath('/admin/pessoas/irmaos');
   revalidatePath('/admin/pessoas/irmaos/duplicados');
   return { ok: true, report: result.value };

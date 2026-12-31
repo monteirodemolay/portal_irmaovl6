@@ -7,7 +7,9 @@ import { PUBLIC_MENU } from '../lib/public-menu-itens';
 
 function isActive(pathname: string, href: string): boolean {
   if (href === '/inicio') return pathname === '/inicio';
-  if (href === '/inicio/gestoes') return pathname.startsWith('/inicio/gestao');
+  if (href === '/inicio/gestoes') {
+    return /^(\/inicio)?\/(gestao|gestoes|ex-veneraveis)(\/|$)/.test(pathname);
+  }
   return pathname.startsWith(href);
 }
 

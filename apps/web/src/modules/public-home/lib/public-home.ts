@@ -1,3 +1,4 @@
+import type { FotoAjuste } from './foto-em-tamanho-de-tela';
 import { fimDoPeriodo } from '@vl6/domain';
 import { negritoPorAsteriscos } from '@/modules/content/lib/palavra-negrito';
 /**
@@ -329,6 +330,8 @@ export function publicProfilePhotoUrl(value: string | null | undefined): string 
   return httpsUrlOrNull(value);
 }
 
+export type { FotoAjuste };
+
 export function toPublicEditorialItem(item: EditorialSource): PublicEditorialItem | null {
   if (item.foraDoSite) return null;
   if (!item.publicado || item.deletedAt || !item.titulo.trim() || !item.slug.trim()) return null;
@@ -492,6 +495,7 @@ export interface PublicBoardSeat {
   cargoLabel: string;
   nome: string;
   fotoUrl: string | null;
+  fotoAjuste?: FotoAjuste | null;
   /** Instagram público do perfil do Irmão, quando cadastrado. */
   instagram?: string | null;
 }
@@ -506,7 +510,7 @@ export interface PublicPalavraAutor {
 
 /**
  * Comissão cadastrada de uma Gestão, só com nome, descrição pública do
- * cadastro e nomes dos membros. Comissão sem membro resolvido não entra
+ * cadastro e nome e foto de perfil dos membros (Luís, 31/12/2026). Comissão sem membro resolvido não entra
  * na página: só aparece função/cargo/comissão de quem tiver cadastro
  * (Luís, 16/12/2026).
  */
@@ -514,7 +518,13 @@ export interface PublicCommittee {
   id: string;
   nome: string;
   descricao: string | null;
-  membros: string[];
+  membros: PublicCommitteeMember[];
+}
+
+export interface PublicCommitteeMember {
+  nome: string;
+  fotoUrl: string | null;
+  fotoAjuste?: FotoAjuste | null;
 }
 
 /**
@@ -578,7 +588,7 @@ export const LEGACY_WIX_LINKS = [
   {
     label: 'Ex-Veneráveis',
     wix: 'https://www.vl6.com.br/exveneraveis',
-    portal: '/inicio/ex-veneraveis',
+    portal: '/inicio/gestoes#galeria-de-honra',
   },
   {
     label: 'Linha do Tempo',
@@ -595,7 +605,7 @@ export function mapLegacyWixPath(pathname: string): string | null {
   if (path === '/') return '/inicio';
   if (path === '/amaconaria') return '/inicio/a-maconaria';
   if (path === '/historia') return '/inicio/historia';
-  if (path === '/exveneraveis') return '/inicio/ex-veneraveis';
+  if (path === '/exveneraveis') return '/inicio/gestoes#galeria-de-honra';
   if (path === '/linhadotempo') return '/inicio/linha-do-tempo';
   if (path === '/contact-5') return '/inicio/contato';
   if (path === '/blog' || path === '/blog/categories/notícias' || path === '/noticias') {

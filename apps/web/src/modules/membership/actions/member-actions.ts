@@ -32,6 +32,7 @@ import {
 } from '@vl6/domain';
 import { generateTemporaryPassword } from '@/lib/auth/generate-temporary-password';
 import { requireSession } from '@/lib/auth/require-session';
+import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
 import { isTerminalMemberSituation } from '@/lib/auth/terminal-situation';
 import type { CurrentSession } from '@/lib/auth/get-current-session';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
@@ -557,6 +558,9 @@ export async function updateMemberProfileAction(
     memberId,
     nomeIrmao: current.nomeCompleto,
   });
+  if (input.fotoUrl !== current.fotoUrl || input.nomeCompleto !== current.nomeCompleto) {
+    invalidarSitePublico('gestoes', 'biografias');
+  }
 
   revalidatePath('/admin/pessoas/irmaos');
   revalidatePath(`/admin/pessoas/irmaos/${memberId}`);
@@ -682,6 +686,11 @@ export async function updateMemberIdentityAction(
   );
   if (!result.ok) {
     return { error: result.error.message };
+  }
+
+  // Foto e nome aparecem nas Gestões e Comissões do Site.
+  if (input.fotoUrl !== current.fotoUrl || input.nomeCompleto !== current.nomeCompleto) {
+    invalidarSitePublico('gestoes', 'biografias');
   }
 
   // Mesma automação do Acervo VL6 disparada em `createMemberAction` — as
@@ -1167,6 +1176,7 @@ export async function softDeleteMemberAction(memberId: string): Promise<void> {
   if (!result.ok) {
     throw new Error(result.error.message);
   }
+  invalidarSitePublico('gestoes', 'biografias');
   revalidatePath('/admin/pessoas/irmaos');
   redirect('/admin/pessoas/irmaos');
 }

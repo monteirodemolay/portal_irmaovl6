@@ -294,9 +294,13 @@ A administração autorizada pode retirar uma formação do catálogo por exclus
 
 A Palavra do Venerável publicada no Portal é publicada também no site público da Loja (vl6.com.br, hospedado no Wix). Nas Notícias, quem publica escolhe se a matéria sai também no site; a notícia pode ficar só para os Irmãos autenticados. Quando sai no site, são enviados ao Wix apenas título, subtítulo, texto destinado ao público, categoria, capa e imagens da matéria e data, com autor institucional "Redação". Dados de cadastro, cartas, conhecimento, avisos internos, comentários e metadados não são enviados. A despublicação ou a exclusão no Portal retira a matéria do site público.
 
+## Gestões e Comissões no site público
+
+A Loja mostra no site público, a qualquer visitante, quem compõe cada Gestão: nome completo, cargo ou comissão e a foto de perfil do cadastro. Sem foto, aparecem as iniciais do nome. Contato, endereço, grau, datas e demais dados do cadastro não são mostrados. O Irmão pode trocar a foto em Editar perfil, e a mudança chega ao site em minutos. Quem não quiser a própria foto nessas páginas pode pedir a retirada à Secretaria ou ao Encarregado de Dados.
+
 ## Biografia pública dos Ex-Veneráveis
 
-A Loja mostra no site público uma biografia de cada Ex-Venerável, em pop-up na Galeria de Ex-Veneráveis e em Gestões, com endereço próprio que pode ser encontrado no Google. Sem biografia publicada, aparece só o que já era público: nome, foto oficial, Gestões e Vigilantes.
+A Loja mostra no site público uma página de cada Ex-Venerável, aberta pela Galeria de Honra, em Gestões, com endereço próprio que pode ser encontrado no Google. A página reúne a biografia e a Gestão que ele conduziu. Sem biografia publicada, aparece só o que já era público: nome, foto oficial, Gestões, cargos e Comissões.
 
 - **Irmão vivo:** o próprio Mestre Instalado escolhe, bloco a bloco, o que fica à mostra (datas e cidade natal, o que fez pela Loja, trajetória maçônica em marcos, vida profana, as respostas de "Em suas palavras" e os nomes da família) e publica sozinho. Pode despublicar a qualquer tempo.
 - **Irmão que partiu:** a família escreve por um link individual enviado pela Loja, sem criar conta, ou a Administração escreve. O texto só aparece depois de aprovado pela Administração ou pelo Venerável. Quem escreve informa o nome e o parentesco, que aparecem na assinatura, e decide se os nomes de familiares podem aparecer.
