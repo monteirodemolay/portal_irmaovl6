@@ -2,12 +2,17 @@
 
 import Link from '@/components/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { signOut } from 'firebase/auth';
 import { firebaseAuth } from '@/lib/firebase/client';
 import { FotoIrmao } from '@/app/admin/novo/teste-irmao/foto-irmao';
 import { LoginPopup } from '@/app/admin/novo/teste-irmao/site-logado/login-popup';
-import { PORTAL_GRUPOS, PORTAL_INICIO, type ItemPortal } from '../lib/portal-menu';
+import {
+  NOTIFICACOES_HREF,
+  PORTAL_INICIO,
+  type ItemPortal,
+  type ModuloPortal,
+} from '../lib/portal-menu';
 import type { SiteSessao } from '../lib/site-session';
 import { SinoNotificacoes } from '@/modules/notification/components/sino-notificacoes';
 import { BuscaTopo, IconeLupa } from './busca-topo';
@@ -42,14 +47,92 @@ function SeparadorMenu({ children, grupo }: { children: string; grupo?: string }
 }
 
 /**
+ * Módulo do Portal no menu (01/01/2027): toca no nome e abre ali mesmo o
+ * que há dentro. Módulo de uma tela só leva direto a ela.
+ */
+function ModuloDoMenu({
+  modulo,
+  pathname,
+  naoLidas,
+  aberto,
+  aoTocar,
+}: {
+  modulo: ModuloPortal;
+  pathname: string;
+  naoLidas: number;
+  aberto: boolean;
+  aoTocar: () => void;
+}) {
+  const ativo = (href: string) => pathname === href;
+  const unico = modulo.itens.length === 1 ? modulo.itens[0] : undefined;
+  if (unico) {
+    return <ItemMenu item={{ ...unico, titulo: modulo.titulo }} ativo={ativo(unico.href)} />;
+  }
+  const painel = `menu-modulo-${modulo.chave}`;
+  return (
+    <div className={aberto ? 'site-modulo aberto' : 'site-modulo'}>
+      <button
+        type="button"
+        className="site-menu-botao"
+        aria-expanded={aberto}
+        aria-controls={painel}
+        onClick={aoTocar}
+      >
+        <span className="site-modulo-nome">
+          <span className="vl6-nav-titulo">{modulo.titulo}</span>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            aria-hidden="true"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </span>
+        <span className="vl6-nav-sub">{modulo.itens.map((item) => item.titulo).join(', ')}</span>
+      </button>
+      <div id={painel} className="site-modulo-itens" hidden={!aberto}>
+        {modulo.itens.map((item) => (
+          <ItemMenu
+            key={item.href}
+            item={
+              item.href === NOTIFICACOES_HREF
+                ? {
+                    ...item,
+                    sub:
+                      naoLidas > 0
+                        ? `${naoLidas} ${naoLidas === 1 ? 'nova' : 'novas'}`
+                        : 'Nada novo',
+                  }
+                : item
+            }
+            ativo={ativo(item.href)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
  * O que o Irmão logado tem no Portal, acrescentado ao final do mesmo
  * menu do site (ajuste de Luís em 20/12/2026): os itens do site ficam
- * exatamente como estão e, depois deles, vêm as áreas do Irmão, no mesmo
- * formato, nos grupos de 18/12/2026. Gestão só com permissão.
+ * exatamente como estão e, depois deles, vêm os módulos do Irmão, com os
+ * mesmos nomes da Gestão (01/01/2027). Gestão só com permissão.
  */
 function ItensDoIrmao({ sessao, pathname }: { sessao: SiteSessao; pathname: string }) {
   const router = useRouter();
-  const avisos = sessao.naoLidas;
+  // Um módulo aberto por vez; o da tela atual já vem aberto.
+  const limpo = pathname.replace(/^\/admin\/novo\/teste-irmao(?=\/|$)/, '/portal');
+  const moduloAtual = sessao.modulos.find((m) =>
+    m.itens.some((i) => limpo === i.href || limpo.startsWith(`${i.href}/`)),
+  );
+  const [moduloAberto, setModuloAberto] = useState<string | null>(moduloAtual?.chave ?? null);
+  const chaveAtual = moduloAtual?.chave ?? null;
+  useEffect(() => setModuloAberto(chaveAtual), [chaveAtual]);
   const ativo = (href: string) => pathname === href;
 
   async function sair() {
@@ -110,27 +193,15 @@ function ItensDoIrmao({ sessao, pathname }: { sessao: SiteSessao; pathname: stri
     <>
       <SeparadorMenu>{`Portal do Irmão · Ir∴ ${sessao.nome}`}</SeparadorMenu>
       <ItemMenu item={PORTAL_INICIO} ativo={ativo(PORTAL_INICIO.href)} />
-      {PORTAL_GRUPOS.map((grupo) => (
-        <Fragment key={grupo.titulo}>
-          {grupo.itens.map((item) => (
-            <ItemMenu
-              key={item.href}
-              item={
-                item.titulo === 'Notificações'
-                  ? {
-                      ...item,
-                      sub:
-                        avisos > 0 ? `${avisos} ${avisos === 1 ? 'nova' : 'novas'}` : 'Nada novo',
-                    }
-                  : item
-              }
-              ativo={ativo(item.href)}
-            />
-          ))}
-        </Fragment>
-      ))}
-      {sessao.mais.map((item) => (
-        <ItemMenu key={item.href} item={item} ativo={ativo(item.href)} />
+      {sessao.modulos.map((modulo) => (
+        <ModuloDoMenu
+          key={modulo.chave}
+          modulo={modulo}
+          pathname={pathname}
+          naoLidas={sessao.naoLidas}
+          aberto={moduloAberto === modulo.chave}
+          aoTocar={() => setModuloAberto(moduloAberto === modulo.chave ? null : modulo.chave)}
+        />
       ))}
       {botaoSair}
       {gestao}
@@ -148,6 +219,19 @@ const CSS_TOPO = `
 .site-menu-botao{display:block;width:100%;min-width:0;box-sizing:border-box;padding:7px 9px;border:0;border-radius:10px;background:transparent;text-align:left;cursor:pointer;font-family:inherit}
 .site-menu-botao:hover{background:#fff}
 .site-menu-botao:focus-visible{outline:2px solid #b58a2a;outline-offset:2px}
+.site-modulo{min-width:0}
+.site-modulo.aberto{border-radius:10px;background:#fff;outline:1px solid #e3d3a3;outline-offset:0}
+.site-topo .site-modulo.aberto>.site-menu-botao{border-bottom:0}
+.site-modulo-nome{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;color:#13234f}
+.site-modulo-nome svg{flex:none;transition:transform .15s}
+.site-modulo.aberto .site-modulo-nome svg{transform:rotate(180deg)}
+.site-modulo.aberto>.site-menu-botao>.vl6-nav-sub{display:none}
+.site-modulo-itens{margin:0 8px 8px;padding-left:4px;border-left:2px solid #d9c48b}
+.site-modulo-itens[hidden]{display:none}
+.site-modulo-itens a{display:block}
+.site-modulo-itens a:hover{background:#f7f4ec}
+.site-modulo-itens .vl6-nav-titulo{font-weight:700}
+@media (prefers-reduced-motion:reduce){.site-modulo-nome svg{transition:none}}
 .site-foto-topo{position:relative;display:inline-flex;flex:none;border-radius:999px}
 .site-foto-topo:focus-visible{outline:2px solid #b58a2a;outline-offset:2px}
 .site-sino-topo{display:inline-flex;flex:none}

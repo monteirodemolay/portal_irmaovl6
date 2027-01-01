@@ -10,41 +10,16 @@ import {
 } from '@vl6/infra';
 import { withApiLogging } from '@/lib/api/with-api-logging';
 import { requireCronSecret } from '@/lib/api/require-cron-secret';
+import { COLECOES_DO_BACKUP } from './colecoes-do-backup';
 import { nomeDoArquivo, planejarBackup, type PlanoDeColecao } from './plano-backup';
 
 const ROUTE = 'GET /api/cron/daily-backup';
 
-// Todas as coleções de dados do app — docs/architecture/03-modelo-dados.md.
-// `auditLogs` entra também: é o próprio histórico, vale a pena ter no backup.
-const COLLECTIONS = [
-  'tenants',
-  'tenantBranding',
-  'tenantSettings',
-  'users',
-  'roles',
-  'members',
-  'memberPositionHistory',
-  'boardTerms',
-  'boardPositionAssignments',
-  'committees',
-  'fileCategories',
-  'files',
-  'libraryCategories',
-  'libraryItems',
-  'libraryFavorites',
-  'events',
-  'eventAttendance',
-  'news',
-  'newsComments',
-  'announcements',
-  'galleryAlbums',
-  'galleryMedia',
-  'auditLogs',
-  'notifications',
-  'notificationPreferences',
-  'publicPages',
-  'links',
-];
+// A cópia completa de domingo lê o banco inteiro: precisa do tempo máximo.
+export const maxDuration = 300;
+
+/** Quantas coleções são lidas ao mesmo tempo. */
+const LEITURAS_JUNTAS = 6;
 
 /** Converte `Timestamp` do Firestore (não serializável por JSON.stringify) em ISO string, recursivamente. */
 function toJsonSafe(value: unknown): unknown {
@@ -103,6 +78,7 @@ async function lerColecao(
  * restaurar um dia qualquer: o ZIP completo do domingo anterior e, por
  * cima, os de alterações em ordem. Exclusões só aparecem no domingo
  * seguinte. `?completo=1` (com o segredo do cron) força a cópia completa.
+ * O que entra e o que fica fora, com o motivo: `colecoes-do-backup.ts`.
  * Cada ZIP leva `_manifesto.json` com o tipo e o corte de data.
  *
  * Usa `putBackupBlob` (não `VercelBlobStorageAdapter`, que fixa
@@ -118,7 +94,7 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
   const agora = new Date();
   const today = agora.toISOString().slice(0, 10);
   const forcarCompleto = request.nextUrl.searchParams.get('completo') === '1';
-  const plano = planejarBackup(COLLECTIONS, agora, forcarCompleto);
+  const plano = planejarBackup(COLECOES_DO_BACKUP, agora, forcarCompleto);
   const resultado: Record<string, number> = {};
   const lidasInteiras: string[] = [];
 
@@ -126,16 +102,20 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
   const zip = wixConfig ? new JSZip() : null;
   const pasta = plano.tipo === 'completo' ? `backups/${today}` : `backups/${today}-alteracoes`;
 
-  for (const item of plano.colecoes) {
-    const { docs, inteira } = await lerColecao(db, item);
-    if (inteira && item.desde) lidasInteiras.push(item.colecao);
+  for (let i = 0; i < plano.colecoes.length; i += LEITURAS_JUNTAS) {
+    await Promise.all(
+      plano.colecoes.slice(i, i + LEITURAS_JUNTAS).map(async (item) => {
+        const { docs, inteira } = await lerColecao(db, item);
+        if (inteira && item.desde) lidasInteiras.push(item.colecao);
 
-    if (zip) {
-      zip.file(`${item.colecao}.json`, JSON.stringify(docs));
-    } else {
-      await putBackupBlob(`${pasta}/${item.colecao}.json`, JSON.stringify(docs));
-    }
-    resultado[item.colecao] = docs.length;
+        if (zip) {
+          zip.file(`${item.colecao}.json`, JSON.stringify(docs));
+        } else {
+          await putBackupBlob(`${pasta}/${item.colecao}.json`, JSON.stringify(docs));
+        }
+        resultado[item.colecao] = docs.length;
+      }),
+    );
   }
 
   const manifesto = JSON.stringify({
@@ -172,7 +152,7 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
   logger.info('dailyBackup: concluído', {
     route: ROUTE,
     tipo: plano.tipo,
-    colecoes: COLLECTIONS.length,
+    colecoes: COLECOES_DO_BACKUP.length,
     documentos: lidos,
   });
   return NextResponse.json({ data: today, tipo: plano.tipo, colecoes: resultado });

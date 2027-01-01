@@ -8,14 +8,14 @@ import { getCurrentSessionUnfiltered } from '@/lib/auth/get-current-session';
 import { canSeeGestao } from '@/lib/auth/is-admin-tier';
 import { canSeePortalUnderConstruction } from '@/lib/auth/portal-construction-lock';
 import { SESSION_COOKIE_NAME } from '@/lib/auth/session-constants';
-import { buildGestaoAreas } from '@/modules/admin/lib/admin-workspace';
+import { buildGestaoAreas, podeAbrirPublicar } from '@/modules/admin/lib/admin-workspace';
 import { podePublicarPalavraDoVeneravel } from '@/modules/content/lib/palavra-do-veneravel-access';
 import {
-  itensDeArquivoDoPortal,
   itensGestaoSite,
-  itensMaisDoPortal,
+  modulosDoIrmao,
   PLATAFORMA_ITENS,
   type ItemPortal,
+  type ModuloPortal,
 } from './portal-menu';
 
 /**
@@ -33,10 +33,8 @@ export interface SiteSessao {
   liberado: boolean;
   /** Administrador Geral: sem Loja, só o Painel da Plataforma. */
   plataforma: boolean;
-  /** Atalhos do Portal fora dos grupos, já filtrados por permissão. */
-  mais: ItemPortal[];
-  /** Telas de arquivo que só aparecem na busca, já filtradas. */
-  soNaBusca: ItemPortal[];
+  /** Módulos do Irmão no menu e na busca, já filtrados por permissão. */
+  modulos: ModuloPortal[];
   /** Grupo Gestão do menu, já filtrado por permissão. */
   gestao: ItemPortal[];
 }
@@ -64,8 +62,7 @@ export const loadSiteSessao = cache(async (): Promise<SiteSessao | null> => {
       naoLidas: 0,
       liberado: false,
       plataforma: true,
-      mais: [],
-      soNaBusca: [],
+      modulos: [],
       gestao: PLATAFORMA_ITENS,
     };
   }
@@ -95,16 +92,16 @@ export const loadSiteSessao = cache(async (): Promise<SiteSessao | null> => {
     liberado,
     plataforma: false,
   };
-  if (!liberado) return { ...base, mais: [], soNaBusca: [], gestao: [] };
+  if (!liberado) return { ...base, modulos: [], gestao: [] };
 
   const pode = (permissao: PermissionKey) => hasPermission(ctx, permissao);
   const painel = canSeeGestao(session.role);
   return {
     ...base,
-    mais: itensMaisDoPortal(pode),
-    soNaBusca: itensDeArquivoDoPortal(pode),
+    modulos: modulosDoIrmao(pode),
     gestao: itensGestaoSite({
       painel,
+      publicar: painel && podeAbrirPublicar(ctx, session.role),
       modulos: painel ? buildGestaoAreas(ctx, session.role) : [],
       // A conferência do cargo lê o banco: só para quem já vê a Gestão.
       publicarPalavra:

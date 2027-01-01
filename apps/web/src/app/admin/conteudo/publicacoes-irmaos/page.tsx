@@ -19,7 +19,7 @@ import {
 } from '@/modules/member-publication/lib/publication-view';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Publicações dos Irmãos · Gestão VL6' };
+export const metadata = { title: 'Produções dos Irmãos · Gestão VL6' };
 
 /**
  * Fila "Publicações para o site" e lista completa (prévia aprovada por Luís
@@ -52,7 +52,7 @@ export default async function PublicacoesDosIrmaosGestaoPage({
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className={ui.rotulo}>Comunicação</p>
-          <h1 className={ui.titulo}>Publicações dos Irmãos</h1>
+          <h1 className={ui.titulo}>Produções dos Irmãos</h1>
           <p className={`${ui.texto} mt-2 max-w-2xl`}>
             Artigos, peças e outras produções dos Irmãos. Só vai para o site o que o Venerável
             Mestre ou a Administração aprovar. Quem aprova ou devolve fica na Auditoria, e o autor

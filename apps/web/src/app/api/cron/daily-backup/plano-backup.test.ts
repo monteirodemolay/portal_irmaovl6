@@ -27,6 +27,13 @@ describe('planejarBackup', () => {
     expect(plano.colecoes.find((c) => c.colecao === 'members')!.campo).toBe('updatedAt');
   });
 
+  it('usa a data certa dos registros sem updatedAt e leva inteira a coleção sem data', () => {
+    const segunda = new Date('2026-12-21T06:00:00Z');
+    const { colecoes } = planejarBackup(['legalDocumentAcceptances', 'businessStats'], segunda);
+    expect(colecoes[0]).toMatchObject({ campo: 'aceitoEm', desde: expect.any(Date) });
+    expect(colecoes[1]!.desde).toBeNull();
+  });
+
   it('usa o dia de Brasília: sábado 23h em Brasília ainda é sábado', () => {
     const sabadoNoite = new Date('2026-12-20T02:00:00Z');
     expect(planejarBackup(COLECOES, sabadoNoite).tipo).toBe('alteracoes');

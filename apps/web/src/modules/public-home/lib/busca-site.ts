@@ -1,5 +1,5 @@
 import { normalizeForSearch } from '@vl6/shared';
-import { PORTAL_GRUPOS, PORTAL_INICIO, type ItemPortal } from './portal-menu';
+import { PORTAL_INICIO, type ItemPortal } from './portal-menu';
 import { PUBLIC_MENU } from './public-menu-itens';
 import type { SiteSessao } from './site-session';
 
@@ -78,7 +78,15 @@ export function buscarPaginas(sessao: SiteSessao | null, termo: string): GrupoBu
   });
   const site = PUBLIC_MENU.map((item) => ({ href: item.href, titulo: item.label, sub: item.sub }));
   const portal = sessao?.liberado
-    ? [PORTAL_INICIO, ...PORTAL_GRUPOS.flatMap((g) => g.itens), ...sessao.mais, ...sessao.soNaBusca]
+    ? [
+        PORTAL_INICIO,
+        // O nome do módulo também acha o que há dentro dele.
+        ...sessao.modulos.flatMap((m) =>
+          m.itens.map((i) =>
+            i.titulo === m.titulo ? i : { ...i, sub: `${m.titulo} · ${i.sub}` },
+          ),
+        ),
+      ]
     : [];
   return [
     grupo('Páginas', site),

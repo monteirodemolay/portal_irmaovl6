@@ -14,16 +14,23 @@ export function numerosDoModulo(
     .filter((m): m is OverviewMetric => Boolean(m && m.state === 'ready' && m.value !== null));
 }
 
+/** Dono de uma pendência: o prefixo mais específico, para não contar em dois módulos. */
+function moduloDaPendencia(href: string): AdminWorkspaceArea | null {
+  const caminho = href.split('?')[0] ?? href;
+  let dono: { modulo: AdminWorkspaceArea; tamanho: number } | null = null;
+  for (const [modulo, { pendencias }] of Object.entries(MODULOS_GESTAO))
+    for (const p of pendencias)
+      if ((caminho === p || caminho.startsWith(`${p}/`)) && p.length > (dono?.tamanho ?? 0))
+        dono = { modulo: modulo as AdminWorkspaceArea, tamanho: p.length };
+  return dono?.modulo ?? null;
+}
+
 /** Pendências do panorama cujo endereço pertence ao módulo. */
 export function pendenciasDoModulo(
   dados: DashboardOverviewData,
   modulo: AdminWorkspaceArea,
 ): OverviewTask[] {
-  const prefixos = MODULOS_GESTAO[modulo].pendencias;
-  return dados.tasks.filter((t) => {
-    const caminho = t.href.split('?')[0] ?? t.href;
-    return prefixos.some((p) => caminho === p || caminho.startsWith(`${p}/`));
-  });
+  return dados.tasks.filter((t) => moduloDaPendencia(t.href) === modulo);
 }
 
 /** Soma das pendências do módulo, para o selo do card de entrada. */

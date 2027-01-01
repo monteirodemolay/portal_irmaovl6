@@ -5,7 +5,7 @@ Data: 28/12/2026. Pedido de Luís: um "buscar" com lupa no menu, sem estragar o 
 ## Menu
 
 - O topo é sempre `SiteHeader` (`modules/public-home/components`). As cascas só o encaixam: `PublicShell` (Site), `admin/novo/layout.tsx` (Portal), `casca-nova.tsx` (telas antigas do Portal), `casca-gestao.tsx` (Gestão VL6) e `casca-avulsa.tsx` (login, pedir acesso, termos, Portal em aprimoramento, link de presença, página não encontrada e Painel da Plataforma).
-- Os itens do Site ficam iguais para todos. Com login entram, no fim, o grupo do Portal (`portal-menu.ts`), com os atalhos que só existiam no menu antigo, e o grupo Gestão, com os módulos de `buildGestaoAreas`. Quem monta é o servidor, em `site-session.ts`, já filtrado por permissão.
+- Os itens do Site ficam iguais para todos. Com login entram, no fim, o grupo do Portal (`portal-menu.ts`) e o grupo Gestão, com Publicar e os módulos de `buildGestaoAreas`. Desde 01/01/2027 o grupo do Portal são os módulos do documento 41: toca no nome e abre ali mesmo o que há dentro, um por vez; módulo de uma tela só leva direto a ela. Quem monta é o servidor, em `site-session.ts`, já filtrado por permissão.
 - Nas telas da Gestão e da Plataforma, o menu abre já rolado até o grupo Gestão.
 - Sem menu ficam só os projetores da Cripta, por serem tela de cerimônia, e a página "Você está offline", que é guardada no aparelho e não pode levar nome nem foto.
 

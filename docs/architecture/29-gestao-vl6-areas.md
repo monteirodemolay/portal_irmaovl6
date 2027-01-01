@@ -1,4 +1,6 @@
-# 29. Gestão VL6: uma casca, seis áreas e a página Hoje
+# 29. Gestão VL6: uma casca, dez módulos e a entrada
+
+> **Desde 01/01/2027 valem os dez módulos do documento 41**, os mesmos no menu do Irmão e na Gestão. Onde este documento fala em seis áreas, leia módulos. Ver "Atualização de 01/01/2027", no fim.
 
 Data: 19/12/2026. Pedido de Luís: juntar toda a antiga Administração dentro da Gestão VL6, no padrão institucional do Site Novo, sem resquícios da Central antiga. **Em vigor.** Substitui o documento 20 no que toca a menu, abas, página inicial e organização das telas. As normas de publicação do documento 20 (itens 3 a 7) continuam valendo.
 
@@ -28,7 +30,7 @@ Nenhuma tela de trabalho foi apagada: as 63 telas do registro continuam nos mesm
 
 ## Normas permanentes
 
-1. **Seis áreas e nada de abas.** Toda tela de `/admin` pertence a uma área da Gestão VL6 pelo campo `area` de `ADMIN_TOOLS`. Não se criam abas, menu lateral nem segunda barra de navegação dentro da página, e a Gestão não tem menu próprio: o topo é o do Site (`SiteHeader`, documento 40).
+1. **Dez módulos e nada de abas.** Toda tela de `/admin` pertence a um módulo da Gestão VL6 pelo campo `area` de `ADMIN_TOOLS`. Não se criam abas, menu lateral nem segunda barra de navegação dentro da página, e a Gestão não tem menu próprio: o topo é o do Site (`SiteHeader`, documento 40).
 2. **Toda tela entra pelo registro único.** Tela nova vai em `ADMIN_TOOLS` com área, classe (`rotina` ou `avancado`), permissões e, se for das principais, `destaque: true`. No máximo cinco principais por área; tela avançada nunca é principal. Criação aberta pela tela-mãe vai em `ADMIN_CHILD_ROUTES`; redirecionamento em `ADMIN_REDIRECT_ROUTES`. Teste: `admin-tool-directory.test.ts`.
 3. **Padrão institucional.** Telas novas usam as classes de `components/gestao-ui.ts`. Nada de cores ou fontes fora do padrão do Site Novo.
 4. **Navegação não concede permissão.** Página Hoje, áreas e menu só mostram o que a sessão pode usar; cada página e ação mantém a verificação no servidor (`requireAdminAreaPage` e as permissões de cada ação).
@@ -196,3 +198,25 @@ Normas:
 2. Só o nome igual e único casa sozinho (`modules/membership/lib/casar-fotos.ts`). Pai e filho, homônimo ou nome incompleto ficam para a pessoa escolher.
 3. Quem já tem foto que abre fica como está. Arquivo quebrado conta como sem foto.
 4. Fotos de Irmãos não entram no repositório, que é público.
+
+## Atualização de 01/01/2027: dez módulos, os mesmos do menu do Irmão
+
+Aprovado por Luís. Os nomes e a ordem vêm de uma lista só, `lib/modulos/modulos-do-portal.ts`, lida pela Gestão (`admin-tool-directory.ts`) e pelo menu do Irmão (`portal-menu.ts`).
+
+| Módulo           | Endereço                    | O que recebeu                                                        |
+| ---------------- | --------------------------- | -------------------------------------------------------------------- |
+| Irmãos e Gestões | `/admin/novo/irmaos`        | Cadastro, Gestões, biografias, honrarias, Central VL6                |
+| Agenda           | `/admin/novo/agenda`        | Agenda, registrar, locais, revisão                                   |
+| Comunicação      | `/admin/novo/comunicacao`   | Publicações (antes em Publicar), notícias, avisos, artes             |
+| Memória          | `/admin/novo/memoria`       | O antigo Acervo                                                      |
+| Biblioteca       | `/admin/novo/biblioteca`    | Sem mudança                                                          |
+| Conhecimento     | `/admin/novo/conhecimento`  | Mais as Produções dos Irmãos (antes Publicações dos Irmãos)          |
+| VL6 Business     | `/admin/novo/business`      | Business e Negócios antigos (antes em Irmãos)                        |
+| Paramaçônicas    | `/admin/novo/paramaconicas` | Antes em Irmãos                                                      |
+| Cripta           | `/admin/novo/cripta`        | Antes em Portal e Sistema                                            |
+| Administração    | `/admin/novo/administracao` | Acessos e perfis, Métricas e Auditoria, configurações, termos e Loja |
+
+- **Publicar é botão, não módulo.** A porta única continua em `/admin/novo/publicar`, com página própria, no topo da entrada e no grupo Gestão do menu.
+- **Endereços antigos** (`acervo`, `auditoria`, `acessos`, `sistema`, `sessao`, `portal-sistema`) levam ao módulo de hoje (`AREA_ANTIGA`).
+- **Nenhuma tela saiu e nenhuma permissão mudou.** Telas repetidas só se juntam com desenho aprovado.
+- **Pendência conta em um módulo só**, o do prefixo mais específico (`painel-numeros.ts`).

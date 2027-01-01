@@ -4,6 +4,7 @@ import Link from '@/components/link';
 import type { ReactNode } from 'react';
 import {
   ADMIN_AREAS,
+  PUBLICAR_HREF,
   adminAreaHref,
   type AdminWorkspaceArea,
 } from '@/modules/admin/lib/admin-tool-directory';
@@ -39,7 +40,7 @@ export interface PassoTrilha {
 
 const AREA_DE_ROTA_DA_GESTAO: Record<string, { area: AdminWorkspaceArea; titulo: string }> = {
   '/admin/novo/administracao/usuario-teste': {
-    area: 'sistema',
+    area: 'administracao',
     titulo: 'Conta teste do Irmão comum',
   },
 };
@@ -56,6 +57,15 @@ function trilhaDe(pathname: string): PassoTrilha[] {
       inicio,
       { href: adminAreaHref(daGestao.area), titulo: ADMIN_AREAS[daGestao.area].title },
       { titulo: daGestao.titulo },
+    ];
+  }
+
+  if (pathname === PUBLICAR_HREF) return [inicio, { titulo: 'Publicar' }];
+  if (pathname.startsWith(`${PUBLICAR_HREF}/`)) {
+    return [
+      inicio,
+      { href: PUBLICAR_HREF, titulo: 'Publicar' },
+      { titulo: 'Registrar sessão ou evento' },
     ];
   }
 

@@ -17,13 +17,6 @@ export interface ModuloGestao {
 }
 
 export const MODULOS_GESTAO: Record<AdminWorkspaceArea, ModuloGestao> = {
-  publicar: {
-    cor: '#0b1f3a',
-    ajuda:
-      'Escolha o que vai publicar. Cada opção abre um caminho curto, mostra a prévia e só publica quando você confirma.',
-    numeros: ['upcoming', 'news', 'drafts'],
-    pendencias: ['/admin/publicacoes'],
-  },
   irmaos: {
     cor: '#13234f',
     ajuda:
@@ -41,9 +34,16 @@ export const MODULOS_GESTAO: Record<AdminWorkspaceArea, ModuloGestao> = {
   comunicacao: {
     cor: '#6b2737',
     ajuda:
-      'Notícias, avisos e o aviso do topo do Site. Rascunho não aparece para ninguém; publique quando estiver pronto.',
+      'Publicações, notícias, avisos e o aviso do topo do Site. Rascunho não aparece para ninguém; publique quando estiver pronto.',
     numeros: ['news', 'drafts', 'announcements', 'linksActive'],
-    pendencias: ['/admin/conteudo', '/admin/comunicacao'],
+    pendencias: ['/admin/publicacoes', '/admin/conteudo', '/admin/comunicacao'],
+  },
+  memoria: {
+    cor: '#3d3a5c',
+    ajuda:
+      'Documentos, fotografias, coleções e exposições da Loja. As contribuições dos Irmãos entram direto e ficam aqui para consulta.',
+    numeros: ['archive', 'archivePublished', 'collections', 'exhibitions'],
+    pendencias: ['/admin/acervo'],
   },
   biblioteca: {
     cor: '#5a4310',
@@ -52,37 +52,37 @@ export const MODULOS_GESTAO: Record<AdminWorkspaceArea, ModuloGestao> = {
     numeros: ['library', 'loans', 'overdue'],
     pendencias: ['/admin/acervo/biblioteca'],
   },
-  acervo: {
-    cor: '#3d3a5c',
-    ajuda:
-      'Documentos, fotografias, coleções e exposições da Loja. As contribuições dos Irmãos entram direto e ficam aqui para consulta.',
-    numeros: ['archive', 'archivePublished', 'collections', 'exhibitions'],
-    pendencias: ['/admin/acervo'],
-  },
   conhecimento: {
     cor: '#2f4f6f',
-    ajuda: 'Formações publicadas, revisões pendentes e relatórios autorizados.',
+    ajuda: 'Formações publicadas, revisões pendentes e relatórios autorizados. Aqui também ficam as produções dos Irmãos.',
     numeros: ['courses', 'participants', 'completions'],
     pendencias: ['/admin/conhecimento'],
   },
-  auditoria: {
-    cor: '#4a4a4a',
+  business: {
+    cor: '#1f4f57',
     ajuda:
-      'Métricas mostra como o Portal e o Site são usados (só Administração). Auditoria mostra quem mudou o quê, em qual tela e quando, com o antes e o depois; Administração, Venerável, Secretário e Tesoureiro veem. O número no card soma exclusões das últimas 24 horas e logins que falharam acima do normal.',
+      'Empresas, vagas e currículos que os próprios Irmãos publicam. Nada depende de aprovação; a Administração corrige o que estiver errado.',
     numeros: [],
-    pendencias: [],
+    pendencias: ['/admin/pessoas/business', '/admin/pessoas/negocios'],
   },
-  acessos: {
+  paramaconicas: {
+    cor: '#5b3a63',
+    ajuda: 'Entidades ligadas à Loja, com membros, cargos e responsáveis.',
+    numeros: [],
+    pendencias: ['/admin/pessoas/paramaconicas'],
+  },
+  cripta: {
+    cor: '#3a2f22',
+    ajuda:
+      'Cartas, cerimônias e projetor. O conteúdo das cartas não aparece aqui. Demonstração e laboratório ficam em Uso eventual.',
+    numeros: [],
+    pendencias: ['/admin/cripta'],
+  },
+  administracao: {
     cor: '#24324a',
     ajuda:
-      'Contas de login dos Irmãos e os perfis da Gestão. Cada perfil abre os módulos de uma função; os acessos se somam.',
+      'Contas de login, perfis e permissões; métricas de uso do Portal e do Site (só Administração); Auditoria, que mostra quem mudou o quê, com o antes e o depois; e as configurações. O número no card soma exclusões das últimas 24 horas e logins que falharam acima do normal.',
     numeros: ['accounts', 'linked'],
-    pendencias: [],
-  },
-  sistema: {
-    cor: '#3a2f22',
-    ajuda: 'Cripta, configurações gerais, integrações e termos. Uso da Administração.',
-    numeros: [],
-    pendencias: ['/admin/configuracoes', '/admin/cripta'],
+    pendencias: ['/admin/configuracoes', '/admin/pessoas/usuarios', '/admin/pessoas/permissoes'],
   },
 };

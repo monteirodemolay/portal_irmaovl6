@@ -1,23 +1,19 @@
 import type { PermissionKey } from '@vl6/shared';
+import {
+  MODULOS_DO_PORTAL,
+  TITULO_DO_MODULO,
+  type ModuloDoPortal,
+} from '@/lib/modulos/modulos-do-portal';
 
 /**
- * Módulos da Gestão VL6 (19/12/2026, segunda versão). A entrada da Gestão
- * mostra um card por módulo que o Irmão pode usar, conforme os perfis
- * dele; cada módulo tem um painel próprio em `/admin/novo/<módulo>`,
- * montado a partir deste registro. O nome do tipo segue `Area` por
+ * Os dez módulos do Portal (aprovados por Luís em 01/01/2027, documento 41):
+ * os mesmos nomes e a mesma ordem no menu do Irmão (`portal-menu.ts`) e na
+ * Gestão. Cada módulo tem um painel próprio em `/admin/novo/<módulo>`,
+ * montado a partir deste registro. Publicar não é módulo: é a porta única
+ * (`PUBLICAR_HREF`), um botão. O nome do tipo segue `Area` por
  * compatibilidade com o código que já o usa.
  */
-export type AdminWorkspaceArea =
-  | 'publicar'
-  | 'irmaos'
-  | 'agenda'
-  | 'comunicacao'
-  | 'biblioteca'
-  | 'acervo'
-  | 'conhecimento'
-  | 'auditoria'
-  | 'acessos'
-  | 'sistema';
+export type AdminWorkspaceArea = ModuloDoPortal;
 
 /**
  * - `rotina`: operação do dia a dia; aparece na página da área.
@@ -59,79 +55,76 @@ export interface AdminAreaInfo {
   description: string;
 }
 
-/** Ordem dos módulos nos cards de entrada e no menu da Gestão VL6. */
-export const ADMIN_AREA_ORDER: AdminWorkspaceArea[] = [
-  'publicar',
-  'irmaos',
-  'agenda',
-  'comunicacao',
-  'biblioteca',
-  'acervo',
-  'conhecimento',
-  'auditoria',
-  'acessos',
-  'sistema',
-];
+/** Ordem dos módulos nos cards de entrada, no menu do Irmão e no da Gestão. */
+export const ADMIN_AREA_ORDER: AdminWorkspaceArea[] = MODULOS_DO_PORTAL.map(
+  (modulo) => modulo.chave,
+);
 
 export const ADMIN_AREAS: Record<AdminWorkspaceArea, AdminAreaInfo> = {
-  publicar: {
-    key: 'publicar',
-    title: 'Publicar',
-    description: 'Evento, notícia, aviso, fotos ou arte, por um caminho só.',
-  },
   irmaos: {
     key: 'irmaos',
-    title: 'Irmãos',
-    description: 'Cadastro, família, Gestões, honrarias e paramaçônicas.',
+    title: TITULO_DO_MODULO.irmaos,
+    description: 'Cadastro, família, Gestões, honrarias e biografias.',
   },
   agenda: {
     key: 'agenda',
-    title: 'Agenda e sessões',
+    title: TITULO_DO_MODULO.agenda,
     description: 'Sessões e eventos que vêm aí e os que já passaram.',
   },
   comunicacao: {
     key: 'comunicacao',
-    title: 'Comunicação',
-    description: 'Notícias, avisos, aviso do topo do Site, artes, frases e links.',
+    title: TITULO_DO_MODULO.comunicacao,
+    description: 'Publicações, notícias, avisos, artes, frases e links.',
+  },
+  memoria: {
+    key: 'memoria',
+    title: TITULO_DO_MODULO.memoria,
+    description: 'Documentos, fotografias, coleções, exposições e contribuições.',
   },
   biblioteca: {
     key: 'biblioteca',
-    title: 'Biblioteca',
+    title: TITULO_DO_MODULO.biblioteca,
     description: 'Obras, empréstimos, estantes e etiquetas.',
-  },
-  acervo: {
-    key: 'acervo',
-    title: 'Acervo',
-    description: 'Documentos, fotografias, coleções, exposições e contribuições.',
   },
   conhecimento: {
     key: 'conhecimento',
-    title: 'Conhecimento',
-    description: 'Formações, revisões e relatórios.',
+    title: TITULO_DO_MODULO.conhecimento,
+    description: 'Formações, revisões, relatórios e produções dos Irmãos.',
   },
-  auditoria: {
-    key: 'auditoria',
-    title: 'Métricas e Auditoria',
-    description: 'Acessos do Portal e do Site, quem mudou o quê e as falhas.',
+  business: {
+    key: 'business',
+    title: TITULO_DO_MODULO.business,
+    description: 'Empresas, vagas e currículos dos Irmãos.',
   },
-  acessos: {
-    key: 'acessos',
-    title: 'Acessos e perfis',
-    description: 'Contas de login, perfis da Gestão e permissões.',
+  paramaconicas: {
+    key: 'paramaconicas',
+    title: TITULO_DO_MODULO.paramaconicas,
+    description: 'Entidades ligadas à Loja, membros e cargos.',
   },
-  sistema: {
-    key: 'sistema',
-    title: 'Portal e Sistema',
-    description: 'Cripta, configurações, integrações e termos.',
+  cripta: {
+    key: 'cripta',
+    title: TITULO_DO_MODULO.cripta,
+    description: 'Cartas, cerimônias, projetor e manutenção.',
+  },
+  administracao: {
+    key: 'administracao',
+    title: TITULO_DO_MODULO.administracao,
+    description: 'Acessos, perfis, métricas, auditoria e configurações.',
   },
 };
 
-/** Endereços das áreas antigas, que levam ao módulo novo. */
+/** Endereços das áreas antigas, que levam ao módulo de hoje. */
 export const AREA_ANTIGA: Record<string, AdminWorkspaceArea> = {
   sessao: 'agenda',
-  memoria: 'acervo',
-  'portal-sistema': 'sistema',
+  acervo: 'memoria',
+  auditoria: 'administracao',
+  acessos: 'administracao',
+  sistema: 'administracao',
+  'portal-sistema': 'administracao',
 };
+
+/** Porta única de publicação: botão da Gestão, não módulo. */
+export const PUBLICAR_HREF = '/admin/novo/publicar';
 
 export function adminAreaHref(area: AdminWorkspaceArea): string {
   return `/admin/novo/${area}`;
@@ -154,156 +147,7 @@ const EDITORIAL_READ: PermissionKey[] = [
  * Apenas destinos de ferramentas: nunca indexa registros pessoais, cartas ou segredos.
  */
 export const ADMIN_TOOLS: AdminTool[] = [
-  // ── Publicar ───────────────────────────────────────────────────────────
-  {
-    href: '/admin/publicacoes',
-    label: 'Publicações',
-    description:
-      'Lista única: acontecimentos, avisos, notícias, artes e Acervo, com o estado de cada um.',
-    group: 'Publicações e Agenda',
-    permissions: EDITORIAL_READ,
-    area: 'publicar',
-    destaque: true,
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/novo/publicar/registrar',
-    label: 'Registrar sessão ou evento',
-    description: 'Cadastre o fato uma única vez.',
-    group: 'Publicações e Agenda',
-    permissions: ['event:create'],
-    area: 'publicar',
-    destaque: true,
-    tier: 'rotina',
-    entry: true,
-  },
-  {
-    href: '/admin/conteudo/agenda',
-    label: 'Agenda',
-    description: 'Visão cronológica e controle de presença.',
-    group: 'Publicações e Agenda',
-    permissions: ['event:read'],
-    area: 'agenda',
-    destaque: true,
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/conteudo/avisos',
-    label: 'Avisos',
-    description: 'Comunicados aos Irmãos.',
-    group: 'Publicações e Agenda',
-    permissions: ['announcement:read'],
-    area: 'comunicacao',
-    destaque: true,
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/conteudo/aviso-topo',
-    label: 'Aviso do topo',
-    description: 'Faixa temporária no topo do site público.',
-    group: 'Publicações e Agenda',
-    permissions: ['announcement:update'],
-    area: 'comunicacao',
-    destaque: true,
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/conteudo/noticias',
-    label: 'Notícias',
-    description: 'Textos editoriais vinculados ao acontecimento.',
-    group: 'Publicações e Agenda',
-    permissions: ['news:read'],
-    area: 'comunicacao',
-    destaque: true,
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/comunicacao',
-    label: 'Comunicação',
-    description: 'Fila de artes e publicações.',
-    group: 'Publicações e Agenda',
-    permissions: ['communication:manage'],
-    area: 'comunicacao',
-    destaque: true,
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/comunicacao/modelos',
-    label: 'Modelos e artes',
-    description: 'Modelos visuais de comunicação.',
-    group: 'Publicações e Agenda',
-    permissions: ['communication:manage'],
-    area: 'comunicacao',
-    destaque: true,
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/conteudo/frases',
-    label: 'Frases',
-    description: 'Frases exibidas no Portal.',
-    group: 'Publicações e Agenda',
-    permissions: ['quote:read'],
-    area: 'comunicacao',
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/conteudo/links',
-    label: 'Links úteis',
-    description: 'Atalhos externos publicados aos Irmãos.',
-    group: 'Publicações e Agenda',
-    permissions: ['link:read'],
-    area: 'comunicacao',
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/conteudo/notificacoes/nova',
-    label: 'Notificação pessoal',
-    description: 'Mensagem direta a um Irmão.',
-    group: 'Publicações e Agenda',
-    permissions: ['notification:manage'],
-    area: 'comunicacao',
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/conteudo/publicacoes-irmaos',
-    label: 'Publicações dos Irmãos',
-    description: 'Fila do site e produções dos Irmãos.',
-    group: 'Publicações e Agenda',
-    permissions: ['memberCentral:manage'],
-    area: 'comunicacao',
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/conteudo/noticias/comentarios',
-    label: 'Moderação de comentários',
-    description: 'Comentários das notícias.',
-    group: 'Publicações e Agenda',
-    permissions: ['news:manage'],
-    area: 'comunicacao',
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/conteudo/agenda/locais',
-    label: 'Locais dos eventos',
-    description: 'Lista de locais do cadastro de eventos, com o Templo como padrão.',
-    group: 'Publicações e Agenda',
-    permissions: ['event:read'],
-    area: 'agenda',
-    destaque: true,
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/conteudo/agenda/revisao',
-    label: 'Revisão de sessões',
-    description: 'Sessões com dados incompletos.',
-    group: 'Publicações e Agenda',
-    permissions: ['event:manage'],
-    area: 'agenda',
-    destaque: true,
-    tier: 'rotina',
-  },
-
-  // ── Pessoas e Loja ─────────────────────────────────────────────────────
+  // ── Irmãos e Gestões ──────────────────────────────────────────────────
   {
     href: '/admin/pessoas/irmaos',
     label: 'Irmãos',
@@ -331,24 +175,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     group: 'Pessoas e Loja',
     permissions: ['member:update'],
     area: 'irmaos',
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/pessoas/paramaconicas',
-    label: 'Paramaçônicas',
-    description: 'Entidades paramaçônicas e seus membros.',
-    group: 'Pessoas e Loja',
-    permissions: ['paramasonicEntity:read'],
-    area: 'irmaos',
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/pessoas/loja',
-    label: 'Loja',
-    description: 'Identidade e dados institucionais.',
-    group: 'Pessoas e Loja',
-    permissions: ['branding:read'],
-    area: 'irmaos',
+    destaque: true,
     tier: 'rotina',
   },
   {
@@ -361,59 +188,12 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'rotina',
   },
   {
-    href: '/admin/pessoas/negocios',
-    label: 'Negócios antigos',
-    description: 'Apagar os negócios antigos da Central (as empresas ficam no VL6 Business).',
-    group: 'Pessoas e Loja',
-    permissions: ['memberCentral:manage'],
-    area: 'irmaos',
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/pessoas/business',
-    label: 'VL6 Business',
-    description: 'Páginas, vagas, currículos, denúncias e mutirão de cadastro.',
-    group: 'Pessoas e Loja',
-    permissions: ['member:manage'],
-    area: 'irmaos',
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/pessoas/usuarios',
-    label: 'Acessos',
-    description: 'Contas de login.',
-    group: 'Pessoas e Loja',
-    permissions: ['user:read'],
-    area: 'acessos',
-    destaque: true,
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/pessoas/permissoes',
-    label: 'Permissões',
-    description: 'Papéis e permissões.',
-    group: 'Pessoas e Loja',
-    permissions: ['role:read'],
-    area: 'acessos',
-    destaque: true,
-    tier: 'rotina',
-  },
-  {
     href: '/admin/pessoas/irmaos/relatorio',
     label: 'Relatório de Irmãos',
     description: 'Listagens para impressão e exportação.',
     group: 'Pessoas e Loja',
     permissions: ['member:read'],
     area: 'irmaos',
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/pessoas/perfis',
-    label: 'Perfis da Gestão',
-    description: 'Quem cuida de cada módulo: Secretário, Comunicação, Biblioteca, Acervo e outros.',
-    group: 'Pessoas e Loja',
-    permissions: ['tenant:manage'],
-    area: 'acessos',
     tier: 'rotina',
   },
   {
@@ -454,25 +234,153 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'avancado',
     section: 'Conferências e saneamento',
   },
-
-  // ── Acervo e Biblioteca ────────────────────────────────────────────────
+  // ── Agenda ────────────────────────────────────────────────────────────
+  {
+    href: '/admin/novo/publicar/registrar',
+    label: 'Registrar sessão ou evento',
+    description: 'Cadastre o fato uma única vez.',
+    group: 'Publicações e Agenda',
+    permissions: ['event:create'],
+    area: 'agenda',
+    destaque: true,
+    tier: 'rotina',
+    entry: true,
+  },
+  {
+    href: '/admin/conteudo/agenda',
+    label: 'Agenda',
+    description: 'Visão cronológica e controle de presença.',
+    group: 'Publicações e Agenda',
+    permissions: ['event:read'],
+    area: 'agenda',
+    destaque: true,
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/conteudo/agenda/locais',
+    label: 'Locais dos eventos',
+    description: 'Lista de locais do cadastro de eventos, com o Templo como padrão.',
+    group: 'Publicações e Agenda',
+    permissions: ['event:read'],
+    area: 'agenda',
+    destaque: true,
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/conteudo/agenda/revisao',
+    label: 'Revisão de sessões',
+    description: 'Sessões com dados incompletos.',
+    group: 'Publicações e Agenda',
+    permissions: ['event:manage'],
+    area: 'agenda',
+    destaque: true,
+    tier: 'rotina',
+  },
+  // ── Comunicação ───────────────────────────────────────────────────────
+  {
+    href: '/admin/publicacoes',
+    label: 'Publicações',
+    description:
+      'Lista única: acontecimentos, avisos, notícias, artes e Acervo, com o estado de cada um.',
+    group: 'Publicações e Agenda',
+    permissions: EDITORIAL_READ,
+    area: 'comunicacao',
+    destaque: true,
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/conteudo/noticias',
+    label: 'Notícias',
+    description: 'Textos editoriais vinculados ao acontecimento.',
+    group: 'Publicações e Agenda',
+    permissions: ['news:read'],
+    area: 'comunicacao',
+    destaque: true,
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/conteudo/avisos',
+    label: 'Avisos',
+    description: 'Comunicados aos Irmãos.',
+    group: 'Publicações e Agenda',
+    permissions: ['announcement:read'],
+    area: 'comunicacao',
+    destaque: true,
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/conteudo/aviso-topo',
+    label: 'Aviso do topo',
+    description: 'Faixa temporária no topo do site público.',
+    group: 'Publicações e Agenda',
+    permissions: ['announcement:update'],
+    area: 'comunicacao',
+    destaque: true,
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/comunicacao',
+    label: 'Comunicação',
+    description: 'Fila de artes e publicações.',
+    group: 'Publicações e Agenda',
+    permissions: ['communication:manage'],
+    area: 'comunicacao',
+    destaque: true,
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/comunicacao/modelos',
+    label: 'Modelos e artes',
+    description: 'Modelos visuais de comunicação.',
+    group: 'Publicações e Agenda',
+    permissions: ['communication:manage'],
+    area: 'comunicacao',
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/conteudo/frases',
+    label: 'Frases',
+    description: 'Frases exibidas no Portal.',
+    group: 'Publicações e Agenda',
+    permissions: ['quote:read'],
+    area: 'comunicacao',
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/conteudo/links',
+    label: 'Links úteis',
+    description: 'Atalhos externos publicados aos Irmãos.',
+    group: 'Publicações e Agenda',
+    permissions: ['link:read'],
+    area: 'comunicacao',
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/conteudo/notificacoes/nova',
+    label: 'Notificação pessoal',
+    description: 'Mensagem direta a um Irmão.',
+    group: 'Publicações e Agenda',
+    permissions: ['notification:manage'],
+    area: 'comunicacao',
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/conteudo/noticias/comentarios',
+    label: 'Moderação de comentários',
+    description: 'Comentários das notícias.',
+    group: 'Publicações e Agenda',
+    permissions: ['news:manage'],
+    area: 'comunicacao',
+    tier: 'rotina',
+  },
+  // ── Memória ───────────────────────────────────────────────────────────
   {
     href: '/admin/acervo',
     label: 'Visão geral',
     description: 'Painel do Acervo.',
     group: 'Acervo e Biblioteca',
     permissions: ['archiveItem:read'],
-    area: 'acervo',
-    destaque: true,
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/acervo/biblioteca',
-    label: 'Biblioteca',
-    description: 'Catálogo da Biblioteca.',
-    group: 'Acervo e Biblioteca',
-    permissions: ['libraryItem:read'],
-    area: 'biblioteca',
+    area: 'memoria',
     destaque: true,
     tier: 'rotina',
   },
@@ -482,7 +390,8 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Fichas de catalogação.',
     group: 'Acervo e Biblioteca',
     permissions: ['archiveCatalog:read'],
-    area: 'acervo',
+    area: 'memoria',
+    destaque: true,
     tier: 'rotina',
   },
   {
@@ -491,7 +400,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Agrupamentos temáticos.',
     group: 'Acervo e Biblioteca',
     permissions: ['archiveCollection:read'],
-    area: 'acervo',
+    area: 'memoria',
     tier: 'rotina',
   },
   {
@@ -500,7 +409,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Mostras virtuais.',
     group: 'Acervo e Biblioteca',
     permissions: ['archiveExhibition:read'],
-    area: 'acervo',
+    area: 'memoria',
     tier: 'rotina',
   },
   {
@@ -509,7 +418,8 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Envios dos Irmãos para revisar.',
     group: 'Acervo e Biblioteca',
     permissions: ['archiveContribution:manage'],
-    area: 'acervo',
+    area: 'memoria',
+    destaque: true,
     tier: 'rotina',
   },
   {
@@ -518,7 +428,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Ligações entre itens e pessoas.',
     group: 'Acervo e Biblioteca',
     permissions: ['archiveRelation:read'],
-    area: 'acervo',
+    area: 'memoria',
     tier: 'rotina',
   },
   {
@@ -527,7 +437,8 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Documentos institucionais.',
     group: 'Acervo e Biblioteca',
     permissions: ['file:read'],
-    area: 'acervo',
+    area: 'memoria',
+    destaque: true,
     tier: 'rotina',
   },
   {
@@ -536,7 +447,39 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Álbuns da galeria.',
     group: 'Acervo e Biblioteca',
     permissions: ['gallery:read'],
-    area: 'acervo',
+    area: 'memoria',
+    destaque: true,
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/acervo/lixeira',
+    label: 'Lixeira do Acervo',
+    description: 'Restaurar itens excluídos.',
+    group: 'Acervo e Biblioteca',
+    permissions: ['archiveItem:delete'],
+    area: 'memoria',
+    tier: 'avancado',
+    section: 'Lixeiras',
+  },
+  {
+    href: '/admin/acervo/duplicidade',
+    label: 'Conferência de mídias duplicadas',
+    description: 'Arquivos repetidos no Acervo.',
+    group: 'Acervo e Biblioteca',
+    permissions: ['archiveMedia:manage'],
+    area: 'memoria',
+    tier: 'avancado',
+    section: 'Conferências e saneamento',
+  },
+  // ── Biblioteca ────────────────────────────────────────────────────────
+  {
+    href: '/admin/acervo/biblioteca',
+    label: 'Biblioteca',
+    description: 'Catálogo da Biblioteca.',
+    group: 'Acervo e Biblioteca',
+    permissions: ['libraryItem:read'],
+    area: 'biblioteca',
+    destaque: true,
     tier: 'rotina',
   },
   {
@@ -604,16 +547,6 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'rotina',
   },
   {
-    href: '/admin/acervo/lixeira',
-    label: 'Lixeira do Acervo',
-    description: 'Restaurar itens excluídos.',
-    group: 'Acervo e Biblioteca',
-    permissions: ['archiveItem:delete'],
-    area: 'acervo',
-    tier: 'avancado',
-    section: 'Lixeiras',
-  },
-  {
     href: '/admin/acervo/biblioteca/lixeira',
     label: 'Lixeira da Biblioteca',
     description: 'Restaurar obras excluídas.',
@@ -623,18 +556,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'avancado',
     section: 'Lixeiras',
   },
-  {
-    href: '/admin/acervo/duplicidade',
-    label: 'Conferência de mídias duplicadas',
-    description: 'Arquivos repetidos no Acervo.',
-    group: 'Acervo e Biblioteca',
-    permissions: ['archiveMedia:manage'],
-    area: 'acervo',
-    tier: 'avancado',
-    section: 'Conferências e saneamento',
-  },
-
-  // ── Conhecimento ───────────────────────────────────────────────────────
+  // ── Conhecimento ──────────────────────────────────────────────────────
   {
     href: '/admin/conhecimento',
     label: 'Gestão do Conhecimento',
@@ -652,6 +574,17 @@ export const ADMIN_TOOLS: AdminTool[] = [
     group: 'Conhecimento',
     permissions: ['knowledge:manage', 'tenant:manage'],
     area: 'conhecimento',
+    destaque: true,
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/conteudo/publicacoes-irmaos',
+    label: 'Produções dos Irmãos',
+    description: 'Fila do site e produções dos Irmãos.',
+    group: 'Publicações e Agenda',
+    permissions: ['memberCentral:manage'],
+    area: 'conhecimento',
+    destaque: true,
     tier: 'rotina',
   },
   {
@@ -663,15 +596,45 @@ export const ADMIN_TOOLS: AdminTool[] = [
     area: 'conhecimento',
     tier: 'rotina',
   },
-
-  // ── Cripta ─────────────────────────────────────────────────────────────
+  // ── VL6 Business ──────────────────────────────────────────────────────
+  {
+    href: '/admin/pessoas/business',
+    label: 'VL6 Business',
+    description: 'Páginas, vagas, currículos, denúncias e mutirão de cadastro.',
+    group: 'Pessoas e Loja',
+    permissions: ['member:manage'],
+    area: 'business',
+    destaque: true,
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/pessoas/negocios',
+    label: 'Negócios antigos',
+    description: 'Apagar os negócios antigos da Central (as empresas ficam no VL6 Business).',
+    group: 'Pessoas e Loja',
+    permissions: ['memberCentral:manage'],
+    area: 'business',
+    tier: 'rotina',
+  },
+  // ── Paramaçônicas ─────────────────────────────────────────────────────
+  {
+    href: '/admin/pessoas/paramaconicas',
+    label: 'Paramaçônicas',
+    description: 'Entidades paramaçônicas e seus membros.',
+    group: 'Pessoas e Loja',
+    permissions: ['paramasonicEntity:read'],
+    area: 'paramaconicas',
+    destaque: true,
+    tier: 'rotina',
+  },
+  // ── Cripta ────────────────────────────────────────────────────────────
   {
     href: '/admin/cripta',
     label: 'Cripta',
     description: 'Assistente do ciclo da cerimônia.',
     group: 'Cripta',
     permissions: ['tenant:manage'],
-    area: 'sistema',
+    area: 'cripta',
     destaque: true,
     tier: 'rotina',
   },
@@ -681,7 +644,8 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Exibição em sessão.',
     group: 'Cripta',
     permissions: ['tenant:manage'],
-    area: 'sistema',
+    area: 'cripta',
+    destaque: true,
     tier: 'rotina',
   },
   {
@@ -690,7 +654,8 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Entrega a um Irmão.',
     group: 'Cripta',
     permissions: ['tenant:manage'],
-    area: 'sistema',
+    area: 'cripta',
+    destaque: true,
     tier: 'rotina',
   },
   {
@@ -699,7 +664,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Renovação, restauração e limpeza.',
     group: 'Manutenção',
     permissions: ['tenant:manage'],
-    area: 'sistema',
+    area: 'cripta',
     tier: 'avancado',
     section: 'Ensaios da Cripta',
   },
@@ -709,7 +674,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Ensaio sem dados reais.',
     group: 'Manutenção',
     permissions: ['tenant:manage'],
-    area: 'sistema',
+    area: 'cripta',
     tier: 'avancado',
     section: 'Ensaios da Cripta',
   },
@@ -719,62 +684,40 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Conferência técnica.',
     group: 'Manutenção',
     permissions: ['tenant:manage'],
-    area: 'sistema',
+    area: 'cripta',
     tier: 'avancado',
     section: 'Ensaios da Cripta',
   },
-
-  // ── Sistema ────────────────────────────────────────────────────────────
+  // ── Administração ─────────────────────────────────────────────────────
   {
-    href: '/admin/configuracoes/geral',
-    label: 'Configurações gerais',
-    description: 'Dados e parâmetros do Portal.',
-    group: 'Configurações e Auditoria',
-    permissions: [],
-    area: 'sistema',
+    href: '/admin/pessoas/usuarios',
+    label: 'Acessos',
+    description: 'Contas de login.',
+    group: 'Pessoas e Loja',
+    permissions: ['user:read'],
+    area: 'administracao',
     destaque: true,
     tier: 'rotina',
   },
   {
-    href: '/admin/configuracoes/integracoes',
-    label: 'Integrações',
-    description: 'Serviços conectados.',
-    group: 'Configurações e Auditoria',
-    permissions: ['tenant:manage'],
-    area: 'sistema',
+    href: '/admin/pessoas/permissoes',
+    label: 'Permissões',
+    description: 'Papéis e permissões.',
+    group: 'Pessoas e Loja',
+    permissions: ['role:read'],
+    area: 'administracao',
     destaque: true,
     tier: 'rotina',
   },
-  // ── Métricas e Auditoria (19/12/2026) ──────────────────────────────────
   // Métricas só para a Administração (`tenant:manage`, que o Venerável não
   // recebe); Auditoria também para Venerável, Secretário e Tesoureiro.
   {
     href: '/admin/metricas',
-    label: 'Visão geral',
+    label: 'Métricas',
     description: 'Acessos, visitas, exclusões e falhas num só lugar.',
     group: 'Métricas e Auditoria',
     permissions: ['tenant:manage'],
-    area: 'auditoria',
-    destaque: true,
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/metricas/acessos',
-    label: 'Acessos do Portal',
-    description: 'Telas mais abertas, horários, aparelhos e o último acesso de cada Irmão.',
-    group: 'Métricas e Auditoria',
-    permissions: ['tenant:manage'],
-    area: 'auditoria',
-    destaque: true,
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/metricas/site',
-    label: 'Site vl6.com.br',
-    description: 'Visitas, páginas mais vistas e de onde as pessoas chegam.',
-    group: 'Métricas e Auditoria',
-    permissions: ['tenant:manage'],
-    area: 'auditoria',
+    area: 'administracao',
     destaque: true,
     tier: 'rotina',
   },
@@ -784,8 +727,63 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Quem mudou o quê, em qual tela e quando, com o antes e o depois.',
     group: 'Métricas e Auditoria',
     permissions: ['auditLog:read'],
-    area: 'auditoria',
+    area: 'administracao',
     destaque: true,
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/configuracoes/geral',
+    label: 'Configurações gerais',
+    description: 'Dados e parâmetros do Portal.',
+    group: 'Configurações e Auditoria',
+    permissions: [],
+    area: 'administracao',
+    destaque: true,
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/pessoas/loja',
+    label: 'Loja',
+    description: 'Identidade e dados institucionais.',
+    group: 'Pessoas e Loja',
+    permissions: ['branding:read'],
+    area: 'administracao',
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/pessoas/perfis',
+    label: 'Perfis da Gestão',
+    description: 'Quem cuida de cada módulo: Secretário, Comunicação, Biblioteca, Acervo e outros.',
+    group: 'Pessoas e Loja',
+    permissions: ['tenant:manage'],
+    area: 'administracao',
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/configuracoes/integracoes',
+    label: 'Integrações',
+    description: 'Serviços conectados.',
+    group: 'Configurações e Auditoria',
+    permissions: ['tenant:manage'],
+    area: 'administracao',
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/metricas/acessos',
+    label: 'Acessos do Portal',
+    description: 'Telas mais abertas, horários, aparelhos e o último acesso de cada Irmão.',
+    group: 'Métricas e Auditoria',
+    permissions: ['tenant:manage'],
+    area: 'administracao',
+    tier: 'rotina',
+  },
+  {
+    href: '/admin/metricas/site',
+    label: 'Site vl6.com.br',
+    description: 'Visitas, páginas mais vistas e de onde as pessoas chegam.',
+    group: 'Métricas e Auditoria',
+    permissions: ['tenant:manage'],
+    area: 'administracao',
     tier: 'rotina',
   },
   {
@@ -794,8 +792,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Erros do sistema e logins que não deram certo.',
     group: 'Métricas e Auditoria',
     permissions: ['tenant:manage'],
-    area: 'auditoria',
-    destaque: true,
+    area: 'administracao',
     tier: 'rotina',
   },
   {
@@ -804,7 +801,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Itens mais vistos e espaço ocupado por Gestão.',
     group: 'Métricas e Auditoria',
     permissions: ['tenant:manage'],
-    area: 'auditoria',
+    area: 'administracao',
     tier: 'rotina',
   },
   {
@@ -813,8 +810,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Documentos legais e aceites.',
     group: 'Configurações e Auditoria',
     permissions: ['legalDocument:manage'],
-    area: 'sistema',
-    destaque: true,
+    area: 'administracao',
     tier: 'rotina',
   },
   {
@@ -823,7 +819,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Rotinas técnicas de reconciliação.',
     group: 'Configurações e Auditoria',
     permissions: [],
-    area: 'sistema',
+    area: 'administracao',
     tier: 'avancado',
     section: 'Sistema',
   },

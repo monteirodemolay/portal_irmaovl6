@@ -65,7 +65,7 @@ export default async function AcessosDoPortalPage({
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className={ui.rotulo}>Métricas e Auditoria</p>
+          <p className={ui.rotulo}>Administração</p>
           <h1 className={ui.titulo}>Acessos do Portal</h1>
         </div>
         <AjudaBotao titulo="O que aparece aqui">

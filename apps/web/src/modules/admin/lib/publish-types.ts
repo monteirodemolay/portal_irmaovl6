@@ -103,7 +103,7 @@ export const PUBLISH_TYPES: PublishType[] = [
   {
     key: 'publicacao-irmao',
     title: 'Publicação de Irmão',
-    cta: 'Abrir as Publicações dos Irmãos',
+    cta: 'Abrir as Produções dos Irmãos',
     href: '/admin/conteudo/publicacoes-irmaos',
     what: 'Artigo, peça de arquitetura, estudo ou poema de um Irmão. O próprio Irmão publica no Portal; aqui a Gestão lança em nome dele e aprova o site.',
     appearsIn:

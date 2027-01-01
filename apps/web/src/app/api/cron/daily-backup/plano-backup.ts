@@ -9,7 +9,18 @@
 export const CAMPO_DE_ALTERACAO: Record<string, string> = {
   auditLogs: 'timestamp',
   notifications: 'createdAt',
+  legalDocumentVersions: 'publicadoEm',
+  legalDocumentAcceptances: 'aceitoEm',
+  publicationConsents: 'acceptedAt',
+  constellationViewRevisions: 'createdAt',
+  knowledgeAttempts: 'createdAt',
 };
+
+/**
+ * Coleções pequenas em que o documento não guarda data de alteração que o
+ * banco consiga comparar: vão inteiras em toda cópia, para nada se perder.
+ */
+export const COLECOES_SEM_DATA = new Set(['businessStats', 'celebracaoMensagensV1']);
 
 /** Coleções que, mesmo na cópia completa, levam só os últimos dias. */
 export const COLECOES_SO_RECENTES = new Set(['auditLogs', 'notifications']);
@@ -59,6 +70,7 @@ export function planejarBackup(
     tipo,
     colecoes: colecoes.map((colecao) => {
       const campo = campoDeAlteracao(colecao);
+      if (COLECOES_SEM_DATA.has(colecao)) return { colecao, campo, desde: null };
       if (tipo === 'alteracoes') return { colecao, campo, desde: alteracoes };
       return { colecao, campo, desde: COLECOES_SO_RECENTES.has(colecao) ? recentes : null };
     }),

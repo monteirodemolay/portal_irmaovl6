@@ -18,8 +18,8 @@ export default async function UsuarioTestePage() {
         <p className="mt-4 leading-7">
           Esta conferência é reservada à Administração com gestão de usuários e de Irmãos.
         </p>
-        <Link className="mt-6 inline-block font-bold underline" href="/admin/novo/sistema">
-          Voltar a Portal e Sistema
+        <Link className="mt-6 inline-block font-bold underline" href="/admin/novo/administracao">
+          Voltar à Administração
         </Link>
       </main>
     );
@@ -95,8 +95,8 @@ export default async function UsuarioTestePage() {
         </p>
       </section>
 
-      <Link className="mt-7 inline-block font-bold underline" href="/admin/novo/sistema">
-        Voltar a Portal e Sistema
+      <Link className="mt-7 inline-block font-bold underline" href="/admin/novo/administracao">
+        Voltar à Administração
       </Link>
     </main>
   );

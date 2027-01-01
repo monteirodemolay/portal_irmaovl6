@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ADMIN_CHILD_ROUTES, ADMIN_TOOLS, adminAreaHref } from './admin-tool-directory';
+import { ADMIN_CHILD_ROUTES, ADMIN_TOOLS, PUBLICAR_HREF } from './admin-tool-directory';
 import { PUBLISH_TYPES, visiblePublishTypes } from './publish-types';
 
 describe('catálogo de Nova publicação', () => {
@@ -7,8 +7,8 @@ describe('catálogo de Nova publicação', () => {
     const hrefs = new Set([
       ...ADMIN_TOOLS.map((tool) => tool.href),
       ...ADMIN_CHILD_ROUTES.map((route) => route.href),
-      // A porta única é a própria página da área Publicar.
-      adminAreaHref('publicar'),
+      // A porta única é a página Publicar.
+      PUBLICAR_HREF,
       // Palavra do Venerável: tela própria do Venerável, fora de /admin.
       '/palavra-do-veneravel/publicar',
     ]);
@@ -19,7 +19,7 @@ describe('catálogo de Nova publicação', () => {
     expect(new Set(PUBLISH_TYPES.map((t) => t.key)).size).toBe(PUBLISH_TYPES.length);
     const proprios = PUBLISH_TYPES.filter((t) => !t.acontecimento).map((t) => t.href);
     expect(new Set(proprios).size).toBe(proprios.length);
-    expect(proprios).not.toContain(adminAreaHref('publicar'));
+    expect(proprios).not.toContain(PUBLICAR_HREF);
   });
 
   it('explica onde aparece e como publica em todos os tipos', () => {

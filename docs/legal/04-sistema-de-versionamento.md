@@ -538,3 +538,12 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** desenho aprovado por Luís em 31/12/2026, com a regra de que o Irmão vivo autoriza a publicação e o Irmão falecido tem a trajetória disponível ao público.
 - **Itens alterados:** inventário de dados, Política de Privacidade e Termos de Uso (seções "Biografia pública dos Ex-Veneráveis").
 - **Novo aceite:** recomendado. Quem autoriza a própria biografia decide no momento de publicar, mas a abertura da trajetória dos falecidos e a autorização escrita nos Termos mudam o que o documento dizia. No mínimo, aviso aos Irmãos e às famílias, com o caminho para corrigir ou retirar.
+
+### Cópia de segurança completa (01/01/2027)
+
+- **Classificação:** `ajuste_informativo` (a Política já dizia que há cópia dos dados do Portal; a cópia passa a cumprir isso por inteiro e o texto diz o que fica fora).
+- **Motivo:** aprovação de Luís em 01/01/2027. A cópia levava 26 coleções e deixava de fora família, perfil profissional, honrarias, Acervo, empréstimos, Conhecimento, VL6 Business, biografias e aceites dos Termos.
+- **Itens alterados:** inventário de dados (auditoria, logs e backup; Wix Media; "Cópia de segurança completa"); Política de Privacidade, seção 14. Termos de Uso: sem alteração.
+- **Novo aceite:** não, porque não há dado, finalidade, terceiro ou prazo novo.
+
+Os dez módulos do menu do Irmão e da Gestão, da mesma data, não mudam nenhum documento: só a organização das telas mudou, e cada tela conserva a própria permissão.

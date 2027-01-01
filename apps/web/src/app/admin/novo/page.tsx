@@ -3,7 +3,8 @@ import { createServerContainer } from '@vl6/infra';
 import { requireAdminAreaPage } from '@/lib/auth/require-area-page';
 import { canSeeGestao } from '@/lib/auth/is-admin-tier';
 import { podePublicarPalavraDoVeneravel } from '@/modules/content/lib/palavra-do-veneravel-access';
-import { buildGestaoAreas } from '@/modules/admin/lib/admin-workspace';
+import { PUBLICAR_HREF } from '@/modules/admin/lib/admin-tool-directory';
+import { buildGestaoAreas, podeAbrirPublicar } from '@/modules/admin/lib/admin-workspace';
 import { loadDashboardOverview } from '@/modules/admin/lib/load-dashboard-overview';
 import { MODULOS_GESTAO } from '@/modules/admin/lib/modulos-gestao';
 import { totalPendente } from '@/modules/admin/lib/painel-numeros';
@@ -43,6 +44,7 @@ export default async function GestaoEntradaPage() {
   const ehVeneravel = session.perfis.includes('veneravel');
   const nome = primeiroNome(membro?.nomeCompleto);
   const modulos = buildGestaoAreas(session.authContext, session.role);
+  const publicar = podeAbrirPublicar(session.authContext, session.role);
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
@@ -56,9 +58,10 @@ export default async function GestaoEntradaPage() {
           </h1>
         </div>
         <AjudaBotao titulo="Como usar a Gestão">
-          Cada card é um módulo. Toque no que quer fazer: ele abre um painel só daquele assunto, com
-          os números, o que está pendente e as telas. O número no card mostra o que espera por você.
-          Em toda tela há um botão como este para explicar o passo.
+          O botão Publicar serve para tudo que é novo. Cada card é um módulo. Toque no que quer
+          fazer: ele abre um painel só daquele assunto, com os números, o que está pendente e as
+          telas. O número no card mostra o que espera por você. Em toda tela há um botão como este
+          para explicar o passo.
         </AjudaBotao>
       </header>
 
@@ -73,6 +76,23 @@ export default async function GestaoEntradaPage() {
           </span>
           <span className="text-sm font-semibold">
             Tema, texto e foto. A formatação é automática.
+          </span>
+        </Link>
+      ) : null}
+
+      {publicar ? (
+        <Link
+          href={PUBLICAR_HREF}
+          className="flex min-h-[92px] items-center gap-4 rounded-3xl bg-[#0b1f3a] p-5 text-white shadow-[0_10px_24px_rgba(16,36,63,0.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c9a24a]"
+        >
+          <IconeModulo modulo="publicar" />
+          <span className="min-w-0">
+            <span className="font-display block text-2xl font-semibold leading-tight">
+              Publicar
+            </span>
+            <span className="mt-1 block text-xs leading-snug text-white/80">
+              Sessão, evento, aviso, arte ou texto, por um caminho só.
+            </span>
           </span>
         </Link>
       ) : null}
@@ -94,17 +114,14 @@ export default async function GestaoEntradaPage() {
             </Link>
           </li>
         ) : null}
-        {modulos.map((modulo, indice) => {
+        {modulos.map((modulo) => {
           const pendente =
-            modulo.key === 'auditoria'
-              ? avisos
-                ? totalDeAvisos(avisos)
-                : 0
+            modulo.key === 'administracao'
+              ? totalPendente(dados, modulo.key) + (avisos ? totalDeAvisos(avisos) : 0)
               : totalPendente(dados, modulo.key);
           const unica = modulo.total === 1 ? (modulo.principais[0] ?? modulo.mais[0]) : null;
-          const largo = indice === 0 && modulo.key === 'publicar';
           return (
-            <li key={modulo.key} className={largo ? 'col-span-2' : undefined}>
+            <li key={modulo.key}>
               <Link
                 href={unica?.href ?? modulo.href}
                 className="relative flex h-full min-h-[140px] flex-col justify-between rounded-3xl p-5 text-white shadow-[0_10px_24px_rgba(16,36,63,0.12)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c9a24a]"

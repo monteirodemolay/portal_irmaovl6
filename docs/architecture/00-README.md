@@ -36,7 +36,7 @@ operacionais e pontos pendentes. Consulte-o antes de tratar uma proposta antiga 
 | 26  | [26-pagina-publica-pelo-portal.md](./26-pagina-publica-pelo-portal.md)                     | Site público servido pelo Portal                                              |
 | 27  | [27-fotos-no-wix-media.md](./27-fotos-no-wix-media.md)                                     | Fotos e arquivos do Portal no Wix Media                                       |
 | 28  | [28-novo-backend-modulos-apartados.md](./28-novo-backend-modulos-apartados.md)             | Novo back-end e módulos apartados                                             |
-| 29  | [29-gestao-vl6-areas.md](./29-gestao-vl6-areas.md)                                         | Gestão VL6: casca única, página Hoje, seis áreas e normas do `/admin`         |
+| 29  | [29-gestao-vl6-areas.md](./29-gestao-vl6-areas.md)                                         | Gestão VL6: casca única, entrada, dez módulos e normas do `/admin`            |
 | —   | [cripta-especificacao-funcional.md](./cripta-especificacao-funcional.md)                   | Especificação e limites da Cripta piloto                                      |
 | —   | [cripta-operacao-real.md](./cripta-operacao-real.md)                                       | Segurança, guarda e condições para operação institucional                     |
 | —   | [cripta-manual-operacional.md](./cripta-manual-operacional.md)                             | Procedimentos e ensaios da Cripta                                             |

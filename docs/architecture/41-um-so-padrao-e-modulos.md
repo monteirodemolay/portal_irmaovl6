@@ -47,6 +47,10 @@ Repositórios                          packages/infra
 Banco de dados
 ```
 
+### Dez módulos para quem usa (01/01/2027)
+
+Aprovados por Luís: Irmãos e Gestões, Agenda, Comunicação, Memória, Biblioteca, Conhecimento, VL6 Business, Paramaçônicas, Cripta e Administração. Os mesmos nomes, na mesma ordem, no menu do Irmão e na Gestão, por `lib/modulos/modulos-do-portal.ts`. No menu do Irmão, Minha conta ocupa o lugar de Administração. Assunto novo entra em um dos dez; não se cria módulo de tela sem aprovação. A tabela abaixo é outra coisa: diz qual parte do código é dona de cada dado.
+
 ### Um dono para cada dado
 
 Os demais módulos leem ou pedem ao dono. Ninguém guarda cópia.
@@ -85,5 +89,9 @@ Acesso e Irmãos na base; Gestões e Agenda acima; Memória, Publicação, Bibli
 | 4    | Cadastro do Irmão em um só registro: campos hoje repetidos em `members` e `memberCentralProfiles`                           | Exige cópia de segurança  |
 | 5    | Álbuns antigos da Galeria para a Memória e exclusão dos Negócios antigos                                                    | Exige autorização de Luís |
 | 6    | Desfazer os 7 círculos que restam entre regras de negócio e trocar o nome interno `/admin/novo/teste-irmao` por `/portal`   | Sem efeito visível        |
+
+As etapas da organização dos módulos aprovadas em 01/01/2027 (cópia de segurança completa e dez módulos no menu e na Gestão) estão feitas. Juntar telas repetidas e unificar cadastros dependem de desenho e aprovação próprios.
+
+**Cópia de segurança.** Coleção nova entra em `COLECOES_DO_BACKUP` ou em `FORA_DO_BACKUP`, com o motivo (`api/cron/daily-backup/colecoes-do-backup.ts`). O teste reprova a que não estiver em nenhuma.
 
 O documento 28 continua valendo para módulo futuro apartado.

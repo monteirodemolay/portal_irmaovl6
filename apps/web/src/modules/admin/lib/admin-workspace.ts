@@ -6,6 +6,7 @@ import {
   ADMIN_AREA_ORDER,
   ADMIN_AREAS,
   ADMIN_TOOLS,
+  PUBLICAR_HREF,
   adminAreaHref,
   type AdminAdvancedSection,
   type AdminTool,
@@ -76,6 +77,18 @@ export function buildGestaoArea(
     })).filter((group) => group.items.length > 0),
     total: tools.length,
   };
+}
+
+/**
+ * Vê o botão Publicar quem usa a lista de Publicações ou registra
+ * acontecimento. A porta e cada tela seguem conferindo a permissão.
+ */
+export function podeAbrirPublicar(ctx: AuthContext, role: Role | null): boolean {
+  return ADMIN_TOOLS.some(
+    (tool) =>
+      (tool.href === '/admin/publicacoes' || tool.href === `${PUBLICAR_HREF}/registrar`) &&
+      canUseAdminTool(tool, ctx, role),
+  );
 }
 
 /** Áreas com ao menos uma tela liberada para a sessão, na ordem do menu. */

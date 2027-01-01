@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buscarPaginas, combina, filtrar, juntarGrupos } from './busca-site';
-import { itensDeArquivoDoPortal, itensGestaoSite, itensMaisDoPortal } from './portal-menu';
+import { MODULOS_DO_PORTAL } from '@/lib/modulos/modulos-do-portal';
+import { itensGestaoSite, modulosDoIrmao } from './portal-menu';
 import type { SiteSessao } from './site-session';
 
 const irmao: SiteSessao = {
@@ -9,8 +10,7 @@ const irmao: SiteSessao = {
   naoLidas: 0,
   liberado: true,
   plataforma: false,
-  mais: itensMaisDoPortal(() => true),
-  soNaBusca: itensDeArquivoDoPortal(() => true),
+  modulos: modulosDoIrmao(() => true),
   gestao: [],
 };
 const titulos = (sessao: SiteSessao | null, termo: string) =>
@@ -52,27 +52,37 @@ describe('busca do topo: páginas por acesso', () => {
   });
 
   it('com login acha as áreas e os atalhos das telas antigas', () => {
-    expect(titulos(irmao, 'biblioteca')).toContain('Biblioteca');
-    expect(titulos(irmao, 'links uteis')).toEqual(['Links Úteis']);
+    expect(titulos(irmao, 'biblioteca')).toContain('Livros e empréstimos');
+    expect(titulos(irmao, 'links uteis')).toEqual(['Links úteis']);
     expect(titulos(irmao, 'meus compromissos')).toEqual(['Meus compromissos']);
   });
 
   it('Irmão barrado pela trava não vê páginas do Portal', () => {
-    const barrado = { ...irmao, liberado: false, mais: [], soNaBusca: [] };
+    const barrado = { ...irmao, liberado: false, modulos: [] };
     expect(titulos(barrado, 'biblioteca')).toEqual([]);
   });
 
   it('sem permissão, o atalho não existe nem no menu nem na busca', () => {
-    expect(itensMaisDoPortal(() => false).map((i) => i.href)).toEqual([]);
-    expect(itensDeArquivoDoPortal(() => false).map((i) => i.href)).toEqual(['/agenda']);
+    const hrefs = modulosDoIrmao(() => false).flatMap((m) => m.itens.map((i) => i.href));
+    for (const href of ['/downloads', '/links-uteis', '/paramaconicas'])
+      expect(hrefs, href).not.toContain(href);
+    expect(hrefs).toContain('/agenda');
+  });
+
+  it('o menu do Irmão usa os mesmos módulos da Gestão, com Minha conta no fim', () => {
+    const daGestao = MODULOS_DO_PORTAL.map((m) => m.titulo as string);
+    expect(modulosDoIrmao(() => true).map((m) => m.titulo)).toEqual([
+      ...daGestao.filter((titulo) => titulo !== 'Administração'),
+      'Minha conta',
+    ]);
   });
 
   it('Gestão só aparece com a porta liberada', () => {
-    const modulos = [{ href: '/admin/novo/publicar', title: 'Publicar', description: 'x' }];
-    expect(itensGestaoSite({ painel: false, modulos, publicarPalavra: false })).toEqual([]);
+    const modulos = [{ href: '/admin/novo/agenda', title: 'Agenda', description: 'x' }];
+    expect(itensGestaoSite({ painel: false, publicar: false, modulos, publicarPalavra: false })).toEqual([]);
     expect(
-      itensGestaoSite({ painel: true, modulos, publicarPalavra: true }).map((i) => i.titulo),
-    ).toEqual(['Gestão VL6', 'Publicar', 'Publicar a Palavra']);
+      itensGestaoSite({ painel: true, publicar: true, modulos, publicarPalavra: true }).map((i) => i.titulo),
+    ).toEqual(['Gestão VL6', 'Publicar', 'Agenda', 'Publicar a Palavra']);
   });
 });
 

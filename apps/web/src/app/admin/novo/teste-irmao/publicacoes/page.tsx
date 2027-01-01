@@ -92,7 +92,7 @@ export default async function PublicacoesPage({
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">
       <AbasEtapas ativa={PUBLICACOES_PATH} />
       <section className={card}>
-        <span className={selo}>Estudo e memória</span>
+        <span className={selo}>Conhecimento</span>
         <h1 className={`${titulo} mt-3`}>Publicações</h1>
         <p className={texto}>
           Artigos, peças de arquitetura, estudos, poemas e outras produções dos Irmãos da Loja. Cada

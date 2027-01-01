@@ -9,6 +9,7 @@ import {
   ADMIN_REDIRECT_ROUTES,
   ADMIN_TOOLS,
   ADMIN_AREA_ORDER,
+  AREA_ANTIGA,
 } from './admin-tool-directory';
 
 const APP_DIR = fileURLToPath(new URL('../../../app', import.meta.url));
@@ -104,6 +105,15 @@ describe('Central de Administração: nenhuma tela sem entrada', () => {
         area,
       ).toBe(true);
     }
+  });
+
+  it('os endereços das áreas antigas levam a um módulo de hoje', () => {
+    for (const [antiga, nova] of Object.entries(AREA_ANTIGA)) {
+      expect(ADMIN_AREA_ORDER, antiga).toContain(nova);
+      expect(ADMIN_AREA_ORDER as string[], antiga).not.toContain(antiga);
+    }
+    for (const antiga of ['acervo', 'auditoria', 'acessos', 'sistema'])
+      expect(AREA_ANTIGA[antiga], antiga).toBeDefined();
   });
 
   it('as telas de importação já utilizadas não voltam ao menu', () => {
