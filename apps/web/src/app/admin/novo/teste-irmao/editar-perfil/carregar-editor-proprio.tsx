@@ -1,6 +1,7 @@
 import 'server-only';
 import type { ReactNode } from 'react';
 import {
+  contatosDoIrmao,
   grauFilosoficoDasJornadas,
   isActiveActivity,
   origemMaconica,
@@ -64,6 +65,7 @@ export async function carregarEditorProprio({
   const resume = curriculoDoIrmao(business?.resumes, member.id);
   const curriculo = unirCurriculo(central, resume);
 
+  const contatos = contatosDoIrmao(member, central);
   const dados: EditarPerfilDados = {
     nomeCompleto: member.nomeCompleto,
     fotoUrl: member.fotoUrl,
@@ -75,7 +77,7 @@ export async function carregarEditorProprio({
     telefone: member.telefone ?? '',
     // Fonte única (20/12/2026): o WhatsApp antigo das redes preenche o campo
     // enquanto o cadastro estiver vazio; ao salvar, fica no cadastro.
-    whatsapp: member.whatsapp || central?.externalLinks.whatsapp || '',
+    whatsapp: contatos.whatsapp ?? '',
     dataNascimento: iso(member.dataNascimento),
     dataIniciacao: iso(member.dataIniciacao),
     dataElevacao: iso(member.dataElevacao),
@@ -102,7 +104,7 @@ export async function carregarEditorProprio({
       cep: member.endereco?.cep ?? '',
     },
     autorizaDivulgacaoExterna: member.autorizaDivulgacaoExterna ?? false,
-    apresentacao: central?.apresentacao || member.biografia || '',
+    apresentacao: contatos.apresentacao ?? '',
     interesses: central?.interesses ?? '',
     formacao: central?.formacao ?? '',
     resumoProfissional: curriculo.resumoProfissional ?? '',
@@ -110,9 +112,9 @@ export async function carregarEditorProprio({
     servicos: (central?.servicos ?? []).join(', '),
     links: {
       whatsapp: central?.externalLinks.whatsapp ?? '',
-      instagram: central?.externalLinks.instagram || member.redesSociais?.instagram || '',
-      facebook: central?.externalLinks.facebook || member.redesSociais?.facebook || '',
-      linkedin: central?.externalLinks.linkedin || member.redesSociais?.linkedin || '',
+      instagram: contatos.instagram ?? '',
+      facebook: contatos.facebook ?? '',
+      linkedin: contatos.linkedin ?? '',
       lattes: central?.externalLinks.lattes ?? '',
       site: central?.externalLinks.site ?? '',
     },

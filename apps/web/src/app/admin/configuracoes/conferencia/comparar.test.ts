@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compararDados, redeIgualavel, type DadosDaConferencia } from './comparar';
+import { compararDados, type DadosDaConferencia } from './comparar';
 
 const redes = { instagram: null, facebook: null, linkedin: null };
 const irmao = (extra: object) => ({
@@ -35,10 +35,20 @@ const resumo = (linhas: ReturnType<typeof comparar>) =>
   linhas.map((l) => `${l.dado}: ${l.resultado}`);
 
 describe('conferência dos dados', () => {
-  it('trata @usuario e endereço completo como a mesma rede', () => {
-    expect(redeIgualavel('https://www.instagram.com/Exemplo/?hl=pt')).toBe(
-      redeIgualavel('@exemplo'),
-    );
+  it('o que já foi unido não volta a pedir decisão, e endereço incompleto não se une', () => {
+    const linhas = comparar({
+      irmaos: [
+        irmao({
+          redesSociais: { instagram: 'antigo', facebook: 'Fulano de Tal', linkedin: null },
+          dadosUnificados: ['instagram'],
+        }),
+      ],
+      perfis: [perfil({ externalLinks: { instagram: 'https://instagram.com/novo' } })],
+    });
+    expect(linhas.map((l) => [l.resultado, l.contato?.invalido])).toEqual([
+      ['igual', undefined],
+      ['unir', true],
+    ]);
   });
 
   it('separa igual, só no antigo e diferente nos contatos', () => {

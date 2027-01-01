@@ -479,3 +479,12 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **O que a tela faz:** lê e compara. Não exporta nem guarda o resultado. Grava só a ligação entre a cunhada da Fraternidade e o Irmão (`conjugeDeMemberId`, campo que já existia), quando a Administração confirma que é a mesma pessoa. Homônimas não são ligadas.
 - **Quem vê:** só quem administra a Loja (`tenant:manage`).
 - **Dado pessoal novo, finalidade nova, terceiro novo ou prazo novo:** nenhum. O registro antigo continua guardado, e a exclusão dele depende de autorização própria.
+
+### União de contatos e redes em um só registro, adicionado em 01/01/2027
+
+- **O que muda:** Instagram, Facebook, LinkedIn, texto de apresentação e WhatsApp, que estavam em dois lugares, passam a valer de um só. A união começa por uma cópia de segurança completa. O que é igual ou só existia no registro antigo passa sozinho; o que discorda só muda com a escolha da Administração.
+- **Campo novo:** `members.dadosUnificados`, com o nome dos dados já unidos. Não é dado pessoal novo: só diz qual registro vale.
+- **Quem vê:** os mesmos de antes. As escolhas de privacidade de cada Irmão não mudam. Apagar a rede no perfil passa a apagá-la de todas as telas.
+- **Site público:** o Instagram do Venerável, mostrado junto da Palavra dele, passa a sair do perfil. Só aparece de quem já o tinha no site, e sai se o Irmão esconder a rede no perfil.
+- **Registro antigo:** continua guardado, sem aparecer em tela nenhuma. A exclusão dele depende de autorização própria. O valor trocado fica na Auditoria.
+- **Finalidade nova, terceiro novo ou prazo novo:** nenhum.

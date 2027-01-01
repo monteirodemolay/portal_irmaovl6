@@ -23,6 +23,7 @@ import {
   type PublicationSettingsInputValues,
 } from '@vl6/shared';
 import { createServerContainer } from '@vl6/infra';
+import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
 import { requireSession } from '@/lib/auth/require-session';
 import {
   lerPedidos,
@@ -462,6 +463,10 @@ export async function updateCentralProfileAction(
       Sentry.captureException(error, { tags: { route: 'updateCentralProfileAction:curriculo' } });
     }
   }
+  // O Instagram do Venerável aparece no Site; só a troca dele relê as Gestões.
+  if (input.externalLinks.instagram !== (current?.externalLinks.instagram ?? null)) {
+    invalidarSitePublico('gestoes');
+  }
   revalidatePath('/business', 'layout');
 
   revalidatePath('/irmaos', 'layout');
@@ -577,6 +582,10 @@ export async function updatePublicationSettingsAction(
   );
   if (!result.ok) {
     return { error: result.error.message };
+  }
+
+  if (input.externalLinks.instagram !== (current?.externalLinks.instagram ?? true)) {
+    invalidarSitePublico('gestoes');
   }
 
   revalidatePath('/irmaos', 'layout');

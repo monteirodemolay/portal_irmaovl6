@@ -1,6 +1,11 @@
 import {
+  contatoParaGravar,
+  DADOS_DE_CONTATO,
   grauFilosoficoDasJornadas,
+  ladosDoContato,
+  mesmoContato,
   type ArchiveItem,
+  type DadoDeContato,
   type FamilyPerson,
   type FamilyRelationship,
   type FileAsset,
@@ -11,7 +16,6 @@ import {
   type ParamasonicEntityMember,
   type PhilosophicalJourney,
 } from '@vl6/domain';
-import { normalizeWhatsapp } from '@vl6/shared';
 
 /**
  * Compara os dados que ainda moram em mais de um lugar (documento 41,
@@ -40,7 +44,22 @@ export interface Linha {
   href: string | null;
   /** Cunhada da Fraternidade que pode ser ligada ao Irmão, com nome único nos dois lados. */
   ligacao?: { integranteId: string; memberId: string };
+  /** Contato ou rede que ainda não passou para o registro único. */
+  contato?: {
+    memberId: string;
+    dado: DadoDeContato;
+    /** Valor antigo que não serve como endereço: corrigir na ficha antes de unir. */
+    invalido: boolean;
+  };
 }
+
+const ROTULO_DO_CONTATO: Record<DadoDeContato, string> = {
+  instagram: 'Instagram',
+  facebook: 'Facebook',
+  linkedin: 'LinkedIn',
+  whatsapp: 'WhatsApp',
+  apresentacao: 'Texto de apresentação',
+};
 
 export interface DadosDaConferencia {
   irmaos: Member[];
@@ -64,20 +83,6 @@ export function textoIgualavel(valor: string): string {
     .trim();
 }
 
-/** Usuário ou endereço da rede, sem protocolo, domínio repetido, arroba nem barra final. */
-export function redeIgualavel(valor: string): string {
-  return valor
-    .trim()
-    .toLowerCase()
-    .replace(/^https?:\/\//, '')
-    .replace(/^(www|m|br)\./, '')
-    .replace(/[?#].*$/, '')
-    .replace(/^(instagram\.com|facebook\.com|fb\.com|linkedin\.com\/in)\//, '')
-    .replace(/^@/, '')
-    .replace(/\/+$/, '');
-}
-
-const zapIgualavel = (valor: string) => normalizeWhatsapp(valor) ?? valor.replace(/\D/g, '');
 const diaMes = (dia: number, mes: number) =>
   `${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}`;
 
@@ -149,34 +154,35 @@ export function compararDados(dados: DadosDaConferencia): Linha[] {
     };
 
     // Contatos e redes
-    const links = perfil?.externalLinks;
-    for (const [rede, rotulo] of [
-      ['instagram', 'Instagram'],
-      ['facebook', 'Facebook'],
-      ['linkedin', 'LinkedIn'],
-    ] as const) {
-      comparar(
-        'contatos',
-        rotulo,
-        { onde: 'No cadastro antigo', valor: irmao.redesSociais?.[rede] },
-        { onde: 'No perfil', valor: links?.[rede] },
-        redeIgualavel,
-      );
+    for (const dado of DADOS_DE_CONTATO) {
+      const { atual, antigo } = ladosDoContato(dado, irmao, perfil);
+      if (!antigo) continue;
+      const unido = irmao.dadosUnificados?.includes(dado) ?? false;
+      const igual = unido || (atual !== null && mesmoContato(dado, atual, antigo));
+      const doZap = dado === 'whatsapp';
+      const invalido = !igual && contatoParaGravar(dado, antigo) === null;
+      linhas.push({
+        id: `${irmao.id}-contatos-${dado}`,
+        assunto: 'contatos',
+        resultado: igual ? 'igual' : atual ? 'decidir' : 'unir',
+        titulo: irmao.nomeCompleto,
+        dado:
+          ROTULO_DO_CONTATO[dado] +
+          (unido
+            ? ', já unido'
+            : invalido && !atual
+              ? ', endereço incompleto: corrigir na ficha'
+              : ''),
+        lados: [
+          ...(atual ? [{ onde: doZap ? 'No contato' : 'No perfil', valor: atual }] : []),
+          ...(igual
+            ? []
+            : [{ onde: doZap ? 'Nas redes do perfil' : 'No cadastro antigo', valor: antigo }]),
+        ],
+        href: `/admin/pessoas/irmaos/${irmao.id}`,
+        contato: unido ? undefined : { memberId: irmao.id, dado, invalido },
+      });
     }
-    comparar(
-      'contatos',
-      'WhatsApp',
-      { onde: 'Nas redes do perfil', valor: links?.whatsapp },
-      { onde: 'No contato', valor: irmao.whatsapp },
-      zapIgualavel,
-    );
-    comparar(
-      'contatos',
-      'Texto de apresentação',
-      { onde: 'No cadastro antigo', valor: irmao.biografia },
-      { onde: 'No perfil', valor: perfil?.apresentacao },
-      textoIgualavel,
-    );
 
     // Grau filosófico
     const daSecretaria = grauFilosoficoDasJornadas(jornadas.get(irmao.id) ?? []);

@@ -292,6 +292,7 @@ import {
   FindColleaguesByCnpjUseCase,
   SuspendCentralProfileUseCase,
   ToggleLibraryFavoriteUseCase,
+  UnificarContatosDoIrmaoUseCase,
   UpdateCentralProfileUseCase,
   UpdateMemberCentralProfileAssistedUseCase,
   RecordMemberProfileConsentUseCase,
@@ -1040,6 +1041,12 @@ export function createServerContainer() {
       clock,
     }),
 
+    unificarContatosDoIrmao: new UnificarContatosDoIrmaoUseCase({
+      memberCentralProfileRepository: repositories.memberCentralProfile,
+      memberRepository: repositories.member,
+      clock,
+      idGenerator,
+    }),
     updateCentralProfile: new UpdateCentralProfileUseCase({
       memberCentralProfileRepository: repositories.memberCentralProfile,
       memberRepository: repositories.member,

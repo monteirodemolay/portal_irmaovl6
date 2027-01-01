@@ -298,6 +298,8 @@ A Palavra do Venerável publicada no Portal é publicada também no site públic
 
 A Loja mostra no site público, a qualquer visitante, quem compõe cada Gestão: nome completo, cargo ou comissão e a foto de perfil do cadastro. Sem foto, aparecem as iniciais do nome. Contato, endereço, grau, datas e demais dados do cadastro não são mostrados. A foto pode ter sido enviada pelo próprio Irmão ou colocada pela Gestão da Loja, com retrato que a Loja já tinha, como o das artes de aniversário. O Irmão pode trocar a foto em Editar perfil, e a mudança chega ao site em minutos. Quem não quiser a própria foto nessas páginas pode pedir a retirada à Secretaria ou ao Encarregado de Dados.
 
+A Palavra do Venerável pode mostrar, junto do nome, o Instagram do Venerável que já o tinha no site. O endereço sai do perfil dele no Portal: se ele trocar, apagar ou esconder a rede no perfil, o site acompanha.
+
 ## Biografia pública dos Ex-Veneráveis
 
 A Loja mostra no site público uma página de cada Venerável, o atual e os anteriores, aberta pela Galeria de Honra, em Gestões, com endereço próprio que pode ser encontrado no Google. A página reúne a biografia e a Gestão que ele conduziu. De Irmão vivo sem biografia publicada, aparece só o que já era público: nome, foto oficial, Gestões, cargos e Comissões, inclusive as Gestões em que foi Vigilante.

@@ -1,4 +1,4 @@
-import {
+import { contatosDoIrmao, ladosDoContato, type DadoDeContato,
   resolveAreaAtuacao,
   resolveEspecializacao,
   veioDeOutraLoja,
@@ -137,7 +137,13 @@ export function dadosDoCadastro(
   const antigo = (rotulo: string, velho?: string | null, atual?: string | null) =>
     limpo(velho) && limpo(atual) && limpo(velho) !== limpo(atual) ? seHouver(rotulo, velho) : [];
   const links = central?.externalLinks;
-  const redes = member.redesSociais;
+  const contatos = contatosDoIrmao(member, central);
+  /** O registro antigo só aparece enquanto discorda e ninguém escolheu. */
+  const contatoAntigo = (rotulo: string, dado: DadoDeContato) => {
+    if (member.dadosUnificados?.includes(dado)) return [];
+    const lados = ladosDoContato(dado, member, central);
+    return antigo(rotulo, lados.antigo, lados.atual);
+  };
   const deOutraLoja = veioDeOutraLoja(member);
   const temConjuge = Boolean(limpo(member.conjugeNome));
   return {
@@ -145,21 +151,21 @@ export function dadosDoCadastro(
       opc('Interesses', central?.interesses),
       opc('Lojas visitadas', central?.lojasVisitadas),
       opc('Interesses maçônicos', central?.interessesMaconicos),
-      ...antigo('Texto antigo do cadastro', member.biografia, central?.apresentacao),
+      ...contatoAntigo('Texto antigo do cadastro', 'apresentacao'),
     ],
     contatos: [
-      { rotulo: 'WhatsApp', valor: limpo(member.whatsapp) ?? limpo(links?.whatsapp) },
+      { rotulo: 'WhatsApp', valor: contatos.whatsapp },
       { rotulo: 'Telefone', valor: limpo(member.telefone) },
       { rotulo: 'E-mail', valor: limpo(member.email) },
-      opc('Instagram', links?.instagram || redes?.instagram),
-      opc('Facebook', links?.facebook || redes?.facebook),
-      opc('LinkedIn', links?.linkedin || redes?.linkedin),
+      opc('Instagram', contatos.instagram),
+      opc('Facebook', contatos.facebook),
+      opc('LinkedIn', contatos.linkedin),
       opc('Currículo Lattes', links?.lattes),
       opc('Site', links?.site),
-      ...antigo('WhatsApp antigo', links?.whatsapp, member.whatsapp),
-      ...antigo('Instagram antigo', redes?.instagram, links?.instagram),
-      ...antigo('Facebook antigo', redes?.facebook, links?.facebook),
-      ...antigo('LinkedIn antigo', redes?.linkedin, links?.linkedin),
+      ...contatoAntigo('WhatsApp antigo', 'whatsapp'),
+      ...contatoAntigo('Instagram antigo', 'instagram'),
+      ...contatoAntigo('Facebook antigo', 'facebook'),
+      ...contatoAntigo('LinkedIn antigo', 'linkedin'),
     ],
     maconaria: [
       { rotulo: 'CIM', valor: limpo(member.cim) },

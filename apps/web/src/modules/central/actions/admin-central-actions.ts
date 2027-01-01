@@ -17,6 +17,7 @@ import {
 } from '@vl6/shared';
 import { hasPermission, type CentralBlockKey, type ConsentConfirmationChannel } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
+import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
 import { requireSession } from '@/lib/auth/require-session';
 import { resolverActor } from '@/lib/business/actor';
 import {
@@ -298,6 +299,9 @@ export async function updateMemberCentralProfileAssistedAction(
     }
   }
 
+  if (input.externalLinks.instagram !== (current?.externalLinks.instagram ?? null)) {
+    invalidarSitePublico('gestoes');
+  }
   revalidatePath('/business', 'layout');
   revalidatePath(`/admin/pessoas/irmaos/${memberId}`);
   revalidatePath('/irmaos', 'layout');

@@ -568,3 +568,10 @@ Os dez módulos do menu do Irmão e da Gestão, da mesma data, não mudam nenhum
 - **Motivo:** aprovação de Luís em 01/01/2027. A tela `/admin/configuracoes/conferencia` compara dados que o Portal já guarda em dois lugares e, com a confirmação da Administração, liga a cunhada da Fraternidade ao Irmão.
 - **Itens alterados:** inventário de dados. Política de Privacidade e Termos de Uso: sem alteração, porque não há dado, finalidade, terceiro ou prazo novo, e só quem administra a Loja (`tenant:manage`) abre a tela.
 - **Novo aceite:** não.
+
+### União de contatos e redes em um só registro (01/01/2027)
+
+- **Classificação:** `correcao` (PATCH: clareza).
+- **Motivo:** aprovação de Luís em 01/01/2027. Contatos, redes e apresentação do Irmão passam a valer de um só registro.
+- **Itens alterados:** inventário de dados; Política de Privacidade, "Gestões e Comissões no site público", que passa a citar o Instagram do Venerável, já mostrado junto da Palavra dele, e como escondê-lo. Termos de Uso: sem alteração.
+- **Novo aceite:** não, porque não há dado, finalidade, terceiro ou prazo novo, e ninguém passa a aparecer no site por causa da união.

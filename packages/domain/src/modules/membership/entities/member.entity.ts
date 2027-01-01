@@ -161,6 +161,11 @@ export interface Member extends BaseEntity {
   mostrarGrauFilosofico?: boolean;
   /** Ajuste de enquadramento da foto de perfil (zoom e posição em %). */
   fotoAjuste?: { zoom: number; x: number; y: number } | null;
+  /**
+   * Dados que já passaram para o registro único (documento 41). Para eles, o
+   * campo antigo fica só guardado: nenhuma tela o lê.
+   */
+  dadosUnificados?: string[];
   /** Cadastro técnico de conferência, invisível nas listas da Loja. */
   contaTeste?: boolean;
 }

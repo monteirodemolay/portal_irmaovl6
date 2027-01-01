@@ -5,6 +5,8 @@ import { ListaDaConferencia } from './lista-da-conferencia';
 
 export const metadata = { title: 'Conferência dos dados · Gestão VL6' };
 export const dynamic = 'force-dynamic';
+// Unir começa pela cópia completa do banco: precisa do tempo máximo.
+export const maxDuration = 300;
 
 /** Compara o registro antigo com o atual. Só grava o que a Administração confirma (documento 41). */
 export default async function ConferenciaDosDadosPage() {

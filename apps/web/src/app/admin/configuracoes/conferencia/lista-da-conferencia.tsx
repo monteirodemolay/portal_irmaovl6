@@ -4,7 +4,7 @@ import { useActionState, useState } from 'react';
 import { EmptyState, cn } from '@vl6/ui';
 import Link from '@/components/link';
 import { gestaoUi as ui } from '@/components/gestao-ui';
-import { ligarCunhadasAction } from './actions';
+import { ligarCunhadasAction, unirContatosAction } from './actions';
 import { ASSUNTOS, type Assunto, type Linha, type Resultado } from './comparar';
 
 const RESULTADOS: { chave: Resultado; rotulo: string; explica: string }[] = [
@@ -35,6 +35,10 @@ export function ListaDaConferencia({ linhas }: { linhas: Linha[] }) {
   const doAssunto = linhas.filter((l) => assunto === 'todos' || l.assunto === assunto);
   const visiveis = doAssunto.filter((l) => l.resultado === resultado);
   const [estado, ligar, ligando] = useActionState(ligarCunhadasAction, { erro: null });
+  const [estadoDaUniao, unir, unindo] = useActionState(unirContatosAction, { erro: null });
+  const paraUnir = doAssunto.filter(
+    (l) => l.contato && !l.contato.invalido && l.resultado !== 'decidir',
+  );
   const paraLigar = visiveis.filter((l) => l.ligacao);
   const atual = RESULTADOS.find((r) => r.chave === resultado)!;
 
@@ -87,6 +91,26 @@ export function ListaDaConferencia({ linhas }: { linhas: Linha[] }) {
         {estado.erro}
       </p>
 
+      <p role="status" className={cn(ui.texto, 'm-0 empty:hidden')}>
+        {[estadoDaUniao.aviso, estadoDaUniao.erro].filter(Boolean).join(' ')}
+      </p>
+
+      {paraUnir.length > 0 && resultado !== 'decidir' && (
+        <form action={unir} className={cn(ui.cartao, 'grid gap-3')}>
+          <p className={ui.texto}>
+            {paraUnir.length === 1
+              ? 'Um dado de contato e redes pode passar'
+              : `${paraUnir.length} dados de contato e redes podem passar`}{' '}
+            para o registro único. Primeiro o Portal faz e confere a cópia de segurança completa, o
+            que pode levar alguns minutos. Mantenha esta tela aberta. Nada é apagado, e o que
+            discorda fica para decidir.
+          </p>
+          <button type="submit" disabled={unindo} className={ui.primario}>
+            {unindo ? 'Copiando e unindo, aguarde...' : 'Copiar e unir'}
+          </button>
+        </form>
+      )}
+
       {paraLigar.length > 0 && (
         <form action={ligar} className={cn(ui.cartao, 'grid gap-3')}>
           {paraLigar.map((l) => (
@@ -132,6 +156,25 @@ export function ListaDaConferencia({ linhas }: { linhas: Linha[] }) {
                   <button type="submit" disabled={ligando} className={ui.secundario}>
                     Ligar só esta
                   </button>
+                </form>
+              )}
+              {linha.contato && linha.resultado === 'decidir' && (
+                <form action={unir} className="mt-3 flex flex-wrap gap-2">
+                  <input type="hidden" name="linha" value={linha.id} />
+                  {(['atual', 'antigo'] as const).map((lado, i) =>
+                    lado === 'antigo' && linha.contato!.invalido ? null : (
+                      <button
+                        key={lado}
+                        type="submit"
+                        name="escolha"
+                        value={lado}
+                        disabled={unindo}
+                        className={ui.secundario}
+                      >
+                        {unindo ? 'Gravando...' : `Usar: ${linha.lados[i]!.onde.toLowerCase()}`}
+                      </button>
+                    ),
+                  )}
                 </form>
               )}
               {linha.href && (

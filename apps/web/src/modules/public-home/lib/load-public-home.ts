@@ -8,6 +8,9 @@ import {
   getBoardPositionOrdinalLabel,
 } from '@vl6/shared';
 import {
+  contatosDoIrmao,
+  resolveEffectivePublication,
+  type Member,
   dentroDoPeriodo,
   HISTORICAL_BOARD_TERMS_VL6,
   acontecimentoNaAgenda,
@@ -27,7 +30,6 @@ import {
   selectPublicEditorial,
   toPublicEditorialItem,
   selectPublicGallery,
-  type FotoAjuste,
   type PublicAgendaItem,
   type PublicBoardSeat,
   type PublicCommittee,
@@ -122,16 +124,7 @@ async function safe<T>(promise: Promise<T>, fallback: T): Promise<T> {
   }
 }
 
-type MemberCache = Map<
-  string,
-  Promise<{
-    nomeCompleto: string;
-    fotoUrl: string | null;
-    fotoAjuste?: FotoAjuste | null;
-    redesSociais?: { instagram?: string | null } | null;
-    deletedAt: Date | null;
-  } | null>
->;
+type MemberCache = Map<string, Promise<Member | null>>;
 
 /** Um membro aparece em várias Gestões: uma leitura só por membro na
  * varredura inteira, para não multiplicar leituras do banco (cota). */
@@ -154,6 +147,31 @@ function publicInstagramHandle(value: string | null | undefined): string | null 
   const daUrl = texto.match(/instagram\.com\/([A-Za-z0-9._]+)/i)?.[1];
   const handle = (daUrl ?? texto.replace(/^@/, '')).replace(/\/$/, '');
   return /^[A-Za-z0-9._]{1,30}$/.test(handle) ? handle : null;
+}
+
+/**
+ * Instagram do Venerável, lido do registro único (documento 41). Só para quem
+ * já o tinha no Site (registro antigo preenchido): preencher a rede no perfil,
+ * que é do Portal, não publica o dado de quem nunca esteve aqui. Se o Irmão
+ * escolher não mostrar a rede, ela também sai do Site.
+ */
+async function instagramDoVeneravel(
+  container: ReturnType<typeof createServerContainer>,
+  irmao: Member,
+): Promise<string | null> {
+  if (!publicInstagramHandle(irmao.redesSociais?.instagram)) return null;
+  const { memberCentralProfile, publicationSettings } = container.repositories;
+  return safe(
+    Promise.all([
+      memberCentralProfile.findByMemberId(irmao.tenantId, irmao.id),
+      publicationSettings.findByMemberId(irmao.tenantId, irmao.id),
+    ]).then(([perfil, escolhas]) =>
+      resolveEffectivePublication(escolhas).externalLinks.instagram
+        ? publicInstagramHandle(contatosDoIrmao(irmao, perfil).instagram)
+        : null,
+    ),
+    null,
+  );
 }
 
 async function loadGestao(
@@ -184,7 +202,7 @@ async function loadGestao(
           fotoAjuste: member.fotoAjuste ?? null,
           instagram:
             assignment.cargo === 'veneravel_mestre'
-              ? publicInstagramHandle(member.redesSociais?.instagram)
+              ? await instagramDoVeneravel(container, member)
               : null,
           ordem: assignment.ordem,
         };

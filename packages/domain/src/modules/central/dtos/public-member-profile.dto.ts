@@ -1,4 +1,5 @@
 import type { AreaAtuacaoKey, MemberSituationStatus } from '@vl6/shared';
+import { contatosDoIrmao } from '../lib/contatos-do-irmao';
 import type { Member } from '../../membership/entities/member.entity';
 import type { OrigemMaconicaDTO } from '../../membership/lib/loja-de-origem';
 import type { MemberCentralProfile } from '../entities/member-central-profile.entity';
@@ -282,6 +283,7 @@ export function buildPublicMemberProfileDTO(
 ): PublicMemberProfileDTO {
   const effective = resolveEffectivePublication(settings);
   const blocks = effective.blocks;
+  const contatos = contatosDoIrmao(member, profile);
 
   return {
     memberId: member.id,
@@ -325,9 +327,7 @@ export function buildPublicMemberProfileDTO(
     })),
     // A biografia antiga do cadastro só aparece enquanto não houver
     // apresentação (20/12/2026): o texto fica guardado, sem campo próprio.
-    apresentacao: blocks.apresentacao
-      ? { texto: profile?.apresentacao || member.biografia || null }
-      : null,
+    apresentacao: blocks.apresentacao ? { texto: contatos.apresentacao } : null,
     informacoesPessoais: blocks.informacoesPessoais
       ? {
           interesses: profile?.interesses ?? null,
@@ -369,7 +369,7 @@ export function buildPublicMemberProfileDTO(
             telefone: effective.contacts.telefone ? member.telefone : null,
             whatsapp:
               effective.contacts.whatsapp || effective.externalLinks.whatsapp
-                ? member.whatsapp || profile?.externalLinks.whatsapp || null
+                ? contatos.whatsapp
                 : null,
             email: effective.contacts.email ? member.email : null,
           }
@@ -378,16 +378,9 @@ export function buildPublicMemberProfileDTO(
       ? {
           // O WhatsApp aparece só em `contatos` (fonte única, 20/12/2026).
           whatsapp: null,
-          // Redes antigas do cadastro (`redesSociais`) só como reserva.
-          instagram: effective.externalLinks.instagram
-            ? profile?.externalLinks.instagram || member.redesSociais?.instagram || null
-            : null,
-          facebook: effective.externalLinks.facebook
-            ? profile?.externalLinks.facebook || member.redesSociais?.facebook || null
-            : null,
-          linkedin: effective.externalLinks.linkedin
-            ? profile?.externalLinks.linkedin || member.redesSociais?.linkedin || null
-            : null,
+          instagram: effective.externalLinks.instagram ? contatos.instagram : null,
+          facebook: effective.externalLinks.facebook ? contatos.facebook : null,
+          linkedin: effective.externalLinks.linkedin ? contatos.linkedin : null,
           lattes: effective.externalLinks.lattes ? (profile?.externalLinks.lattes ?? null) : null,
           site: effective.externalLinks.site ? (profile?.externalLinks.site ?? null) : null,
         }

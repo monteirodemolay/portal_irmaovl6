@@ -2,7 +2,7 @@ import 'server-only';
 import Link from '@/components/link';
 import type { ReactNode } from 'react';
 import * as Sentry from '@sentry/nextjs';
-import { hasPermission, type Member, isActiveActivity } from '@vl6/domain';
+import { contatosDoIrmao, hasPermission, type Member, isActiveActivity } from '@vl6/domain';
 import { getBusinessSnapshot } from '@/lib/business/snapshot';
 import { curriculoDoIrmao, temDadosSoNoCurriculo } from '@/lib/membership/curriculo-unico';
 import type { ServerContainer } from '@vl6/infra';
@@ -167,19 +167,20 @@ export async function carregarSecoesDaFicha({
   const chave = member.updatedAt.getTime();
   // Fontes únicas (20/12/2026): enquanto o novo lugar estiver vazio, o dado
   // antigo aparece preenchido no formulário; ao salvar, passa a morar lá.
+  const contatos = contatosDoIrmao(member, profile);
   const memberComReservas = {
     ...member,
-    whatsapp: member.whatsapp || profile?.externalLinks.whatsapp || null,
+    whatsapp: contatos.whatsapp,
   };
   const profileComReservas = profile
     ? {
         ...profile,
-        apresentacao: profile.apresentacao || member.biografia || null,
+        apresentacao: contatos.apresentacao,
         externalLinks: {
           ...profile.externalLinks,
-          instagram: profile.externalLinks.instagram || member.redesSociais?.instagram || null,
-          facebook: profile.externalLinks.facebook || member.redesSociais?.facebook || null,
-          linkedin: profile.externalLinks.linkedin || member.redesSociais?.linkedin || null,
+          instagram: contatos.instagram,
+          facebook: contatos.facebook,
+          linkedin: contatos.linkedin,
         },
       }
     : null;
