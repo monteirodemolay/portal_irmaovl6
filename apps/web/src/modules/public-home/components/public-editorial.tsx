@@ -1,5 +1,6 @@
 import Link from '@/components/link';
 import { dentroDoPeriodo } from '@vl6/domain';
+import { semRodapeDeImportacao } from '@/lib/content/rodape-importacao';
 import { GESTAO_LEMA } from '../lib/institutional-content';
 import {
   palavraPresentation,
@@ -256,7 +257,7 @@ export function PublicEditorialDetail({
 }) {
   const ehPalavra = item.categoria === 'Palavra do Venerável';
   const apresentacao = ehPalavra ? palavraPresentation(conteudoHtml) : null;
-  const corpoHtml = apresentacao?.corpoHtml ?? conteudoHtml;
+  const corpoHtml = apresentacao?.corpoHtml ?? semRodapeDeImportacao(conteudoHtml);
   const galeria = Array.from(
     new Set(
       Array.from(conteudoHtml.matchAll(/<img\b[^>]*\bsrc=["'](https:\/\/[^"']+)["']/gi)).map(

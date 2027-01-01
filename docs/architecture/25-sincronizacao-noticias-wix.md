@@ -41,6 +41,8 @@ Matéria criada direto no blog do Wix, nas categorias **Notícias** e **Palavra 
 
 Anti-laço: a importação ignora qualquer post cuja URL conste em `wixPostUrl` de notícia do Portal, além do rodapé "Fonte original" já conhecido (inclusive de notícia excluída, que não volta). Matéria que nasceu no Portal nunca duplica ao voltar pelo feed.
 
+O rodapé "Fonte original" fica guardado na notícia, porque o anti-laço depende dele, mas não aparece na leitura, nem no Site nem no Portal (Luís, 01/01/2027). Quem o retira da exibição é `semRodapeDeImportacao` (`apps/web/src/lib/content/rodape-importacao.ts`).
+
 | Caminho              | Quando roda                                                           | Onde está                                                                                                                                   |
 | -------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Aviso do Wix         | Na hora em que o post sai                                             | Automação do Wix "Post publicado" com a ação "Enviar requisição HTTP" para `POST /api/integrations/wix/blog-post-published?token=<segredo>` |

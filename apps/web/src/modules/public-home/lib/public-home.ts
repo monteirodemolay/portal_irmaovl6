@@ -1,6 +1,7 @@
 import type { FotoAjuste } from './foto-em-tamanho-de-tela';
 import { fimDoPeriodo } from '@vl6/domain';
 import { negritoPorAsteriscos } from '@/modules/content/lib/palavra-negrito';
+import { semRodapeDeImportacao } from '@/lib/content/rodape-importacao';
 /**
  * Página pública servida pelo Portal do Irmão (docs/architecture/26).
  *
@@ -130,9 +131,7 @@ export function palavraPresentation(htmlInput: string): PublicPalavraPresentatio
     .trim();
 
   // "Fonte original: <url>" é registro de importação, não leitura.
-  for (const paragraph of htmlParagraphs(html).reverse()) {
-    if (/^fonte original:/i.test(paragraph.texto)) html = removeParagraph(html, paragraph);
-  }
+  html = semRodapeDeImportacao(html);
 
   let tema: string | null = null;
   let subtitulo: string | null = null;

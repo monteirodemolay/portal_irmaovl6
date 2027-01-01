@@ -10,6 +10,7 @@ import { NewsImageGallery } from '@/modules/content/components/news-image-galler
 import { NewsInstagramLinks } from '@/modules/content/components/news-instagram-links';
 import { resolveCommentAuthorNames } from '@/modules/content/lib/resolve-comment-authors';
 import { isPalavraDoVeneravel } from '@/modules/content/lib/palavra-do-veneravel';
+import { semRodapeDeImportacao } from '@/lib/content/rodape-importacao';
 import { listarNoticiasPublicadas } from '@/lib/content/noticias-publicadas';
 
 function formatDate(date: Date | null): string {
@@ -84,7 +85,9 @@ export default async function PublicNewsDetailPage({
   const related = relatedPage.items
     .filter((item) => item.id !== news.id && item.categoria === news.categoria)
     .slice(0, 3);
-  const { bodyHtml, images: galleryImages } = splitNewsGallery(news.conteudoHtml);
+  const { bodyHtml, images: galleryImages } = splitNewsGallery(
+    semRodapeDeImportacao(news.conteudoHtml),
+  );
 
   return (
     <article className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">

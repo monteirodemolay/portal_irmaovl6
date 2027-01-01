@@ -9,6 +9,8 @@
  * sincronizador só aceita `News` publicada em categoria pública.
  */
 
+import { semRodapeDeImportacao } from './rodape-importacao';
+
 export const WIX_PUBLIC_CATEGORIES = ['Notícias', 'Palavra do Venerável'] as const;
 export type WixPublicCategory = (typeof WIX_PUBLIC_CATEGORIES)[number];
 
@@ -79,8 +81,6 @@ export function evaluatePublicGate(news: PublicPublishableNews): PublicGateResul
   return { ok: true, categoria };
 }
 
-const SOURCE_FOOTER_RE = /<p\b[^>]*>\s*(?:<em>)?\s*(?:Importado de|Fonte original:)[\s\S]*?<\/p>/gi;
-
 function httpsUrlOrNull(value: string | null): string | null {
   if (!value) return null;
   try {
@@ -100,9 +100,7 @@ function httpsUrlOrNull(value: string | null): string | null {
 export function serializePublicNews(news: PublicPublishableNews): PublicNewsPayload | null {
   const gate = evaluatePublicGate(news);
   if (!gate.ok) return null;
-  const conteudoHtml = (news.conteudoPublicoHtml?.trim() || news.conteudoHtml)
-    .replace(SOURCE_FOOTER_RE, '')
-    .trim();
+  const conteudoHtml = semRodapeDeImportacao(news.conteudoPublicoHtml?.trim() || news.conteudoHtml);
   if (!conteudoHtml) return null;
   return {
     titulo: news.titulo.trim().slice(0, 200),
