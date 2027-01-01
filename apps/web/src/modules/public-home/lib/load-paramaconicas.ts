@@ -4,7 +4,6 @@ import { cache } from 'react';
 import { createServerContainer } from '@vl6/infra';
 import { PUBLIC_HOME_CACHE_TAG, TAG_DA_PARTE } from '@/lib/public-site/invalidar-site-publico';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
-import { cargaInicialDasPaginas } from './paramaconicas-carga';
 import {
   agendaPorEntidade,
   selecionarParamaconicas,
@@ -15,11 +14,10 @@ import type { PublicAgendaItem } from './public-home';
 // Salvar a ficha na Gestão vence a etiqueta na hora. O prazo é só reserva.
 const readParamaconicasShared = unstable_cache(
   async (tenantId: string): Promise<ParamaconicaPublica[]> => {
-    const container = createServerContainer();
-    const fichas = await container.repositories.paramasonicEntity.listByTenant(tenantId);
-    return selecionarParamaconicas(await cargaInicialDasPaginas(container, tenantId, fichas));
+    const { paramasonicEntity } = createServerContainer().repositories;
+    return selecionarParamaconicas(await paramasonicEntity.listByTenant(tenantId));
   },
-  ['public-paramaconicas-v1'],
+  ['public-paramaconicas-v2'],
   { revalidate: 24 * 60 * 60, tags: [PUBLIC_HOME_CACHE_TAG, TAG_DA_PARTE.paramaconicas] },
 );
 
