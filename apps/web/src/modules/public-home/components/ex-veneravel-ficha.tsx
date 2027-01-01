@@ -7,6 +7,11 @@ import { FotoPublica } from './foto-publica';
 import { PublicGestaoAdministracao } from './public-gestao';
 import { PublicShare } from './public-share';
 
+/** "Venerável Mestre" para quem conduz a Loja hoje. */
+export function rotuloDo(view: PublicBiographyView): 'Venerável' | 'Ex-Venerável' {
+  return view.atual ? 'Venerável' : 'Ex-Venerável';
+}
+
 /** Nascimento e partida, só quando o bloco de datas foi publicado. */
 function datasDe(bio: PublicBiographyView): string | null {
   if (!bio.datas) return null;
@@ -38,16 +43,27 @@ export function ExVeneravelTopo({
         prioridade
       />
       <div className="min-w-0">
-        <p className="vl6-eyebrow">Ex-Venerável Mestre</p>
+        <p className="vl6-eyebrow">{rotuloDo(bio)} Mestre</p>
         <Titulo id={tituloId} className="vl6-h1">
           {bio.nome}
         </Titulo>
-        <p className="vl6-lead" style={{ marginTop: 14 }}>
-          Conduziu a Loja na{bio.gestoes.length > 1 ? 's Gestões' : ' Gestão'}{' '}
-          {bio.gestoes.map((gestao) => gestao.nome).join(' e ')}.
-        </p>
+        {bio.atual ? (
+          <>
+            <p className="vl6-lead" style={{ marginTop: 14 }}>
+              Gestão {bio.atual.nome}
+            </p>
+            <p className="vl6-ficha-lema">“{bio.atual.lema}”</p>
+          </>
+        ) : null}
+        {bio.gestoes.length ? (
+          <p className="vl6-lead" style={{ marginTop: bio.atual ? 8 : 14 }}>
+            Conduziu {bio.atual ? 'também ' : ''}a Loja na
+            {bio.gestoes.length > 1 ? 's Gestões' : ' Gestão'}{' '}
+            {bio.gestoes.map((gestao) => gestao.nome).join(' e ')}.
+          </p>
+        ) : null}
         {datas ? <p className="mt-2 text-[15px] text-[#5f5a4b]">{datas}</p> : null}
-        {bio.datas?.cidadeNatal && !bio.vida ? (
+        {bio.datas?.cidadeNatal ? (
           <p className="mt-1 text-[15px] text-[#5f5a4b]">Natural de {bio.datas.cidadeNatal}</p>
         ) : null}
         {bio.inMemoriam ? (
@@ -85,10 +101,10 @@ function ConviteAContribuir({ nome }: { nome: string }) {
 }
 
 /**
- * O miolo da ficha do Ex-Venerável, igual no pop-up da Galeria de Honra e
- * na página própria (modelo escolhido por Luís em 31/12/2026). A biografia
- * fica fechada e abre ao tocar; a Gestão aparece no mesmo quadro da Gestão
- * atual, e cada Vigilante que também foi Venerável leva à ficha dele.
+ * O miolo da ficha do Venerável, igual no pop-up da Galeria de Honra e na
+ * página própria (Luís, 31/12/2026). A biografia vem primeiro, aberta, e a
+ * Gestão no mesmo quadro da Gestão atual. Sem biografia, o convite a
+ * contribuir fica fechado e só o Irmão logado o vê.
  */
 export function ExVeneravelFicha({
   bio,
@@ -105,36 +121,20 @@ export function ExVeneravelFicha({
   onAbrir?: (slug: string, href: string) => void;
 }) {
   const plural = bio.gestoes.length > 1;
-  const temBiografia = bio.publicada || Boolean(bio.publicacoes?.length) || irmaoLogado;
   return (
     <>
       <div className="vl6-ficha-miolo">
-        {bio.caminho.length ? (
-          <section className="vl6-bio-sec">
-            <h2>Trajetória maçônica</h2>
-            <ol className="vl6-passos">
-              {bio.caminho.map((passo) => (
-                <li
-                  key={`${passo.cargo}-${passo.gestao}`}
-                  className={passo.veneralato ? 'vl6-passo-malhete' : undefined}
-                >
-                  {passo.cargo} <span>{passo.gestao}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        ) : null}
-        {temBiografia ? (
+        <ExVeneravelHistoria bio={bio} />
+        {irmaoLogado && !bio.publicada ? (
           <details key={bio.slug} className="vl6-bio-abre">
             <summary>Biografia</summary>
-            <ExVeneravelHistoria bio={bio} />
-            {irmaoLogado && !bio.publicada ? <ConviteAContribuir nome={bio.nome} /> : null}
+            <ConviteAContribuir nome={bio.nome} />
           </details>
         ) : null}
         {bio.gestoes.map((gestao) => (
           <section key={gestao.slug} id={`gestao-${gestao.slug}`} className="vl6-ancora">
             <div className="vl6-bio-sec vl6-ficha-gestao">
-              <h2>{plural ? `Gestão ${gestao.nome}` : 'A Gestão que ele conduziu'}</h2>
+              <h2>{plural || bio.atual ? `Gestão ${gestao.nome}` : 'A Gestão que ele conduziu'}</h2>
               <p>
                 {gestao.periodo}
                 {gestao.nota ? ` ${gestao.nota}` : ''}
@@ -143,6 +143,7 @@ export function ExVeneravelFicha({
             <PublicGestaoAdministracao gestao={gestao} onAbrir={onAbrir} />
           </section>
         ))}
+        {bio.fontes ? <p className="vl6-bio-fontes">Fontes: {bio.fontes}</p> : null}
       </div>
       <nav className="vl6-ficha-nav" aria-label="Outros Ex-Veneráveis">
         {anterior ? (
@@ -171,7 +172,7 @@ export function ExVeneravelFicha({
       </nav>
       <PublicShare
         path={`/ex-veneraveis/${bio.slug}`}
-        titulo={`${bio.nome} · Ex-Venerável · Verdadeira Luz nº 06`}
+        titulo={`${bio.nome} · ${rotuloDo(bio)} · Verdadeira Luz nº 06`}
       />
     </>
   );

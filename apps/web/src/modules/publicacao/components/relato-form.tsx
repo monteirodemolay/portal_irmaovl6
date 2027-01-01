@@ -8,6 +8,10 @@ import {
   createWorkspaceNewsAction,
   updateWorkspaceNewsAction,
 } from '@/modules/content/actions/content-actions';
+import {
+  PerguntaBiografia,
+  type IrmaoComPagina,
+} from '@/modules/public-biography/components/pergunta-biografia';
 import { lerRelato, montarRelato } from '../lib/relato';
 import { irParaParte } from './partes-da-ficha';
 
@@ -29,10 +33,12 @@ export function RelatoForm({
   eventId,
   tituloDoAcontecimento,
   news,
+  irmaosComPagina,
 }: {
   eventId: string;
   tituloDoAcontecimento: string;
   news?: News;
+  irmaosComPagina: IrmaoComPagina[];
 }) {
   const id = useId();
   const router = useRouter();
@@ -141,6 +147,8 @@ export function RelatoForm({
           <option value="Palavra do Venerável" />
         </datalist>
       </label>
+
+      <PerguntaBiografia valor={news?.biografiaDe} irmaos={irmaosComPagina} />
 
       <details className="rounded-2xl border border-[#e7dfca] bg-[#fbf7ec] p-4">
         <summary className="min-h-9 cursor-pointer font-extrabold text-[#0b1f3a]">

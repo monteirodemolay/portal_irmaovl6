@@ -29,6 +29,13 @@ export const newsSchema = z.object({
   destaquePrincipal: z.boolean().optional(),
   /** Vínculo histórico opcional com um Evento/Sessão. */
   eventId: z.string().min(1).nullable().optional(),
+  /** Biografia em que a matéria entra: `gestao` ou o endereço da página do Irmão. */
+  biografiaDe: z
+    .string()
+    .max(100)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    .nullable()
+    .optional(),
   /**
    * Publicações externas no Instagram relacionadas à matéria. São referências
    * editoriais públicas; quando a notícia está vinculada a um Evento, o Evento

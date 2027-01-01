@@ -2,10 +2,12 @@
 
 import { useActionState, useState } from 'react';
 import { useFormStatus } from 'react-dom';
+import type { PublicBiographyVisibility } from '@vl6/domain';
 import type { PublicBiographyActionState } from '../actions/public-biography-actions';
 
 export interface PublicBiographyEditorValues {
-  mostrar: Record<'datas' | 'loja' | 'maconica' | 'vida' | 'palavras' | 'familia', boolean>;
+  mostrar: PublicBiographyVisibility;
+  abertura: string;
   cidadeNatal: string;
   lemaGestao: string;
   marcoGestao: string;
@@ -22,6 +24,8 @@ export interface PublicBiographyEditorValues {
   memoriaNomes: string;
   fontes: string;
   publicada: boolean;
+  /** O site mostra o texto inicial da Loja até alguém salvar aqui. */
+  textoDaLoja: boolean;
   atualizadaEm: string | null;
   slug: string | null;
 }
@@ -37,16 +41,96 @@ const primario =
 const secundario =
   'inline-flex min-h-12 items-center justify-center rounded-2xl border border-[#e7dfca] bg-white px-5 text-[15px] font-extrabold text-[#0b1f3a] hover:border-[#c9a24a] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58a2a]';
 
+/** Partes da biografia, na ordem da página do Irmão no Site. */
+function partesDe(
+  falecido: boolean,
+): Array<{ nome: keyof PublicBiographyVisibility; label: string; detalhe: string }> {
+  return [
+    { nome: 'datas', label: 'Datas e cidade natal', detalhe: 'Nascimento, partida e cidade.' },
+    {
+      nome: 'loja',
+      label: 'O que fez pela Loja',
+      detalhe: 'Lema, realizações e as notícias marcadas como marco ou homenagem.',
+    },
+    {
+      nome: 'maconica',
+      label: 'Trajetória maçônica',
+      detalhe: 'Ano e Loja de iniciação, Companheiro, Mestre, títulos e honrarias.',
+    },
+    { nome: 'filosofico', label: 'Graus filosóficos', detalhe: 'O que está no perfil.' },
+    { nome: 'formacao', label: 'Formação', detalhe: 'Cursos e certificados do perfil.' },
+    { nome: 'trabalho', label: 'Vida profissional', detalhe: 'Onde trabalhou, do perfil.' },
+    { nome: 'vida', label: 'Vida profana', detalhe: 'Profissão, comunidade e obras.' },
+    { nome: 'lattes', label: 'Currículo Lattes', detalhe: 'Botão que abre o currículo no CNPq.' },
+    { nome: 'publicacoes', label: 'Publicações', detalhe: 'Artigos, livros e peças aprovadas.' },
+    { nome: 'instituicoes', label: 'Instituições', detalhe: 'Entidades de que participa.' },
+    {
+      nome: 'palavras',
+      label: falecido ? 'Memória da família' : 'Em minhas palavras',
+      detalhe: falecido ? 'O texto da família ou da Loja.' : 'As três perguntas abaixo.',
+    },
+    {
+      nome: 'familia',
+      label: 'Família',
+      detalhe: falecido
+        ? 'Só os nomes que a família aceitou mostrar.'
+        : 'Nome da esposa e dos filhos, do cadastro.',
+    },
+  ];
+}
+
+/** As chaves, todas ligadas de início, e o resumo do que o visitante verá. */
+function OQueMostrar({
+  valores,
+  falecido,
+}: {
+  valores: PublicBiographyVisibility;
+  falecido: boolean;
+}) {
+  const partes = partesDe(falecido);
+  const [ligadas, setLigadas] = useState(valores);
+  return (
+    <section className={cartao}>
+      <h2 className={subtitulo}>O que mostrar</h2>
+      <p className={ajuda}>
+        Tudo já vem ligado. Desligue o que não deve aparecer. O que está vazio no perfil não
+        aparece, e telefone, endereço e documentos nunca saem do Portal.
+      </p>
+      <div className="mt-2">
+        {partes.map((parte) => (
+          <Chave
+            key={parte.nome}
+            {...parte}
+            ligada={ligadas[parte.nome]}
+            onChange={(ligada) => setLigadas((atual) => ({ ...atual, [parte.nome]: ligada }))}
+          />
+        ))}
+      </div>
+      <p className="m-0 mt-4 rounded-2xl bg-[#f3ead2] p-4 text-[15px] text-[#0b1f3a]" role="status">
+        <strong className="block">O visitante verá</strong>
+        {[
+          'Nome, foto, cargos e Gestões',
+          'Texto de abertura',
+          ...partes.filter((parte) => ligadas[parte.nome]).map((parte) => parte.label),
+        ].join(', ')}
+        .
+      </p>
+    </section>
+  );
+}
+
 function Chave({
   nome,
   label,
   detalhe,
-  defaultChecked,
+  ligada,
+  onChange,
 }: {
   nome: string;
   label: string;
   detalhe: string;
-  defaultChecked: boolean;
+  ligada: boolean;
+  onChange: (ligada: boolean) => void;
 }) {
   return (
     <label className="flex min-h-12 cursor-pointer items-start justify-between gap-4 border-b border-[#efe7d3] py-3 last:border-b-0">
@@ -57,7 +141,8 @@ function Chave({
       <input
         type="checkbox"
         name={`mostrar_${nome}`}
-        defaultChecked={defaultChecked}
+        checked={ligada}
+        onChange={(event) => onChange(event.target.checked)}
         className="mt-1 h-6 w-6 shrink-0 accent-[#0b1f3a]"
       />
     </label>
@@ -116,12 +201,12 @@ function Texto({
   );
 }
 
-function Botoes() {
+function Botoes({ publicar }: { publicar: string }) {
   const { pending } = useFormStatus();
   return (
     <div className="flex flex-wrap gap-3">
       <button type="submit" name="publicar" value="1" className={primario} disabled={pending}>
-        {pending ? 'Salvando…' : 'Salvar e publicar'}
+        {pending ? 'Salvando…' : publicar}
       </button>
       <button type="submit" name="publicar" value="0" className={secundario} disabled={pending}>
         Salvar como rascunho
@@ -158,53 +243,25 @@ export function PublicBiographyEditor({
   return (
     <form action={formAction} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       <section className={cartao}>
-        <h2 className={subtitulo}>O que fica à mostra no site</h2>
+        <h2 className={subtitulo}>Texto de abertura</h2>
         <p className={ajuda}>
-          Sem nada ligado, a ficha mostra só o nome, a foto oficial e as Gestões.
+          {modo === 'irmao'
+            ? 'A Loja prepara o texto com você. Leia e mude o que quiser antes de autorizar.'
+            : falecido
+              ? 'Quem foi o Irmão, em poucos parágrafos. É a primeira coisa que o visitante lê.'
+              : 'Prepare o texto com o Irmão e salve como rascunho: ele lê, ajusta e autoriza no perfil dele.'}
         </p>
-        <div className="mt-2">
-          <Chave
-            nome="datas"
-            label="Datas e cidade natal"
-            detalhe="Data completa de nascimento, de falecimento e a cidade natal."
-            defaultChecked={v.mostrar.datas}
-          />
-          <Chave
-            nome="loja"
-            label="O que fez pela Loja"
-            detalhe="Lema, marco e realizações da Gestão."
-            defaultChecked={v.mostrar.loja}
-          />
-          <Chave
-            nome="maconica"
-            label="Trajetória maçônica em marcos"
-            detalhe="Ano de iniciação, títulos e honrarias. Graus e cargos internos não aparecem."
-            defaultChecked={v.mostrar.maconica}
-          />
-          <Chave
-            nome="vida"
-            label="Vida profana"
-            detalhe="Profissão e formação do cadastro, comunidade e obras."
-            defaultChecked={v.mostrar.vida}
-          />
-          <Chave
-            nome="palavras"
-            label={falecido ? 'Memória da família' : 'Em minhas palavras'}
-            detalhe={falecido ? 'O texto da família ou da Loja.' : 'As três perguntas abaixo.'}
-            defaultChecked={v.mostrar.palavras}
-          />
-          <Chave
-            nome="familia"
-            label="Nomes da família"
-            detalhe={
-              falecido
-                ? 'Nomes que a família aceitou mostrar.'
-                : 'Nome da esposa e dos filhos, do cadastro.'
-            }
-            defaultChecked={v.mostrar.familia}
-          />
-        </div>
+        <Texto
+          nome="abertura"
+          label={falecido ? 'Quem foi' : 'Quem é'}
+          valor={v.abertura}
+          max={5000}
+          linhas={8}
+          placeholder="De onde veio, o que faz, como chegou à Maçonaria e o que a Loja deve a ele."
+        />
       </section>
+
+      <OQueMostrar valores={v.mostrar} falecido={falecido} />
 
       <section className={cartao}>
         <h2 className={subtitulo}>O que fez pela Loja</h2>
@@ -235,7 +292,7 @@ export function PublicBiographyEditor({
       <section className={cartao}>
         <h2 className={subtitulo}>Vida profana</h2>
         <p className={ajuda}>
-          Profissão e formação vêm do cadastro. Aqui entra o que é só da biografia.
+          Profissão, cursos e trabalhos vêm do perfil. Aqui entra o que é só da biografia.
         </p>
         <Texto
           nome="cidadeNatal"
@@ -336,7 +393,7 @@ export function PublicBiographyEditor({
       <section className={cartao}>
         <h2 className={subtitulo}>Fontes</h2>
         <p className={ajuda}>
-          De onde veio cada informação. Aparece em letra pequena no fim do pop-up.
+          De onde veio cada informação. Aparece em letra pequena no fim da página.
         </p>
         <Texto
           nome="fontes"
@@ -352,7 +409,11 @@ export function PublicBiographyEditor({
         <p className="m-0 text-[15px] text-[#43536b]">
           {v.publicada
             ? 'Situação: Publicado no site.'
-            : 'Situação: Rascunho, ainda não aparece no site.'}
+            : v.textoDaLoja
+              ? 'Situação: no site está só o texto da Loja, acima. Ao salvar aqui, vale o que for salvo; em rascunho, o texto sai do site.'
+              : falecido
+                ? 'Situação: Rascunho. Os textos não aparecem no site; a trajetória do cadastro, sim.'
+                : 'Situação: Rascunho, ainda não aparece no site.'}
           {v.atualizadaEm ? ` Última mudança em ${v.atualizadaEm}, registrada na Auditoria.` : ''}
         </p>
         {v.slug && v.publicada ? (
@@ -369,7 +430,15 @@ export function PublicBiographyEditor({
           </p>
         ) : null}
         <div className="mt-4">
-          <Botoes />
+          <Botoes
+            publicar={
+              modo === 'irmao'
+                ? 'Autorizar e publicar'
+                : falecido
+                  ? 'Salvar e publicar'
+                  : 'Publicar, com a autorização do Irmão'
+            }
+          />
         </div>
         {state.error ? (
           <p className="m-0 mt-3 text-sm font-bold text-red-700">{state.error}</p>

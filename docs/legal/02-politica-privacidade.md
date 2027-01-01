@@ -300,11 +300,13 @@ A Loja mostra no site público, a qualquer visitante, quem compõe cada Gestão:
 
 ## Biografia pública dos Ex-Veneráveis
 
-A Loja mostra no site público uma página de cada Ex-Venerável, aberta pela Galeria de Honra, em Gestões, com endereço próprio que pode ser encontrado no Google. A página reúne a biografia e a Gestão que ele conduziu. Sem biografia publicada, aparece só o que já era público: nome, foto oficial, Gestões, cargos e Comissões, inclusive as Gestões em que foi Vigilante.
+A Loja mostra no site público uma página de cada Venerável, o atual e os anteriores, aberta pela Galeria de Honra, em Gestões, com endereço próprio que pode ser encontrado no Google. A página reúne a biografia e a Gestão que ele conduziu. De Irmão vivo sem biografia publicada, aparece só o que já era público: nome, foto oficial, Gestões, cargos e Comissões, inclusive as Gestões em que foi Vigilante.
 
-- **Irmão vivo:** o próprio Mestre Instalado escolhe, bloco a bloco, o que fica à mostra (datas e cidade natal, o que fez pela Loja, trajetória maçônica em marcos, vida profana, as respostas de "Em suas palavras" e os nomes da família) e publica sozinho. Pode despublicar a qualquer tempo.
-- **Irmão que partiu:** a família escreve por um link individual enviado pela Loja, sem criar conta, ou a Administração escreve. O texto só aparece depois de aprovado pela Administração ou pelo Venerável. Quem escreve informa o nome e o parentesco, que aparecem na assinatura, e decide se os nomes de familiares podem aparecer.
-- **O que nunca sai do Portal:** graus, cargos internos (além dos que compõem a Gestão e já são públicos), sessões, cerimônias e a linha do tempo maçônica completa.
+- **Irmão vivo:** o próprio Mestre Instalado escolhe, bloco a bloco, o que fica à mostra: texto de abertura, datas e cidade natal, o que fez pela Loja, trajetória maçônica (anos da iniciação, com a Loja, da elevação e da exaltação, títulos e honrarias), graus filosóficos, formação e certificados, vida profissional, profissão e serviços à comunidade, Currículo Lattes, publicações, instituições, as respostas de "Em suas palavras" e os nomes da família. Os blocos já vêm marcados no formulário, e ele desmarca o que não quiser, mas nada vai ao site antes de ele autorizar e publicar. Pode retirar a qualquer tempo.
+- **Irmão que partiu:** a trajetória do cadastro, com os mesmos blocos, fica aberta em homenagem à memória dele, sem nomes de familiares. Além disso, a família escreve por um link individual enviado pela Loja, sem criar conta, ou a Administração escreve. O texto só aparece depois de aprovado pela Administração ou pelo Venerável. Quem escreve informa o nome e o parentesco, que aparecem na assinatura, e decide se os nomes de familiares podem aparecer.
+- **Notícias da Loja** só entram na biografia quando quem publica as marca como marco da Gestão ou parte da história do Irmão. De Irmão vivo, só se ele autorizou esse bloco.
+- **O que nunca sai do Portal:** telefone, e-mail, endereço, documentos, arquivos, sessões, cerimônias e cargos internos além dos que compõem a Gestão.
+- A família de um Irmão que partiu pode pedir a correção ou a retirada de qualquer informação à Secretaria ou ao Encarregado de Dados.
 - Toda gravação fica registrada na Auditoria, e a Administração pode corrigir ou retirar uma biografia.
 
 ## Publicações dos Irmãos

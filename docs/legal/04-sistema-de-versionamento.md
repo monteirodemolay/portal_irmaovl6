@@ -531,3 +531,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Motivo:** modelo escolhido por Luís em 31/12/2026, com o pedido de deixar o link de contribuição apenas no Portal fechado.
 - **Itens alterados:** inventário de dados e Política de Privacidade ("Biografia pública dos Ex-Veneráveis"). Termos de Uso: sem alteração.
 - **Novo aceite:** não, porque nenhum dado, finalidade ou compartilhamento foi acrescentado.
+
+### Biografia autorizada do Venerável no site público (01/01/2027)
+
+- **Classificação:** `alteracao_relevante` (o Mestre Instalado pode abrir ao público mais partes do perfil: Loja de iniciação, anos de Companheiro e Mestre, graus filosóficos, formações, empregos, Lattes, publicações e instituições; a trajetória do Irmão falecido passa a ficar aberta sem depender de biografia escrita; o Venerável em exercício ganha página).
+- **Motivo:** desenho aprovado por Luís em 31/12/2026, com a regra de que o Irmão vivo autoriza a publicação e o Irmão falecido tem a trajetória disponível ao público.
+- **Itens alterados:** inventário de dados, Política de Privacidade e Termos de Uso (seções "Biografia pública dos Ex-Veneráveis").
+- **Novo aceite:** recomendado. Quem autoriza a própria biografia decide no momento de publicar, mas a abertura da trajetória dos falecidos e a autorização escrita nos Termos mudam o que o documento dizia. No mínimo, aviso aos Irmãos e às famílias, com o caminho para corrigir ou retirar.

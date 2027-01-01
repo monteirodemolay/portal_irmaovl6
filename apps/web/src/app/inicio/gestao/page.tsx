@@ -5,6 +5,8 @@ import {
   loadPublicGestoes,
   loadPublicHome,
 } from '@/modules/public-home/lib/load-public-home';
+import { loadPublicBiographies } from '@/modules/public-home/lib/load-public-biographies';
+import { ligarFichas } from '@/modules/public-home/lib/public-biography-view';
 import { GESTAO_LEMA } from '@/modules/public-home/lib/institutional-content';
 import { PublicPageHeader, PublicShell } from '@/modules/public-home/components/public-shell';
 import { formatPublicCivilDate } from '@/modules/public-home/lib/public-date';
@@ -22,7 +24,11 @@ export const metadata: Metadata = { title: 'Gestão atual · Verdadeira Luz nº 
  * Irmão e, depois, o que aconteceu no período (Luís, 31/12/2026).
  */
 export default async function PublicGestaoPage() {
-  const [home, gestoes] = await Promise.all([loadPublicHome(), loadPublicGestoes()]);
+  const [home, gestoes, bios] = await Promise.all([
+    loadPublicHome(),
+    loadPublicGestoes(),
+    loadPublicBiographies(),
+  ]);
   const gestao = gestoes.find((item) => item.vigente) ?? home.gestaoVigente;
   const detail = gestao ? await loadPublicGestaoDetail(gestao.slug) : null;
   const nome = gestao?.nome ?? '';
@@ -39,7 +45,11 @@ export default async function PublicGestaoPage() {
             : ''
         }`}
       />
-      {gestao && <PublicGestaoAdministracao gestao={gestao} />}
+      {gestao && (
+        <PublicGestaoAdministracao
+          gestao={{ ...gestao, diretoria: ligarFichas(gestao.diretoria, bios) }}
+        />
+      )}
       <PublicGestaoMaterias titulo="Palavra do Venerável" items={detail?.palavras ?? []} />
       <PublicGestaoMaterias titulo="Notícias" items={detail?.noticias ?? []} />
       <PublicGestaoEventos eventos={detail?.eventos ?? []} />

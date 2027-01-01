@@ -156,7 +156,7 @@ function buildBoardTerm(overrides: Partial<BoardTerm> = {}): BoardTerm {
     tenantId: 't1',
     nome: 'Gestão 2026',
     periodoInicio: new Date('2026-01-01'),
-    periodoFim: new Date('2026-12-31'),
+    periodoFim: new Date('2099-12-31'),
     createdAt: new Date('2026-01-01'),
     updatedAt: new Date('2026-01-01'),
     createdBy: 'admin-1',

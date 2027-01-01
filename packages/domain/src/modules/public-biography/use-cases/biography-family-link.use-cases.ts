@@ -233,7 +233,8 @@ export class ReviewBiographyFamilySubmissionUseCase {
         ...atual,
         mostrar: {
           ...EMPTY_PUBLIC_BIOGRAPHY_VISIBILITY,
-          ...atual.mostrar,
+          // Só a trajetória de quem partiu abre sem o sim do próprio Irmão.
+          ...(existente || member.situacao === 'falecido' ? atual.mostrar : {}),
           palavras: true,
           familia: submission.mostrarNomes,
         },

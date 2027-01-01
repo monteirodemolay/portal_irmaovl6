@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createServerContainer } from '@vl6/infra';
-import type { PublicBiographyInput } from '@vl6/domain';
+import { PUBLIC_BIOGRAPHY_VISIBILITY_KEYS, type PublicBiographyInput } from '@vl6/domain';
 import { requireSession } from '@/lib/auth/require-session';
 import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
 
@@ -16,8 +16,6 @@ export interface FamilyLinkActionState {
   url?: string;
 }
 
-const VISIBILIDADE = ['datas', 'loja', 'maconica', 'vida', 'palavras', 'familia'] as const;
-
 function text(formData: FormData, nome: string): string | null {
   const value = formData.get(nome);
   return typeof value === 'string' ? value : null;
@@ -25,9 +23,11 @@ function text(formData: FormData, nome: string): string | null {
 
 function inputFrom(formData: FormData): PublicBiographyInput {
   const mostrar: Record<string, boolean> = {};
-  for (const chave of VISIBILIDADE) mostrar[chave] = formData.get(`mostrar_${chave}`) === 'on';
+  for (const chave of PUBLIC_BIOGRAPHY_VISIBILITY_KEYS)
+    mostrar[chave] = formData.get(`mostrar_${chave}`) === 'on';
   return {
     mostrar,
+    abertura: text(formData, 'abertura'),
     cidadeNatal: text(formData, 'cidadeNatal'),
     lemaGestao: text(formData, 'lemaGestao'),
     marcoGestao: text(formData, 'marcoGestao'),

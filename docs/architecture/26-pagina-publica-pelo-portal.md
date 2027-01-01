@@ -204,10 +204,22 @@ Regras:
    que estiver no cadastro dela. O Vigilante que também foi Venerável leva
    à ficha dele. A trajetória é montada com as Luzes já públicas de cada
    Gestão e some quando só repetiria o Veneralato.
-6. A Biografia fica fechada e abre ao tocar. O convite a contribuir fica
-   dentro dela e só para o Irmão logado, com o Portal liberado; o
-   visitante só vê a Biografia quando ela foi publicada.
-7. O Irmão Severino Maurício da Costa consta na História como Venerável na
-   interrupção de 19/10/1953, mas a nominata da Secretaria registra só o
-   Irmão Olinto Pereira de Castro de 1947 a 1953. Fica fora da Galeria até
-   haver ata ou documento com o período; não se inventa Gestão.
+6. A biografia vem primeiro e aberta, na ordem do desenho aprovado em
+   31/12/2026: quem é, marcos da Gestão, trajetória, títulos, homenagem da
+   Loja e o que vem do perfil. Sem biografia publicada, o convite a
+   contribuir fica fechado e só o Irmão logado o vê.
+7. Irmão vivo: só aparece o bloco ligado, depois de "Autorizar e publicar".
+   Irmão falecido: a trajetória do cadastro fica aberta mesmo sem biografia,
+   sem nomes de familiares (`public-biography-view.ts`).
+8. O Venerável em exercício tem página igual, com a Gestão e o lema no
+   alto, ligada ao nome dele na Gestão atual. Só entra na Galeria de Honra
+   quem já concluiu uma Gestão.
+9. Notícia não entra sozinha na biografia: só a marcada na pergunta "Entra
+   em alguma biografia?" (`News.biografiaDe`).
+10. `biografias-iniciais.ts` guarda os textos que a Loja escreveu antes de
+    existirem no Portal. Biografia salva no Portal sempre prevalece; biografia
+    nova se escreve no Portal, não nesse arquivo.
+11. O Irmão Severino Maurício da Costa consta na História como Venerável na
+    interrupção de 19/10/1953, mas a nominata da Secretaria registra só o
+    Irmão Olinto Pereira de Castro de 1947 a 1953. Fica fora da Galeria até
+    haver ata ou documento com o período; não se inventa Gestão.

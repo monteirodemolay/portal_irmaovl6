@@ -25,6 +25,7 @@ import {
   sanitizePublicHtml,
   selectPublicAgenda,
   selectPublicEditorial,
+  toPublicEditorialItem,
   selectPublicGallery,
   type FotoAjuste,
   type PublicAgendaItem,
@@ -933,6 +934,42 @@ export async function gestoesComMais(): Promise<Set<string>> {
       )
       .map((gestao) => gestao.slug),
   );
+}
+
+/** Matéria que alguém marcou para entrar em uma biografia (31/12/2026). */
+export interface PublicMateriaDaBiografia {
+  /** `gestao` ou o endereço da página do Irmão. */
+  biografiaDe: string;
+  titulo: string;
+  href: string;
+  dataPublicacao: string | null;
+}
+
+const readMateriasDasBiografiasShared = unstable_cache(
+  async (tenantId: string): Promise<PublicMateriaDaBiografia[]> => {
+    const marcadas = await createServerContainer().repositories.news.listParaBiografias(tenantId);
+    return marcadas.flatMap((news) => {
+      const item = toPublicEditorialItem(news as never);
+      return item && news.biografiaDe
+        ? [
+            {
+              biografiaDe: news.biografiaDe,
+              titulo: item.titulo,
+              href: item.href,
+              dataPublicacao: item.dataPublicacao,
+            },
+          ]
+        : [];
+    });
+  },
+  ['public-materias-das-biografias-v1'],
+  { revalidate: DETAIL_REVALIDATE_SECONDS, tags: [PUBLIC_HOME_CACHE_TAG, TAG_DA_PARTE.editorial] },
+);
+
+export async function loadMateriasDasBiografias(
+  tenantId: string,
+): Promise<PublicMateriaDaBiografia[]> {
+  return safe(readMateriasDasBiografiasShared(tenantId), []);
 }
 
 /**

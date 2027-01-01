@@ -117,6 +117,7 @@ Secretário e Tesoureiro (`auditLog:read`).
 - Nova tela `/admin/pessoas/biografias` (área Irmãos e Gestões, `member:update`, em `ADMIN_TOOLS`, sem destaque): textos da família para aprovar e a lista de Ex-Veneráveis com a situação da biografia e do cadastro (só leitura). Sem botão de cadastro mínimo: Luís pediu em 20/12/2026 que tarefas pontuais sejam feitas direto e conferidas por ele, sem botões que acumulam no sistema.
 - A ficha única ganhou a seção 11, "Biografia pública" (`modules/public-biography/components/member-public-biography-section.tsx`), com o mesmo formulário do Irmão, a memória da família e o link da família (gerar, aprovar, recusar, cancelar). O Editar perfil do Mestre Instalado leva a `/admin/novo/teste-irmao/biografia-publica`.
 - Salvar segue a norma 6: "Salvar e publicar" e "Salvar como rascunho", com as situações Rascunho e Publicado.
+- Desde 01/01/2027 as chaves nascem ligadas e seguem o perfil (formação, trabalho, Lattes, publicações, instituições, graus filosóficos), o botão do Irmão é "Autorizar e publicar" e o relato da notícia traz a pergunta "Entra em alguma biografia?", com "Não" já marcado. Regras em 26.
 - Site: desde 31/12/2026 cada Ex-Venerável tem página própria em `/ex-veneraveis/<nome>`, aberta pela Galeria de Honra em Gestões (documento 26); a família escreve em `/ex-veneraveis/memoria/<código>` (fora do Google). Cache próprio com a etiqueta `public-home:biografias`.
 
 ## Atualização de 30/12/2026: a ficha mora no perfil

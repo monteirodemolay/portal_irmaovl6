@@ -72,6 +72,14 @@ export class FirestoreNewsRepository implements INewsRepository {
     return snap.docs.map((doc) => doc.data());
   }
 
+  async listParaBiografias(tenantId: string): Promise<News[]> {
+    // Um campo só na consulta: usa o índice simples, sem índice composto novo.
+    const snap = await this.collection.where('biografiaDe', '>', '').get();
+    return snap.docs
+      .map((doc) => doc.data())
+      .filter((news) => news.tenantId === tenantId && news.publicado && !news.deletedAt);
+  }
+
   async listConcluded(tenantId: string, page: PageRequest): Promise<PageResult<News>> {
     // Sem critério natural de conclusão — só notícias excluídas (registro).
     const snap = await this.collection

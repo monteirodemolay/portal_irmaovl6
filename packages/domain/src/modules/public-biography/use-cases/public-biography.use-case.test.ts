@@ -13,7 +13,10 @@ import type { BiographyFamilySubmission } from '../entities/biography-family-sub
 import type { PublicBiography } from '../entities/public-biography.entity';
 import type { IBiographyFamilySubmissionRepository } from '../repositories/biography-family-submission.repository';
 import type { IPublicBiographyRepository } from '../repositories/public-biography.repository';
-import { publicBiographySlug } from '../lib/public-biography-rules';
+import {
+  EMPTY_PUBLIC_BIOGRAPHY_VISIBILITY,
+  publicBiographySlug,
+} from '../lib/public-biography-rules';
 import { SavePublicBiographyUseCase } from './save-public-biography.use-case';
 import {
   CreateBiographyFamilyLinkUseCase,
@@ -216,12 +219,8 @@ describe('Biografia pública', () => {
     expect(bio.situacaoPublicacao).toBe('publicado');
     expect(bio.quemSou).toBe('Filho de agricultores.');
     expect(bio.mostrar).toEqual({
-      datas: false,
-      loja: false,
-      maconica: false,
-      vida: false,
+      ...EMPTY_PUBLIC_BIOGRAPHY_VISIBILITY,
       palavras: true,
-      familia: false,
     });
     expect(bio.slug).toBe('jose-ribamar-ferreira');
   });

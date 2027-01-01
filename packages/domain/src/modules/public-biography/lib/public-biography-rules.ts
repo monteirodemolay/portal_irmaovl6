@@ -15,19 +15,47 @@ export const PUBLIC_BIOGRAPHY_VISIBILITY_KEYS = [
   'datas',
   'loja',
   'maconica',
+  'filosofico',
   'vida',
+  'formacao',
+  'trabalho',
+  'lattes',
+  'publicacoes',
+  'instituicoes',
   'palavras',
   'familia',
 ] as const satisfies readonly (keyof PublicBiographyVisibility)[];
 
-/** Sem nada ligado, o site mostra só o que já era público. */
+/** Nada à mostra. */
 export const EMPTY_PUBLIC_BIOGRAPHY_VISIBILITY: PublicBiographyVisibility = {
   datas: false,
   loja: false,
   maconica: false,
+  filosofico: false,
   vida: false,
+  formacao: false,
+  trabalho: false,
+  lattes: false,
+  publicacoes: false,
+  instituicoes: false,
   palavras: false,
   familia: false,
+};
+
+/** Toda biografia nasce com tudo à mostra; o Irmão retira o que quiser (Luís, 31/12/2026). */
+export const FULL_PUBLIC_BIOGRAPHY_VISIBILITY: PublicBiographyVisibility = {
+  datas: true,
+  loja: true,
+  maconica: true,
+  filosofico: true,
+  vida: true,
+  formacao: true,
+  trabalho: true,
+  lattes: true,
+  publicacoes: true,
+  instituicoes: true,
+  palavras: true,
+  familia: true,
 };
 
 export const EMPTY_FAMILY_MEMORY: PublicBiographyFamilyMemory = {
@@ -63,6 +91,7 @@ export function normalizeBiographyName(nome: string): string {
 
 export interface PublicBiographyInput {
   mostrar: Partial<PublicBiographyVisibility>;
+  abertura?: string | null;
   cidadeNatal?: string | null;
   lemaGestao?: string | null;
   marcoGestao?: string | null;
@@ -80,6 +109,7 @@ export interface PublicBiographyInput {
 export type CleanPublicBiography = Pick<
   PublicBiography,
   | 'mostrar'
+  | 'abertura'
   | 'cidadeNatal'
   | 'lemaGestao'
   | 'marcoGestao'
@@ -94,6 +124,7 @@ export type CleanPublicBiography = Pick<
 >;
 
 const LABELS: Record<string, string> = {
+  abertura: 'Texto de abertura',
   cidadeNatal: 'Cidade natal',
   lemaGestao: 'Lema da Gestão',
   marcoGestao: 'Marco da Gestão',
@@ -135,6 +166,7 @@ export function cleanPublicBiographyInput(
   input: PublicBiographyInput,
 ): Result<CleanPublicBiography> {
   const campos: Array<[keyof CleanPublicBiography, number]> = [
+    ['abertura', PUBLIC_BIOGRAPHY_MEMORY_MAX],
     ['cidadeNatal', PUBLIC_BIOGRAPHY_SHORT_MAX],
     ['lemaGestao', PUBLIC_BIOGRAPHY_SHORT_MAX],
     ['marcoGestao', PUBLIC_BIOGRAPHY_SHORT_MAX],
@@ -169,6 +201,7 @@ export function cleanPublicBiographyInput(
   for (const key of PUBLIC_BIOGRAPHY_VISIBILITY_KEYS) mostrar[key] = input.mostrar[key] === true;
   return ok({
     mostrar,
+    abertura: valores.abertura ?? null,
     cidadeNatal: valores.cidadeNatal ?? null,
     lemaGestao: valores.lemaGestao ?? null,
     marcoGestao: valores.marcoGestao ?? null,

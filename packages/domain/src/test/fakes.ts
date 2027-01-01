@@ -507,6 +507,10 @@ export class InMemoryCommitteeRepository implements ICommitteeRepository {
 }
 
 export class InMemoryNewsRepository implements INewsRepository {
+  async listParaBiografias(): Promise<News[]> {
+    return [];
+  }
+
   private readonly byId = new Map<string, News>();
 
   async listByEventIds(tenantId: string, eventIds: string[]) {

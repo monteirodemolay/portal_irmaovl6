@@ -10,6 +10,7 @@ import type { PublicBiographyView } from '@/modules/public-home/lib/public-biogr
 import {
   ExVeneravelFicha,
   ExVeneravelTopo,
+  rotuloDo,
 } from '@/modules/public-home/components/ex-veneravel-ficha';
 import {
   PublicGestaoEventos,
@@ -28,7 +29,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const bio = await loadPublicBiography(slug);
   if (!bio) return { title: 'Ex-Veneráveis · Verdadeira Luz nº 06' };
-  const titulo = `${bio.nome} · Ex-Venerável · Verdadeira Luz nº 06`;
+  const titulo = `${bio.nome} · ${rotuloDo(bio)} · Verdadeira Luz nº 06`;
   const url = `${PUBLIC_SITE_URL}/ex-veneraveis/${bio.slug}`;
   return {
     title: titulo,
@@ -71,7 +72,7 @@ function personJsonLd(bio: PublicBiographyView) {
 }
 
 /**
- * Página do Ex-Venerável (Luís, 31/12/2026): a mesma ficha do pop-up da
+ * Página do Venerável, o atual ou um anterior (Luís, 31/12/2026): a mesma ficha do pop-up da
  * Galeria de Honra, no endereço que se compartilha, e, abaixo, o que mais
  * aconteceu na Gestão ou nas Gestões que conduziu.
  */
@@ -82,9 +83,12 @@ export default async function PublicExVeneravelPage({
 }) {
   const { slug } = await params;
   const bios = await loadPublicBiographies();
-  const indice = bios.findIndex((item) => item.slug === slug);
-  const bio = bios[indice];
+  const bio = bios.find((item) => item.slug === slug);
   if (!bio) notFound();
+  // A galeria vai da Gestão mais recente à primeira; quem conduz a Loja pela
+  // primeira vez ainda não está nela (índice -1) e vem antes de todos.
+  const galeria = bios.filter((item) => item.gestoes.length);
+  const indice = galeria.indexOf(bio);
   const [sessao, detalhes] = await Promise.all([
     loadSiteSessao(),
     Promise.all(bio.gestoes.map((item) => loadPublicGestaoDetail(item.slug))),
@@ -109,11 +113,10 @@ export default async function PublicExVeneravelPage({
       </section>
       <section className="vl6-sec" style={{ paddingBlock: 40 }}>
         <div className="vl6-wrap" style={{ maxWidth: 860 }}>
-          {/* A galeria vai da Gestão mais recente à primeira. */}
           <ExVeneravelFicha
             bio={bio}
-            anterior={bios[indice + 1] ?? null}
-            posterior={bios[indice - 1] ?? null}
+            anterior={galeria[indice + 1] ?? null}
+            posterior={galeria[indice - 1] ?? null}
             irmaoLogado={Boolean(sessao?.liberado)}
           />
         </div>

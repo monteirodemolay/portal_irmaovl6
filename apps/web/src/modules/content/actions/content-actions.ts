@@ -1,5 +1,6 @@
 'use server';
 
+import { biografiaDoFormulario } from '@/modules/public-biography/lib/pergunta-biografia';
 import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -179,6 +180,7 @@ async function saveNewNews(
       publicarPortalPublico: formData.get('publicarPortalPublico') === 'on',
       conteudoPublicoHtml: String(formData.get('conteudoPublicoHtml') || '').trim() || null,
       dataPublicacao: formData.get('dataPublicacao') || null,
+      ...biografiaDoFormulario(formData),
     });
   } catch {
     return { error: 'Dados inválidos. Verifique os campos obrigatórios.' };
@@ -269,6 +271,7 @@ async function saveNews(
       publicarPortalPublico: formData.get('publicarPortalPublico') === 'on',
       conteudoPublicoHtml: String(formData.get('conteudoPublicoHtml') || '').trim() || null,
       dataPublicacao: formData.get('dataPublicacao') || null,
+      ...biografiaDoFormulario(formData),
     });
   } catch {
     return { error: 'Dados inválidos. Verifique os campos obrigatórios.' };

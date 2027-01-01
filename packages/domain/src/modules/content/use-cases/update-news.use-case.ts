@@ -35,6 +35,8 @@ export class UpdateNewsUseCase {
       destaque: input.destaque ?? Boolean(current.destaque),
       destaquePrincipal: input.destaquePrincipal ?? Boolean(current.destaquePrincipal),
       eventId: input.eventId === undefined ? (current.eventId ?? null) : input.eventId,
+      biografiaDe:
+        input.biografiaDe === undefined ? (current.biografiaDe ?? null) : input.biografiaDe,
       publicarPortalPublico:
         input.publicarPortalPublico === undefined
           ? Boolean(current.publicarPortalPublico)

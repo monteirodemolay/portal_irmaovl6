@@ -25,6 +25,12 @@ export interface News extends BaseEntity {
    */
   eventId?: string | null;
   /**
+   * Biografia em que a matéria entra (31/12/2026): `gestao` é marco da
+   * Gestão da época; outro valor é o endereço da página do Irmão. Vazio, a
+   * matéria fica só em Notícias.
+   */
+  biografiaDe?: string | null;
+  /**
    * Links de publicações externas no Instagram relacionadas a esta matéria.
    * O vínculo é editorial: quando a notícia está ligada a um Evento, esses
    * links também aparecem automaticamente na memória daquele acontecimento.

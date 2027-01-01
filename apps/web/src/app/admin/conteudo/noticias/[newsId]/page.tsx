@@ -1,3 +1,4 @@
+import { loadIrmaosComPagina } from '@/modules/public-home/lib/load-public-biographies';
 import { notFound, redirect } from 'next/navigation';
 import { hasPermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
@@ -76,7 +77,12 @@ export default async function EditNewsPage({
         </div>
       </div>
 
-      <NewsForm action={updateNewsAction.bind(null, newsId)} news={news} events={eventOptions} />
+      <NewsForm
+        action={updateNewsAction.bind(null, newsId)}
+        news={news}
+        events={eventOptions}
+        irmaosComPagina={await loadIrmaosComPagina()}
+      />
 
       <Card>
         <CardHeader>

@@ -1,6 +1,8 @@
 import 'server-only';
 import type { BiographyFamilySubmission, PublicBiography } from '@vl6/domain';
-import { publicBiographySlug } from '@vl6/domain';
+import { FULL_PUBLIC_BIOGRAPHY_VISIBILITY, publicBiographySlug } from '@vl6/domain';
+import { biografiaInicial } from '@/modules/public-home/lib/biografias-iniciais';
+import { textosDe } from '@/modules/public-home/lib/public-biography-view';
 import type { PublicBiographyEditorValues } from '../components/public-biography-editor';
 import type { FamilySubmissionItem } from '../components/family-links-panel';
 
@@ -15,19 +17,19 @@ export function editorValues(
   bio: PublicBiography | null,
   nomeCompleto: string,
 ): PublicBiographyEditorValues {
+  const inicial = biografiaInicial(nomeCompleto);
+  const textos = textosDe(bio, inicial);
   return {
     mostrar: {
-      datas: bio?.mostrar.datas ?? false,
-      loja: bio?.mostrar.loja ?? false,
-      maconica: bio?.mostrar.maconica ?? false,
-      vida: bio?.mostrar.vida ?? false,
-      palavras: bio?.mostrar.palavras ?? false,
-      familia: bio?.mostrar.familia ?? false,
+      // Tudo nasce ligado, também a parte que não existia quando ele salvou.
+      ...FULL_PUBLIC_BIOGRAPHY_VISIBILITY,
+      ...bio?.mostrar,
     },
-    cidadeNatal: bio?.cidadeNatal ?? '',
-    lemaGestao: bio?.lemaGestao ?? '',
+    abertura: textos.abertura ?? '',
+    cidadeNatal: textos.cidadeNatal ?? '',
+    lemaGestao: textos.lemaGestao ?? '',
     marcoGestao: bio?.marcoGestao ?? '',
-    realizacoes: bio?.realizacoes ?? '',
+    realizacoes: textos.realizacoes ?? '',
     servicosComunidade: bio?.servicosComunidade ?? '',
     obras: bio?.obras ?? '',
     quemSou: bio?.quemSou ?? '',
@@ -38,8 +40,9 @@ export function editorValues(
     memoriaAutor: bio?.memoria.autorNome ?? '',
     memoriaParentesco: bio?.memoria.parentesco ?? '',
     memoriaNomes: bio?.memoria.nomesFamiliares ?? '',
-    fontes: bio?.fontes ?? '',
+    fontes: textos.fontes ?? '',
     publicada: bio?.situacaoPublicacao === 'publicado',
+    textoDaLoja: !bio && Boolean(inicial),
     atualizadaEm: bio ? DATA.format(new Date(bio.updatedAt)) : null,
     slug: bio?.slug ?? publicBiographySlug(nomeCompleto),
   };

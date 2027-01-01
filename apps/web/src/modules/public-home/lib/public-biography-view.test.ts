@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PublicBiography } from '@vl6/domain';
+import { EMPTY_PUBLIC_BIOGRAPHY_VISIBILITY, type PublicBiography } from '@vl6/domain';
 import type { PublicGestao } from './load-public-home';
 import { buildPublicBiographyViews, type PublicBiographySource } from './public-biography-view';
 
@@ -35,12 +35,7 @@ function source(
       memberId: 'm1',
       slug: 'jose-ribamar-ferreira',
       mostrar: {
-        datas: false,
-        loja: false,
-        maconica: false,
-        vida: false,
-        palavras: false,
-        familia: false,
+        ...EMPTY_PUBLIC_BIOGRAPHY_VISIBILITY,
         ...mostrar,
       },
       cidadeNatal: 'Jataí, GO',
@@ -72,19 +67,27 @@ function source(
       ativo: true,
     },
     member: {
+      id: 'm1',
       nomeCompleto: 'José Ribamar Ferreira',
       fotoUrl: null,
       situacao,
       dataNascimento: new Date('1931-02-02T12:00:00Z'),
       dataFalecimento: null,
       dataIniciacao: new Date('1968-05-01T12:00:00Z'),
+      dataElevacao: null,
+      dataExaltacao: null,
+      lojaIniciacao: 'Ciência e Trabalho nº 30',
       profissao: 'Comerciante',
       conjugeNome: 'Maria',
       filhos: [],
     },
     titulos: ['Mestre Instalado'],
     honrarias: [],
-    formacao: null,
+    filosofico: ['Grau 33, REAA'],
+    formacao: ['Contabilidade, UniRV (1970)'],
+    trabalho: ['Contador, Fulano Ltda'],
+    lattes: 'https://lattes.cnpq.br/1',
+    instituicoes: ['Rotary, Membro'],
   };
 }
 
@@ -95,12 +98,15 @@ describe('ficha pública do Ex-Venerável', () => {
     gestao('2026/2027', '2026-06-01', 'Dino Moraes de Sousa', true),
   ];
 
-  it('junta as Gestões do mesmo Irmão e deixa a vigente fora', () => {
+  it('junta as Gestões do mesmo Irmão e põe quem conduz hoje no alto', () => {
     const views = buildPublicBiographyViews(gestoes, []);
-    expect(views).toHaveLength(1);
-    expect(views[0]!.gestoes.map((g) => g.nome)).toEqual(['1984/1985', '1991/1992']);
-    expect(views[0]!.publicada).toBe(false);
-    expect(views[0]!.decadas).toEqual(['1980', '1990']);
+    expect(views).toHaveLength(2);
+    expect(views[0]).toMatchObject({ slug: 'dino-moraes-de-sousa', gestoes: [], decadas: [] });
+    expect(views[0]!.atual?.nome).toBe('2026/2027');
+    expect(views[1]!.gestoes.map((g) => g.nome)).toEqual(['1984/1985', '1991/1992']);
+    expect(views[1]!.publicada).toBe(false);
+    expect(views[1]!.atual).toBeNull();
+    expect(views[1]!.decadas).toEqual(['1980', '1990']);
   });
 
   it('mostra o dia certo de início da Gestão, gravado à meia-noite UTC', () => {
@@ -112,7 +118,7 @@ describe('ficha pública do Ex-Venerável', () => {
   });
 
   it('mostra só os blocos ligados', () => {
-    const [view] = buildPublicBiographyViews(gestoes, [source({ loja: true })]);
+    const [, view] = buildPublicBiographyViews(gestoes, [source({ loja: true })]);
     expect(view!.loja?.realizacoes).toEqual(['Biblioteca', 'Cadeiras de rodas']);
     expect(view!.datas).toBeNull();
     expect(view!.vida).toBeNull();
@@ -123,8 +129,8 @@ describe('ficha pública do Ex-Venerável', () => {
 
   it('rascunho não aparece no site', () => {
     const rascunho = source({ loja: true, datas: true });
-    rascunho.biography = { ...rascunho.biography, situacaoPublicacao: 'rascunho' };
-    const [view] = buildPublicBiographyViews(gestoes, [rascunho]);
+    rascunho.biography = { ...rascunho.biography!, situacaoPublicacao: 'rascunho' };
+    const [, view] = buildPublicBiographyViews(gestoes, [rascunho]);
     expect(view!.publicada).toBe(false);
     expect(view!.loja).toBeNull();
     expect(view!.datas).toBeNull();
@@ -134,7 +140,7 @@ describe('ficha pública do Ex-Venerável', () => {
   it('aceita as datas como texto, como volta do cache', () => {
     const fonte = source({ datas: true });
     const textual = JSON.parse(JSON.stringify(fonte)) as PublicBiographySource;
-    const [view] = buildPublicBiographyViews(gestoes, [textual]);
+    const [, view] = buildPublicBiographyViews(gestoes, [textual]);
     expect(view!.datas?.nascimento).toBe('2 de fevereiro de 1931');
     expect(view!.atualizadoEm).toBe('2026-12-20T00:00:00.000Z');
   });
@@ -168,5 +174,69 @@ describe('ficha pública do Ex-Venerável', () => {
     ]);
     // Só o Veneralato registrado: não repete o que a Gestão já diz.
     expect(fernando.caminho).toEqual([]);
+  });
+
+  it('abre a trajetória de quem partiu, sem familiares e sem esperar a biografia', () => {
+    const fonte = { ...source({}, 'falecido'), biography: null };
+    const [, view] = buildPublicBiographyViews(gestoes, [fonte]);
+    expect(view).toMatchObject({
+      publicada: false,
+      inMemoriam: true,
+      formacao: ['Contabilidade, UniRV (1970)'],
+      lattes: 'https://lattes.cnpq.br/1',
+      familia: null,
+      memoria: null,
+    });
+    expect(view!.caminho.map((p) => `${p.cargo} ${p.gestao}`)).toEqual([
+      'Iniciação na Loja Ciência e Trabalho nº 30 1968',
+      'Venerável Mestre 1984/1985',
+      'Venerável Mestre 1991/1992',
+      'Grau 33, REAA Altos Graus',
+    ]);
+  });
+
+  it('Irmão vivo: chave que não existia quando ele publicou fica fora', () => {
+    const fonte = source({ maconica: true });
+    fonte.biography!.mostrar = { maconica: true } as PublicBiography['mostrar'];
+    const [, view] = buildPublicBiographyViews(gestoes, [fonte]);
+    expect(view!.maconica).not.toBeNull();
+    expect(view!.formacao).toEqual([]);
+    expect(view!.lattes).toBeNull();
+    expect(view!.instituicoes).toEqual([]);
+    expect(view!.caminho.some((p) => p.gestao === 'Altos Graus')).toBe(false);
+  });
+
+  it('usa a biografia da Loja até alguém salvar a do Irmão', () => {
+    const atual = [gestao('2026/2027', '2026-06-01', 'Dino Moraes de Sousa', true)];
+    const [view] = buildPublicBiographyViews(atual, []);
+    expect(view!.publicada).toBe(true);
+    expect(view!.abertura).toHaveLength(2);
+    expect(view!.loja?.realizacoes).toHaveLength(2);
+    // Só o que a Loja já publicou: nada do perfil dele.
+    expect(view!).toMatchObject({ datas: null, vida: null, maconica: null, familia: null });
+    const rascunho = source({ loja: true });
+    rascunho.member.nomeCompleto = 'Dino Moraes de Sousa';
+    rascunho.biography!.situacaoPublicacao = 'rascunho';
+    const [salva] = buildPublicBiographyViews(atual, [rascunho]);
+    expect(salva).toMatchObject({ publicada: false, abertura: [], loja: null });
+  });
+
+  it('a notícia marcada só entra na página de quem autorizou, na Gestão dela', () => {
+    const materia = (biografiaDe: string, dataPublicacao: string) => ({
+      biografiaDe,
+      titulo: biografiaDe,
+      href: '/inicio/noticias/x',
+      dataPublicacao,
+    });
+    const materias = [
+      materia('gestao', '1984-06-01T15:00:00.000Z'),
+      materia('gestao', '2001-01-01T15:00:00.000Z'),
+      materia('jose-ribamar-ferreira', '2001-01-01T15:00:00.000Z'),
+    ];
+    const [, sem] = buildPublicBiographyViews(gestoes, [], materias);
+    expect([sem!.marcos, sem!.homenagens]).toEqual([[], []]);
+    const [, com] = buildPublicBiographyViews(gestoes, [source({ loja: true })], materias);
+    expect(com!.marcos.map((m) => m.quando)).toEqual(['Junho de 1984']);
+    expect(com!.homenagens).toHaveLength(1);
   });
 });

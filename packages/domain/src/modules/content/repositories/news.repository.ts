@@ -9,6 +9,8 @@ export interface INewsRepository {
   existsBySlug(tenantId: string, slug: string): Promise<boolean>;
   listPublished(tenantId: string, page: PageRequest): Promise<PageResult<News>>;
   listAll(tenantId: string, page: PageRequest): Promise<PageResult<News>>;
+  /** Matérias publicadas que alguém marcou para entrar em uma biografia. */
+  listParaBiografias(tenantId: string): Promise<News[]>;
   /**
    * Só as matérias ainda não publicadas e não excluídas (rascunhos e
    * Palavras agendadas). Leve: não lê as publicadas.

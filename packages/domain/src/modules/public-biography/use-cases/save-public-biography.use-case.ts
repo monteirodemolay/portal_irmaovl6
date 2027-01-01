@@ -17,7 +17,7 @@ import type { IPublicBiographyRepository } from '../repositories/public-biograph
 import {
   cleanPublicBiographyInput,
   EMPTY_FAMILY_MEMORY,
-  EMPTY_PUBLIC_BIOGRAPHY_VISIBILITY,
+  FULL_PUBLIC_BIOGRAPHY_VISIBILITY,
   publicBiographySlug,
   type PublicBiographyInput,
 } from '../lib/public-biography-rules';
@@ -68,7 +68,8 @@ export function newPublicBiography(
     tenantId: member.tenantId,
     memberId: member.id,
     slug,
-    mostrar: { ...EMPTY_PUBLIC_BIOGRAPHY_VISIBILITY },
+    mostrar: { ...FULL_PUBLIC_BIOGRAPHY_VISIBILITY },
+    abertura: null,
     cidadeNatal: null,
     lemaGestao: null,
     marcoGestao: null,

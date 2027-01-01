@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { biografiaDoFormulario } from '@/modules/public-biography/lib/pergunta-biografia';
 import React, { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -81,7 +82,13 @@ const base: DadosDeOndeSai = {
 describe('Contar como foi', () => {
   it('salva texto comum como parágrafos, com o título do acontecimento', async () => {
     obs.criar.mockResolvedValue({ error: null });
-    await render(createElement(RelatoForm, { eventId: 'e1', tituloDoAcontecimento: 'Reunião' }));
+    await render(
+      createElement(RelatoForm, {
+        eventId: 'e1',
+        tituloDoAcontecimento: 'Reunião',
+        irmaosComPagina: [],
+      }),
+    );
     const relato = host.querySelector<HTMLTextAreaElement>('[name="relato"]')!;
     relato.value = 'Um\n\nDois';
     await act(async () =>
@@ -90,6 +97,8 @@ describe('Contar como foi', () => {
     const dados = obs.criar.mock.calls[0]![2] as FormData;
     expect(dados.get('conteudoHtml')).toBe('<p>Um</p>\n<p>Dois</p>');
     expect(dados.get('titulo')).toBe('Reunião');
+    // A pergunta da biografia já vem em "Não".
+    expect(biografiaDoFormulario(dados)).toEqual({ biografiaDe: null });
     expect(dados.get('categoria')).toBe('Notícias');
     expect(window.location.search).toBe('?parte=fotos');
   });

@@ -1,3 +1,4 @@
+import { loadIrmaosComPagina } from '@/modules/public-home/lib/load-public-biographies';
 import { ACCESS_LEVEL_LABELS, EVENT_KIND_LABELS } from '@vl6/shared';
 import Link from '@/components/link';
 import { gestaoUi as ui } from '@/components/gestao-ui';
@@ -199,6 +200,7 @@ export default async function FichaDoAcontecimentoPage({
                   eventId={eventId}
                   tituloDoAcontecimento={event.titulo}
                   news={news ?? undefined}
+                  irmaosComPagina={await loadIrmaosComPagina()}
                 />
               ) : (
                 <p className={`${ui.texto} mt-3 whitespace-pre-line`}>

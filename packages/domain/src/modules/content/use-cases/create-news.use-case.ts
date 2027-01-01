@@ -32,6 +32,7 @@ export class CreateNewsUseCase {
       destaque: Boolean(input.destaque),
       destaquePrincipal: Boolean(input.destaquePrincipal),
       eventId: input.eventId ?? null,
+      biografiaDe: input.biografiaDe ?? null,
       publicarPortalPublico: Boolean(input.publicarPortalPublico),
       conteudoPublicoHtml: input.conteudoPublicoHtml ?? null,
       wixPostId: null,

@@ -3,6 +3,7 @@ import Link from '@/components/link';
 import { GESTAO_LEMA } from '@/modules/public-home/lib/institutional-content';
 import { gestoesComMais, loadPublicGestoes } from '@/modules/public-home/lib/load-public-home';
 import { loadPublicBiographies } from '@/modules/public-home/lib/load-public-biographies';
+import { ligarFichas } from '@/modules/public-home/lib/public-biography-view';
 import { GaleriaDeHonra } from '@/modules/public-home/components/galeria-de-honra';
 import { PublicLuzes } from '@/modules/public-home/components/public-gestao';
 import { PublicPageHeader, PublicShell } from '@/modules/public-home/components/public-shell';
@@ -35,6 +36,7 @@ export default async function PublicGestoesPage({
     gestoesComMais(),
   ]);
   const atual = gestoes.find((gestao) => gestao.vigente) ?? null;
+  const galeria = bios.filter((bio) => bio.gestoes.length);
 
   return (
     <PublicShell>
@@ -64,7 +66,7 @@ export default async function PublicGestoesPage({
                   Conhecer a Gestão e as Comissões
                 </Link>
               </div>
-              <PublicLuzes diretoria={atual.diretoria} />
+              <PublicLuzes diretoria={ligarFichas(atual.diretoria, bios)} />
             </article>
           </div>
         </section>
@@ -81,9 +83,9 @@ export default async function PublicGestoesPage({
             Cada Irmão que presidiu a Oficina tem aqui o seu retrato, a sua história e a sua Gestão.
           </p>
           <GaleriaDeHonra
-            bios={bios}
+            bios={galeria}
             irmaoLogado={Boolean(sessao?.liberado)}
-            comMais={bios
+            comMais={galeria
               .filter((bio) => bio.gestoes.some((gestao) => comMais.has(gestao.slug)))
               .map((bio) => bio.slug)}
             buscaInicial={(q ?? '').slice(0, 80)}

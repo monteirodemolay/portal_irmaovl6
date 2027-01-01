@@ -1833,6 +1833,49 @@
 .vl6-passos .vl6-passo-malhete::before {
   background: #c9a24a;
 }
+.vl6-bio-sec .vl6-marcos {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+}
+.vl6-bio-sec .vl6-marcos li {
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid #e6dfcf;
+}
+.vl6-bio-sec .vl6-marcos li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.vl6-marcos li > a,
+.vl6-marcos li > strong {
+  display: block;
+  font-weight: 700;
+  color: #13234f;
+}
+.vl6-bio-sec .vl6-marcos li > a,
+.vl6-bio-sec a.vl6-bio-liga {
+  text-decoration: underline;
+  text-decoration-color: #c9a24a;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.vl6-marcos li > span {
+  font-size: 14px;
+  color: #6b6656;
+}
+.vl6-bio-sec a.vl6-bio-liga {
+  font-weight: 700;
+  color: #7d5c14;
+}
+.vl6-ficha-lema {
+  margin: 4px 0 0;
+  font-family: var(--font-publico-serif), 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.2;
+  color: #7d5c14;
+}
 /* O quadro da Gestão se ajusta à largura da ficha, não à da tela. */
 .vl6-ficha-miolo {
   container-type: inline-size;
@@ -2055,6 +2098,7 @@
   line-height: 1.65;
 }
 .vl6-bio-sec ul {
+  list-style: disc;
   margin: 4px 0 10px;
   padding-left: 20px;
 }

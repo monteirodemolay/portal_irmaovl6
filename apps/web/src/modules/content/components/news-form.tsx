@@ -7,6 +7,10 @@ import type { News } from '@vl6/domain';
 import { Button, Input, Textarea } from '@vl6/ui';
 import { FormField } from '@/components/forms/form-field';
 import type { ContentActionState } from '../actions/content-actions';
+import {
+  PerguntaBiografia,
+  type IrmaoComPagina,
+} from '@/modules/public-biography/components/pergunta-biografia';
 import { appendGalleryImages } from '../lib/news-gallery-html';
 
 function toDateInputValue(date: Date | null): string | undefined {
@@ -117,9 +121,16 @@ export interface NewsFormProps {
   /** Oferece "Salvar e publicar" além de salvar rascunho (quem pode publicar e conteúdo ainda não publicado). */
   publishOnSave?: boolean;
   events?: NewsEventOption[];
+  irmaosComPagina: IrmaoComPagina[];
 }
 
-export function NewsForm({ action, news, events = [], publishOnSave = false }: NewsFormProps) {
+export function NewsForm({
+  action,
+  news,
+  events = [],
+  publishOnSave = false,
+  irmaosComPagina,
+}: NewsFormProps) {
   const formId = useId();
   const [state, formAction] = useActionState<ContentActionState, FormData>(action, { error: null });
   const [contentHtml, setContentHtml] = useState(news?.conteudoHtml ?? '');
@@ -208,6 +219,8 @@ export function NewsForm({ action, news, events = [], publishOnSave = false }: N
           <option value="Palavra do Venerável" />
         </datalist>
       </FormField>
+
+      <PerguntaBiografia valor={news?.biografiaDe} irmaos={irmaosComPagina} />
 
       <details open={hasOptionalNewsValues} className="border-border rounded-xl border p-4">
         <summary className="cursor-pointer text-sm font-semibold">
