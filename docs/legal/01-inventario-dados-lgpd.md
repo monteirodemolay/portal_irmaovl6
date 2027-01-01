@@ -476,6 +476,6 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 ### Conferência dos dados repetidos, adicionado em 01/01/2027
 
 - **O que muda:** a tela `/admin/configuracoes/conferencia` mostra lado a lado dados que o Portal já guardava em dois lugares: redes, WhatsApp e apresentação; grau filosófico; empresa; nome e aniversário da cunhada; nome dos filhos; álbuns e documentos.
-- **O que a tela faz:** só lê e compara. Não grava, não exporta e não guarda o resultado.
+- **O que a tela faz:** lê e compara. Não exporta nem guarda o resultado. Grava só a ligação entre a cunhada da Fraternidade e o Irmão (`conjugeDeMemberId`, campo que já existia), quando a Administração confirma que é a mesma pessoa. Homônimas não são ligadas.
 - **Quem vê:** só quem administra a Loja (`tenant:manage`).
 - **Dado pessoal novo, finalidade nova, terceiro novo ou prazo novo:** nenhum. O registro antigo continua guardado, e a exclusão dele depende de autorização própria.

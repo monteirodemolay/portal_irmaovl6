@@ -565,6 +565,6 @@ Os dez módulos do menu do Irmão e da Gestão, da mesma data, não mudam nenhum
 ### Conferência dos dados repetidos (01/01/2027)
 
 - **Classificação:** `mudanca_operacional` (PATCH: sem mudança no texto da Política e dos Termos).
-- **Motivo:** aprovação de Luís em 01/01/2027. A tela `/admin/configuracoes/conferencia` compara, sem gravar, dados que o Portal já guarda em dois lugares.
+- **Motivo:** aprovação de Luís em 01/01/2027. A tela `/admin/configuracoes/conferencia` compara dados que o Portal já guarda em dois lugares e, com a confirmação da Administração, liga a cunhada da Fraternidade ao Irmão.
 - **Itens alterados:** inventário de dados. Política de Privacidade e Termos de Uso: sem alteração, porque não há dado, finalidade, terceiro ou prazo novo, e só quem administra a Loja (`tenant:manage`) abre a tela.
 - **Novo aceite:** não.

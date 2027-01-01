@@ -32,6 +32,12 @@ export interface UpdateParamasonicEntityMemberInput {
    */
   desvincularDoIrmao?: boolean;
   /**
+   * Liga a cunhada já cadastrada na Fraternidade ao Irmão, depois que uma
+   * pessoa confirmou que é ela (nome igual sozinho não liga, por causa das
+   * homônimas). Nunca troca uma ligação existente.
+   */
+  ligarAoIrmaoId?: string;
+  /**
    * Só considerado quando o integrante tem `memberId` — marca que o Irmão
    * também foi DeMolay ativo nesta entidade, criando/atualizando o vínculo
    * dele em Família e Legado (mesma lógica do cruzamento automático por
@@ -96,6 +102,26 @@ export class UpdateParamasonicEntityMemberUseCase {
       );
     }
 
+    if (input.ligarAoIrmaoId) {
+      const [entity, irmao, integrantes] = await Promise.all([
+        this.deps.paramasonicEntityRepository.findById(existing.entityId),
+        this.deps.memberRepository.findById(input.ligarAoIrmaoId),
+        this.deps.paramasonicEntityMemberRepository.listByEntity(ctx.tenantId, existing.entityId),
+      ]);
+      if (entity?.kind !== 'female_fraternity' || existing.memberId) {
+        return err(new ValidationError('Só a cunhada da Fraternidade Feminina pode ser ligada.'));
+      }
+      if (!irmao || irmao.tenantId !== ctx.tenantId || irmao.deletedAt) {
+        return err(new NotFoundError('Member', input.ligarAoIrmaoId));
+      }
+      if (
+        existing.conjugeDeMemberId ||
+        integrantes.some((i) => i.conjugeDeMemberId === input.ligarAoIrmaoId)
+      ) {
+        return err(new ValidationError('A cunhada ou o Irmão já tem ligação na Fraternidade.'));
+      }
+    }
+
     const now = this.deps.clock.now();
     const updated: ParamasonicEntityMember = {
       ...existing,
@@ -105,7 +131,9 @@ export class UpdateParamasonicEntityMemberUseCase {
       categoria: input.categoria,
       situacao: input.situacao,
       dataIngresso: input.dataIngresso,
-      conjugeDeMemberId: input.desvincularDoIrmao ? null : existing.conjugeDeMemberId,
+      conjugeDeMemberId: input.desvincularDoIrmao
+        ? null
+        : (input.ligarAoIrmaoId ?? existing.conjugeDeMemberId),
       updatedAt: now,
       updatedBy: ctx.uid,
     };

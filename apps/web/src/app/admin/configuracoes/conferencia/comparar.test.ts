@@ -103,10 +103,29 @@ describe('conferência dos dados', () => {
     const linhas = comparar({
       irmaos: [irmao({ conjugeNome: 'Cunhada Exemplo' })],
       integrantesDaFraternidade: [
-        { nomeCompleto: 'cunhada exemplo', memberId: null, conjugeDeMemberId: null },
+        { id: 'i1', nomeCompleto: 'cunhada exemplo', memberId: null, conjugeDeMemberId: null },
       ],
     });
     expect(linhas.map((l) => l.resultado)).toEqual(['unir', 'decidir']);
+    expect(linhas[1]!.ligacao).toEqual({ integranteId: 'i1', memberId: 'm1' });
+  });
+
+  it('homônimas não oferecem ligação', () => {
+    const solta = (id: string) => ({
+      id,
+      nomeCompleto: 'Cunhada Exemplo',
+      memberId: null,
+      conjugeDeMemberId: null,
+    });
+    const um = irmao({ conjugeNome: 'Cunhada Exemplo' });
+    const ligacoes = (dados: Record<string, unknown[]>) =>
+      comparar(dados).filter((l) => l.ligacao).length;
+    expect(ligacoes({ irmaos: [um], integrantesDaFraternidade: [solta('i1'), solta('i2')] })).toBe(
+      0,
+    );
+    expect(
+      ligacoes({ irmaos: [um, { ...um, id: 'm2' }], integrantesDaFraternidade: [solta('i1')] }),
+    ).toBe(0);
   });
 
   it('compara cunhada e filhos com a ficha da família', () => {

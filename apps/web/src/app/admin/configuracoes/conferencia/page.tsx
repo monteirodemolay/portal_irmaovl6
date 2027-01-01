@@ -6,7 +6,7 @@ import { ListaDaConferencia } from './lista-da-conferencia';
 export const metadata = { title: 'Conferência dos dados · Gestão VL6' };
 export const dynamic = 'force-dynamic';
 
-/** Compara o registro antigo com o atual, sem gravar nada (documento 41). */
+/** Compara o registro antigo com o atual. Só grava o que a Administração confirma (documento 41). */
 export default async function ConferenciaDosDadosPage() {
   const session = await requirePagePermission('tenant:manage');
   const linhas = compararDados(await carregarDadosDaConferencia(session.authContext.tenantId));
@@ -16,8 +16,8 @@ export default async function ConferenciaDosDadosPage() {
       <div>
         <h1 className="vl6-titulo-tela">Conferência dos dados</h1>
         <p className="text-muted mt-1 max-w-2xl text-sm">
-          Compara os dados que ainda estão guardados em dois lugares. Esta tela só mostra: nada é
-          alterado nem apagado por ela.
+          Compara os dados que ainda estão guardados em dois lugares. Nada é apagado por esta tela,
+          e só muda o que a Administração confirmar.
         </p>
       </div>
       <ListaDaConferencia linhas={linhas} />

@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useActionState, useState } from 'react';
 import { EmptyState, cn } from '@vl6/ui';
 import Link from '@/components/link';
 import { gestaoUi as ui } from '@/components/gestao-ui';
+import { ligarCunhadasAction } from './actions';
 import { ASSUNTOS, type Assunto, type Linha, type Resultado } from './comparar';
 
 const RESULTADOS: { chave: Resultado; rotulo: string; explica: string }[] = [
@@ -33,6 +34,8 @@ export function ListaDaConferencia({ linhas }: { linhas: Linha[] }) {
   const [assunto, setAssunto] = useState<Assunto | 'todos'>('todos');
   const doAssunto = linhas.filter((l) => assunto === 'todos' || l.assunto === assunto);
   const visiveis = doAssunto.filter((l) => l.resultado === resultado);
+  const [estado, ligar, ligando] = useActionState(ligarCunhadasAction, { erro: null });
+  const paraLigar = visiveis.filter((l) => l.ligacao);
   const atual = RESULTADOS.find((r) => r.chave === resultado)!;
 
   return (
@@ -77,6 +80,34 @@ export function ListaDaConferencia({ linhas }: { linhas: Linha[] }) {
         {atual.explica}
       </p>
 
+      <p role="status" className="text-sm font-extrabold text-[#0b1f3a] empty:hidden">
+        {estado.ligadas
+          ? `${estado.ligadas} ${estado.ligadas === 1 ? 'cunhada ligada' : 'cunhadas ligadas'} ao Irmão.`
+          : null}
+        {estado.erro}
+      </p>
+
+      {paraLigar.length > 0 && (
+        <form action={ligar} className={cn(ui.cartao, 'grid gap-3')}>
+          {paraLigar.map((l) => (
+            <input key={l.id} type="hidden" name="linha" value={l.id} />
+          ))}
+          <p className={ui.texto}>
+            {paraLigar.length === 1
+              ? 'Uma cunhada está com o mesmo nome no cadastro do Irmão e na Fraternidade.'
+              : `${paraLigar.length} cunhadas estão com o mesmo nome no cadastro do Irmão e na Fraternidade.`}{' '}
+            Ligar não muda nome, cargo nem situação.
+          </p>
+          <button type="submit" disabled={ligando} className={ui.primario}>
+            {ligando
+              ? 'Ligando...'
+              : paraLigar.length === 1
+                ? 'É a mesma pessoa, ligar'
+                : `São as mesmas pessoas, ligar as ${paraLigar.length}`}
+          </button>
+        </form>
+      )}
+
       {visiveis.length === 0 ? (
         <EmptyState title="Nada aqui" description="Nenhum dado neste recorte." />
       ) : (
@@ -95,6 +126,14 @@ export function ListaDaConferencia({ linhas }: { linhas: Linha[] }) {
                   </div>
                 ))}
               </dl>
+              {linha.ligacao && paraLigar.length > 1 && (
+                <form action={ligar} className="mt-3">
+                  <input type="hidden" name="linha" value={linha.id} />
+                  <button type="submit" disabled={ligando} className={ui.secundario}>
+                    Ligar só esta
+                  </button>
+                </form>
+              )}
               {linha.href && (
                 <Link
                   href={linha.href}

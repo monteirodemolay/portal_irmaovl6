@@ -137,6 +137,7 @@ async function buildScenario() {
     entityId,
     linkedEntryId: linked.value.id,
     corpoProprioEntryId: corpoProprio.value.id,
+    paramasonicEntityRepository,
     paramasonicEntityMemberRepository,
     personFraternalRecordRepository,
     memberTitleRepository,
@@ -242,6 +243,36 @@ describe('UpdateParamasonicEntityMemberUseCase', () => {
     expect(stored?.situacao).toBe('inativo');
     expect(stored?.deletedAt).toBeNull();
     expect(stored?.nomeCompleto).toBe('Zeca Souza');
+  });
+
+  it('liga a cunhada ao Irmão só na Fraternidade e sem trocar ligação existente', async () => {
+    const {
+      useCase,
+      corpoProprioEntryId,
+      paramasonicEntityMemberRepository,
+      paramasonicEntityRepository,
+    } = await buildScenario();
+    const ligar = () =>
+      useCase.execute(ctx, {
+        id: corpoProprioEntryId,
+        nomeCompleto: 'Zeca Souza',
+        contato: null,
+        cargo: null,
+        categoria: null,
+        situacao: 'ativo',
+        dataIngresso: null,
+        ligarAoIrmaoId: 'member-1',
+      });
+    expect((await ligar()).ok).toBe(false);
+
+    const integrante = (await paramasonicEntityMemberRepository.findById(corpoProprioEntryId))!;
+    const entidade = (await paramasonicEntityRepository.findById(integrante.entityId))!;
+    await paramasonicEntityRepository.update({ ...entidade, kind: 'female_fraternity' });
+    expect((await ligar()).ok).toBe(true);
+    expect(
+      (await paramasonicEntityMemberRepository.findById(corpoProprioEntryId))?.conjugeDeMemberId,
+    ).toBe('member-1');
+    expect((await ligar()).ok).toBe(false);
   });
 
   it('mantém o vínculo quando desvincularDoIrmao não é enviado', async () => {

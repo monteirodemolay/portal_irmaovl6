@@ -38,6 +38,8 @@ export interface Linha {
   dado: string;
   lados: { onde: string; valor: string }[];
   href: string | null;
+  /** Cunhada da Fraternidade que pode ser ligada ao Irmão, com nome único nos dois lados. */
+  ligacao?: { integranteId: string; memberId: string };
 }
 
 export interface DadosDaConferencia {
@@ -110,6 +112,12 @@ export function compararDados(dados: DadosDaConferencia): Linha[] {
   const nomeDoIrmao = new Map(irmaos.map((m) => [m.id, m.nomeCompleto]));
   const relacoes = dados.relacoes.filter((r) => !r.deletedAt);
   const integrantes = dados.integrantesDaFraternidade.filter((i) => !i.deletedAt);
+
+  const soltas = integrantes.filter((i) => !i.conjugeDeMemberId && !i.memberId && i.nomeCompleto);
+  const soltasPorNome = agrupar(soltas, (i) => textoIgualavel(i.nomeCompleto!));
+  const cunhadasPorNome = agrupar(irmaos, (m) =>
+    m.conjugeNome ? textoIgualavel(m.conjugeNome) : null,
+  );
 
   for (const irmao of irmaos) {
     const perfil = perfis.get(irmao.id);
@@ -248,20 +256,20 @@ export function compararDados(dados: DadosDaConferencia): Linha[] {
       );
     } else if (nomeDaCunhada) {
       // Nome igual não liga pessoas: pode ser homônima. Alguém confirma.
-      const mesmoNome = integrantes.find(
-        (i) =>
-          !i.conjugeDeMemberId &&
-          !i.memberId &&
-          i.nomeCompleto &&
-          textoIgualavel(i.nomeCompleto) === textoIgualavel(nomeDaCunhada),
-      );
+      const chave = textoIgualavel(nomeDaCunhada);
+      const mesmoNome = soltasPorNome.get(chave)?.[0];
       if (mesmoNome) {
+        const unica =
+          soltasPorNome.get(chave)!.length === 1 && cunhadasPorNome.get(chave)!.length === 1;
         linhas.push({
           id: `${irmao.id}-familia-fraternidade`,
           assunto: 'familia',
           resultado: 'decidir',
           titulo: irmao.nomeCompleto,
-          dado: 'Mesmo nome, sem ligação: confirmar se é a mesma pessoa',
+          dado: unica
+            ? 'Mesmo nome, sem ligação: confirmar se é a mesma pessoa'
+            : 'Mais de uma pessoa com este nome: conferir antes de ligar',
+          ligacao: unica ? { integranteId: mesmoNome.id, memberId: irmao.id } : undefined,
           lados: [
             { onde: 'No cadastro do Irmão', valor: nomeDaCunhada },
             { onde: 'Na Fraternidade', valor: mesmoNome.nomeCompleto! },
