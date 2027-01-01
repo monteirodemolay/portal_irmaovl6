@@ -18,6 +18,8 @@ const LAST_SEGMENT_LABELS: Record<string, string> = {
   relatorio: 'Relatório',
   comentarios: 'Comentários',
   revisao: 'Revisão',
+  demonstracao: 'Demonstração',
+  laboratorio: 'Laboratório',
 };
 
 function matches(pathname: string, item: BreadcrumbSource): boolean {

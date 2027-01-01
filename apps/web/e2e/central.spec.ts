@@ -52,11 +52,12 @@ test.describe('Comunidade VL6 (Diretório + Negócios + Meu Espaço unificados)'
     expect(response?.status()).toBe(404);
   });
 
-  test('/admin/pessoas/central mostra a moderação sem erro', async ({ page }) => {
+  test('/admin/pessoas/central leva ao filtro de perfis suspensos', async ({ page }) => {
     await loginAsAdmin(page);
 
     await page.goto('/admin/pessoas/central');
-    await expect(page.getByRole('heading', { name: 'Central VL6' })).toBeVisible();
+    await expect(page).toHaveURL(/comunidade\?filtro=perfil-suspenso/);
+    await expect(page.getByRole('link', { name: 'Perfil suspenso' })).toBeVisible();
   });
 
   // Regra central da Fase 1: todo Irmão institucional não excluído pertence

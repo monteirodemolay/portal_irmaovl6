@@ -12,7 +12,6 @@ import { GuardianSharesPanel } from './guardian-shares-panel';
 import { RenewalPanel } from './renewal-panel';
 import { CleanupPanel } from './cleanup-panel';
 import { RestorePanel } from './restore-panel';
-import { ResetPanel } from './reset-panel';
 
 export const maxDuration = 300;
 
@@ -132,19 +131,13 @@ export default async function Page() {
         </Link>
       </section>
 
-      <section>
-        <p className="text-xs font-semibold uppercase tracking-widest text-red-800">
-          Ferramenta de ensaio · apaga dados de verdade
-        </p>
-        <p className="mt-1 text-sm text-[#5e584c]">
-          Use só para repetir um percurso de teste do zero. Não é parte do ciclo anual normal — a
-          limpeza de cada ano é a etapa 7, operada no Projetor durante a Exportação, e concluída
-          aqui.
-        </p>
-        <div className="mt-3">
-          <ResetPanel />
-        </div>
-      </section>
+      <p className="text-sm text-[#5e584c]">
+        Demonstração, laboratório e zerar para novo teste ficam em{' '}
+        <Link href="/admin/cripta/ensaios" className="font-semibold text-[#123c69] underline">
+          Ensaios da Cripta
+        </Link>
+        .
+      </p>
     </div>
   );
 }

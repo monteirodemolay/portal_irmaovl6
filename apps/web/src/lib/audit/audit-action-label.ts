@@ -32,7 +32,7 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   inspirationalQuotes: 'Frase',
   artTemplates: 'Modelo de arte',
   publications: 'Publicação',
-  memberCentralProfiles: 'Perfil da Central VL6',
+  memberCentralProfiles: 'Perfil do Irmão na Comunidade',
   publicationSettings: 'Configuração de publicação',
   archiveCollections: 'Coleção do Acervo',
   constellationViews: 'Constelação',
@@ -58,7 +58,7 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   fileAssets: 'Arquivo',
   paramasonicEntityMembers: 'Membro de paramaçônica',
   paramasonicEntities: 'Entidade paramaçônica',
-  businessPages: 'Página da Central VL6',
+  businessPages: 'Página do VL6 Business',
 };
 
 /** Telas onde cada tipo de registro é aberto, para o link "abrir registro". */

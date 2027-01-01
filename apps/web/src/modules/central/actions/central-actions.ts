@@ -608,7 +608,6 @@ export async function suspendCentralProfileAction(memberId: string, motivo: stri
     throw new Error(result.error.message);
   }
 
-  revalidatePath('/admin/pessoas/central');
   revalidatePath('/irmaos', 'layout');
   revalidatePath('/admin/novo/teste-irmao', 'layout');
 }
@@ -624,7 +623,6 @@ export async function reactivateCentralProfileAction(memberId: string): Promise<
     throw new Error(result.error.message);
   }
 
-  revalidatePath('/admin/pessoas/central');
   revalidatePath('/irmaos', 'layout');
   revalidatePath('/admin/novo/teste-irmao', 'layout');
 }

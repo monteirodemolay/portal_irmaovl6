@@ -47,7 +47,7 @@ export interface GestaoAreaPage {
   principais: AdminLink[];
   /** Demais telas de rotina. */
   mais: AdminLink[];
-  /** Uso eventual: migrações, conferências, lixeiras, diagnóstico, ensaios e sistema. */
+  /** Uso eventual: migrações, conferências, diagnóstico, ensaios e sistema. */
   eventual: { section: AdminAdvancedSection; items: AdminLink[] }[];
   /** Total de telas liberadas para a sessão nesta área. */
   total: number;

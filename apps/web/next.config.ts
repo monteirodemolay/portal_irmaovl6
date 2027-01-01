@@ -30,6 +30,17 @@ const TELAS_UNIFICADAS: Array<[string, string]> = [
   ['/admin/publicacoes/novo', '/admin/novo/publicar/registrar'],
   ['/admin/novo/evento', '/admin/novo/publicar'],
   ['/admin/acervo/publicar', '/admin/novo/publicar'],
+  // Junção das telas repetidas da Gestão (01/01/2027): nove viraram três.
+  ['/admin/conteudo/aviso-topo', '/admin/conteudo/avisos/novo?para=site'],
+  ['/admin/conteudo/notificacoes/nova', '/admin/conteudo/avisos/novo?para=irmaos'],
+  ['/admin/acervo/lixeira', '/admin/lixeira?tipo=fotos'],
+  ['/admin/acervo/biblioteca/lixeira', '/admin/lixeira?tipo=livros'],
+  ['/admin/cripta/manutencao', '/admin/cripta/ensaios'],
+  ['/admin/cripta/demonstracao', '/admin/cripta/ensaios/demonstracao'],
+  ['/admin/cripta/laboratorio', '/admin/cripta/ensaios/laboratorio'],
+  ['/cripta-demonstracao', '/admin/cripta/ensaios/demonstracao'],
+  ['/cripta-laboratorio', '/admin/cripta/ensaios/laboratorio'],
+  ['/admin/pessoas/central', '/admin/novo/teste-irmao/comunidade?filtro=perfil-suspenso'],
 ];
 
 const nextConfig: NextConfig = {

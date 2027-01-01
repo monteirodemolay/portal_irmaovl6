@@ -43,7 +43,7 @@ export interface AdminCentralActionState {
 async function requireManageSession() {
   const session = await requireSession();
   if (!hasPermission(session.authContext, 'memberCentral:manage')) {
-    throw new Error('Sem permissão para gerenciar a Central em nome de outro Irmão.');
+    throw new Error('Sem permissão para gerenciar o perfil em nome de outro Irmão.');
   }
   return session;
 }

@@ -29,6 +29,19 @@ Quem cria uma tela, peça ou regra nova que substitui outra converte tudo o que 
 
 `/dashboard`, `/arquivos`, `/acervo` (lista, fotografias, audiovisual, documentos, linha do tempo, gestões, pessoas, constelação, exposições, coleções, contribuir, descobrir, pesquisar), lista de `/acervo/biblioteca`, lista de `/acervo/eventos`, `/irmaos/galeria-de-honra`, `/admin/publicacoes/novo`, `/admin/novo/evento` e `/admin/acervo/publicar` levam à tela nova pela lista `TELAS_UNIFICADAS` de `next.config.ts`. O menu lateral antigo e a gaveta da Agenda foram retirados.
 
+### Junção de 01/01/2027: nove telas da Gestão viraram três
+
+Aprovada por Luís com prévia de antes e depois.
+
+| Saiu                                                                    | Ficou                                                                           |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `/admin/conteudo/aviso-topo` e `/admin/conteudo/notificacoes/nova`      | `/admin/conteudo/avisos`; em "Novo aviso", a pergunta "Quem vai receber?"       |
+| `/admin/acervo/lixeira` e `/admin/acervo/biblioteca/lixeira`            | `/admin/lixeira`, com filtro. Não apaga para sempre                             |
+| `/admin/cripta/manutencao`, `/demonstracao` e `/laboratorio`            | `/admin/cripta/ensaios`. Zerar só existe ali                                    |
+| `/admin/pessoas/central` (e o nome "Central VL6" em telas e documentos) | Filtro "Perfil suspenso" da Comunidade; suspender fica na ficha, em Privacidade |
+
+Tela que atende mais de uma permissão usa `requirePagePermission` com lista (basta uma) e mostra só a parte que cada permissão libera. Exclusão nova que possa ser desfeita entra na Lixeira única, nunca em lixeira própria do módulo.
+
 `/noticias` e `/galeria` são desviadas dentro da própria página, nunca em `next.config.ts`: aquele desvio roda antes do middleware e vale também para www.vl6.com.br, onde esses endereços são do Site.
 
 ## Arquitetura: um monólito modular
@@ -90,7 +103,7 @@ Acesso e Irmãos na base; Gestões e Agenda acima; Memória, Publicação, Bibli
 | 5    | Álbuns antigos da Galeria para a Memória e exclusão dos Negócios antigos                                                    | Exige autorização de Luís |
 | 6    | Desfazer os 7 círculos que restam entre regras de negócio e trocar o nome interno `/admin/novo/teste-irmao` por `/portal`   | Sem efeito visível        |
 
-As etapas da organização dos módulos aprovadas em 01/01/2027 (cópia de segurança completa e dez módulos no menu e na Gestão) estão feitas. Juntar telas repetidas e unificar cadastros dependem de desenho e aprovação próprios.
+As etapas da organização dos módulos aprovadas em 01/01/2027 (cópia de segurança completa e dez módulos no menu e na Gestão) estão feitas. As telas repetidas da Gestão também se juntaram nessa data (abaixo). Unificar cadastros depende de desenho e aprovação próprios.
 
 **Cópia de segurança.** Coleção nova entra em `COLECOES_DO_BACKUP` ou em `FORA_DO_BACKUP`, com o motivo (`api/cron/daily-backup/colecoes-do-backup.ts`). O teste reprova a que não estiver em nenhuma.
 

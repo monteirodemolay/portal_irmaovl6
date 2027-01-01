@@ -4,20 +4,14 @@ import { useActionState, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Button, Card, CardContent, CardHeader, CardTitle, Input, Textarea } from '@vl6/ui';
 import { FormField } from '@/components/forms/form-field';
-import {
-  saveTopBannerAction,
-  toggleTopBannerAction,
-  type TopBannerActionState,
-} from '../actions/top-banner-actions';
+import { saveTopBannerAction, type TopBannerActionState } from '../actions/top-banner-actions';
 import type { TopBanner } from '@/modules/content/lib/top-banner';
 
 const initialState: TopBannerActionState = { error: null, success: null };
 
 export function TopBannerForm({ banner }: { banner: TopBanner }) {
   const [state, formAction] = useActionState(saveTopBannerAction, initialState);
-  const [toggleState, toggleAction] = useActionState(toggleTopBannerAction, initialState);
   const [texto, setTexto] = useState(banner.texto);
-  const [ativo, setAtivo] = useState(banner.ativo);
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
@@ -26,14 +20,14 @@ export function TopBannerForm({ banner }: { banner: TopBanner }) {
           <CardTitle>Prévia da faixa</CardTitle>
         </CardHeader>
         <CardContent>
-          {ativo && texto.trim() ? (
+          {texto.trim() ? (
             <div className="flex items-center justify-center gap-2 rounded-xl bg-[#13234f] px-4 py-3 text-center text-sm text-[#efe6cf]">
               <span className="h-2 w-2 shrink-0 rounded-full bg-[#e3c57a]" aria-hidden="true" />
               <span>{texto}</span>
             </div>
           ) : (
             <p className="text-muted-foreground rounded-xl border border-dashed px-4 py-5 text-center text-sm">
-              A faixa está retirada e não aparece no site.
+              Escreva o texto para ver a faixa.
             </p>
           )}
         </CardContent>
@@ -76,48 +70,26 @@ export function TopBannerForm({ banner }: { banner: TopBanner }) {
                 <Input id="saida" name="saida" type="date" defaultValue={banner.saida} />
               </FormField>
             </div>
-            <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
-              <input
-                type="checkbox"
-                name="ativo"
-                value="true"
-                checked={ativo}
-                onChange={(event) => setAtivo(event.target.checked)}
-                className="h-5 w-5"
-              />
-              Mostrar no site
-            </label>
             {state.error && <p className="text-sm text-red-600">{state.error}</p>}
             {state.success && <p className="text-sm text-green-700">{state.success}</p>}
-            <SaveButton />
+            <SaveButtons />
           </form>
         </CardContent>
       </Card>
-
-      <form action={toggleAction} className="flex flex-col gap-3">
-        <input type="hidden" name="ativo" value={banner.ativo ? 'false' : 'true'} />
-        {toggleState.error && <p className="text-sm text-red-600">{toggleState.error}</p>}
-        {toggleState.success && <p className="text-sm text-green-700">{toggleState.success}</p>}
-        <ToggleButton ativo={banner.ativo} />
-      </form>
     </div>
   );
 }
 
-function SaveButton() {
+function SaveButtons() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending} className="min-h-11 w-full sm:w-fit">
-      {pending ? 'Salvando…' : 'Salvar aviso'}
-    </Button>
-  );
-}
-
-function ToggleButton({ ativo }: { ativo: boolean }) {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" variant="outline" disabled={pending} className="min-h-11 w-full sm:w-fit">
-      {pending ? 'Aguarde…' : ativo ? 'Retirar agora' : 'Voltar a mostrar'}
-    </Button>
+    <div className="flex flex-wrap items-center gap-3">
+      <Button type="submit" name="ativo" value="true" disabled={pending}>
+        {pending ? 'Salvando…' : 'Salvar e publicar'}
+      </Button>
+      <Button type="submit" name="ativo" value="false" variant="outline" disabled={pending}>
+        Salvar como rascunho
+      </Button>
+    </div>
   );
 }

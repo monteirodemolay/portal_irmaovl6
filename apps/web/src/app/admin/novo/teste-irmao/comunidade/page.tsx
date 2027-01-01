@@ -16,6 +16,7 @@ import { loadLegadoDaLojaDTO } from '@/modules/family-legacy/lib/load-legado-da-
 import { faltasDaFicha } from '@/modules/membership/lib/acompanhamentos';
 import { USER_STATUS_LABEL } from '@/modules/identity-access/user-status-labels';
 import { todosOsIrmaos } from '@/modules/membership/lib/todos-os-irmaos';
+import { ReactivateCentralProfileButton } from '@/modules/central/components/central-moderation-actions';
 import { FotoIrmao } from '../foto-irmao';
 import { card, linkAcao, linkAtivo, safe, selo, texto, titulo, vazio } from '../etapa2-ui';
 
@@ -30,6 +31,8 @@ const FILTROS = [
   { chave: 'ex-veneraveis', rotulo: 'Ex-Veneráveis' },
   { chave: 'in-memoriam', rotulo: 'In Memoriam' },
 ] as const;
+// Substitui a antiga tela de moderação (01/01/2027): só para quem modera os perfis.
+const FILTRO_SUSPENSO = { chave: 'perfil-suspenso', rotulo: 'Perfil suspenso' } as const;
 
 const campoGestao =
   'min-h-11 w-full min-w-0 rounded-2xl border border-[#d8c98f] bg-white px-3 text-[15px] text-[#0b1f3a]';
@@ -49,7 +52,9 @@ export default async function ComunidadeIrmaoPage({
   const session = await requireSession();
   const ctx = session.authContext;
   const params = await searchParams;
-  const filtro = FILTROS.some((f) => f.chave === params.filtro) ? params.filtro! : 'todos';
+  const podeModerar = hasPermission(ctx, 'memberCentral:manage');
+  const abas = podeModerar ? [...FILTROS, FILTRO_SUSPENSO] : FILTROS;
+  const filtro = abas.some((f) => f.chave === params.filtro) ? params.filtro! : 'todos';
   const termo = params.q?.trim() || undefined;
   const container = createServerContainer();
   const podeLer = hasPermission(ctx, 'memberDirectory:read');
@@ -120,6 +125,17 @@ export default async function ComunidadeIrmaoPage({
     irmaos = irmaos.filter((irmao) => ids.has(irmao.memberId));
   }
 
+  const suspensos =
+    filtro === FILTRO_SUSPENSO.chave
+      ? await container.useCases.listCentralProfilesAdminView.execute(ctx)
+      : null;
+  const suspensoPorId = new Map(
+    (suspensos?.ok ? suspensos.value : [])
+      .filter((perfil) => perfil.suspendedAt)
+      .map((perfil) => [perfil.memberId, perfil]),
+  );
+  if (suspensos) irmaos = irmaos.filter((irmao) => suspensoPorId.has(irmao.memberId));
+
   // Legado da família (21/12/2026): a busca acha também familiares de fora
   // do Portal, com o recorte autorizado do Legado da Loja.
   const familiares =
@@ -167,7 +183,7 @@ export default async function ComunidadeIrmaoPage({
           </button>
         </form>
         <p className="m-0 mt-3 flex flex-wrap gap-2">
-          {FILTROS.map((f) => (
+          {abas.map((f) => (
             <Link
               key={f.chave}
               href={`/admin/novo/teste-irmao/comunidade?${new URLSearchParams({
@@ -328,13 +344,16 @@ export default async function ComunidadeIrmaoPage({
       {!podeLer ? null : irmaos.length === 0 ? (
         <section className={card}>
           <p className={vazio}>
-            Nenhum Irmão encontrado neste recorte. Confira a busca ou volte para Todos.
+            {suspensos
+              ? 'Nenhum perfil suspenso neste recorte. Para suspender, abra a ficha do Irmão, na parte Privacidade.'
+              : 'Nenhum Irmão encontrado neste recorte. Confira a busca ou volte para Todos.'}
           </p>
         </section>
       ) : (
         <section className={card}>
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
             {irmaos.map((irmao) => {
+              const suspenso = suspensoPorId.get(irmao.memberId);
               const profissional = irmao.optional.profissional;
               const membro = membroPorId.get(irmao.memberId);
               const conta = contaPorIrmao.get(irmao.memberId);
@@ -344,7 +363,7 @@ export default async function ComunidadeIrmaoPage({
                 irmao.situacao === 'falecido'
                   ? 'In Memoriam · Memória da Loja'
                   : (irmao.cargoAtual ?? MEMBER_DEGREE_LABELS[irmao.grau]);
-              return (
+              const cartao = (
                 <Link
                   key={irmao.memberId}
                   href={`/admin/novo/teste-irmao/comunidade/${irmao.memberId}`}
@@ -379,8 +398,27 @@ export default async function ComunidadeIrmaoPage({
                         Falta: {falta.join(', ')}
                       </span>
                     ) : null}
+                    {suspenso?.suspendedAt ? (
+                      <span className="mt-1 block text-[13px] text-[#5b6472] [overflow-wrap:anywhere]">
+                        Suspenso em{' '}
+                        {suspenso.suspendedAt.toLocaleDateString('pt-BR', {
+                          timeZone: 'America/Sao_Paulo',
+                        })}
+                        . Motivo: {suspenso.suspendedReason ?? 'não informado'}
+                      </span>
+                    ) : null}
                   </span>
                 </Link>
+              );
+              return suspenso ? (
+                <div key={irmao.memberId} className="grid min-w-0 content-start gap-2">
+                  {cartao}
+                  <div>
+                    <ReactivateCentralProfileButton memberId={irmao.memberId} />
+                  </div>
+                </div>
+              ) : (
+                cartao
               );
             })}
           </div>

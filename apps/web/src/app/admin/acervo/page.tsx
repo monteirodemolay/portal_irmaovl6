@@ -152,7 +152,7 @@ export default async function AcervoIndexPage() {
           </p>
         </Link>
         <Link
-          href="/admin/acervo/lixeira"
+          href="/admin/lixeira?tipo=fotos"
           className="border-border bg-surface hover:border-accent group rounded-2xl border p-5 transition-colors"
         >
           <ShieldCheck className="text-accent" size={22} />

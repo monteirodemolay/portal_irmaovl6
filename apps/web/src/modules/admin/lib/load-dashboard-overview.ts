@@ -39,7 +39,7 @@ export async function loadDashboardOverview(
     'member:read': '/admin/pessoas/irmaos',
     'member:manage': '/admin/pessoas/irmaos',
     'user:read': '/admin/pessoas/usuarios',
-    'memberCentral:manage': '/admin/pessoas/central',
+    'memberCentral:manage': '/admin/pessoas/irmaos',
     'event:read': '/admin/publicacoes',
     'news:read': '/admin/publicacoes',
     'news:manage': '/admin/conteudo/noticias/comentarios',
@@ -359,10 +359,10 @@ export async function loadDashboardOverview(
       metrics.push(
         metric(
           'profiles',
-          'Perfis publicados na Central',
+          'Perfis publicados na Comunidade',
           profiles,
           'Configurações publicadas não suspensas; população distinta dos ativos.',
-          '/admin/pessoas/central',
+          '/admin/novo/teste-irmao/comunidade',
         ),
       );
     modules.push({

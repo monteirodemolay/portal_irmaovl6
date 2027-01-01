@@ -34,6 +34,13 @@ export function isTopBannerVisible(banner: TopBanner, now = new Date()): boolean
   return true;
 }
 
+/** Situação da faixa no vocabulário único: Rascunho, Publicado ou Encerrado. */
+export function situacaoDaFaixa(banner: TopBanner, now = new Date()): 'rascunho' | 'publicado' | 'encerrado' {
+  if (!banner.ativo || !banner.texto.trim()) return 'rascunho';
+  if (banner.saida && now >= new Date(`${banner.saida}T00:00:00-03:00`)) return 'encerrado';
+  return 'publicado';
+}
+
 async function readTopBanner(tenantId: string): Promise<TopBanner> {
   // Importação dinâmica: a casca pública entra em todas as páginas do
   // site e não deve puxar a infraestrutura inteira para o pacote de

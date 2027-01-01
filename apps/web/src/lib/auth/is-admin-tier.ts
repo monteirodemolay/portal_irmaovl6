@@ -44,6 +44,8 @@ const RESTRICTED_ADMIN_SUBTREES: Partial<Record<string, string[]>> = {
   bibliotecario: [
     '/admin/novo',
     '/admin/acervo',
+    // Lixeira única: a página mostra a ele só os livros.
+    '/admin/lixeira',
     '/admin/configuracoes',
     '/admin/enviar',
     '/admin/avancado',

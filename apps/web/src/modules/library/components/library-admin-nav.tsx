@@ -13,7 +13,7 @@ const ITEMS = [
   { href: '/admin/acervo/biblioteca/estantes', label: 'Estantes' },
   { href: '/admin/acervo/biblioteca/etiquetas', label: 'QR e etiquetas' },
   { href: '/admin/acervo/biblioteca/downloads', label: 'Relatórios' },
-  { href: '/admin/acervo/biblioteca/lixeira', label: 'Lixeira' },
+  { href: '/admin/lixeira?tipo=livros', label: 'Lixeira' },
 ] as const;
 
 function active(pathname: string, item: (typeof ITEMS)[number]): boolean {

@@ -547,3 +547,10 @@ O próximo ciclo de auditoria deve começar no commit que efetivamente entrar em
 - **Novo aceite:** não, porque não há dado, finalidade, terceiro ou prazo novo.
 
 Os dez módulos do menu do Irmão e da Gestão, da mesma data, não mudam nenhum documento: só a organização das telas mudou, e cada tela conserva a própria permissão.
+
+### Saída do nome Central VL6 e junção das telas da Gestão (01/01/2027)
+
+- **Classificação:** `correcao` (PATCH: só redação).
+- **Motivo:** aprovação de Luís em 01/01/2027 e sua observação de que a Central VL6 não devia mais existir. O perfil voluntário do Irmão aparece na Comunidade, e os documentos passam a dizer isso.
+- **Itens alterados:** inventário de dados, Política de Privacidade e Termos de Uso, somente onde o nome "Central VL6" aparecia. Nenhum dado, finalidade, terceiro, prazo ou permissão mudou: a suspensão do perfil continua restrita a quem tem `memberCentral:manage`, e a lixeira única mostra a cada pessoa só os tipos que a permissão dela já alcançava.
+- **Novo aceite:** não.

@@ -38,8 +38,8 @@ export function SuspendCentralProfileButton({
         <DialogHeader>
           <DialogTitle>Suspender publicação de {memberName}?</DialogTitle>
           <DialogDescription>
-            A exibição do perfil na Central é congelada — a configuração do Irmão fica preservada e
-            volta como estava ao reativar. Isso não é uma retirada voluntária, é uma moderação
+            A exibição do perfil na Comunidade é congelada: a configuração do Irmão fica preservada
+            e volta como estava ao reativar. Isso não é uma retirada voluntária, é uma moderação
             administrativa.
           </DialogDescription>
         </DialogHeader>

@@ -15,7 +15,7 @@ import {
 } from '../actions/send-targeted-notification-actions';
 
 /**
- * `/admin/conteudo/notificacoes/nova` — envio manual de notificação
+ * Opção "Irmãos escolhidos" de Novo aviso (`/admin/conteudo/avisos/novo`): envio manual de notificação
  * pessoal pra um Irmão ou um grupo (a seleção em si é o grupo, montado na
  * hora pela busca). Complementa o Comunicado (`/admin/conteudo/avisos`,
  * sempre pra todos os usuários ativos): aqui o alcance é escolhido a dedo.

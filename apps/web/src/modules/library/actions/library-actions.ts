@@ -58,7 +58,7 @@ const revalidateLibrary = () => {
     '/admin/acervo/biblioteca',
     '/admin/acervo/biblioteca/estantes',
     '/admin/acervo/biblioteca/emprestimos',
-    '/admin/acervo/biblioteca/lixeira',
+    '/admin/lixeira',
     '/acervo/biblioteca',
     '/acervo/biblioteca/emprestimos',
   ])

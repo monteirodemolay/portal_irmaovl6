@@ -17,7 +17,7 @@ export type AdminWorkspaceArea = ModuloDoPortal;
 
 /**
  * - `rotina`: operação do dia a dia; aparece na página da área.
- * - `avancado`: migração, reconciliação, conferência, lixeira, diagnóstico,
+ * - `avancado`: migração, reconciliação, conferência, diagnóstico,
  *   ensaio ou configuração do sistema; aparece em "Uso eventual", no fim da
  *   página da área.
  */
@@ -26,7 +26,6 @@ export type AdminToolTier = 'rotina' | 'avancado';
 export type AdminAdvancedSection =
   | 'Migrações e reconciliações'
   | 'Conferências e saneamento'
-  | 'Lixeiras'
   | 'Diagnóstico'
   | 'Ensaios da Cripta'
   | 'Sistema';
@@ -179,15 +178,6 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'rotina',
   },
   {
-    href: '/admin/pessoas/central',
-    label: 'Central VL6',
-    description: 'Perfis da Central dos Irmãos.',
-    group: 'Pessoas e Loja',
-    permissions: ['memberCentral:manage'],
-    area: 'irmaos',
-    tier: 'rotina',
-  },
-  {
     href: '/admin/pessoas/irmaos/relatorio',
     label: 'Relatório de Irmãos',
     description: 'Listagens para impressão e exportação.',
@@ -301,19 +291,10 @@ export const ADMIN_TOOLS: AdminTool[] = [
   {
     href: '/admin/conteudo/avisos',
     label: 'Avisos',
-    description: 'Comunicados aos Irmãos.',
+    description:
+      'Para todos os Irmãos, notificação pessoal a Irmãos escolhidos ou faixa no topo do Site.',
     group: 'Publicações e Agenda',
-    permissions: ['announcement:read'],
-    area: 'comunicacao',
-    destaque: true,
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/conteudo/aviso-topo',
-    label: 'Aviso do topo',
-    description: 'Faixa temporária no topo do site público.',
-    group: 'Publicações e Agenda',
-    permissions: ['announcement:update'],
+    permissions: ['announcement:read', 'announcement:update', 'notification:manage'],
     area: 'comunicacao',
     destaque: true,
     tier: 'rotina',
@@ -352,15 +333,6 @@ export const ADMIN_TOOLS: AdminTool[] = [
     description: 'Atalhos externos publicados aos Irmãos.',
     group: 'Publicações e Agenda',
     permissions: ['link:read'],
-    area: 'comunicacao',
-    tier: 'rotina',
-  },
-  {
-    href: '/admin/conteudo/notificacoes/nova',
-    label: 'Notificação pessoal',
-    description: 'Mensagem direta a um Irmão.',
-    group: 'Publicações e Agenda',
-    permissions: ['notification:manage'],
     area: 'comunicacao',
     tier: 'rotina',
   },
@@ -452,16 +424,6 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'rotina',
   },
   {
-    href: '/admin/acervo/lixeira',
-    label: 'Lixeira do Acervo',
-    description: 'Restaurar itens excluídos.',
-    group: 'Acervo e Biblioteca',
-    permissions: ['archiveItem:delete'],
-    area: 'memoria',
-    tier: 'avancado',
-    section: 'Lixeiras',
-  },
-  {
     href: '/admin/acervo/duplicidade',
     label: 'Conferência de mídias duplicadas',
     description: 'Arquivos repetidos no Acervo.',
@@ -546,16 +508,6 @@ export const ADMIN_TOOLS: AdminTool[] = [
     area: 'biblioteca',
     tier: 'rotina',
   },
-  {
-    href: '/admin/acervo/biblioteca/lixeira',
-    label: 'Lixeira da Biblioteca',
-    description: 'Restaurar obras excluídas.',
-    group: 'Acervo e Biblioteca',
-    permissions: ['libraryItem:manage'],
-    area: 'biblioteca',
-    tier: 'avancado',
-    section: 'Lixeiras',
-  },
   // ── Conhecimento ──────────────────────────────────────────────────────
   {
     href: '/admin/conhecimento',
@@ -610,7 +562,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
   {
     href: '/admin/pessoas/negocios',
     label: 'Negócios antigos',
-    description: 'Apagar os negócios antigos da Central (as empresas ficam no VL6 Business).',
+    description: 'Apagar os negócios antigos dos perfis (as empresas ficam no VL6 Business).',
     group: 'Pessoas e Loja',
     permissions: ['memberCentral:manage'],
     area: 'business',
@@ -659,29 +611,9 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'rotina',
   },
   {
-    href: '/admin/cripta/manutencao',
-    label: 'Manutenção da Cripta',
-    description: 'Renovação, restauração e limpeza.',
-    group: 'Manutenção',
-    permissions: ['tenant:manage'],
-    area: 'cripta',
-    tier: 'avancado',
-    section: 'Ensaios da Cripta',
-  },
-  {
-    href: '/admin/cripta/demonstracao',
-    label: 'Demonstração da Cripta',
-    description: 'Ensaio sem dados reais.',
-    group: 'Manutenção',
-    permissions: ['tenant:manage'],
-    area: 'cripta',
-    tier: 'avancado',
-    section: 'Ensaios da Cripta',
-  },
-  {
-    href: '/admin/cripta/laboratorio',
-    label: 'Laboratório da Cripta',
-    description: 'Conferência técnica.',
+    href: '/admin/cripta/ensaios',
+    label: 'Ensaios da Cripta',
+    description: 'Demonstração, laboratório e zerar para novo ensaio.',
     group: 'Manutenção',
     permissions: ['tenant:manage'],
     area: 'cripta',
@@ -814,6 +746,15 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'rotina',
   },
   {
+    href: '/admin/lixeira',
+    label: 'Lixeira',
+    description: 'Restaurar fotos, documentos e livros excluídos.',
+    group: 'Configurações e Auditoria',
+    permissions: ['archiveItem:delete', 'libraryItem:manage'],
+    area: 'administracao',
+    tier: 'rotina',
+  },
+  {
     href: '/admin/configuracoes/manutencao',
     label: 'Manutenção',
     description: 'Rotinas técnicas de reconciliação.',
@@ -847,6 +788,8 @@ export const ADMIN_CHILD_ROUTES: { href: string; parent: string }[] = [
   { href: '/admin/acervo/colecoes/novo', parent: '/admin/acervo/colecoes' },
   { href: '/admin/acervo/exposicoes/novo', parent: '/admin/acervo/exposicoes' },
   { href: '/admin/acervo/galeria/novo', parent: '/admin/acervo/galeria' },
+  { href: '/admin/cripta/ensaios/demonstracao', parent: '/admin/cripta/ensaios' },
+  { href: '/admin/cripta/ensaios/laboratorio', parent: '/admin/cripta/ensaios' },
   { href: '/admin/acervo/relacoes/nova', parent: '/admin/acervo/relacoes' },
 ];
 
@@ -871,7 +814,6 @@ export const ADMIN_HUB_ROUTES: string[] = ['/admin/novo'];
 export const ADMIN_ADVANCED_SECTIONS: AdminAdvancedSection[] = [
   'Migrações e reconciliações',
   'Conferências e saneamento',
-  'Lixeiras',
   'Diagnóstico',
   'Ensaios da Cripta',
   'Sistema',

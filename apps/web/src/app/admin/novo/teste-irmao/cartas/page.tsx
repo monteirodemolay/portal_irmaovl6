@@ -113,10 +113,10 @@ export default async function CartasIrmaoPage() {
               </p>
               {podeEnsaiar ? (
                 <p className="m-0 mt-4 flex flex-wrap gap-2">
-                  <Link href="/admin/cripta/demonstracao" className={linkAcao}>
+                  <Link href="/admin/cripta/ensaios/demonstracao" className={linkAcao}>
                     Demonstração
                   </Link>
-                  <Link href="/admin/cripta/laboratorio" className={linkAcao}>
+                  <Link href="/admin/cripta/ensaios/laboratorio" className={linkAcao}>
                     Laboratório
                   </Link>
                 </p>

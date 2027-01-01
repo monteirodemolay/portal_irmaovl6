@@ -151,3 +151,27 @@ describe('Gestão VL6 enxuta', () => {
     }
   });
 });
+
+describe('junção das telas repetidas (01/01/2027)', () => {
+  const CONFIG = readFileSync(
+    fileURLToPath(new URL('../../../../next.config.ts', import.meta.url)),
+    'utf8',
+  );
+
+  it('cada endereço antigo saiu do código e leva à tela que ficou', () => {
+    for (const antigo of [
+      '/admin/conteudo/aviso-topo',
+      '/admin/conteudo/notificacoes/nova',
+      '/admin/acervo/lixeira',
+      '/admin/acervo/biblioteca/lixeira',
+      '/admin/cripta/manutencao',
+      '/admin/cripta/demonstracao',
+      '/admin/cripta/laboratorio',
+      '/admin/pessoas/central',
+    ]) {
+      expect(existsSync(pageFile(antigo)), antigo).toBe(false);
+      expect(registered.has(antigo), antigo).toBe(false);
+      expect(CONFIG.includes(`['${antigo}', '`), antigo).toBe(true);
+    }
+  });
+});

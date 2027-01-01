@@ -60,7 +60,7 @@ A administração do Portal (Secretaria e demais Irmãos com permissões adminis
 
 - Manter a integridade e a segurança das informações institucionais;
 - Conceder e revisar permissões de acesso de forma criteriosa e auditável;
-- Moderar publicações no Diretório, na Central VL6, no Acervo e na Biblioteca conforme os critérios institucionais da Loja;
+- Moderar publicações no Diretório, no perfil da Comunidade, no Acervo e na Biblioteca conforme os critérios institucionais da Loja;
 - Zelar pela conformidade do tratamento de dados com a Política de Privacidade vigente.
 
 A Loja VL6, como instituição responsável pelo Portal, compromete-se a manter as medidas de segurança técnicas descritas na Política de Privacidade e a comunicar os usuários sobre incidentes de segurança relevantes, na forma da lei.
@@ -86,7 +86,7 @@ A Loja VL6, como instituição responsável pelo Portal, compromete-se a manter 
 - Utilizar dados de outros Irmãos ou de seus familiares, obtidos através do Portal, para fins comerciais externos, políticos, religiosos (fora do contexto maçônico institucional) ou qualquer finalidade alheia à vida da Loja;
 - Compartilhar credenciais de acesso com terceiros ou permitir acesso de pessoas não autorizadas à sua conta;
 - Tentar acessar, sem autorização, dados, funcionalidades ou áreas administrativas além daquelas permitidas pelo seu perfil de acesso;
-- Publicar, no Acervo, na Biblioteca, na Central VL6 ou em qualquer área do Portal, conteúdo ofensivo, discriminatório, ou que viole direitos de terceiros;
+- Publicar, no Acervo, na Biblioteca, no perfil da Comunidade ou em qualquer área do Portal, conteúdo ofensivo, discriminatório, ou que viole direitos de terceiros;
 - Utilizar mecanismos automatizados (raspagem de dados, bots) para extrair informações do Portal;
 - Inserir dados de terceiros (incluindo menores de idade) sem a devida autorização, quando exigível.
 
@@ -116,7 +116,7 @@ Obras digitais e físicas disponibilizadas na Biblioteca seguem as regras de cir
 
 O Portal registra estatísticas agregadas de visualização e download de arquivos e itens do Acervo/Biblioteca, sem manter um registro individualizado permanente de qual usuário acessou cada arquivo específico, exceto quando tecnicamente necessário para controle de empréstimos da Biblioteca.
 
-## 9. Publicações e Central VL6 (Negócios)
+## 9. Publicações, perfil na Comunidade e Negócios
 
 A divulgação de negócios e serviços profissionais no módulo Negócios é sempre **voluntária**, sujeita à moderação administrativa antes de sua publicação pública no Diretório de Negócios. A Loja não se responsabiliza pela qualidade, veracidade ou resultado de negócios realizados entre Irmãos por meio dessa funcionalidade, que serve apenas como ferramenta de aproximação profissional fraterna.
 

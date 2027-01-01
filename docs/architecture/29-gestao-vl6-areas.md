@@ -205,7 +205,7 @@ Aprovado por Luís. Os nomes e a ordem vêm de uma lista só, `lib/modulos/modul
 
 | Módulo           | Endereço                    | O que recebeu                                                        |
 | ---------------- | --------------------------- | -------------------------------------------------------------------- |
-| Irmãos e Gestões | `/admin/novo/irmaos`        | Cadastro, Gestões, biografias, honrarias, Central VL6                |
+| Irmãos e Gestões | `/admin/novo/irmaos`        | Cadastro, Gestões, biografias, honrarias                             |
 | Agenda           | `/admin/novo/agenda`        | Agenda, registrar, locais, revisão                                   |
 | Comunicação      | `/admin/novo/comunicacao`   | Publicações (antes em Publicar), notícias, avisos, artes             |
 | Memória          | `/admin/novo/memoria`       | O antigo Acervo                                                      |
@@ -218,5 +218,5 @@ Aprovado por Luís. Os nomes e a ordem vêm de uma lista só, `lib/modulos/modul
 
 - **Publicar é botão, não módulo.** A porta única continua em `/admin/novo/publicar`, com página própria, no topo da entrada e no grupo Gestão do menu.
 - **Endereços antigos** (`acervo`, `auditoria`, `acessos`, `sistema`, `sessao`, `portal-sistema`) levam ao módulo de hoje (`AREA_ANTIGA`).
-- **Nenhuma tela saiu e nenhuma permissão mudou.** Telas repetidas só se juntam com desenho aprovado.
+- **Nenhuma permissão mudou.** As telas repetidas se juntaram depois, com desenho aprovado por Luís em 01/01/2027: Avisos, Lixeira, Ensaios da Cripta e o filtro Perfil suspenso da Comunidade (documento 41).
 - **Pendência conta em um módulo só**, o do prefixo mais específico (`painel-numeros.ts`).

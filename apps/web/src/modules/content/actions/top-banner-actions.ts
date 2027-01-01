@@ -5,7 +5,6 @@ import { requirePermission } from '@vl6/domain';
 import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import {
-  DEFAULT_TOP_BANNER,
   TOP_BANNER_CACHE_TAG,
   topBannerFromTexts,
   type TopBanner,
@@ -83,7 +82,7 @@ async function saveTopBanner(banner: TopBanner): Promise<void> {
 
   revalidateTag(TOP_BANNER_CACHE_TAG);
   revalidatePath('/inicio', 'layout');
-  revalidatePath('/admin/conteudo/aviso-topo');
+  revalidatePath('/admin/conteudo/avisos', 'layout');
 }
 
 export async function saveTopBannerAction(
@@ -107,32 +106,24 @@ export async function saveTopBannerAction(
   }
   try {
     await saveTopBanner(banner);
-    return { error: null, success: 'Aviso do topo salvo.' };
+    return {
+      error: null,
+      success: banner.ativo
+        ? 'Faixa publicada no Site.'
+        : 'Faixa salva como rascunho. Ela não aparece no Site.',
+    };
   } catch {
     return { error: 'Não foi possível salvar. Tente novamente.', success: null };
   }
 }
 
-export async function toggleTopBannerAction(
-  _state: TopBannerActionState,
-  formData: FormData,
-): Promise<TopBannerActionState> {
-  const ativo = formData.get('ativo') === 'true';
-  try {
-    const session = await requireSession();
-    const container = createServerContainer();
-    const settings = await container.repositories.tenantSettings.findByTenantId(
-      session.authContext.tenantId,
-    );
-    const current = settings
-      ? topBannerFromTexts(settings.textosInstitucionais)
-      : DEFAULT_TOP_BANNER;
-    await saveTopBanner({ ...current, ativo });
-    return {
-      error: null,
-      success: ativo ? 'Aviso do topo voltou a aparecer.' : 'Aviso do topo retirado.',
-    };
-  } catch {
-    return { error: 'Não foi possível concluir. Tente novamente.', success: null };
-  }
+/** Retira a faixa do Site na hora, ou volta a mostrá-la, sem mudar texto nem datas. */
+export async function mostrarFaixaDoSiteAction(ativo: boolean): Promise<void> {
+  const session = await requireSession();
+  requirePermission(session.authContext, 'announcement:update');
+  const settings = await createServerContainer().repositories.tenantSettings.findByTenantId(
+    session.authContext.tenantId,
+  );
+  const atual = topBannerFromTexts(settings?.textosInstitucionais);
+  await saveTopBanner({ ...atual, ativo });
 }

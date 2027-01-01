@@ -23,6 +23,7 @@ describe('Central de Administração: restrições de prefixo', () => {
     for (const path of [
       '/admin',
       '/admin/acervo/biblioteca',
+      '/admin/lixeira',
       '/admin/novo/publicar',
       '/admin/configuracoes/geral',
       '/admin/enviar',

@@ -64,7 +64,7 @@ A Loja trata a filiação e a trajetória maçônica como informação vinculada
 
 ### 8.3 Dados profissionais e de negócios (opcionais)
 
-Profissão, empresa, e — caso o Irmão opte por preencher seu perfil voluntário na Central VL6 — dados do próprio negócio (nome da empresa, segmento, CNPJ, contatos comerciais, descrição de produtos/serviços). O preenchimento desses dados é sempre **voluntário e opcional**; o Portal nunca exige esse preenchimento e o perfil voluntário nasce vazio.
+Profissão, empresa, e — caso o Irmão opte por preencher seu perfil voluntário na Comunidade — dados do próprio negócio (nome da empresa, segmento, CNPJ, contatos comerciais, descrição de produtos/serviços). O preenchimento desses dados é sempre **voluntário e opcional**; o Portal nunca exige esse preenchimento e o perfil voluntário nasce vazio.
 
 ### 8.4 Dados de familiares (cônjuge, filhos e demais parentes)
 
@@ -82,7 +82,7 @@ Nome e data de aniversário (dia/mês) do cônjuge e dos filhos do Irmão, para 
 
 Confirmação de presença em sessões e eventos, empréstimos e devoluções na Biblioteca, itens do Acervo Histórico visualizados/baixados (de forma agregada, sem identificar individualmente quem acessou cada item — Seção 10), notificações recebidas e seu status de leitura, e comentários feitos em notícias institucionais (texto e nome do autor, exibidos aos demais Irmãos autenticados somente após aprovação da moderação). A confirmação de presença é pedida só nos eventos marcados como de presença indispensável. Nesses eventos, os Irmãos logados veem os nomes de quem confirmou, e a Administração pode copiar essa lista para o grupo de WhatsApp da Loja; a cópia é feita pelo aplicativo do aparelho de quem copia, e o Portal não compartilha dados com o WhatsApp.
 
-### 8.6 Dados de publicação voluntária (perfil da Central VL6)
+### 8.6 Dados de publicação voluntária (perfil na Comunidade)
 
 Apresentação pessoal, interesses, área de atuação profissional, formações (com período, nota e atividades), licenças e certificados (com validade, código e link da credencial), afiliações a outras instituições, redes sociais e links externos. O preenchimento e a publicação desses dados são **sempre opcionais e controlados pelo próprio Irmão**, bloco por bloco (apresentação, dados pessoais, profissional, endereço, memória fotográfica etc.), com registro formal de consentimento (data, versão do termo aceito, blocos autorizados) mantido de forma permanente para fins de comprovação.
 
@@ -128,19 +128,19 @@ O Portal não coleta, no seu funcionamento atual: geolocalização precisa, **da
 
 ## 10. Finalidades específicas por dado
 
-| Dado                            | Finalidade                                                                                          |
-| ------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Identificação e contato         | Gestão do quadro de Irmãos, comunicação institucional, Diretório interno                            |
-| Trajetória maçônica             | Registro histórico, controle de regularidade, elegibilidade a cargos                                |
-| Dados profissionais/negócios    | Rede de apoio profissional entre Irmãos (módulo Negócios), sempre voluntário                        |
-| Dados de familiares             | Lembretes de datas comemorativas; preservação de memória familiar (Família e Legado)                |
-| Dados de uso/participação       | Organização de eventos, gestão da Biblioteca, estatísticas agregadas de uso do Acervo               |
-| Comentários em notícias         | Interação institucional entre Irmãos em conteúdo editorial, sempre moderada antes de publicar       |
-| Perfil voluntário (Central VL6) | Divulgação voluntária do Irmão a outros membros, conforme blocos que ele mesmo autorizar            |
-| Dados técnicos/segurança        | Prevenção a fraude, investigação de incidentes, auditoria de ações administrativas                  |
-| Arquivos e imagens              | Preservação do patrimônio histórico da Loja, gestão da Biblioteca, comunicação institucional        |
-| Cripta Digital                  | Guarda privada e temporária de cartas e anexos, com custódia e entrega conforme regra institucional |
-| Preferências locais             | Personalização de contraste, tamanho do texto e redução de animações no dispositivo do usuário      |
+| Dado                           | Finalidade                                                                                          |
+| ------------------------------ | --------------------------------------------------------------------------------------------------- |
+| Identificação e contato        | Gestão do quadro de Irmãos, comunicação institucional, Diretório interno                            |
+| Trajetória maçônica            | Registro histórico, controle de regularidade, elegibilidade a cargos                                |
+| Dados profissionais/negócios   | Rede de apoio profissional entre Irmãos (módulo Negócios), sempre voluntário                        |
+| Dados de familiares            | Lembretes de datas comemorativas; preservação de memória familiar (Família e Legado)                |
+| Dados de uso/participação      | Organização de eventos, gestão da Biblioteca, estatísticas agregadas de uso do Acervo               |
+| Comentários em notícias        | Interação institucional entre Irmãos em conteúdo editorial, sempre moderada antes de publicar       |
+| Perfil voluntário (Comunidade) | Divulgação voluntária do Irmão a outros membros, conforme blocos que ele mesmo autorizar            |
+| Dados técnicos/segurança       | Prevenção a fraude, investigação de incidentes, auditoria de ações administrativas                  |
+| Arquivos e imagens             | Preservação do patrimônio histórico da Loja, gestão da Biblioteca, comunicação institucional        |
+| Cripta Digital                 | Guarda privada e temporária de cartas e anexos, com custódia e entrega conforme regra institucional |
+| Preferências locais            | Personalização de contraste, tamanho do texto e redução de animações no dispositivo do usuário      |
 
 O Portal não trata nenhum dado pessoal para finalidade diversa da institucional/fraterna descrita nesta política, e não realiza tomada de decisão automatizada que produza efeitos jurídicos ou de impacto significativo aos titulares.
 
@@ -205,7 +205,7 @@ Você pode, a qualquer momento, solicitar:
 - **Anonimização, bloqueio ou eliminação** de dados desnecessários ou tratados em desconformidade com a LGPD;
 - **Portabilidade** dos seus dados a outro fornecedor de serviço, mediante requisição expressa;
 - **Informação** sobre com quem seus dados são compartilhados;
-- **Revogação do consentimento**, quando o tratamento se basear em consentimento (ex.: publicação do perfil voluntário na Central VL6), sem prejuízo de tratamentos anteriores realizados de boa-fé;
+- **Revogação do consentimento**, quando o tratamento se basear em consentimento (ex.: publicação do perfil voluntário na Comunidade), sem prejuízo de tratamentos anteriores realizados de boa-fé;
 - **Exclusão da sua conta de acesso** ao Portal, diretamente pela própria área de configurações.
 
 **Sobre a exclusão do cadastro institucional:** a exclusão da sua conta de acesso remove seu login e desvincula seus dados de uso pessoal (agenda, notificações, favoritos). **O registro histórico do seu cadastro como Irmão da Loja (nome, trajetória maçônica, histórico de situação) é preservado como acervo institucional mesmo após a exclusão da conta de acesso** — a Loja entende que esse registro corresponde ao interesse legítimo e ao dever de guarda de registros associativos da Loja (art. 7º, IX, e art. 16, III, da LGPD), prevalecendo sobre o direito de eliminação para essa categoria específica de dado.
