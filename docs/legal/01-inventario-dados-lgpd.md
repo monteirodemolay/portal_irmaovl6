@@ -472,3 +472,10 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **Quem edita:** só quem já tinha `paramasonicEntity:manage`.
 - **Terceiros:** o brasão é guardado no mesmo Wix Media já descrito, como imagem institucional aberta.
 - **Dado pessoal novo, finalidade nova ou prazo novo:** nenhum.
+
+### Conferência dos dados repetidos, adicionado em 01/01/2027
+
+- **O que muda:** a tela `/admin/configuracoes/conferencia` mostra lado a lado dados que o Portal já guardava em dois lugares: redes, WhatsApp e apresentação; grau filosófico; empresa; nome e aniversário da cunhada; nome dos filhos; álbuns e documentos.
+- **O que a tela faz:** só lê e compara. Não grava, não exporta e não guarda o resultado.
+- **Quem vê:** só quem administra a Loja (`tenant:manage`).
+- **Dado pessoal novo, finalidade nova, terceiro novo ou prazo novo:** nenhum. O registro antigo continua guardado, e a exclusão dele depende de autorização própria.

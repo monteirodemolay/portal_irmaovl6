@@ -1,0 +1,112 @@
+'use client';
+
+import { useState } from 'react';
+import { EmptyState, cn } from '@vl6/ui';
+import Link from '@/components/link';
+import { gestaoUi as ui } from '@/components/gestao-ui';
+import { ASSUNTOS, type Assunto, type Linha, type Resultado } from './comparar';
+
+const RESULTADOS: { chave: Resultado; rotulo: string; explica: string }[] = [
+  {
+    chave: 'decidir',
+    rotulo: 'Para decidir',
+    explica: 'Os dois registros discordam. A Administração vai escolher qual vale.',
+  },
+  {
+    chave: 'unir',
+    rotulo: 'A unir',
+    explica: 'O dado só existe no registro antigo e vai passar para o registro único.',
+  },
+  { chave: 'igual', rotulo: 'Iguais', explica: 'Os dois registros dizem o mesmo.' },
+];
+
+const botao = (ativo: boolean) =>
+  cn(
+    'inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-extrabold',
+    ativo
+      ? 'border-[#0b1f3a] bg-[#0b1f3a] text-white'
+      : 'border-[#d8c98f] bg-white text-[#0b1f3a] hover:bg-[#f7f1df]',
+  );
+
+export function ListaDaConferencia({ linhas }: { linhas: Linha[] }) {
+  const [resultado, setResultado] = useState<Resultado>('decidir');
+  const [assunto, setAssunto] = useState<Assunto | 'todos'>('todos');
+  const doAssunto = linhas.filter((l) => assunto === 'todos' || l.assunto === assunto);
+  const visiveis = doAssunto.filter((l) => l.resultado === resultado);
+  const atual = RESULTADOS.find((r) => r.chave === resultado)!;
+
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
+      <div role="group" aria-label="Assunto" className="flex flex-wrap gap-2">
+        {[{ chave: 'todos' as const, rotulo: 'Todos os assuntos' }, ...ASSUNTOS].map((a) => (
+          <button
+            key={a.chave}
+            type="button"
+            aria-pressed={assunto === a.chave}
+            onClick={() => setAssunto(a.chave)}
+            className={botao(assunto === a.chave)}
+          >
+            {a.rotulo}
+          </button>
+        ))}
+      </div>
+
+      <div role="group" aria-label="Resultado" className="grid grid-cols-3 gap-2 sm:gap-3">
+        {RESULTADOS.map((r) => (
+          <button
+            key={r.chave}
+            type="button"
+            aria-pressed={resultado === r.chave}
+            onClick={() => setResultado(r.chave)}
+            className={cn(
+              'min-w-0 rounded-2xl border p-3 text-left sm:p-4',
+              resultado === r.chave
+                ? 'border-[#0b1f3a] bg-[#0b1f3a] text-white'
+                : 'border-[#e7dfca] bg-white text-[#0b1f3a] hover:bg-[#fbf7ec]',
+            )}
+          >
+            <span className="font-display block text-3xl font-bold leading-none">
+              {doAssunto.filter((l) => l.resultado === r.chave).length}
+            </span>
+            <span className="mt-1 block text-sm font-extrabold">{r.rotulo}</span>
+          </button>
+        ))}
+      </div>
+
+      <p className={ui.texto} aria-live="polite">
+        {atual.explica}
+      </p>
+
+      {visiveis.length === 0 ? (
+        <EmptyState title="Nada aqui" description="Nenhum dado neste recorte." />
+      ) : (
+        <ul className="m-0 grid list-none grid-cols-[minmax(0,1fr)] gap-3 p-0 lg:grid-cols-2">
+          {visiveis.map((linha) => (
+            <li key={linha.id} className={ui.link}>
+              <span className={ui.linkTitulo}>{linha.titulo}</span>
+              <span className={ui.linkTexto}>{linha.dado}</span>
+              <dl className="m-0 mt-3 grid gap-2 empty:hidden">
+                {linha.lados.map((lado) => (
+                  <div key={lado.onde} className="rounded-xl border border-[#e7dfca] px-3 py-2">
+                    <dt className="text-xs font-extrabold text-[#8a6d12]">{lado.onde}</dt>
+                    <dd className="m-0 line-clamp-4 text-[15px] text-[#0b1f3a] [overflow-wrap:anywhere]">
+                      {lado.valor}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {linha.href && (
+                <Link
+                  href={linha.href}
+                  className="mt-2 inline-flex min-h-11 items-center text-sm font-extrabold text-[#0b1f3a] underline"
+                >
+                  {linha.assunto === 'acervo' ? 'Abrir a tela' : 'Abrir a ficha'}
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

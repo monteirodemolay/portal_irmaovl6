@@ -755,6 +755,15 @@ export const ADMIN_TOOLS: AdminTool[] = [
     tier: 'rotina',
   },
   {
+    href: '/admin/configuracoes/conferencia',
+    label: 'Conferência dos dados',
+    description: 'Dados guardados em dois lugares: iguais, a unir e para decidir.',
+    group: 'Configurações e Auditoria',
+    permissions: ['tenant:manage'],
+    area: 'administracao',
+    tier: 'rotina',
+  },
+  {
     href: '/admin/configuracoes/manutencao',
     label: 'Manutenção',
     description: 'Rotinas técnicas de reconciliação.',

@@ -105,6 +105,8 @@ Acesso e Irmãos na base; Gestões e Agenda acima; Memória, Publicação, Bibli
 
 As etapas da organização dos módulos aprovadas em 01/01/2027 (cópia de segurança completa e dez módulos no menu e na Gestão) estão feitas. As telas repetidas da Gestão também se juntaram nessa data (abaixo). Unificar cadastros depende de desenho e aprovação próprios.
 
+**Unificação dos dados.** Aprovada por Luís em 01/01/2027, em cinco assuntos e nesta ordem: contatos e redes, grau filosófico, fotos e documentos, trabalho e empresas, cunhada e filhos. A tela `/admin/configuracoes/conferencia` compara os dois registros e só lê. Regras: o que é igual, ou só existe no registro antigo, passa para o único; o que discorda é decidido pela Administração; nome igual não liga pessoas; o registro antigo fica guardado, e apagar exige outra autorização de Luís. Nenhuma união começa antes de conferida a cópia de segurança completa.
+
 **Cópia de segurança.** Coleção nova entra em `COLECOES_DO_BACKUP` ou em `FORA_DO_BACKUP`, com o motivo (`api/cron/daily-backup/colecoes-do-backup.ts`). O teste reprova a que não estiver em nenhuma.
 
 O documento 28 continua valendo para módulo futuro apartado.
