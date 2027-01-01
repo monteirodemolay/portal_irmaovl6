@@ -63,6 +63,16 @@ export function enviarArquivoPagina(
   return enviar(`tenants/${tenantId}/business/${pageId}/${tipo}-${randomUUID()}.${ext}`, file);
 }
 
+/** Brasão da entidade paramaçônica: imagem aberta, aparece no Site. */
+export function enviarBrasaoDaEntidade(
+  tenantId: string,
+  entityId: string,
+  file: File,
+): Promise<string> {
+  const ext = IMAGENS[file.type] ?? 'bin';
+  return enviar(`tenants/${tenantId}/paramaconicas/${entityId}/brasao-${randomUUID()}.${ext}`, file);
+}
+
 export function enviarCurriculo(tenantId: string, resumeId: string, file: File): Promise<string> {
   const ext = DOCUMENTOS[file.type] ?? 'pdf';
   return enviar(

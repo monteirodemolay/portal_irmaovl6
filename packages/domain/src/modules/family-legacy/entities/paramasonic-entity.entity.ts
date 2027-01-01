@@ -5,13 +5,34 @@ import type { BaseEntity } from '../../../shared/base-entity';
  * Módulos habilitados de uma `ParamasonicEntity` — controla o que aparece na
  * página própria dela (Fase 1 só cadastra o flag; a habilitação efetiva do
  * módulo é implementada nas fases seguintes: Integrantes/Diretoria,
- * Agenda, Avisos e Acervo, Página informativa pública).
+ * Agenda, Avisos e Acervo). A página no Site tem dados próprios, em `paginaSite`.
  */
 export interface ParamasonicEntityModules {
   people: boolean;
   agenda: boolean;
   content: boolean;
-  publicPage: boolean;
+}
+
+export const PAGINA_SITE_SITUACOES = ['rascunho', 'publicado', 'encerrado'] as const;
+export type PaginaSiteSituacao = (typeof PAGINA_SITE_SITUACOES)[number];
+
+/**
+ * Página da entidade no Site (aprovada por Luís em 01/01/2027). Esta ficha é
+ * o único lugar do texto: a página inicial, a lista e a página da entidade
+ * leem daqui. Nunca leva nome, contato ou cargo de integrante, porque muitos
+ * são menores de idade.
+ */
+export interface ParamasonicEntitySitePage {
+  /** Endereço em `/paramaconicas/<slug>`. Nasce do nome e não muda depois. */
+  slug: string;
+  /** Nome como aparece no Site. */
+  titulo: string;
+  chamada: string;
+  /** Parágrafos separados por linha em branco. */
+  texto: string;
+  /** Usuário do Instagram, sem arroba. */
+  instagram: string | null;
+  situacao: PaginaSiteSituacao;
 }
 
 /**
@@ -44,6 +65,8 @@ export interface ParamasonicEntity extends BaseEntity {
   crestUrl: string | null;
   logoUrl: string | null;
   modules: ParamasonicEntityModules;
+  /** Ausente em entidade que nunca teve página no Site. */
+  paginaSite?: ParamasonicEntitySitePage | null;
   /** `User.uid` dos gestores autorizados a administrar esta entidade (além da Administração da Loja, que sempre tem acesso). */
   managerUserIds: string[];
 }

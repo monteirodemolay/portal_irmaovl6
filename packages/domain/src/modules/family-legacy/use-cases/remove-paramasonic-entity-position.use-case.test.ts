@@ -34,7 +34,7 @@ async function buildScenario() {
     unitNumber: null,
     parentUnitName: 'Loja Verdadeira Luz nº 06',
     situacao: 'ativa',
-    modules: { people: true, agenda: true, content: true, publicPage: false },
+    modules: { people: true, agenda: true, content: true },
   });
   if (!created.ok) throw new Error('setup failed');
 

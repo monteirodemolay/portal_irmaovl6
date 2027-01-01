@@ -14,7 +14,8 @@ export type ParteDoSite =
   | 'acervo'
   | 'gestoes'
   | 'biografias'
-  | 'publicacoes';
+  | 'publicacoes'
+  | 'paramaconicas';
 
 export const TAG_DA_PARTE: Record<ParteDoSite, string> = {
   editorial: 'public-home:editorial',
@@ -25,6 +26,8 @@ export const TAG_DA_PARTE: Record<ParteDoSite, string> = {
   biografias: 'public-home:biografias',
   /** Produções dos Irmãos aprovadas para o site (21/12/2026). */
   publicacoes: 'public-home:publicacoes',
+  /** Páginas das entidades paramaçônicas, lidas da ficha da Gestão (01/01/2027). */
+  paramaconicas: 'public-home:paramaconicas',
 };
 
 /**
@@ -34,7 +37,7 @@ export const TAG_DA_PARTE: Record<ParteDoSite, string> = {
 export const TAG_NOTICIAS_DO_PORTAL = 'portal:noticias';
 export const TAG_ACERVO_DO_PORTAL = 'portal:acervo';
 
-const TODAS: ParteDoSite[] = ['editorial', 'agenda', 'acervo', 'gestoes', 'biografias', 'publicacoes'];
+const TODAS = Object.keys(TAG_DA_PARTE) as ParteDoSite[];
 
 function vencer(tag: string): void {
   try {

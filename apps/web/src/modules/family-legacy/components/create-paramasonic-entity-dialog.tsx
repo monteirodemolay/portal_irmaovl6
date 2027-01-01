@@ -118,10 +118,6 @@ export function CreateParamasonicEntityDialog({
               <input type="checkbox" name="moduleContent" defaultChecked />
               Documentos e acervo
             </label>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="modulePublicPage" />
-              Página informativa para os Irmãos
-            </label>
           </div>
           <p className="text-muted text-xs sm:col-span-2">
             A nova entidade nasce isolada: nenhum integrante ou documento fica visível até que a

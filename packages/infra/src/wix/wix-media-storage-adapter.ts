@@ -67,6 +67,7 @@ export function destinoFromPath(path: string, now: Date = new Date()): WixMediaD
     // VL6 Business: currículos são dado pessoal (Restrito); vitrine das
     // páginas (logo, portfólio, catálogo) é Institucional.
     [/\/business-curriculos\//, { tipo: 'restrito', categoria: 'Currículos' }],
+    [/\/paramaconicas\//, { tipo: 'institucional', categoria: 'Paramaçônicas' }],
     [/\/business\//, { tipo: 'institucional', categoria: 'VL6 Business' }],
     [/\/(negocios|afiliacoes)\//, { tipo: 'institucional', categoria: 'Guia de negócios' }],
     [/\/family-persons\//, { tipo: 'restrito', categoria: 'Família' }],

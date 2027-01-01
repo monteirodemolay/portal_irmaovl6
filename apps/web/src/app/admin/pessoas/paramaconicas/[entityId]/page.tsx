@@ -16,6 +16,10 @@ import { requirePagePermission } from '@/lib/auth/require-permission';
 import { AddParamasonicEntityMemberDialog } from '@/modules/family-legacy/components/add-paramasonic-entity-member-dialog';
 import { AddParamasonicEntityPositionDialog } from '@/modules/family-legacy/components/add-paramasonic-entity-position-dialog';
 import { EditParamasonicEntityMemberDialog } from '@/modules/family-legacy/components/edit-paramasonic-entity-member-dialog';
+import {
+  DadosDaEntidadeCard,
+  PaginaNoSiteCard,
+} from '@/modules/family-legacy/components/ficha-da-entidade';
 import { RemoveParamasonicEntityMemberButton } from '@/modules/family-legacy/components/remove-paramasonic-entity-member-button';
 import { RemoveParamasonicEntityPositionButton } from '@/modules/family-legacy/components/remove-paramasonic-entity-position-button';
 import { SyncSpousesToParamasonicEntityRunner } from '@/modules/family-legacy/components/sync-spouses-to-paramasonic-entity-runner';
@@ -76,6 +80,7 @@ export default async function ParamasonicEntityDetailPage({
 
   const canLinkMembers =
     entity.kind !== 'female_fraternity' && hasPermission(session.authContext, 'member:read');
+  const podeEditar = hasPermission(session.authContext, 'paramasonicEntity:manage');
   const canEditFamilyLegacy = hasPermission(session.authContext, 'familyLegacy:manage');
 
   const [members, positions, memberOptionsPage] = await Promise.all([
@@ -105,13 +110,30 @@ export default async function ParamasonicEntityDetailPage({
             {FRATERNAL_AFFILIATION_LABELS[entity.kind]}
           </span>
           <h1 className="vl6-titulo-tela">{entity.shortName}</h1>
-          <p className="text-muted mt-1 text-sm">{entity.name}</p>
-          <p className="text-muted mt-1 text-xs">{entity.parentUnitName}</p>
         </div>
         <Badge variant={STATUS_BADGE_VARIANT[entity.situacao]}>
           {PARAMASONIC_ENTITY_STATUS_LABELS[entity.situacao]}
         </Badge>
       </div>
+
+      <DadosDaEntidadeCard
+        entidade={{
+          id: entity.id,
+          name: entity.name,
+          shortName: entity.shortName,
+          unitNumber: entity.unitNumber,
+          parentUnitName: entity.parentUnitName,
+          situacao: entity.situacao,
+        }}
+        podeEditar={podeEditar}
+      />
+      <PaginaNoSiteCard
+        entityId={entity.id}
+        nomeDaEntidade={entity.name}
+        brasaoUrl={entity.crestUrl ?? entity.logoUrl}
+        pagina={entity.paginaSite ?? null}
+        podeEditar={podeEditar}
+      />
 
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-4">

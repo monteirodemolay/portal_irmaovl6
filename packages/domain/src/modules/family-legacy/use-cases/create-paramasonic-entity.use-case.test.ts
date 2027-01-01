@@ -25,7 +25,7 @@ const baseInput: CreateParamasonicEntityInput = {
   unitNumber: null,
   parentUnitName: 'Loja Verdadeira Luz nº 06',
   situacao: 'ativa',
-  modules: { people: true, agenda: true, content: true, publicPage: false },
+  modules: { people: true, agenda: true, content: true },
 };
 
 function buildUseCase() {

@@ -220,3 +220,14 @@ Aprovado por Luís. Os nomes e a ordem vêm de uma lista só, `lib/modulos/modul
 - **Endereços antigos** (`acervo`, `auditoria`, `acessos`, `sistema`, `sessao`, `portal-sistema`) levam ao módulo de hoje (`AREA_ANTIGA`).
 - **Nenhuma permissão mudou.** As telas repetidas se juntaram depois, com desenho aprovado por Luís em 01/01/2027: Avisos, Lixeira, Ensaios da Cripta e o filtro Perfil suspenso da Comunidade (documento 41).
 - **Pendência conta em um módulo só**, o do prefixo mais específico (`painel-numeros.ts`).
+
+## Atualização de 01/01/2027: página da entidade paramaçônica no Site
+
+Aprovado por Luís, com edição só pela Administração (`paramasonicEntity:manage`).
+
+1. A ficha em `/admin/pessoas/paramaconicas/[entityId]` é o único lugar da entidade: dados, página no Site, cargos e integrantes. Cada parte abre para edição no próprio lugar, pela canetinha.
+2. `paginaSite` guarda nome no Site, chamada, texto, Instagram e situação (Rascunho, Publicado ou Encerrado). O brasão é o `crestUrl` da entidade, o mesmo do Portal.
+3. A página inicial, a lista e a página da entidade leem por `loadParamaconicas`. Não escreva texto de entidade no código.
+4. O endereço nasce do nome e não muda depois, para não quebrar link já compartilhado.
+5. Os próximos eventos vêm da Agenda: públicos e ligados à entidade. Integrante nunca vai ao Site.
+6. Entidade nova, como Castelo ou Abelhinhas, ganha página pelo botão Criar página, sem código.

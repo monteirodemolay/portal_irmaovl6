@@ -503,6 +503,7 @@ export * from './modules/family-legacy/use-cases/list-paramasonic-directory.use-
 export * from './modules/family-legacy/dtos/paramasonic-member-directory.dto';
 export * from './modules/family-legacy/use-cases/create-paramasonic-entity.use-case';
 export * from './modules/family-legacy/use-cases/update-paramasonic-entity.use-case';
+export * from './modules/family-legacy/use-cases/update-paramasonic-entity-site-page.use-case';
 export * from './modules/family-legacy/use-cases/list-paramasonic-entities.use-case';
 export * from './modules/family-legacy/use-cases/get-paramasonic-entity.use-case';
 export * from './modules/family-legacy/use-cases/soft-delete-paramasonic-entity.use-case';

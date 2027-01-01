@@ -1,11 +1,8 @@
 import type { Metadata } from 'next';
 import Link from '@/components/link';
 import { loadPublicHome } from '@/modules/public-home/lib/load-public-home';
-import {
-  CONTATO,
-  GESTAO_LEMA,
-  PARAMACONICAS,
-} from '@/modules/public-home/lib/institutional-content';
+import { CONTATO, GESTAO_LEMA } from '@/modules/public-home/lib/institutional-content';
+import { loadParamaconicas } from '@/modules/public-home/lib/load-paramaconicas';
 import {
   formatPublicDate,
   PublicSectionHead,
@@ -55,7 +52,10 @@ const CONHECA = [
  * nada de Blob nem binário novo no repositório.
  */
 export default async function PublicHomePage() {
-  const data = await loadPublicHome();
+  const [data, paramaconicas] = await Promise.all([
+    loadPublicHome(),
+    loadParamaconicas().catch(() => []),
+  ]);
   const palavra = data.palavras[0] ?? null;
   const veneravel = data.gestaoVigente?.diretoria.find((seat) => seat.cargo === 'veneravel_mestre');
   const vigilantes = (data.gestaoVigente?.diretoria ?? []).filter((seat) =>
@@ -242,35 +242,45 @@ export default async function PublicHomePage() {
         </div>
       </section>
 
-      <section className="vl6-sec" style={{ background: '#ece6d6', paddingBlock: 64 }}>
-        <div className="vl6-wrap">
-          <PublicSectionHead
-            eyebrow="Família Verdadeira Luz"
-            titulo="Entidades paramaçônicas"
-            href="/inicio/paramaconicas"
-            hrefLabel="Conheça as entidades"
-          />
-          <ul className="vl6-c3" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-            {PARAMACONICAS.map((entidade) => (
-              <li key={entidade.slug} className="min-w-0">
-                <Link
-                  href={`/inicio/paramaconicas/${entidade.slug}`}
-                  className="vl6-card vl6-lift block h-full p-7"
-                >
-                  <span className="vl6-h3 block">{entidade.nome}</span>
-                  <span className="mt-3 block text-[15px] leading-relaxed text-[#4a4c5c]">
-                    {entidade.chamada}
-                  </span>
-                  {entidade.instagramHandle && (
-                    <span className="vl6-meta mt-5 block">{entidade.instagramHandle}</span>
-                  )}
-                  <span className="mt-3 block font-bold text-[#9a7424]">Conhecer →</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {paramaconicas.length > 0 && (
+        <section className="vl6-sec" style={{ background: '#ece6d6', paddingBlock: 64 }}>
+          <div className="vl6-wrap">
+            <PublicSectionHead
+              eyebrow="Família Verdadeira Luz"
+              titulo="Entidades paramaçônicas"
+              href="/inicio/paramaconicas"
+              hrefLabel="Conheça as entidades"
+            />
+            <ul className="vl6-c3" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+              {paramaconicas.map((entidade) => (
+                <li key={entidade.slug} className="min-w-0">
+                  <Link
+                    href={`/inicio/paramaconicas/${entidade.slug}`}
+                    className="vl6-card vl6-lift block h-full p-7"
+                  >
+                    {entidade.brasaoUrl && (
+                      <img
+                        src={entidade.brasaoUrl}
+                        alt=""
+                        loading="lazy"
+                        className="mb-5 h-20 w-20 object-contain"
+                      />
+                    )}
+                    <span className="vl6-h3 block">{entidade.nome}</span>
+                    <span className="mt-3 block text-[15px] leading-relaxed text-[#4a4c5c]">
+                      {entidade.chamada}
+                    </span>
+                    {entidade.instagramHandle && (
+                      <span className="vl6-meta mt-5 block">{entidade.instagramHandle}</span>
+                    )}
+                    <span className="mt-3 block font-bold text-[#9a7424]">Conhecer →</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <section className="vl6-sec" style={{ paddingBottom: 64 }}>
         <div className="vl6-wrap">

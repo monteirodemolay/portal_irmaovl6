@@ -4,6 +4,7 @@ import { FRATERNAL_AFFILIATION_LABELS, PARAMASONIC_ENTITY_STATUS_LABELS } from '
 import { Badge, EmptyState, Handshake } from '@vl6/ui';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import { getCurrentTenant } from '@/lib/tenant/get-current-tenant';
+import { PUBLICATION_STATE_LABEL } from '@/modules/admin/lib/publication-status';
 import { CreateParamasonicEntityDialog } from '@/modules/family-legacy/components/create-paramasonic-entity-dialog';
 
 function initials(shortName: string): string {
@@ -59,9 +60,17 @@ export default async function ParamasonicEntitiesPage() {
               className="border-border bg-surface hover:border-primary flex flex-col gap-3 rounded-xl border p-4 transition-colors"
             >
               <div className="flex items-start justify-between gap-2">
-                <div className="border-accent text-accent bg-surface flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-dashed text-sm font-semibold">
-                  {initials(entity.shortName)}
-                </div>
+                {entity.crestUrl || entity.logoUrl ? (
+                  <img
+                    src={entity.crestUrl ?? entity.logoUrl ?? undefined}
+                    alt=""
+                    className="h-12 w-12 shrink-0 object-contain"
+                  />
+                ) : (
+                  <div className="border-accent text-accent bg-surface flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-dashed text-sm font-semibold">
+                    {initials(entity.shortName)}
+                  </div>
+                )}
                 <Badge variant={STATUS_BADGE_VARIANT[entity.situacao]}>
                   {PARAMASONIC_ENTITY_STATUS_LABELS[entity.situacao]}
                 </Badge>
@@ -73,7 +82,11 @@ export default async function ParamasonicEntitiesPage() {
                 </p>
               </div>
               <p className="text-muted text-xs leading-5">{entity.name}</p>
-              <p className="text-muted mt-auto text-xs">{entity.parentUnitName}</p>
+              <p className="text-muted mt-auto text-xs">
+                {entity.paginaSite
+                  ? `Página no Site: ${PUBLICATION_STATE_LABEL[entity.paginaSite.situacao]}`
+                  : 'Sem página no Site'}
+              </p>
             </Link>
           ))}
         </div>

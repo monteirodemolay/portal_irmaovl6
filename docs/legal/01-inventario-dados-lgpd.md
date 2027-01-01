@@ -116,7 +116,7 @@ Camada de visualização/navegação sobre dados já existentes (Acervo, Members
 
 ### 3.5 Comunidades Paramaçônicas (`paramasonicEntity`, `paramasonicEntityMember`)
 
-- Cadastro da entidade em si (DeMolay, Filhas de Jó, Fraternidade Feminina etc.) não é dado pessoal.
+- Cadastro da entidade em si (DeMolay, Filhas de Jó, Fraternidade Feminina etc.) não é dado pessoal. Desde 01/01/2027 a ficha guarda também a página da entidade no site público (nome, chamada, texto, Instagram institucional e brasão), ver "Página das entidades paramaçônicas no site".
 - Integrantes (`ParamasonicEntityMember`): nome, contato (quando não é um Irmão já cadastrado), cargo, categoria, situação — **frequentemente menores de idade** (jovens de 12–21 anos), sem campo formal de data de nascimento/controle de consentimento parental visível no modelo.
 - `conjugeDeMemberId` vincula uma integrante (tipicamente esposa) a um Irmão — **nunca removido**, mesmo após separação/divórcio (só marcado inativo) — retenção indefinida de dado de relacionamento de terceiro.
 - Diretório reduzido para convidados paramaçônicos já aplica minimização de dados por design (exclui grau, situação, datas maçônicas, contatos, endereço, honrarias).
@@ -463,3 +463,12 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **Dado novo coletado, finalidade nova ou terceiro novo:** nenhum. O destino é o mesmo arquivo privado no Wix Media.
 - **Retenção:** a mesma dos backups já descritos, sem expurgo automático.
 - **Controle:** teste automático impede coleção nova sem decisão escrita de entrar ou ficar fora.
+
+### Página das entidades paramaçônicas no site, adicionado em 01/01/2027
+
+- **O que muda:** os textos das páginas públicas, antes fixos no código, passam a ser escritos na ficha da entidade (`paramasonicEntities.paginaSite`). O conteúdo publicado é o mesmo.
+- **O que vai ao site:** nome, chamada, texto, Instagram institucional, brasão e os próximos eventos já marcados como Público na Agenda e ligados à entidade. Sessão, rascunho e evento restrito não entram.
+- **O que não vai:** integrante, cargo, contato, foto de pessoa e identificador de gestor. A leitura pública é uma lista branca (`selecionarParamaconicas`), com teste automático. A tela lembra de não citar nome de menor de idade no texto.
+- **Quem edita:** só quem já tinha `paramasonicEntity:manage`.
+- **Terceiros:** o brasão é guardado no mesmo Wix Media já descrito, como imagem institucional aberta.
+- **Dado pessoal novo, finalidade nova ou prazo novo:** nenhum.

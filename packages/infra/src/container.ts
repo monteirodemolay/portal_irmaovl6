@@ -133,6 +133,7 @@ import {
   SyncSpousesToParamasonicEntityUseCase,
   CreateParamasonicEntityUseCase,
   UpdateParamasonicEntityUseCase,
+  UpdateParamasonicEntitySitePageUseCase,
   ListParamasonicEntitiesUseCase,
   GetParamasonicEntityUseCase,
   SoftDeleteParamasonicEntityUseCase,
@@ -1313,6 +1314,10 @@ export function createServerContainer() {
       idGenerator,
     }),
     updateParamasonicEntity: new UpdateParamasonicEntityUseCase({
+      paramasonicEntityRepository: repositories.paramasonicEntity,
+      clock,
+    }),
+    updateParamasonicEntitySitePage: new UpdateParamasonicEntitySitePageUseCase({
       paramasonicEntityRepository: repositories.paramasonicEntity,
       clock,
     }),

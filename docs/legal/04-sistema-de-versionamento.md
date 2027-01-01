@@ -554,3 +554,10 @@ Os dez módulos do menu do Irmão e da Gestão, da mesma data, não mudam nenhum
 - **Motivo:** aprovação de Luís em 01/01/2027 e sua observação de que a Central VL6 não devia mais existir. O perfil voluntário do Irmão aparece na Comunidade, e os documentos passam a dizer isso.
 - **Itens alterados:** inventário de dados, Política de Privacidade e Termos de Uso, somente onde o nome "Central VL6" aparecia. Nenhum dado, finalidade, terceiro, prazo ou permissão mudou: a suspensão do perfil continua restrita a quem tem `memberCentral:manage`, e a lixeira única mostra a cada pessoa só os tipos que a permissão dela já alcançava.
 - **Novo aceite:** não.
+
+### Página das entidades paramaçônicas no site (01/01/2027)
+
+- **Classificação:** `mudanca_operacional` (PATCH: sem mudança no texto da Política e dos Termos).
+- **Motivo:** aprovação de Luís em 01/01/2027. A página de cada entidade no site passa a sair da ficha da Gestão, com brasão e próximos eventos públicos.
+- **Itens alterados:** inventário de dados (seção 3.5 e "Página das entidades paramaçônicas no site"). Política de Privacidade e Termos de Uso: sem alteração, porque nenhum dado de integrante vai ao site e a permissão de edição é a que já existia.
+- **Novo aceite:** não.

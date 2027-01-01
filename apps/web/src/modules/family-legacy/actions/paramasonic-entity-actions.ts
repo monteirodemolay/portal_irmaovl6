@@ -12,8 +12,15 @@ import {
   type ParamasonicEntityStatus,
 } from '@vl6/shared';
 import { createServerContainer } from '@vl6/infra';
-import type { SyncSpousesToParamasonicEntityResult } from '@vl6/domain';
+import {
+  hasPermission,
+  PAGINA_SITE_SITUACOES,
+  type PaginaSiteSituacao,
+  type SyncSpousesToParamasonicEntityResult,
+} from '@vl6/domain';
 import { requireSession } from '@/lib/auth/require-session';
+import { arquivoEnviado, enviarBrasaoDaEntidade, validarImagem } from '@/lib/business/uploads';
+import { invalidarSitePublico } from '@/lib/public-site/invalidar-site-publico';
 
 export interface ParamasonicEntityActionState {
   error: string | null;
@@ -52,7 +59,6 @@ export async function createParamasonicEntityAction(
       people: readModule(formData, 'moduleIntegrantes'),
       agenda: readModule(formData, 'moduleAgenda'),
       content: readModule(formData, 'moduleContent'),
-      publicPage: readModule(formData, 'modulePublicPage'),
     },
   });
   if (!result.ok) return { error: result.error.message };
@@ -60,6 +66,101 @@ export async function createParamasonicEntityAction(
   revalidatePath('/admin/pessoas/paramaconicas');
   revalidateTag('paramaconicas-da-loja');
   return { error: null };
+}
+
+export interface FichaDaEntidadeState {
+  error: string | null;
+  /** Muda a cada gravação, para a tela fechar a edição. */
+  salvoEm?: number;
+}
+
+/** Corrige nome, número, Loja responsável e situação da entidade. */
+export async function updateParamasonicEntityAction(
+  entityId: string,
+  _prevState: FichaDaEntidadeState,
+  formData: FormData,
+): Promise<FichaDaEntidadeState> {
+  const session = await requireSession();
+  const situacao = String(formData.get('situacao') ?? '') as ParamasonicEntityStatus;
+  if (!PARAMASONIC_ENTITY_STATUSES.includes(situacao)) return { error: 'Situação inválida.' };
+
+  const container = createServerContainer();
+  const atual = await container.useCases.getParamasonicEntity.execute(
+    session.authContext,
+    entityId,
+  );
+  if (!atual) return { error: 'Entidade não encontrada.' };
+  const result = await container.useCases.updateParamasonicEntity.execute(
+    session.authContext,
+    entityId,
+    {
+      kind: atual.kind,
+      modules: atual.modules,
+      name: String(formData.get('name') ?? ''),
+      shortName: String(formData.get('shortName') ?? ''),
+      unitNumber: String(formData.get('unitNumber') ?? '') || null,
+      parentUnitName: String(formData.get('parentUnitName') ?? ''),
+      situacao,
+    },
+  );
+  if (!result.ok) return { error: result.error.message };
+
+  revalidatePath('/admin/pessoas/paramaconicas', 'layout');
+  revalidateTag('paramaconicas-da-loja');
+  return { error: null, salvoEm: Date.now() };
+}
+
+/** Grava a página da entidade no Site. O Site relê a ficha na próxima visita. */
+export async function updateParamasonicEntitySitePageAction(
+  entityId: string,
+  _prevState: FichaDaEntidadeState,
+  formData: FormData,
+): Promise<FichaDaEntidadeState> {
+  const session = await requireSession();
+  // Antes do envio do brasão: sem permissão, nenhum arquivo sobe.
+  if (!hasPermission(session.authContext, 'paramasonicEntity:manage')) {
+    return { error: 'Você não tem permissão para editar esta página.' };
+  }
+  const situacao = String(formData.get('situacaoPagina') ?? '') as PaginaSiteSituacao;
+  if (!PAGINA_SITE_SITUACOES.includes(situacao)) return { error: 'Situação inválida.' };
+
+  const container = createServerContainer();
+  const atual = await container.useCases.getParamasonicEntity.execute(
+    session.authContext,
+    entityId,
+  );
+  if (!atual) return { error: 'Entidade não encontrada.' };
+
+  let crestUrl: string | undefined;
+  const arquivo = arquivoEnviado(formData.get('brasao'));
+  if (arquivo) {
+    const erro = validarImagem(arquivo);
+    if (erro) return { error: erro };
+    try {
+      crestUrl = await enviarBrasaoDaEntidade(session.authContext.tenantId, entityId, arquivo);
+    } catch {
+      return { error: 'Não foi possível enviar o brasão agora. Tente de novo em instantes.' };
+    }
+  }
+
+  const result = await container.useCases.updateParamasonicEntitySitePage.execute(
+    session.authContext,
+    entityId,
+    {
+      titulo: String(formData.get('titulo') ?? ''),
+      chamada: String(formData.get('chamada') ?? ''),
+      texto: String(formData.get('texto') ?? ''),
+      instagram: String(formData.get('instagram') ?? ''),
+      situacao,
+      crestUrl,
+    },
+  );
+  if (!result.ok) return { error: result.error.message };
+
+  revalidatePath('/admin/pessoas/paramaconicas', 'layout');
+  revalidateTag('paramaconicas-da-loja');
+  invalidarSitePublico('paramaconicas');
+  return { error: null, salvoEm: Date.now() };
 }
 
 export async function addParamasonicEntityMemberAction(

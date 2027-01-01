@@ -572,7 +572,7 @@ export const ADMIN_TOOLS: AdminTool[] = [
   {
     href: '/admin/pessoas/paramaconicas',
     label: 'Paramaçônicas',
-    description: 'Entidades paramaçônicas e seus membros.',
+    description: 'Entidades, seus membros e a página de cada uma no Site.',
     group: 'Pessoas e Loja',
     permissions: ['paramasonicEntity:read'],
     area: 'paramaconicas',

@@ -26,7 +26,7 @@ const updateInput: UpdateParamasonicEntityInput = {
   unitNumber: '42',
   parentUnitName: 'Loja Verdadeira Luz nº 06',
   situacao: 'em_implantacao',
-  modules: { people: true, agenda: false, content: false, publicPage: false },
+  modules: { people: true, agenda: false, content: false },
 };
 
 async function buildScenario() {
@@ -43,7 +43,7 @@ async function buildScenario() {
     unitNumber: null,
     parentUnitName: 'Loja Verdadeira Luz nº 06',
     situacao: 'ativa',
-    modules: { people: true, agenda: true, content: true, publicPage: false },
+    modules: { people: true, agenda: true, content: true },
   });
   if (!created.ok) throw new Error('setup failed');
 
