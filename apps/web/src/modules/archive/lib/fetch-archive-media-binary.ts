@@ -2,6 +2,9 @@ import 'server-only';
 import type { ServerContainer } from '@vl6/infra';
 import { createMediaStorage } from '@vl6/infra';
 
+/** Até este tamanho o binário é lido inteiro; acima (vídeos), segue em stream. */
+const MAX_BUFFERED_BYTES = 20 * 1024 * 1024;
+
 export interface ArchiveMediaBinaryOk {
   ok: true;
   /** Corpo bruto do binário — nunca a URL do Vercel Blob, sempre o `body` já obtido do upstream. */
@@ -54,15 +57,49 @@ export async function fetchArchiveMediaBinary(
     return { ok: false, status: 502 };
   }
 
-  const upstream = await fetch(downloadUrl);
+  let upstream: Response;
+  try {
+    upstream = await fetch(downloadUrl, { cache: 'no-store' });
+  } catch {
+    return { ok: false, status: 502 };
+  }
   if (!upstream.ok || !upstream.body) {
     return { ok: false, status: 502 };
+  }
+
+  const mimeType = asset.mimeType || 'application/octet-stream';
+  const declaredSize = Number(upstream.headers.get('content-length') ?? NaN);
+  const small = Number.isFinite(declaredSize)
+    ? declaredSize <= MAX_BUFFERED_BYTES
+    : mimeType.startsWith('image/');
+  if (small) {
+    // Foto e documento pequeno são lidos por inteiro no servidor. Repassar o
+    // stream do `fetch` direto para `new Response` falhava de vez em quando
+    // com "Response body object should not be disturbed or locked" (erro 500
+    // em /api/archive-media, visto em produção em 02/01/2027). Com os bytes
+    // em memória não há stream do upstream para travar.
+    try {
+      const bytes = new Uint8Array(await upstream.arrayBuffer());
+      return {
+        ok: true,
+        webStream: new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(bytes);
+            controller.close();
+          },
+        }),
+        mimeType,
+        originalName: asset.originalName,
+      };
+    } catch {
+      return { ok: false, status: 502 };
+    }
   }
 
   return {
     ok: true,
     webStream: upstream.body,
-    mimeType: asset.mimeType || 'application/octet-stream',
+    mimeType,
     originalName: asset.originalName,
   };
 }
