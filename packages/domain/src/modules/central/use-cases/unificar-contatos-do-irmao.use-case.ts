@@ -3,7 +3,6 @@ import { requirePermission } from '../../../shared/auth-context';
 import type { IClock, IIdGenerator } from '../../../shared/ports';
 import { err, NotFoundError, ok, type Result } from '../../../shared/result';
 import type { IMemberRepository } from '../../membership/repositories/member.repository';
-import type { Member } from '../../membership/entities/member.entity';
 import type { MemberCentralProfile } from '../entities/member-central-profile.entity';
 import {
   contatoParaGravar,
@@ -12,6 +11,7 @@ import {
   mesmoContato,
   type DadoDeContato,
 } from '../lib/contatos-do-irmao';
+import { perfilVazio } from '../lib/perfil-vazio';
 import type { IMemberCentralProfileRepository } from '../repositories/member-central-profile.repository';
 
 export interface UnificarContatosDoIrmaoDeps {
@@ -90,7 +90,7 @@ export class UnificarContatosDoIrmaoUseCase {
     // Primeiro o perfil, depois o cadastro com a marca: se a primeira gravação
     // falhar, nada fica marcado como unido e o registro antigo segue valendo.
     if (apresentacao || Object.keys(redes).length > 0) {
-      const base = profile ?? this.perfilVazio(ctx, member);
+      const base = profile ?? perfilVazio(ctx, member, this.deps);
       const novo: MemberCentralProfile = {
         ...base,
         apresentacao: apresentacao ?? base.apresentacao ?? null,
@@ -107,46 +107,5 @@ export class UnificarContatosDoIrmaoUseCase {
       ...carimbo,
     });
     return ok(resultado);
-  }
-
-  private perfilVazio(ctx: AuthContext, member: Member): MemberCentralProfile {
-    const now = this.deps.clock.now();
-    return {
-      id: this.deps.idGenerator.next(),
-      tenantId: ctx.tenantId,
-      memberId: member.id,
-      apresentacao: null,
-      interesses: null,
-      cidadeExibicao: null,
-      areaAtuacao: null,
-      areaAtuacaoOutra: null,
-      especializacao: null,
-      especializacaoOutra: null,
-      formacao: null,
-      resumoProfissional: null,
-      negocios: [],
-      historicoProfissional: [],
-      formacaoAcademica: [],
-      competencias: [],
-      servicos: [],
-      afiliacoes: [],
-      lojasVisitadas: null,
-      interessesMaconicos: null,
-      externalLinks: {
-        whatsapp: null,
-        instagram: null,
-        facebook: null,
-        linkedin: null,
-        lattes: null,
-        site: null,
-      },
-      createdAt: now,
-      updatedAt: now,
-      createdBy: ctx.uid,
-      updatedBy: ctx.uid,
-      deletedAt: null,
-      status: 'active',
-      ativo: true,
-    };
   }
 }

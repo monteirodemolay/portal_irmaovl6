@@ -93,7 +93,7 @@ export async function updateMyProfileAction(
         whatsapp: textOrCurrent(formData, 'whatsapp', member.whatsapp),
         endereco,
         profissao,
-        empresa: textOrCurrent(formData, 'empresa', member.empresa),
+        empresa: member.empresa,
         situacaoProfissional: formData.has('situacaoProfissional')
           ? formData.get('situacaoProfissional') || null
           : (member.situacaoProfissional ?? null),
@@ -248,31 +248,28 @@ export async function updateMyIdentityAction(
 ): Promise<SelfProfileActionState> {
   const session = await requireSession();
   const container = createServerContainer();
-  const member = await container.repositories.member.findByUserId(
+  let member = await container.repositories.member.findByUserId(
     session.authContext.tenantId,
     session.user.id,
   );
   if (!member) return { error: 'Cadastro de Irmão não encontrado.' };
 
-  let grauFilosofico = member.grauFilosofico ?? null;
-  let mostrarGrauFilosofico = member.mostrarGrauFilosofico ?? false;
-  if (formData.has('grauFilosofico')) {
-    if (member.grau !== 'mestre') {
-      return { error: 'Grau filosófico é liberado somente para Mestre Maçom.' };
-    }
-    const raw = String(formData.get('grauFilosofico') ?? '').trim();
-    const parsed = raw ? Number(raw) : null;
-    if (parsed !== null && (!Number.isInteger(parsed) || parsed < 4 || parsed > 33)) {
-      return { error: 'Grau filosófico inválido.' };
-    }
-    grauFilosofico = parsed;
-    mostrarGrauFilosofico = parsed !== null && formData.get('mostrarGrauFilosofico') === 'on';
-  }
-
   const dataNascimento = dataOuNull(formData, 'dataNascimento', member.dataNascimento);
   const podeDatasMaconicas = hasPermission(session.authContext, 'member:update');
   const nome = textOrCurrent(formData, 'nomeCompleto', member.nomeCompleto);
   if (!nome) return { error: 'Nome completo é obrigatório.' };
+
+  // O grau mora nas jornadas filosóficas (documento 41), não no cadastro.
+  if (formData.has('grauFilosofico')) {
+    const escolhido = String(formData.get('grauFilosofico') ?? '').trim();
+    const resultado = await container.useCases.definirGrauInformado.execute(session.authContext, {
+      memberId: member.id,
+      grau: escolhido ? Number(escolhido) : null,
+      mostrar: formData.get('mostrarGrauFilosofico') === 'on',
+    });
+    if (!resultado.ok) return { error: resultado.error.message };
+    member = (await container.repositories.member.findById(member.id)) ?? member;
+  }
 
   await container.repositories.member.update({
     ...member,
@@ -298,8 +295,6 @@ export async function updateMyIdentityAction(
     autorizaDivulgacaoExterna: formData.has('autorizaDivulgacaoExterna')
       ? formData.get('autorizaDivulgacaoExterna') === 'on'
       : member.autorizaDivulgacaoExterna,
-    grauFilosofico,
-    mostrarGrauFilosofico,
     updatedAt: new Date(),
     updatedBy: session.authContext.uid,
   });

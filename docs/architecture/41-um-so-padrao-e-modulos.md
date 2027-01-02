@@ -109,6 +109,10 @@ As etapas da organização dos módulos aprovadas em 01/01/2027 (cópia de segur
 
 Primeiro assunto, contatos e redes (pronto em 01/01/2027, antecipado a pedido de Luís): Instagram, Facebook, LinkedIn e apresentação ficam no perfil (`memberCentralProfiles`), e o WhatsApp fica no contato do cadastro (`members.whatsapp`). O botão "Copiar e unir" faz e confere a cópia completa antes de gravar, e sem ela nada é unido. Cada dado unido entra em `members.dadosUnificados`, e a partir daí nenhuma tela lê o registro antigo. Toda leitura de contato passa por `contatosDoIrmao` (`packages/domain`); não escreva a reserva à mão. O Site mostra o Instagram do Venerável pelo mesmo registro, só de quem já o tinha no Site e enquanto ele deixar a rede visível no perfil. Os próximos assuntos usam a mesma marca.
 
+Segundo e quarto assuntos, grau filosófico e trabalho (02/01/2027). O grau mora nas jornadas filosóficas (`philosophicalJourneys`): o lançamento da Secretaria vale mais, e o que o Irmão informa no perfil é uma jornada marcada `informadoPeloIrmao`, que ele troca ou retira. A empresa mora em Onde trabalhou (`historicoProfissional`), e a atual é a marcada como atual; o campo solto Empresa saiu do perfil, da ficha e do cadastro novo. Leia por `grauFilosoficoDasJornadas`, `grauInformadoPeloIrmao` e `empresaAtual`; não leia `members.grauFilosofico` nem `members.empresa` direto. Quem se aposentou ou faleceu tem a empresa do cadastro unida como trabalho anterior.
+
+A tela de conferência é passageira: Luís pediu, em 01/01/2027, que ela saia quando não restar nada a unir nem a decidir. Retirar a tela não autoriza apagar o registro antigo.
+
 **Cópia de segurança.** Coleção nova entra em `COLECOES_DO_BACKUP` ou em `FORA_DO_BACKUP`, com o motivo (`api/cron/daily-backup/colecoes-do-backup.ts`). O teste reprova a que não estiver em nenhuma.
 
 O documento 28 continua valendo para módulo futuro apartado.

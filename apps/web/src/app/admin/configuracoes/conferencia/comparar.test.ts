@@ -45,7 +45,7 @@ describe('conferência dos dados', () => {
       ],
       perfis: [perfil({ externalLinks: { instagram: 'https://instagram.com/novo' } })],
     });
-    expect(linhas.map((l) => [l.resultado, l.contato?.invalido])).toEqual([
+    expect(linhas.map((l) => [l.resultado, l.uniao?.invalido])).toEqual([
       ['igual', undefined],
       ['unir', true],
     ]);

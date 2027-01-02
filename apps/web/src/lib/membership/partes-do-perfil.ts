@@ -1,4 +1,4 @@
-import { contatosDoIrmao, ladosDoContato, type DadoDeContato,
+import { empresaAtual, grauInformadoPeloIrmao, contatosDoIrmao, ladosDoContato, type DadoDeContato,
   resolveAreaAtuacao,
   resolveEspecializacao,
   veioDeOutraLoja,
@@ -138,6 +138,8 @@ export function dadosDoCadastro(
     limpo(velho) && limpo(atual) && limpo(velho) !== limpo(atual) ? seHouver(rotulo, velho) : [];
   const links = central?.externalLinks;
   const contatos = contatosDoIrmao(member, central);
+  // Depois de unido, o grau aparece nas jornadas, não aqui.
+  const informado = grauInformadoPeloIrmao(member);
   /** O registro antigo só aparece enquanto discorda e ninguém escolheu. */
   const contatoAntigo = (rotulo: string, dado: DadoDeContato) => {
     if (member.dadosUnificados?.includes(dado)) return [];
@@ -199,8 +201,8 @@ export function dadosDoCadastro(
       ...seHouver('Potência atual', member.potencia),
       ...seHouver(
         'Grau filosófico informado pelo Irmão',
-        member.grauFilosofico
-          ? `${member.grauFilosofico}º, ${member.mostrarGrauFilosofico ? 'mostrado' : 'não mostrado'} no perfil`
+        informado.grau
+          ? `${informado.grau}º, ${informado.mostrar ? 'mostrado' : 'não mostrado'} no perfil`
           : null,
       ),
     ],
@@ -243,7 +245,7 @@ export function dadosDoCadastro(
     ],
     trabalho: [
       { rotulo: 'Profissão', valor: limpo(member.profissao) },
-      { rotulo: 'Empresa', valor: limpo(member.empresa) },
+      { rotulo: 'Empresa atual', valor: empresaAtual(member, central) },
       opc(
         'Situação profissional',
         member.situacaoProfissional ? SITUACAO_PROFISSIONAL[member.situacaoProfissional] : null,

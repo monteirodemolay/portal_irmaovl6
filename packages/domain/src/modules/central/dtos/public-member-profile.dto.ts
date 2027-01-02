@@ -1,5 +1,7 @@
 import type { AreaAtuacaoKey, MemberSituationStatus } from '@vl6/shared';
+import { grauInformadoPeloIrmao } from '../../honors/lib/grau-filosofico-do-irmao';
 import { contatosDoIrmao } from '../lib/contatos-do-irmao';
+import { empresaAtual } from '../lib/trabalho-do-irmao';
 import type { Member } from '../../membership/entities/member.entity';
 import type { OrigemMaconicaDTO } from '../../membership/lib/loja-de-origem';
 import type { MemberCentralProfile } from '../entities/member-central-profile.entity';
@@ -122,7 +124,7 @@ export interface PublicMemberProfileDTO {
   profissional: {
     profissao: string | null;
     /**
-     * Empresa atual (`Member.empresa`) — cadastro administrativo/autoatendimento
+     * Empresa atual (`empresaAtual`, documento 41) — cadastro administrativo/autoatendimento
      * ("Empresa atual" em Meu Espaço), só pra contato entre colegas de
      * trabalho. Nunca é a mesma coisa que `negocios` abaixo (divulgação
      * pública de um negócio, com página própria) — até esta correção
@@ -284,16 +286,15 @@ export function buildPublicMemberProfileDTO(
   const effective = resolveEffectivePublication(settings);
   const blocks = effective.blocks;
   const contatos = contatosDoIrmao(member, profile);
+  // As jornadas entram depois, pelo caso de uso; aqui, só a reserva do cadastro.
+  const informado = grauInformadoPeloIrmao(member);
 
   return {
     memberId: member.id,
     nomeCompleto: member.nomeCompleto,
     fotoUrl: member.fotoUrl,
     grau: member.grau,
-    grauFilosofico:
-      member.grau === 'mestre' && member.mostrarGrauFilosofico
-        ? (member.grauFilosofico ?? null)
-        : null,
+    grauFilosofico: member.grau === 'mestre' && informado.mostrar ? informado.grau : null,
     cim: member.cim,
     potencia: member.potencia,
     // Preenchidos depois, pelo use case (precisam do `Tenant`, que esta
@@ -337,7 +338,7 @@ export function buildPublicMemberProfileDTO(
     profissional: blocks.profissional
       ? {
           profissao: member.profissao,
-          empresa: member.empresa,
+          empresa: empresaAtual(member, profile),
           areaAtuacao: resolveAreaAtuacao(profile)?.label ?? null,
           areaAtuacaoKey: resolveAreaAtuacao(profile)?.key ?? null,
           especializacao: resolveEspecializacao(profile)?.label ?? null,

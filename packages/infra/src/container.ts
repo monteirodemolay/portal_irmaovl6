@@ -292,7 +292,10 @@ import {
   FindColleaguesByCnpjUseCase,
   SuspendCentralProfileUseCase,
   ToggleLibraryFavoriteUseCase,
+  DefinirGrauInformadoUseCase,
   UnificarContatosDoIrmaoUseCase,
+  UnificarGrauFilosoficoUseCase,
+  UnificarTrabalhoDoIrmaoUseCase,
   UpdateCentralProfileUseCase,
   UpdateMemberCentralProfileAssistedUseCase,
   RecordMemberProfileConsentUseCase,
@@ -502,7 +505,11 @@ export function createServerContainer() {
     fileCategory: new FirestoreFileCategoryRepository(db),
     memberTitle: new FirestoreMemberTitleRepository(db),
     honor: new FirestoreHonorRepository(db),
-    philosophicalJourney: new FirestorePhilosophicalJourneyRepository(db),
+    philosophicalJourney: withAudit(
+      new FirestorePhilosophicalJourneyRepository(db),
+      'philosophicalJourneys',
+      auditDeps,
+    ),
     fileAsset: withAudit(new FirestoreFileAssetRepository(db), 'fileAssets', auditDeps),
     libraryCategory: new FirestoreLibraryCategoryRepository(db),
     libraryItem: withAudit(new FirestoreLibraryItemRepository(db), 'libraryItems', auditDeps),
@@ -1041,6 +1048,24 @@ export function createServerContainer() {
       clock,
     }),
 
+    unificarTrabalhoDoIrmao: new UnificarTrabalhoDoIrmaoUseCase({
+      memberCentralProfileRepository: repositories.memberCentralProfile,
+      memberRepository: repositories.member,
+      clock,
+      idGenerator,
+    }),
+    unificarGrauFilosofico: new UnificarGrauFilosoficoUseCase({
+      philosophicalJourneyRepository: repositories.philosophicalJourney,
+      memberRepository: repositories.member,
+      clock,
+      idGenerator,
+    }),
+    definirGrauInformado: new DefinirGrauInformadoUseCase({
+      philosophicalJourneyRepository: repositories.philosophicalJourney,
+      memberRepository: repositories.member,
+      clock,
+      idGenerator,
+    }),
     unificarContatosDoIrmao: new UnificarContatosDoIrmaoUseCase({
       memberCentralProfileRepository: repositories.memberCentralProfile,
       memberRepository: repositories.member,

@@ -23,7 +23,6 @@ import { MemberMemorialCard } from '@/modules/membership/components/admin-only/m
 import { updateMemberMemorialMessageAction } from '@/modules/membership/actions/member-memorial-actions';
 import { AddressMaritalCard } from '@/modules/membership/components/profile-fields/address-marital-card';
 import { ProfessionalCard } from '@/modules/membership/components/profile-fields/professional-card';
-import { CompanyCard } from '@/modules/membership/components/profile-fields/company-card';
 import { ContactsCard } from '@/modules/membership/components/profile-fields/contacts-card';
 import { SituacaoMaconicaCard } from '@/modules/membership/components/situacao/situacao-maconica-card';
 import { MemberTitlesCard } from '@/modules/honors/components/member-titles-card';
@@ -301,7 +300,7 @@ export async function carregarSecoesDaFicha({
       resumo: 'CIM, grau, datas, Loja em que iniciou, honrarias, títulos e graus filosóficos.',
       faltas: faltas.filter((f) => ['CIM', 'iniciação', 'elevação', 'exaltação'].includes(f)),
       ajuda:
-        'Grau, CIM e datas maçônicas só a Secretaria altera. O grau filosófico que vale é o lançado aqui nas Jornadas; sem lançamento, aparece o que o Irmão informou.',
+        'Grau, CIM e datas maçônicas só a Secretaria altera. O grau filosófico que vale é o lançado aqui nas Jornadas. O que o próprio Irmão informou também fica aqui, e vale enquanto a Secretaria não lançar outro.',
       conteudo: quer('maconaria') ? (
         <>
           <MemberMasonicDataCard
@@ -321,7 +320,7 @@ export async function carregarSecoesDaFicha({
       titulo: 'Trabalho e formação',
       resumo: 'Profissão, empresa, atuação, histórico e formação.',
       ajuda:
-        'Profissão e empresa ajudam a Loja a saber com quem contar. Empresas para divulgar aos Irmãos ficam no VL6 Business.',
+        'A empresa atual sai de Onde trabalhou, marcada como atual. Empresas para divulgar aos Irmãos ficam no VL6 Business.',
       conteudo: quer('trabalho') ? (
         <>
           <ProfessionalCard
@@ -329,12 +328,6 @@ export async function carregarSecoesDaFicha({
             member={member}
             action={boundUpdateProfile}
             customProfessions={customProfessions}
-          />
-          <CompanyCard
-            key={chave}
-            member={member}
-            action={boundUpdateProfile}
-            knownCompanies={customCompanies}
           />
           <p className="m-0 text-sm text-[#5b687d]">
             Empresas e atividades para divulgar aos Irmãos se cadastram uma vez, no{' '}

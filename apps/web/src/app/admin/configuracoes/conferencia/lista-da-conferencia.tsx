@@ -1,10 +1,11 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import { DADO_EMPRESA } from '@vl6/domain';
 import { EmptyState, cn } from '@vl6/ui';
 import Link from '@/components/link';
 import { gestaoUi as ui } from '@/components/gestao-ui';
-import { ligarCunhadasAction, unirContatosAction } from './actions';
+import { ligarCunhadasAction, unirDadosAction } from './actions';
 import { ASSUNTOS, type Assunto, type Linha, type Resultado } from './comparar';
 
 const RESULTADOS: { chave: Resultado; rotulo: string; explica: string }[] = [
@@ -29,15 +30,23 @@ const botao = (ativo: boolean) =>
       : 'border-[#d8c98f] bg-white text-[#0b1f3a] hover:bg-[#f7f1df]',
   );
 
+/** O Irmão pode ter dois trabalhos: a empresa do cadastro se acrescenta, não substitui. */
+function rotuloDaEscolha(linha: Linha, lado: number): string {
+  if (linha.uniao?.dado === DADO_EMPRESA) {
+    return lado === 0 ? 'Manter só a do perfil' : 'Acrescentar a do cadastro';
+  }
+  return `Usar: ${linha.lados[lado]!.onde.toLowerCase()}`;
+}
+
 export function ListaDaConferencia({ linhas }: { linhas: Linha[] }) {
   const [resultado, setResultado] = useState<Resultado>('decidir');
   const [assunto, setAssunto] = useState<Assunto | 'todos'>('todos');
   const doAssunto = linhas.filter((l) => assunto === 'todos' || l.assunto === assunto);
   const visiveis = doAssunto.filter((l) => l.resultado === resultado);
   const [estado, ligar, ligando] = useActionState(ligarCunhadasAction, { erro: null });
-  const [estadoDaUniao, unir, unindo] = useActionState(unirContatosAction, { erro: null });
+  const [estadoDaUniao, unir, unindo] = useActionState(unirDadosAction, { erro: null });
   const paraUnir = doAssunto.filter(
-    (l) => l.contato && !l.contato.invalido && l.resultado !== 'decidir',
+    (l) => l.uniao && !l.uniao.invalido && l.resultado !== 'decidir',
   );
   const paraLigar = visiveis.filter((l) => l.ligacao);
   const atual = RESULTADOS.find((r) => r.chave === resultado)!;
@@ -99,8 +108,8 @@ export function ListaDaConferencia({ linhas }: { linhas: Linha[] }) {
         <form action={unir} className={cn(ui.cartao, 'grid gap-3')}>
           <p className={ui.texto}>
             {paraUnir.length === 1
-              ? 'Um dado de contato e redes pode passar'
-              : `${paraUnir.length} dados de contato e redes podem passar`}{' '}
+              ? 'Um dado pode passar'
+              : `${paraUnir.length} dados podem passar`}{' '}
             para o registro único. Primeiro o Portal faz e confere a cópia de segurança completa, o
             que pode levar alguns minutos. Mantenha esta tela aberta. Nada é apagado, e o que
             discorda fica para decidir.
@@ -158,11 +167,11 @@ export function ListaDaConferencia({ linhas }: { linhas: Linha[] }) {
                   </button>
                 </form>
               )}
-              {linha.contato && linha.resultado === 'decidir' && (
+              {linha.uniao && linha.resultado === 'decidir' && (
                 <form action={unir} className="mt-3 flex flex-wrap gap-2">
                   <input type="hidden" name="linha" value={linha.id} />
                   {(['atual', 'antigo'] as const).map((lado, i) =>
-                    lado === 'antigo' && linha.contato!.invalido ? null : (
+                    lado === 'antigo' && linha.uniao!.invalido ? null : (
                       <button
                         key={lado}
                         type="submit"
@@ -171,7 +180,7 @@ export function ListaDaConferencia({ linhas }: { linhas: Linha[] }) {
                         disabled={unindo}
                         className={ui.secundario}
                       >
-                        {unindo ? 'Gravando...' : `Usar: ${linha.lados[i]!.onde.toLowerCase()}`}
+                        {unindo ? 'Gravando...' : rotuloDaEscolha(linha, i)}
                       </button>
                     ),
                   )}

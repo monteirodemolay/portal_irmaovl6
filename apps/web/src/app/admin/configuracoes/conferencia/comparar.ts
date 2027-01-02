@@ -1,7 +1,10 @@
 import {
   contatoParaGravar,
   DADOS_DE_CONTATO,
-  grauFilosoficoDasJornadas,
+  DADO_EMPRESA,
+  DADO_GRAU_FILOSOFICO,
+  grauDaSecretaria,
+  ladosDaEmpresa,
   ladosDoContato,
   mesmoContato,
   type ArchiveItem,
@@ -44,14 +47,16 @@ export interface Linha {
   href: string | null;
   /** Cunhada da Fraternidade que pode ser ligada ao Irmão, com nome único nos dois lados. */
   ligacao?: { integranteId: string; memberId: string };
-  /** Contato ou rede que ainda não passou para o registro único. */
-  contato?: {
+  /** Dado do Irmão que ainda não passou para o registro único. */
+  uniao?: {
     memberId: string;
-    dado: DadoDeContato;
+    dado: DadoDaUniao;
     /** Valor antigo que não serve como endereço: corrigir na ficha antes de unir. */
     invalido: boolean;
   };
 }
+
+export type DadoDaUniao = DadoDeContato | typeof DADO_GRAU_FILOSOFICO | typeof DADO_EMPRESA;
 
 const ROTULO_DO_CONTATO: Record<DadoDeContato, string> = {
   instagram: 'Instagram',
@@ -180,36 +185,64 @@ export function compararDados(dados: DadosDaConferencia): Linha[] {
             : [{ onde: doZap ? 'Nas redes do perfil' : 'No cadastro antigo', valor: antigo }]),
         ],
         href: `/admin/pessoas/irmaos/${irmao.id}`,
-        contato: unido ? undefined : { memberId: irmao.id, dado, invalido },
+        uniao: unido ? undefined : { memberId: irmao.id, dado, invalido },
       });
     }
 
+    /** Uma linha de dado que se une por Irmão: igual, só no antigo ou discordante. */
+    const unir = (
+      assunto: Assunto,
+      dado: DadoDaUniao,
+      rotulo: string,
+      antigo: { onde: string; valor: string | null },
+      atual: { onde: string; valor: string | null },
+      mesmo: boolean,
+    ) => {
+      if (!antigo.valor) return;
+      const unido = irmao.dadosUnificados?.includes(dado) ?? false;
+      const igual = unido || mesmo;
+      linhas.push({
+        id: `${irmao.id}-${assunto}-${dado}`,
+        assunto,
+        resultado: igual ? 'igual' : atual.valor ? 'decidir' : 'unir',
+        titulo: irmao.nomeCompleto,
+        dado: rotulo + (unido ? ', já unido' : ''),
+        lados: [
+          ...(atual.valor ? [{ onde: atual.onde, valor: atual.valor }] : []),
+          ...(igual ? [] : [{ onde: antigo.onde, valor: antigo.valor }]),
+        ],
+        href: `/admin/pessoas/irmaos/${irmao.id}`,
+        uniao: unido ? undefined : { memberId: irmao.id, dado, invalido: false },
+      });
+    };
+
     // Grau filosófico
-    const daSecretaria = grauFilosoficoDasJornadas(jornadas.get(irmao.id) ?? []);
-    comparar(
+    const jornadasDele = jornadas.get(irmao.id) ?? [];
+    const daSecretaria = grauDaSecretaria(jornadasDele);
+    const doIrmao = jornadasDele.find((j) => j.informadoPeloIrmao && !j.deletedAt);
+    unir(
       'grau',
+      DADO_GRAU_FILOSOFICO,
       'Grau filosófico',
       {
         onde: 'Informado pelo Irmão',
         valor: irmao.grauFilosofico ? `Grau ${irmao.grauFilosofico}` : null,
       },
-      { onde: 'Lançado pela Secretaria', valor: daSecretaria ? `Grau ${daSecretaria}` : null },
-      textoIgualavel,
+      daSecretaria
+        ? { onde: 'Lançado pela Secretaria', valor: `Grau ${daSecretaria}` }
+        : { onde: 'Nas jornadas', valor: doIrmao ? `Grau ${doIrmao.grau}` : null },
+      daSecretaria === irmao.grauFilosofico,
     );
 
     // Trabalho
-    const empresa = irmao.empresa?.trim();
-    const historico = perfil?.historicoProfissional ?? [];
-    const mesma = empresa
-      ? historico.find((h) => textoIgualavel(h.empresa) === textoIgualavel(empresa))
-      : undefined;
-    const atuais = historico.filter((h) => h.atual).map((h) => h.empresa);
-    comparar(
+    const empresa = ladosDaEmpresa(irmao, perfil);
+    unir(
       'trabalho',
+      DADO_EMPRESA,
       'Empresa',
-      { onde: 'Campo Empresa', valor: empresa },
-      { onde: 'Em Onde trabalhou', valor: mesma?.empresa ?? atuais.join(', ') },
-      textoIgualavel,
+      { onde: 'Campo Empresa', valor: empresa.antigo },
+      { onde: 'Em Onde trabalhou', valor: empresa.atual },
+      empresa.igual,
     );
 
     // Cunhada

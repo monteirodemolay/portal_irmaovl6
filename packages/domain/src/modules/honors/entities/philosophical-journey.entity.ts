@@ -22,4 +22,6 @@ export interface PhilosophicalJourney extends BaseEntity {
   data: Date | null;
   funcoesExercidas: string | null;
   visivel: boolean;
+  /** O próprio Irmão informou no perfil; o lançamento da Secretaria vale mais (documento 41). */
+  informadoPeloIrmao?: boolean;
 }

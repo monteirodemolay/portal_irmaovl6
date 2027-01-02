@@ -4,7 +4,6 @@ import { createServerContainer } from '@vl6/infra';
 import { requireSession } from '@/lib/auth/require-session';
 import { findSpouseFamilyPerson } from '@/lib/family-legacy/find-spouse-family-person';
 import { MEMBER_DEGREE_LABELS } from '@/lib/membership/member-degree-label';
-import { grauFilosoficoValido } from '@/lib/membership/graus-filosoficos';
 import { FotoIrmao } from '../foto-irmao';
 import { PerfilIrmaoView, linkOuro } from '../perfil-irmao-view';
 import { getBusinessSnapshot } from '@/lib/business/snapshot';
@@ -98,15 +97,8 @@ export default async function MeuPerfilPage({
   const profile = profileResult?.ok ? perfilComCurriculo(profileResult.value, curriculo) : null;
   const nome = profile?.nomeCompleto ?? member.nomeCompleto;
   const grau = MEMBER_DEGREE_LABELS[member.grau];
-  // Vale o grau lançado pela Secretaria nas Jornadas (já no perfil); sem
-  // lançamento, o que o Irmão informou (decisão de 20/12/2026).
-  const grauFilosofico =
-    profile?.grauFilosofico ??
-    (member.grau === 'mestre' &&
-    member.mostrarGrauFilosofico &&
-    grauFilosoficoValido(member.grauFilosofico ?? null)
-      ? member.grauFilosofico
-      : null);
+  // Vale o grau das jornadas filosóficas, já resolvido no perfil (documento 41).
+  const grauFilosofico = profile?.grauFilosofico ?? null;
   const cunhadaNome = cunhada?.nomeCompleto ?? profile?.conjuge?.nome ?? member.conjugeNome ?? null;
   const cunhadaFoto = cunhada?.fotoUrl ?? null;
   const contatos = [

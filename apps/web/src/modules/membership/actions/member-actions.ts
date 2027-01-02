@@ -45,6 +45,7 @@ import {
 import { origemDoFormulario } from '@/lib/membership/origem-do-formulario';
 import { resolveProfissaoFromFormData } from '@/lib/membership/professions';
 import type { ProfileFieldActionState } from '@/modules/membership/components/profile-fields/action-state';
+import { comEmpresaAtual } from '@/modules/membership/reports/com-empresa-atual';
 import {
   MEMBER_REPORT_MAX_ROWS,
   resolveMemberReportColumns,
@@ -104,7 +105,7 @@ async function parseMemberForm(
     lojaId: formData.get('lojaId'),
     potencia: formData.get('potencia'),
     profissao: resolveProfissaoFromFormData(formData),
-    empresa: formData.get('empresa') || null,
+    empresa: null,
     estadoCivil: formData.get('estadoCivil') || null,
     conjugeNome: formData.get('conjugeNome') || null,
     conjugeDataNascimento: formData.get('conjugeDataNascimento') || null,
@@ -498,7 +499,7 @@ export async function updateMemberProfileAction(
         lojaId: current.lojaId,
         potencia: current.potencia,
         profissao,
-        empresa: textOrCurrentAdmin(formData, 'empresa', current.empresa),
+        empresa: current.empresa,
         situacaoProfissional: formData.has('situacaoProfissional')
           ? formData.get('situacaoProfissional') || null
           : (current.situacaoProfissional ?? null),
@@ -1253,7 +1254,9 @@ export async function buildMemberReportPreviewAction(
     report: {
       tenantNome: current.tenant.nome,
       columns: columns.map((c) => ({ key: c.key, label: c.label })),
-      rows: page.items.map((member) => ({
+      rows: (
+        await comEmpresaAtual(container, session.authContext.tenantId, page.items, columns)
+      ).map((member) => ({
         id: member.id,
         values: columns.map((c) => c.getValue(member)),
       })),

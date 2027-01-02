@@ -1,6 +1,7 @@
+import { logger } from '@vl6/shared';
 import { requirePagePermission } from '@/lib/auth/require-permission';
 import { carregarDadosDaConferencia } from './carregar';
-import { compararDados } from './comparar';
+import { ASSUNTOS, compararDados, type Linha } from './comparar';
 import { ListaDaConferencia } from './lista-da-conferencia';
 
 export const metadata = { title: 'Conferência dos dados · Gestão VL6' };
@@ -12,6 +13,16 @@ export const maxDuration = 300;
 export default async function ConferenciaDosDadosPage() {
   const session = await requirePagePermission('tenant:manage');
   const linhas = compararDados(await carregarDadosDaConferencia(session.authContext.tenantId));
+  // Só contagens, sem nome nem dado: diz o que falta unir.
+  logger.info('conferencia: situação', {
+    contagem: Object.fromEntries(
+      ASSUNTOS.map(({ chave }) => {
+        const dele = linhas.filter((l) => l.assunto === chave);
+        const quantos = (r: Linha['resultado']) => dele.filter((l) => l.resultado === r).length;
+        return [chave, `${quantos('decidir')}/${quantos('unir')}/${quantos('igual')}`];
+      }),
+    ),
+  });
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">

@@ -2169,6 +2169,9 @@ export class InMemoryPhilosophicalJourneyRepository implements IPhilosophicalJou
   async create(journey: PhilosophicalJourney) {
     this.byId.set(journey.id, journey);
   }
+  async update(journey: PhilosophicalJourney) {
+    this.byId.set(journey.id, journey);
+  }
   async softDelete(id: string, deletedAt: Date, updatedBy: string) {
     const journey = this.byId.get(id);
     if (journey) {

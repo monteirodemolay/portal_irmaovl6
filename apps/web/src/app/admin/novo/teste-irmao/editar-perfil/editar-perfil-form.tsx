@@ -45,7 +45,8 @@ export interface EditarPerfilDados {
   dataElevacao: string;
   dataExaltacao: string;
   profissao: string;
-  empresa: string;
+  /** Empresa do campo antigo que ainda não passou para "Onde trabalhou". */
+  empresaDoCadastro: string | null;
   estadoCivil: string;
   conjugeNome: string;
   /** Foto da cunhada, guardada em Família e Legado, nunca no cadastro do Irmão. */
@@ -793,9 +794,12 @@ export function EditarPerfilForm({
         <Campo nome="Profissão">
           <input name="profissao" defaultValue={dados.profissao} className={input} />
         </Campo>
-        <Campo nome="Empresa ou órgão onde trabalha">
-          <input name="empresa" defaultValue={dados.empresa} className={input} />
-        </Campo>
+        {dados.empresaDoCadastro ? (
+          <p className="m-0 rounded-2xl bg-[#fbf7ec] p-4 text-sm text-[#0b1f3a] sm:col-span-2">
+            O cadastro diz que você trabalha em {dados.empresaDoCadastro}. Informe em Onde trabalhou
+            se ainda for o caso.
+          </p>
+        ) : null}
         <Campo nome="Situação profissional">
           <select
             name="situacaoProfissional"

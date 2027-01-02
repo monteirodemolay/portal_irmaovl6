@@ -488,3 +488,12 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **Site público:** o Instagram do Venerável, mostrado junto da Palavra dele, passa a sair do perfil. Só aparece de quem já o tinha no site, e sai se o Irmão esconder a rede no perfil.
 - **Registro antigo:** continua guardado, sem aparecer em tela nenhuma. A exclusão dele depende de autorização própria. O valor trocado fica na Auditoria.
 - **Finalidade nova, terceiro novo ou prazo novo:** nenhum.
+
+### União do grau filosófico e da empresa em um só registro, adicionado em 02/01/2027
+
+- **O que muda:** o grau filosófico que o Irmão informava no cadastro passa para as jornadas filosóficas, com a marca de que foi informado por ele. A empresa do cadastro passa para Onde trabalhou, no perfil. O que é igual ou só existia no registro antigo passa sozinho, depois da cópia de segurança; o que discorda só muda com a escolha da Administração.
+- **Campo novo:** `philosophicalJourneys.informadoPeloIrmao`. Não é dado pessoal novo: só diz quem informou o grau. As mudanças nas jornadas passam a ficar na Auditoria.
+- **Quem vê:** os mesmos de antes. O grau continua aparecendo só para quem o Irmão deixou, e a empresa segue a escolha de privacidade do bloco profissional.
+- **Site público:** a biografia autorizada já mostrava a trajetória profissional quando o Irmão a autorizava. A empresa unida entra nessa mesma lista, só para quem autorizou.
+- **Registro antigo:** continua guardado, sem aparecer em tela nenhuma depois da união. A exclusão depende de autorização própria.
+- **Finalidade nova, terceiro novo ou prazo novo:** nenhum.

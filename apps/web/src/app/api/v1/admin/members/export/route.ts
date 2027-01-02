@@ -18,6 +18,7 @@ import {
   describeMemberReportFilters,
   type MemberReportFilters,
 } from '@/modules/membership/reports/member-report-query';
+import { comEmpresaAtual } from '@/modules/membership/reports/com-empresa-atual';
 import { MemberReportPdfDocument } from '@/modules/membership/reports/member-report-pdf-document';
 import { buildMemberReportWordBuffer } from '@/modules/membership/reports/member-report-word-document';
 
@@ -92,6 +93,12 @@ export const GET = withApiLogging(
       ),
     ]);
 
+    const irmaos = await comEmpresaAtual(
+      createServerContainer(),
+      session.authContext.tenantId,
+      page.items,
+      columns,
+    );
     const meta = {
       tenantNome: current?.tenant.nome ?? 'Portal do Irmão',
       filtrosResumo: describeMemberReportFilters(filters),
@@ -100,7 +107,7 @@ export const GET = withApiLogging(
       ),
       totalShown: page.items.length,
       columns: columns.map((c) => ({ key: c.key, label: c.label })),
-      rows: page.items.map((member) => ({
+      rows: irmaos.map((member) => ({
         id: member.id,
         values: columns.map((c) => c.getValue(member)),
       })),
@@ -112,7 +119,7 @@ export const GET = withApiLogging(
       const workbook = new ExcelJS.Workbook();
       const sheet = workbook.addWorksheet('Irmãos');
       sheet.columns = columns.map((c) => ({ header: c.label, key: c.key, width: 22 }));
-      for (const member of page.items) {
+      for (const member of irmaos) {
         sheet.addRow(Object.fromEntries(columns.map((c) => [c.key, c.getValue(member)])));
       }
       buffer = Buffer.from(

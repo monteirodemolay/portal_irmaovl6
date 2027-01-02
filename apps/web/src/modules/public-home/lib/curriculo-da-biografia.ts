@@ -1,3 +1,4 @@
+import { grauInformadoPeloIrmao } from '@vl6/domain';
 import {
   MEMBER_TITLE_LABELS,
   EDUCATION_LEVEL_LABELS,
@@ -63,7 +64,7 @@ export function lattesPublico(url: string | null | undefined): string | null {
  * com o ano. Telefone, endereço, documentos, notas e arquivos nunca saem.
  */
 export function perfilParaBiografia(
-  member: Pick<Member, 'grauFilosofico'>,
+  member: Pick<Member, 'grauFilosofico' | 'dadosUnificados'>,
   titulos: MemberTitle[],
   honrarias: Honor[],
   jornada: PhilosophicalJourney[],
@@ -106,8 +107,8 @@ export function perfilParaBiografia(
       }),
     filosofico: graus.length
       ? graus
-      : member.grauFilosofico
-        ? [`Grau ${member.grauFilosofico}`]
+      : grauInformadoPeloIrmao(member, jornada).grau
+        ? [`Grau ${grauInformadoPeloIrmao(member, jornada).grau}`]
         : [],
     formacao: [...(formacoes.length ? formacoes : antiga ? [antiga] : []), ...certificados],
     trabalho: ordenarFormacoes(central?.historicoProfissional ?? []).map(

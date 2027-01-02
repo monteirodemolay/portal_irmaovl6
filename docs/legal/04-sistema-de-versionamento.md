@@ -575,3 +575,10 @@ Os dez módulos do menu do Irmão e da Gestão, da mesma data, não mudam nenhum
 - **Motivo:** aprovação de Luís em 01/01/2027. Contatos, redes e apresentação do Irmão passam a valer de um só registro.
 - **Itens alterados:** inventário de dados; Política de Privacidade, "Gestões e Comissões no site público", que passa a citar o Instagram do Venerável, já mostrado junto da Palavra dele, e como escondê-lo. Termos de Uso: sem alteração.
 - **Novo aceite:** não, porque não há dado, finalidade, terceiro ou prazo novo, e ninguém passa a aparecer no site por causa da união.
+
+### União do grau filosófico e da empresa em um só registro (02/01/2027)
+
+- **Classificação:** `correcao` (PATCH: sem mudança no texto da Política e dos Termos).
+- **Motivo:** aprovação de Luís em 01/01/2027. O grau passa a valer pelas jornadas filosóficas, e a empresa, por Onde trabalhou, no perfil.
+- **Itens alterados:** inventário de dados. Política de Privacidade e Termos de Uso: sem alteração, porque as seções 8.2 e 8.3 já descrevem os dois dados, a ativação voluntária do grau e o preenchimento opcional da empresa.
+- **Novo aceite:** não, porque não há dado, finalidade, terceiro ou prazo novo, e as escolhas de privacidade de cada Irmão não mudam.

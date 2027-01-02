@@ -34,6 +34,7 @@ import {
 } from '../lib/build-public-familia-legado';
 import { resolveImmediateFamilyAffiliations } from '../lib/resolve-immediate-family-affiliations';
 
+import { grauFilosoficoDasJornadas } from '../../honors/lib/grau-filosofico-do-irmao';
 import type { IPhilosophicalJourneyRepository } from '../../honors/repositories/philosophical-journey.repository';
 
 export interface GetPublicMemberProfileDeps {
@@ -59,21 +60,6 @@ export interface GetPublicMemberProfileDeps {
    * montagens antigas (sem ele, vale o declarado).
    */
   philosophicalJourneyRepository?: IPhilosophicalJourneyRepository;
-}
-
-/** Maior grau REAA (4 a 33) entre as jornadas visíveis, ou `null`. */
-export function grauFilosoficoDasJornadas(
-  jornadas: ReadonlyArray<{ grau: string | null; visivel: boolean; deletedAt?: Date | null }>,
-): number | null {
-  let maior: number | null = null;
-  for (const jornada of jornadas) {
-    if (!jornada.visivel || jornada.deletedAt) continue;
-    const numero = Number((jornada.grau ?? '').match(/\d+/)?.[0]);
-    if (Number.isInteger(numero) && numero >= 4 && numero <= 33) {
-      maior = maior === null ? numero : Math.max(maior, numero);
-    }
-  }
-  return maior;
 }
 
 /**

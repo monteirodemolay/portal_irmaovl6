@@ -2,7 +2,10 @@ import 'server-only';
 import type { ReactNode } from 'react';
 import {
   contatosDoIrmao,
-  grauFilosoficoDasJornadas,
+  DADO_EMPRESA,
+  grauDaSecretaria,
+  grauInformadoPeloIrmao,
+  ladosDaEmpresa,
   isActiveActivity,
   origemMaconica,
   type Member,
@@ -53,7 +56,8 @@ export async function carregarEditorProprio({
       .findByMemberId(tenantId, member.id)
       .catch(() => null),
     findSpouseLink(container, tenantId, member.id).catch(() => null),
-    container.repositories.philosophicalJourney.listByMemberId(tenantId, member.id).catch(() => []),
+    // Sem `catch`: com a lista vazia por falha, salvar retiraria o grau informado.
+    container.repositories.philosophicalJourney.listByMemberId(tenantId, member.id),
     container.useCases.listHonors.execute(session.authContext, member.id).catch(() => null),
     !parte || parte === 'familia'
       ? loadLegadoEditorDTO(container, session.authContext, member.id).catch(() => null)
@@ -66,13 +70,14 @@ export async function carregarEditorProprio({
   const curriculo = unirCurriculo(central, resume);
 
   const contatos = contatosDoIrmao(member, central);
+  const informado = grauInformadoPeloIrmao(member, jornadas);
   const dados: EditarPerfilDados = {
     nomeCompleto: member.nomeCompleto,
     fotoUrl: member.fotoUrl,
     fotoAjuste: member.fotoAjuste ?? null,
     grau: member.grau,
-    grauFilosofico: member.grauFilosofico ?? null,
-    mostrarGrauFilosofico: member.mostrarGrauFilosofico ?? false,
+    grauFilosofico: informado.grau,
+    mostrarGrauFilosofico: informado.mostrar,
     email: member.email ?? '',
     telefone: member.telefone ?? '',
     // Fonte única (20/12/2026): o WhatsApp antigo das redes preenche o campo
@@ -83,7 +88,11 @@ export async function carregarEditorProprio({
     dataElevacao: iso(member.dataElevacao),
     dataExaltacao: iso(member.dataExaltacao),
     profissao: member.profissao ?? '',
-    empresa: member.empresa ?? '',
+    empresaDoCadastro: member.dadosUnificados?.includes(DADO_EMPRESA)
+      ? null
+      : ladosDaEmpresa(member, central).igual
+        ? null
+        : member.empresa?.trim() || null,
     estadoCivil: member.estadoCivil ?? '',
     conjugeNome: member.conjugeNome ?? '',
     fotoCunhadaUrl: cunhada?.person.fotoUrl ?? null,
@@ -146,7 +155,7 @@ export async function carregarEditorProprio({
     familiaVisivel:
       member.familiaVisivelIrmaos ??
       (cunhada ? ['members', 'archive'].includes(cunhada.relation.visibility) : true),
-    grauDaSecretaria: grauFilosoficoDasJornadas(jornadas),
+    grauDaSecretaria: grauDaSecretaria(jornadas),
     temHonrarias: Array.isArray(honrarias) && honrarias.length > 0,
   };
 

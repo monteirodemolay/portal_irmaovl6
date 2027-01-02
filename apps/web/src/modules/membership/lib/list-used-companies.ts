@@ -1,11 +1,10 @@
 import 'server-only';
-import type { AuthContext } from '@vl6/domain';
+import { DADO_EMPRESA, type AuthContext } from '@vl6/domain';
 import type { ServerContainer } from '@vl6/infra';
 
 /**
  * Empresas já digitadas no tenant — alimenta o autocomplete do campo
- * "Empresa atual" (`CompanyCard`) e do Histórico Profissional
- * (`EmploymentHistoryEditor`), pra reduzir variações do mesmo nome ("Cia
+ * Histórico Profissional (`EmploymentHistoryEditor`), pra reduzir variações do mesmo nome ("Cia
  * X", "Cia X Ltda", "cia x") e o Irmão poder selecionar uma empresa que
  * ele mesmo ou outro Irmão já cadastrou, em vez de digitar de novo.
  * Agrega três fontes (nenhuma é uma "empresa" no sentido de registro com
@@ -28,7 +27,10 @@ export async function listUsedCompanies(
 
   const companies = new Set<string>();
   for (const member of membersPage.items) {
-    if (member.empresa) companies.add(member.empresa);
+    // Reserva do campo antigo, enquanto não passou para "Onde trabalhou".
+    if (member.empresa && !member.dadosUnificados?.includes(DADO_EMPRESA)) {
+      companies.add(member.empresa);
+    }
   }
   for (const profile of profiles) {
     for (const entry of profile.historicoProfissional) {

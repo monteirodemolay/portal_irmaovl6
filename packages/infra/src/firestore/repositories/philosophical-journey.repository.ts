@@ -31,6 +31,10 @@ export class FirestorePhilosophicalJourneyRepository implements IPhilosophicalJo
     await this.collection.doc(journey.id).set(journey);
   }
 
+  async update(journey: PhilosophicalJourney): Promise<void> {
+    await this.collection.doc(journey.id).set(journey);
+  }
+
   async softDelete(id: string, deletedAt: Date, updatedBy: string): Promise<void> {
     await this.collection.doc(id).update({
       deletedAt,

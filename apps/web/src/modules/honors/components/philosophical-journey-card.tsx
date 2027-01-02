@@ -70,6 +70,7 @@ export function PhilosophicalJourneyCard({
                     {formatDate(journey.data)}
                     {' · '}
                     {journey.visivel ? 'visível no Perfil' : 'oculto do Perfil'}
+                    {journey.informadoPeloIrmao ? ' · informado pelo Irmão' : ''}
                   </span>
                 </div>
                 <form action={removePhilosophicalJourneyAction.bind(null, journey.id, memberId)}>

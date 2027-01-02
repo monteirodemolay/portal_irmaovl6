@@ -24,7 +24,6 @@ export interface NewMemberFormProps {
   /** Profissões já usadas no tenant que não estão na lista pré-definida. */
   customProfessions?: string[];
   /** Empresas já usadas no tenant — alimenta o autocomplete do campo "Empresa". */
-  customCompanies?: string[];
 }
 
 function PhotoField({ nome }: { nome: string }) {
@@ -65,12 +64,7 @@ function PhotoField({ nome }: { nome: string }) {
  * 20/12/2026). Biografia e redes antigas saíram daqui: apresentação e
  * redes ficam na ficha.
  */
-export function NewMemberForm({
-  action,
-  roles,
-  customProfessions = [],
-  customCompanies = [],
-}: NewMemberFormProps) {
+export function NewMemberForm({ action, roles, customProfessions = [] }: NewMemberFormProps) {
   const [state, formAction] = useActionState<MemberActionState, FormData>(action, {
     error: null,
     memberId: null,
@@ -300,14 +294,6 @@ export function NewMemberForm({
                 <Input id="profissaoOutra" name="profissaoOutra" />
               </FormField>
             )}
-            <FormField label="Empresa" htmlFor="empresa">
-              <Input id="empresa" name="empresa" list="empresas-cadastradas" />
-              <datalist id="empresas-cadastradas">
-                {customCompanies.map((company) => (
-                  <option key={company} value={company} />
-                ))}
-              </datalist>
-            </FormField>
             <FormField label="Estado civil" htmlFor="estadoCivil">
               <Select
                 id="estadoCivil"
