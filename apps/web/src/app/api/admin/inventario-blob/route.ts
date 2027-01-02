@@ -31,6 +31,14 @@ type Ref = {
   tipo: 'url_blob' | 'chave_blob' | 'provider_blob';
   valor: string;
   noMapaWix: boolean;
+  /** Só em mediaAssets: dados para achar a cópia no Wix por tamanho e dimensões. */
+  meta?: {
+    nome: string;
+    bytes: number;
+    sha256: string;
+    largura: number | null;
+    altura: number | null;
+  };
 };
 
 function tail(value: string): string {
@@ -100,8 +108,22 @@ export async function GET() {
         const noMapaWix =
           (colecao === 'mediaAssets' && mapaAssets.has(doc.id)) ||
           (colecao === 'members' && mapaMembros.has(doc.id));
+        const d = doc.data();
+        const meta =
+          colecao === 'mediaAssets'
+            ? {
+                nome: String(d.originalName ?? ''),
+                bytes: Number(d.size ?? 0),
+                sha256: String(d.sha256 ?? ''),
+                largura: typeof d.width === 'number' ? d.width : null,
+                altura: typeof d.height === 'number' ? d.height : null,
+              }
+            : undefined;
         for (const f of found) {
-          if (refs.length < MAX_REFS) refs.push({ colecao, id: doc.id, noMapaWix, ...f });
+          if (colecao !== 'auditLogs') {
+            if (refs.length < MAX_REFS)
+              refs.push({ colecao, id: doc.id, noMapaWix, ...f, ...(meta ? { meta } : {}) });
+          }
         }
       }
       totalDocs += snap.size;
