@@ -170,6 +170,22 @@ describe('SincronizarFamiliaDoIrmaoUseCase', () => {
     expect((await c.membro()).filhos[0]).toMatchObject({ aniversarioDia: 3 });
   });
 
+  it('o mesmo dia gravado em horas diferentes não é discordância', async () => {
+    const c = await cenario(
+      { conjugeNome: 'Maria', conjugeDataNascimento: new Date('1980-05-06T00:00:00Z') },
+      [
+        {
+          id: 'p1',
+          nomeCompleto: 'Maria',
+          dataNascimento: data('1980-05-06'),
+          laco: 'spouse_of',
+        },
+      ],
+    );
+    const r = await c.sincronizar('ficha');
+    expect(r.ok && r.value).toEqual({ cadastro: false, fichas: 0, discordam: 0 });
+  });
+
   it('filho retirado do cadastro não volta ao salvar o cadastro', async () => {
     const c = await cenario({}, [
       { id: 'p2', nomeCompleto: 'Bia', dataNascimento: data('2000-04-09'), laco: 'parent_of' },

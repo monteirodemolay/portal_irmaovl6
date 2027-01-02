@@ -35,7 +35,9 @@ const ESTADOS_SEM_CUNHADA = ['solteiro', 'divorciado', 'viuvo'];
 
 const dia = (data: Date) => data.getUTCDate();
 const mes = (data: Date) => data.getUTCMonth() + 1;
-const mesmaData = (a: Date | null, b: Date | null) => (a?.getTime() ?? 0) === (b?.getTime() ?? 0);
+/** Só o dia conta: um formulário grava meia-noite e o outro, meio-dia. */
+const mesmaData = (a: Date | null, b: Date | null) =>
+  (a?.toISOString().slice(0, 10) ?? '') === (b?.toISOString().slice(0, 10) ?? '');
 const mesmoNome = (a: string, b: string) => normalizeNameForSearch(a) === normalizeNameForSearch(b);
 
 /**

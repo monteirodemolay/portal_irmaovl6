@@ -32,6 +32,8 @@ export async function unirFamilia(): Promise<void> {
           total.cadastros += r.value.cadastro ? 1 : 0;
           total.fichas += r.value.fichas;
           total.discordam += r.value.discordam;
+          // Só o identificador: diz em qual ficha a Administração precisa escolher.
+          if (r.value.discordam) logger.info('uniaoDaFamilia: discorda', { memberId });
         }
       } catch (erro) {
         total.falhas += 1;
