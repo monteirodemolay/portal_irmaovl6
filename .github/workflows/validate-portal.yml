@@ -26,3 +26,6 @@ jobs:
         run: pnpm type-check
       - name: Build
         run: pnpm build
+        env:
+          # O runner tem 7 GB; o padrão do Node (cerca de 2 GB) estourou em 31/12/2026.
+          NODE_OPTIONS: --max-old-space-size=6144
