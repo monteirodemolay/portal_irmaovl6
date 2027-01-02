@@ -137,6 +137,12 @@ export async function salvarPessoaAction(
         ),
     );
   }
+  // Cunhada ou filho: o nome e o aniversário do cadastro do Irmão acompanham a ficha.
+  await container.useCases.sincronizarFamiliaDoIrmao.execute(ctx, {
+    memberId: pessoa.managedByMemberId,
+    vale: 'ficha',
+    personId: pessoa.id,
+  });
   revalidar();
   return { error: null, success: novaFoto ? 'Foto e dados guardados.' : 'Dados guardados.' };
 }

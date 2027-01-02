@@ -553,6 +553,14 @@ export async function updateMemberProfileAction(
     return { error: result.error.message };
   }
 
+  // A ficha em Família e Legado e a Fraternidade acompanham o cadastro.
+  if (formData.has('conjugeNome') || formData.has('filhos')) {
+    await container.useCases.sincronizarFamiliaDoIrmao.execute(session.authContext, {
+      memberId: memberId,
+      vale: 'cadastro',
+    });
+  }
+
   // Troca de foto já gravada: a foto de perfil anterior vai para a
   // lixeira do Wix (mesma URL, sem troca, não apaga nada).
   await apagarFotoPerfilAnterior(current.fotoUrl, input.fotoUrl, {

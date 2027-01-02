@@ -27,6 +27,16 @@ export class FirestoreParamasonicEntityMemberRepository implements IParamasonicE
     return snap.docs.map((doc) => doc.data());
   }
 
+  async listByConjuge(tenantId: string, memberId: string): Promise<ParamasonicEntityMember[]> {
+    // Só igualdades: o Firestore combina os índices simples, sem índice composto.
+    const snap = await this.collection
+      .where('tenantId', '==', tenantId)
+      .where('conjugeDeMemberId', '==', memberId)
+      .where('deletedAt', '==', null)
+      .get();
+    return snap.docs.map((doc) => doc.data());
+  }
+
   async create(entity: ParamasonicEntityMember): Promise<void> {
     await this.collection.doc(entity.id).set(entity);
   }

@@ -2044,6 +2044,11 @@ export class InMemoryParamasonicEntityMemberRepository implements IParamasonicEn
       (m) => m.tenantId === tenantId && m.entityId === entityId && !m.deletedAt,
     );
   }
+  async listByConjuge(tenantId: string, memberId: string) {
+    return [...this.byId.values()].filter(
+      (m) => m.tenantId === tenantId && m.conjugeDeMemberId === memberId && !m.deletedAt,
+    );
+  }
   async create(entity: ParamasonicEntityMember) {
     this.byId.set(entity.id, entity);
   }

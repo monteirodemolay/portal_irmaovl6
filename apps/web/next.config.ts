@@ -139,17 +139,20 @@ const nextConfig: NextConfig = {
         destination: '/admin/acervo/biblioteca/novo',
         permanent: false,
       },
-      { source: '/admin/galeria', destination: '/admin/acervo/galeria', permanent: false },
+      // Página de junção dos dados, retirada em 02/01/2027 a pedido de Luís.
       {
-        source: '/admin/galeria/novo',
-        destination: '/admin/acervo/galeria/novo',
+        source: '/admin/configuracoes/conferencia',
+        destination: '/admin/novo/administracao',
         permanent: false,
       },
-      {
-        source: '/admin/galeria/:albumId',
-        destination: '/admin/acervo/galeria/:albumId',
-        permanent: false,
-      },
+      // A Galeria antiga saiu em 02/01/2027: fotos e vídeos moram na Memória.
+      ...['/admin/galeria', '/admin/acervo/galeria'].flatMap((source) =>
+        [source, `${source}/:resto*`].map((origem) => ({
+          source: origem,
+          destination: '/admin/novo/memoria',
+          permanent: false,
+        })),
+      ),
       { source: '/admin/avisos', destination: '/admin/conteudo/avisos', permanent: false },
       {
         source: '/admin/avisos/novo',

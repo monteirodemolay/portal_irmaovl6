@@ -582,3 +582,10 @@ Os dez módulos do menu do Irmão e da Gestão, da mesma data, não mudam nenhum
 - **Motivo:** aprovação de Luís em 01/01/2027. O grau passa a valer pelas jornadas filosóficas, e a empresa, por Onde trabalhou, no perfil.
 - **Itens alterados:** inventário de dados. Política de Privacidade e Termos de Uso: sem alteração, porque as seções 8.2 e 8.3 já descrevem os dois dados, a ativação voluntária do grau e o preenchimento opcional da empresa.
 - **Novo aceite:** não, porque não há dado, finalidade, terceiro ou prazo novo, e as escolhas de privacidade de cada Irmão não mudam.
+
+### Cunhada e filhos em um só registro (02/01/2027)
+
+- **Classificação:** `correcao` (PATCH: sem mudança no texto da Política e dos Termos).
+- **Motivo:** aprovação de Luís em 01/01/2027. Nome e aniversário da cunhada e dos filhos passam a andar juntos no cadastro, em Família e Legado e na Fraternidade. A tela de conferência saiu, a pedido dele.
+- **Itens alterados:** inventário de dados. Política de Privacidade e Termos de Uso: sem alteração, porque a seção 8.4 já descreve esses dados, quem os informa e quem os vê.
+- **Novo aceite:** não, porque não há dado, finalidade, terceiro ou prazo novo.

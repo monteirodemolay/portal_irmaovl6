@@ -155,6 +155,14 @@ export async function updateMyProfileAction(
     return { error: result.error.message };
   }
 
+  // A ficha em Família e Legado e a Fraternidade acompanham o cadastro.
+  if (formData.has('conjugeNome') || formData.has('filhos')) {
+    await container.useCases.sincronizarFamiliaDoIrmao.execute(session.authContext, {
+      memberId: member.id,
+      vale: 'cadastro',
+    });
+  }
+
   revalidatePath('/irmaos', 'layout');
   revalidatePath('/admin/novo/teste-irmao', 'layout');
   return { error: null, success: 'Alterações salvas com sucesso.' };

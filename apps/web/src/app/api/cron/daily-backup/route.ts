@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { withApiLogging } from '@/lib/api/with-api-logging';
 import { requireCronSecret } from '@/lib/api/require-cron-secret';
 import { executarBackup } from './executar-backup';
+import { unirFamilia } from './unir-familia';
 
 const ROUTE = 'GET /api/cron/daily-backup';
 
@@ -15,5 +16,6 @@ export const GET = withApiLogging(ROUTE, async (request: NextRequest) => {
 
   const completo = request.nextUrl.searchParams.get('completo') === '1';
   const { dia, tipo, colecoes } = await executarBackup({ completo, origem: ROUTE });
+  await unirFamilia();
   return NextResponse.json({ data: dia, tipo, colecoes });
 });

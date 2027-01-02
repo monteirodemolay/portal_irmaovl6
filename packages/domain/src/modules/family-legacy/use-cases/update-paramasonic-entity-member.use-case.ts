@@ -94,6 +94,15 @@ export class UpdateParamasonicEntityMemberUseCase {
     if (!existing.memberId && !input.nomeCompleto?.trim()) {
       return err(new ValidationError('Informe o nome do integrante.'));
     }
+    if (
+      existing.conjugeDeMemberId &&
+      !input.desvincularDoIrmao &&
+      input.nomeCompleto?.trim() !== existing.nomeCompleto
+    ) {
+      return err(
+        new ValidationError('O nome da cunhada vem do cadastro do Irmão. Corrija na ficha dele.'),
+      );
+    }
     if (wantsFamilyLegacyAction && !existing.memberId) {
       return err(
         new ValidationError(

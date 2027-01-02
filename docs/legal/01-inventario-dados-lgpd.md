@@ -497,3 +497,11 @@ Exclusão administrativa de formação: lógica, restrita a `knowledge:manage`/`
 - **Site público:** a biografia autorizada já mostrava a trajetória profissional quando o Irmão a autorizava. A empresa unida entra nessa mesma lista, só para quem autorizou.
 - **Registro antigo:** continua guardado, sem aparecer em tela nenhuma depois da união. A exclusão depende de autorização própria.
 - **Finalidade nova, terceiro novo ou prazo novo:** nenhum.
+
+### Cunhada e filhos em um só registro, e saída da tela de conferência, adicionado em 02/01/2027
+
+- **O que muda:** nome e aniversário da cunhada e dos filhos valem pelo cadastro do Irmão. Quando a pessoa também tem ficha em Família e Legado, editar um lado atualiza o outro, e o nome da cunhada na Fraternidade acompanha.
+- **Campo novo:** `members.filhos[].familyPersonId`, que só liga o filho à ficha dele. Não é dado pessoal novo.
+- **Menores e privacidade:** nenhuma ficha nova foi criada. Ficha marcada como privada, como é sempre a de menor de idade, não leva dado novo ao cadastro. A escolha do Irmão de mostrar ou não a família continua igual.
+- **Telas retiradas:** a conferência dos dados repetidos e a Galeria antiga, que não tinha nenhum álbum. Nenhum dado foi apagado.
+- **Finalidade nova, terceiro novo ou prazo novo:** nenhum.

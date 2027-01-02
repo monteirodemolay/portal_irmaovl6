@@ -12,17 +12,8 @@ import {
   grauFilosoficoDasJornadas,
   grauInformadoPeloIrmao,
 } from '../../honors/lib/grau-filosofico-do-irmao';
-import {
-  DefinirGrauInformadoUseCase,
-  UnificarGrauFilosoficoUseCase,
-} from './definir-grau-filosofico.use-case';
+import { DefinirGrauInformadoUseCase } from './definir-grau-filosofico.use-case';
 
-const admin: AuthContext = {
-  uid: 'admin',
-  tenantId: 't1',
-  roleId: 'r1',
-  permissions: ['member:update', 'honor:manage'],
-};
 const irmao: AuthContext = { uid: 'u1', tenantId: 't1', roleId: 'r2', permissions: [] };
 
 async function cenario(membro: object, secretaria: { grau: string; visivel: boolean }[] = []) {
@@ -52,13 +43,6 @@ async function cenario(membro: object, secretaria: { grau: string; visivel: bool
     idGenerator: new SequentialIdGenerator(),
   };
   return {
-    unir: async (escolha?: 'atual' | 'antigo') => {
-      const r = await new UnificarGrauFilosoficoUseCase(deps).execute(admin, {
-        memberId: 'm1',
-        escolha,
-      });
-      return r.ok ? r.value : r.error;
-    },
     definir: (grau: number | null, mostrar: boolean, ctx = irmao) =>
       new DefinirGrauInformadoUseCase(deps).execute(ctx, { memberId: 'm1', grau, mostrar }),
     jornadas: () => philosophicalJourneyRepository.listByMemberId('t1', 'm1'),
@@ -67,39 +51,6 @@ async function cenario(membro: object, secretaria: { grau: string; visivel: bool
 }
 
 describe('grau filosófico em um só registro', () => {
-  it.each([true, false])(
-    'leva o informado para as jornadas, com a escolha de mostrar (%s)',
-    async (mostrar) => {
-      const c = await cenario({ grauFilosofico: 18, mostrarGrauFilosofico: mostrar });
-      expect(await c.unir()).toBe('unido');
-      const jornadas = await c.jornadas();
-      expect(jornadas).toMatchObject([{ grau: '18', visivel: mostrar, informadoPeloIrmao: true }]);
-      expect(grauFilosoficoDasJornadas(jornadas)).toBe(mostrar ? 18 : null);
-      expect((await c.membro()).grauFilosofico).toBe(18);
-      expect(await c.unir()).toBe('nada');
-    },
-  );
-
-  it('discordância espera a escolha; lançamento oculto que passa a valer segue o que o Irmão mostrava', async () => {
-    const c = await cenario({ grauFilosofico: 30, mostrarGrauFilosofico: true }, [
-      { grau: 'Grau 18', visivel: false },
-    ]);
-    expect(await c.unir()).toBe('decidir');
-    expect(await c.unir('atual')).toBe('unido');
-    expect(grauFilosoficoDasJornadas(await c.jornadas())).toBe(18);
-  });
-
-  it.each([
-    [30, 18],
-    [14, 18],
-  ])('escolher o do Irmão (%i) sobre o da Secretaria (%i) faz ele valer', async (dele, dela) => {
-    const c = await cenario({ grauFilosofico: dele, mostrarGrauFilosofico: true }, [
-      { grau: String(dela), visivel: true },
-    ]);
-    await c.unir('antigo');
-    expect(grauFilosoficoDasJornadas(await c.jornadas())).toBe(dele);
-  });
-
   it('o lançamento da Secretaria vale mais que o informado', () => {
     expect(
       grauFilosoficoDasJornadas([

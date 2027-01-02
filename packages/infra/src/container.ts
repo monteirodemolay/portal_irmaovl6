@@ -293,9 +293,7 @@ import {
   SuspendCentralProfileUseCase,
   ToggleLibraryFavoriteUseCase,
   DefinirGrauInformadoUseCase,
-  UnificarContatosDoIrmaoUseCase,
-  UnificarGrauFilosoficoUseCase,
-  UnificarTrabalhoDoIrmaoUseCase,
+  SincronizarFamiliaDoIrmaoUseCase,
   UpdateCentralProfileUseCase,
   UpdateMemberCentralProfileAssistedUseCase,
   RecordMemberProfileConsentUseCase,
@@ -1048,26 +1046,15 @@ export function createServerContainer() {
       clock,
     }),
 
-    unificarTrabalhoDoIrmao: new UnificarTrabalhoDoIrmaoUseCase({
-      memberCentralProfileRepository: repositories.memberCentralProfile,
+    sincronizarFamiliaDoIrmao: new SincronizarFamiliaDoIrmaoUseCase({
       memberRepository: repositories.member,
+      familyPersonRepository: repositories.familyPerson,
+      familyRelationshipRepository: repositories.familyRelationship,
+      paramasonicEntityMemberRepository: repositories.paramasonicEntityMember,
       clock,
-      idGenerator,
-    }),
-    unificarGrauFilosofico: new UnificarGrauFilosoficoUseCase({
-      philosophicalJourneyRepository: repositories.philosophicalJourney,
-      memberRepository: repositories.member,
-      clock,
-      idGenerator,
     }),
     definirGrauInformado: new DefinirGrauInformadoUseCase({
       philosophicalJourneyRepository: repositories.philosophicalJourney,
-      memberRepository: repositories.member,
-      clock,
-      idGenerator,
-    }),
-    unificarContatosDoIrmao: new UnificarContatosDoIrmaoUseCase({
-      memberCentralProfileRepository: repositories.memberCentralProfile,
       memberRepository: repositories.member,
       clock,
       idGenerator,

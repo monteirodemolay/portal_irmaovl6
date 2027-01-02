@@ -10,10 +10,9 @@ export interface SocialLinks {
 
 /**
  * Filho(a) do Irmão, pra fins de lembrete de aniversário — sem data completa
- * (a fonte institucional, quando existe, só traz dia/mês, nunca o ano) e sem
- * criar um cadastro de pessoa à parte: isso é só uma lista de lembretes no
- * `Member` dos pais, não um vínculo de parentesco completo (ver módulo
- * Família e Legado pra isso).
+ * (a fonte institucional, quando existe, só traz dia/mês, nunca o ano). É o
+ * registro único do filho para aniversários e perfil (documento 41); a ficha em
+ * Família e Legado é opcional e guarda foto, história e laços.
  */
 export interface MemberChild {
   id: string;
@@ -28,6 +27,8 @@ export interface MemberChild {
   whatsapp?: string | null;
   /** Sexo do filho (19/12/2026): `M` filho, `F` filha, `null` sem informação. */
   sexo?: 'M' | 'F' | null;
+  /** Ficha dele em Família e Legado, quando há: nome e nascimento andam juntos (documento 41). */
+  familyPersonId?: string;
 }
 
 /** Cadastro de Irmão — docs/architecture/03-modelo-dados.md. */

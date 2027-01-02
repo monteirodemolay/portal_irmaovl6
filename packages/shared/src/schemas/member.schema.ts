@@ -40,6 +40,8 @@ const memberChildSchema = z.object({
   whatsapp: z.string().max(30).nullable().optional(),
   /** Sexo do filho (19/12/2026), para o Chanceler escrever filho ou filha. */
   sexo: z.enum(['M', 'F']).nullable().optional(),
+  /** Ficha dele em Família e Legado, quando há. */
+  familyPersonId: z.string().min(1).max(200).optional(),
 });
 export type MemberChildValues = z.infer<typeof memberChildSchema>;
 

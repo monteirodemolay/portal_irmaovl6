@@ -74,7 +74,6 @@ export async function loadDashboardOverview(
     announcements,
     upcoming,
     legacyFiles,
-    legacyAlbums,
     library,
     loans,
     knowledge,
@@ -152,9 +151,6 @@ export async function loadDashboardOverview(
       : null,
     can('file:read')
       ? safe('Documentos legados', () => c.repositories.fileAsset.countByTenant(tenantId))
-      : null,
-    can('gallery:read')
-      ? safe('Álbuns legados', () => c.repositories.galleryAlbum.countByTenant(tenantId))
       : null,
     can('libraryItem:read')
       ? safe('Biblioteca', () => c.repositories.libraryItem.countByTenant(tenantId))
@@ -418,7 +414,7 @@ export async function loadDashboardOverview(
       metrics,
     });
   }
-  if (can('archiveItem:read') || can('file:read') || can('gallery:read')) {
+  if (can('archiveItem:read') || can('file:read')) {
     const metrics: OverviewMetric[] = [];
     if (can('archiveItem:read'))
       metrics.push(
@@ -445,16 +441,6 @@ export async function loadDashboardOverview(
           legacyFiles,
           'Fonte FileAsset; sem soma com documentos do novo Acervo.',
           '/admin/acervo/arquivos',
-        ),
-      );
-    if (can('gallery:read'))
-      metrics.push(
-        metric(
-          'albums',
-          'Álbuns legados',
-          legacyAlbums,
-          'Fonte GalleryAlbum; eventos com mídia são outra unidade.',
-          '/admin/acervo/galeria',
         ),
       );
     modules.push({

@@ -318,6 +318,15 @@ export async function salvarParenteAction(
   );
   if (!criado.ok) return { error: criado.error.message };
 
+  if (personRef.kind === 'familyPerson') {
+    // Cunhada ou filho: o nome e o aniversário do cadastro do Irmão acompanham a ficha.
+    await container.useCases.sincronizarFamiliaDoIrmao.execute(session.authContext, {
+      memberId: member.id,
+      vale: 'ficha',
+      personId: personRef.id,
+    });
+  }
+
   const avisar = irmaoAAvisarDoLaco({
     ...criado.value,
     quemCadastrouMemberId: member.id,
